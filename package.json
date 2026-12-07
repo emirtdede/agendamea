@@ -56,7 +56,7 @@
   },
   "dependencies": {
     "@diffusionstudio/piper-wasm": "^1.0.0",
-    "@fugood/whisper.node": "^1.2.0-rc.2",
+    "@fugood/whisper.node": "^1.2.0-rc.3",
     "@ricky0123/vad-web": "^0.0.31",
     "@sapphi-red/web-noise-suppressor": "^0.4.2",
     "@tailwindcss/vite": "^4.3.3",
