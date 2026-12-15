@@ -57,7 +57,7 @@ export const LanguageRegionSettingsTab = React.memo(function LanguageRegionSetti
         resetTestId="language-region-reset-btn"
       />
 
-      {/* Card 1: Application Language (21 Global Languages — Directly Visible & Searchable) */}
+      {/* Card 1: Application Language (21 Global Languages - Directly Visible & Searchable) */}
       <section
         aria-label={t.languageSectionTitle}
         data-setting-id="general-language"

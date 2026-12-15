@@ -918,4 +918,25 @@ mod tests {
         assert_eq!(restored.todos.len(), 1);
         assert_eq!(restored.todos[0].title, "Original Exported");
     }
+
+    #[test]
+    fn setup_language_parity_honors_initial_and_installer_override() {
+        let dir = tempdir().unwrap();
+        let db_path = dir.path().join("agendamea.db");
+
+        {
+            let db1 = AppDatabase::open(db_path.clone(), Some("de-DE"), None).unwrap();
+            assert_eq!(db1.get_settings().unwrap().language, "de");
+        }
+        {
+            // Subsequent normal launch preserves user's saved language even if OS locale differs
+            let db2 = AppDatabase::open(db_path.clone(), Some("fr-FR"), None).unwrap();
+            assert_eq!(db2.get_settings().unwrap().language, "de");
+        }
+        {
+            // Explicit Setup re-run with installer-language override updates language immediately
+            let db3 = AppDatabase::open(db_path.clone(), Some("en-US"), Some("ja")).unwrap();
+            assert_eq!(db3.get_settings().unwrap().language, "ja");
+        }
+    }
 }

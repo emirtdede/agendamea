@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
 import { SUPPORTED_LANGUAGES } from '../src/i18n/languages.ts';
@@ -11,9 +10,6 @@ import {
   type LegalDocId,
   TR_DICTIONARY,
 } from '../src/i18n/translations.ts';
-
-const require = createRequire(import.meta.url);
-const serverMessages = require('../shared/serverMessages.cjs');
 
 const FORBIDDEN_DASH_RE = /[\u2013\u2014]/;
 const FORBIDDEN_EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u;
@@ -136,29 +132,6 @@ test('21-language Installer locales.json: all 21 global languages x 36 keys, zer
         entry.diskRequiredLabel,
         'Disk',
         `installer.${meta.code}.diskRequiredLabel must not be fallback "Disk"`,
-      );
-    }
-  }
-});
-
-test('21-language Server locales: all 21 global languages load cleanly with zero forbidden dashes', () => {
-  for (const meta of SUPPORTED_LANGUAGES) {
-    const srv = serverMessages.getServerMessages(meta.code) as Record<string, string>;
-    assert.ok(Object.keys(srv).length >= 100, `Server messages count for ${meta.code}`);
-    for (const [k, v] of Object.entries(srv)) {
-      assert.ok(typeof v === 'string' && v.trim().length > 0, `server.${meta.code}.${k} empty`);
-      assert.ok(!FORBIDDEN_DASH_RE.test(v), `server.${meta.code}.${k} has forbidden dash`);
-    }
-    if (meta.code !== 'tr') {
-      assert.notEqual(
-        serverMessages.getServerMessage(meta.code, 'invalidHostHeader'),
-        serverMessages.getServerMessage('tr', 'invalidHostHeader'),
-        `server.${meta.code} leaked Turkish error`,
-      );
-      assert.notEqual(
-        serverMessages.getServerMessage(meta.code, 'startupErrorHeading'),
-        serverMessages.getServerMessage('tr', 'startupErrorHeading'),
-        `server.${meta.code} leaked Turkish startup error`,
       );
     }
   }

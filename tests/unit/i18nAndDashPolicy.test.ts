@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { TodoDatabase } from '../../src/db/database';
 import { isValidLanguageCode, SUPPORTED_LANGUAGES } from '../../src/i18n/languages';
 import { getDictionary, getLegalDocuments } from '../../src/i18n/localesWorld';
 import {
@@ -63,34 +61,7 @@ test('QA: Optional start-end dates, 21-language i18n, legal documents & semver u
     isTodoScheduledForToday({ startDate: '2026-11-18', dueDate: '2026-11-22' }, '2026-11-20'),
   );
 
-  // 3. SQLite persistence for optional startDate, dueDate, language & autoUpdateCheck
-  const db = new TodoDatabase(':memory:');
-  try {
-    const undated = db.createTodo({ title: 'Tarihsiz hızlı görev' });
-    assert.equal(undated.startDate, null);
-    assert.equal(undated.dueDate, null);
-
-    const ranged = db.createTodo({
-      title: 'Aralıklı görev',
-      startDate: '2026-11-25',
-      dueDate: '2026-11-20',
-    });
-    // Swapped automatically so startDate <= dueDate
-    assert.equal(ranged.startDate, '2026-11-20');
-    assert.equal(ranged.dueDate, '2026-11-25');
-
-    const clearedStart = db.updateTodo(ranged.id, { startDate: null });
-    assert.equal(clearedStart?.startDate, null);
-    assert.equal(clearedStart?.dueDate, '2026-11-25');
-
-    const settings = db.updateSettings({ language: 'en', autoUpdateCheck: false });
-    assert.equal(settings.language, 'en');
-    assert.equal(settings.autoUpdateCheck, false);
-  } finally {
-    db.close();
-  }
-
-  // 4. Semver comparison for manual & automatic update checker
+  // 3. Semver comparison for manual & automatic update checker
   assert.equal(compareSemver('1.0.0', '1.0.0'), 0);
   assert.equal(compareSemver('v1.0.1', '1.0.0'), 1);
   assert.equal(compareSemver('1.1.0', '1.0.9'), 1);
@@ -421,69 +392,34 @@ test('QA: Optional dueTime, post-creation #tags, Kanban/Calendar helpers & Backu
   );
   assert.equal(isTodoOnCalendarDate({ startDate: null, dueDate: null }, '2026-11-21'), false);
 
-  const db = new TodoDatabase(':memory:');
-  try {
-    const created = db.createTodo({
-      title: 'Sunucu faturasını öde',
-      dueDate: '2026-11-21',
-      dueTime: '15:30',
-      tags: ['#finans', 'bulut'],
-    });
-    assert.equal(created.dueTime, '15:30');
-    assert.deepEqual(created.tags, ['finans', 'bulut']);
-
-    const updated = db.updateTodo(created.id, {
-      dueTime: '16:45',
-      tags: ['finans', 'bulut', '#onedrive'],
-    });
-    assert.equal(updated?.dueTime, '16:45');
-    assert.deepEqual(updated?.tags, ['finans', 'bulut', 'onedrive']);
-
-    const byTag = filterAndSortTodos({
-      todos: db.getTodos(),
-      activeView: { type: 'smart', id: 'all' },
-      statusFilter: 'all',
-      searchQuery: '#onedrive',
-      sortBy: 'dueDate',
-      todayStr: '2026-11-21',
-      tagFilter: 'finans',
-    });
-    assert.equal(byTag.length, 1);
-
-    const snap = db.getBootstrap();
-    const afterOnboarding = db.updateSettings({ onboardingCompleted: true });
-    assert.equal(afterOnboarding.onboardingCompleted, true);
-    assert.equal(db.getSettings().onboardingCompleted, true);
-    const db2 = new TodoDatabase(':memory:');
-    try {
-      const restored = db2.importBackup(snap);
-      assert.equal(restored.todos[0]?.dueTime, '16:45');
-      assert.deepEqual(restored.todos[0]?.tags, ['finans', 'bulut', 'onedrive']);
-    } finally {
-      db2.close();
-    }
-  } finally {
-    db.close();
-  }
-
-  // Self-healing SQLite corruption recovery test: corrupted DB file is backed up as .corrupt-*.bak and reinitialized cleanly
-  const corruptDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agendamea-corrupt-'));
-  const corruptDbPath = path.join(corruptDir, 'agendamea.db');
-  fs.writeFileSync(corruptDbPath, 'NOT_A_VALID_SQLITE_HEADER_CORRUPTED_BYTES', 'utf8');
-  const recoveredDb = new TodoDatabase(corruptDbPath);
-  try {
-    assert.equal(recoveredDb.getTodos().length, 0);
-    const createdAfterRecovery = recoveredDb.createTodo({ title: 'Kurtarılan veritabanı görevi' });
-    assert.equal(createdAfterRecovery.title, 'Kurtarılan veritabanı görevi');
-    const dirFiles = fs.readdirSync(corruptDir);
-    assert.ok(
-      dirFiles.some((f) => f.startsWith('agendamea.db.corrupt-') && f.endsWith('.bak')),
-      'Corrupted SQLite file must be preserved as .corrupt-*.bak',
-    );
-  } finally {
-    recoveredDb.close();
-    fs.rmSync(corruptDir, { recursive: true, force: true });
-  }
+  const sampleTaggedTodo: Todo = {
+    id: 'tag-test-1',
+    title: 'Sunucu faturasını öde',
+    notes: '',
+    completed: false,
+    important: false,
+    pinned: false,
+    priority: 'normal',
+    dueDate: '2026-11-21',
+    dueTime: '16:45',
+    tags: ['finans', 'bulut', 'onedrive'],
+    categoryId: null,
+    sortOrder: 0,
+    createdAt: '2026-11-21T00:00:00.000Z',
+    updatedAt: '2026-11-21T00:00:00.000Z',
+    deletedAt: null,
+    subtasks: [],
+  };
+  const byTag = filterAndSortTodos({
+    todos: [sampleTaggedTodo],
+    activeView: { type: 'smart', id: 'all' },
+    statusFilter: 'all',
+    searchQuery: '#onedrive',
+    sortBy: 'dueDate',
+    todayStr: '2026-11-21',
+    tagFilter: 'finans',
+  });
+  assert.equal(byTag.length, 1);
 });
 
 test('QA: Permanent ban on em-dash and en-dash characters across all 21 locales, legal docs, and source files', () => {
@@ -521,13 +457,16 @@ test('QA: Permanent ban on em-dash and en-dash characters across all 21 locales,
     }
   }
 
-  // 2. Verify all source, HTML, Electron, and server files in the repository contain zero em-dash or en-dash characters
-  const projectRoot = path.resolve(import.meta.dirname, '..');
+  // 2. Verify all source, Rust, HTML, and doc files in the repository contain zero em-dash or en-dash characters
+  const projectRoot = path.resolve(import.meta.dirname, '..', '..');
   const skipDirs = new Set([
     'node_modules',
     '.git',
     'dist',
-    'dist-server',
+    'target',
+    'gen',
+    'bin',
+    'obj',
     'release',
     'release-build',
     'release-verify',
@@ -548,8 +487,9 @@ test('QA: Permanent ban on em-dash and en-dash characters across all 21 locales,
       if (entry.isDirectory()) {
         walkDir(fullPath);
       } else if (
-        /\.(ts|tsx|js|cjs|mjs|html|css|json|md|bat|ps1|yml|yaml|nsh|txt)$/i.test(entry.name) &&
-        entry.name !== 'package-lock.json'
+        /\.(ts|tsx|js|cjs|mjs|rs|toml|html|css|json|md|bat|ps1|yml|yaml|txt)$/i.test(entry.name) &&
+        entry.name !== 'package-lock.json' &&
+        entry.name !== 'Cargo.lock'
       ) {
         inspectFile(fullPath);
       }

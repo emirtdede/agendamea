@@ -24,14 +24,6 @@
     "noUnusedParameters": true,
     "noEmit": true
   },
-  "include": [
-    "src/**/*",
-    "server/**/*",
-    "server.ts",
-    "tests/**/*",
-    "types/**/*",
-    "vitest.config.ts",
-    "vite.config.ts"
-  ],
-  "exclude": ["dist", "dist-server", "release", "node_modules", "src-tauri"]
+  "include": ["src/**/*", "tests/**/*", "types/**/*", "vitest.config.ts", "vite.config.ts"],
+  "exclude": ["dist", "release", "node_modules", "src-tauri"]
 }
