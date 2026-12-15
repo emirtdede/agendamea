@@ -16,7 +16,7 @@ export interface OpenSourceCategoryGroup {
 
 /**
  * Audited open-source runtime components for Agendamea.
- * Synced directly against package.json. Zero GPL/AGPL/LGPL runtime dependencies.
+ * Synced directly against package.json and src-tauri/Cargo.toml. Zero GPL/AGPL/LGPL runtime dependencies.
  */
 export const OPEN_SOURCE_COMPONENTS: readonly OpenSourceComponentEntry[] = [
   {
@@ -41,25 +41,32 @@ export const OPEN_SOURCE_COMPONENTS: readonly OpenSourceComponentEntry[] = [
     url: 'https://lucide.dev',
   },
   {
-    name: 'Electron',
-    version: '45.4.1',
-    license: 'MIT',
-    author: '© OpenJS Foundation',
-    url: 'https://www.electronjs.org',
+    name: 'Tauri',
+    version: '2.13',
+    license: 'MIT / Apache-2.0',
+    author: '© Tauri Programme within The Commons Conservancy',
+    url: 'https://v2.tauri.app',
   },
   {
-    name: 'Express',
-    version: '4.21.2',
-    license: 'MIT',
-    author: '© Express Contributors',
-    url: 'https://expressjs.com',
+    name: 'Rusqlite & SQLite',
+    version: '0.44',
+    license: 'MIT / Public Domain',
+    author: '© The rusqlite developers & SQLite',
+    url: 'https://github.com/rusqlite/rusqlite',
   },
   {
-    name: 'Better-SQLite3',
-    version: '13.2.0',
+    name: 'Serde',
+    version: '1.0',
+    license: 'MIT / Apache-2.0',
+    author: '© Erick Tryzelaar & David Tolnay',
+    url: 'https://serde.rs',
+  },
+  {
+    name: 'Tokio',
+    version: '1.54',
     license: 'MIT',
-    author: '© Joshua Wise',
-    url: 'https://github.com/WiseLibs/better-sqlite3',
+    author: '© Tokio Contributors',
+    url: 'https://tokio.rs',
   },
   {
     name: 'Vite',
@@ -74,27 +81,6 @@ export const OPEN_SOURCE_COMPONENTS: readonly OpenSourceComponentEntry[] = [
     license: 'Apache-2.0',
     author: '© Microsoft Corporation',
     url: 'https://www.typescriptlang.org',
-  },
-  {
-    name: 'Zod',
-    version: '4.6.7',
-    license: 'MIT',
-    author: '© Colin McDonnell',
-    url: 'https://zod.dev',
-  },
-  {
-    name: 'Pino',
-    version: '10.4.0',
-    license: 'MIT',
-    author: '© Matteo Collina',
-    url: 'https://getpino.io',
-  },
-  {
-    name: 'Electron Updater',
-    version: '6.8.11',
-    license: 'MIT',
-    author: '© Electron Builder Contributors',
-    url: 'https://www.electron.build',
   },
   {
     name: '.NET 10 WPF',

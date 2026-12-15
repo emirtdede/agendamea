@@ -1,0 +1,921 @@
+pub mod backup;
+pub mod categories;
+pub mod settings;
+pub mod todos;
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use rusqlite::{Connection, ErrorCode, OptionalExtension, params};
+use serde_json::Value;
+
+use crate::error::{AppError, AppResult};
+use crate::models::{
+    AppSettings, BootstrapPayload, Category, CreateCategoryInput, CreateTodoInput, Subtask, Todo,
+    UpdateCategoryInput, UpdateSubtaskInput, UpdateTodoInput,
+};
+
+pub const SCHEMA_VERSION: i32 = 6;
+
+pub struct SystemCounts {
+    pub active_todos: i64,
+    pub completed_todos: i64,
+    pub trashed_todos: i64,
+    pub categories_count: i64,
+    pub trashed_categories: i64,
+}
+
+pub struct AppDatabase {
+    conn: Mutex<Connection>,
+    db_path: PathBuf,
+}
+
+impl AppDatabase {
+    pub fn open(
+        db_path: PathBuf,
+        initial_locale: Option<&str>,
+        installer_locale: Option<&str>,
+    ) -> AppResult<Self> {
+        if let Some(parent) = db_path.parent()
+            && !parent.as_os_str().is_empty()
+        {
+            fs::create_dir_all(parent)?;
+        }
+
+        let conn = open_connection_with_recovery(&db_path)?;
+
+        let resolved_initial = initial_locale
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|l| settings::resolve_system_language(l, "en"))
+            .unwrap_or_else(|| "tr".to_string());
+        seed_default_settings(&conn, &resolved_initial)?;
+
+        if let Some(raw_setup) = installer_locale.map(str::trim).filter(|s| !s.is_empty()) {
+            let setup_lang = settings::resolve_system_language(raw_setup, "en");
+            if settings::is_valid_language_code(&setup_lang) {
+                conn.execute(
+                    "INSERT OR REPLACE INTO settings (key, value) VALUES ('language', ?1)",
+                    params![setup_lang],
+                )?;
+            }
+        }
+
+        Ok(Self {
+            conn: Mutex::new(conn),
+            db_path,
+        })
+    }
+
+    #[cfg(test)]
+    pub fn open_in_memory() -> AppResult<Self> {
+        let conn = Connection::open_in_memory()?;
+        configure_and_migrate(&conn, true)?;
+        seed_default_settings(&conn, "tr")?;
+        Ok(Self {
+            conn: Mutex::new(conn),
+            db_path: PathBuf::from(":memory:"),
+        })
+    }
+
+    pub fn db_path(&self) -> &Path {
+        &self.db_path
+    }
+
+    pub fn db_size_bytes(&self) -> u64 {
+        if self.db_path.as_os_str() == ":memory:" {
+            return 0;
+        }
+        let mut total = 0u64;
+        if let Ok(meta) = fs::metadata(&self.db_path) {
+            total += meta.len();
+        }
+        let mut wal = self.db_path.as_os_str().to_os_string();
+        wal.push("-wal");
+        if let Ok(meta) = fs::metadata(PathBuf::from(wal)) {
+            total += meta.len();
+        }
+        total
+    }
+
+    pub fn schema_version(&self) -> AppResult<i32> {
+        let conn = self.lock_conn()?;
+        let v: i32 = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
+        Ok(v)
+    }
+
+    pub fn read_raw_setting(&self, key: &str) -> AppResult<Option<String>> {
+        let conn = self.lock_conn()?;
+        let val: Option<String> = conn
+            .query_row(
+                "SELECT value FROM settings WHERE key = ?1",
+                params![key],
+                |r| r.get(0),
+            )
+            .optional()?;
+        Ok(val.filter(|s| !s.is_empty()))
+    }
+
+    pub fn write_raw_settings_tx(&self, entries: &[(&str, Option<&str>)]) -> AppResult<()> {
+        let mut conn = self.lock_conn()?;
+        let tx = conn.transaction()?;
+        for &(k, v) in entries {
+            match v {
+                Some(val) => {
+                    tx.execute(
+                        "INSERT OR REPLACE INTO settings (key, value) VALUES (?1, ?2)",
+                        params![k, val],
+                    )?;
+                }
+                None => {
+                    tx.execute("DELETE FROM settings WHERE key = ?1", params![k])?;
+                }
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub fn get_settings(&self) -> AppResult<AppSettings> {
+        let conn = self.lock_conn()?;
+        settings::read_settings_from_db(&conn)
+    }
+
+    pub fn update_settings(&self, patch: &Value) -> AppResult<AppSettings> {
+        let mut conn = self.lock_conn()?;
+        let tx = conn.transaction()?;
+        settings::apply_settings_patch_to_db(&tx, patch)?;
+        tx.commit()?;
+        settings::read_settings_from_db(&conn)
+    }
+
+    pub fn get_bootstrap(&self) -> AppResult<BootstrapPayload> {
+        let conn = self.lock_conn()?;
+        build_bootstrap(&conn)
+    }
+
+    pub fn get_system_counts(&self) -> AppResult<SystemCounts> {
+        let conn = self.lock_conn()?;
+        let (active_todos, completed_todos, trashed_todos): (i64, i64, i64) = conn.query_row(
+            "SELECT
+                COALESCE(SUM(CASE WHEN deleted_at IS NULL AND completed = 0 THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN deleted_at IS NULL AND completed = 1 THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN deleted_at IS NOT NULL THEN 1 ELSE 0 END), 0)
+             FROM todos",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )?;
+        let (categories_count, trashed_categories): (i64, i64) = conn.query_row(
+            "SELECT
+                COALESCE(SUM(CASE WHEN deleted_at IS NULL THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN deleted_at IS NOT NULL THEN 1 ELSE 0 END), 0)
+             FROM categories",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
+        Ok(SystemCounts {
+            active_todos,
+            completed_todos,
+            trashed_todos,
+            categories_count,
+            trashed_categories,
+        })
+    }
+
+    pub fn create_category(&self, input: CreateCategoryInput) -> AppResult<Category> {
+        let mut conn = self.lock_conn()?;
+        categories::create_category(&mut conn, input)
+    }
+
+    pub fn update_category(
+        &self,
+        id: &str,
+        patch: UpdateCategoryInput,
+    ) -> AppResult<Option<Category>> {
+        let mut conn = self.lock_conn()?;
+        categories::update_category(&mut conn, id, patch)
+    }
+
+    pub fn soft_delete_category(&self, id: &str) -> AppResult<Option<Category>> {
+        let conn = self.lock_conn()?;
+        categories::soft_delete_category(&conn, id)
+    }
+
+    pub fn restore_category(&self, id: &str) -> AppResult<Option<Category>> {
+        let conn = self.lock_conn()?;
+        categories::restore_category(&conn, id)
+    }
+
+    pub fn permanent_delete_category(&self, id: &str) -> AppResult<bool> {
+        let conn = self.lock_conn()?;
+        categories::permanent_delete_category(&conn, id)
+    }
+
+    pub fn reorder_categories(&self, ordered_ids: &[String]) -> AppResult<()> {
+        let mut conn = self.lock_conn()?;
+        categories::reorder_categories(&mut conn, ordered_ids)
+    }
+
+    pub fn create_todo(&self, input: CreateTodoInput) -> AppResult<Todo> {
+        let mut conn = self.lock_conn()?;
+        todos::create_todo(&mut conn, input)
+    }
+
+    pub fn update_todo(&self, id: &str, patch: UpdateTodoInput) -> AppResult<Option<Todo>> {
+        let mut conn = self.lock_conn()?;
+        todos::update_todo(&mut conn, id, patch)
+    }
+
+    pub fn soft_delete_todo(&self, id: &str) -> AppResult<Option<Todo>> {
+        let conn = self.lock_conn()?;
+        todos::soft_delete_todo(&conn, id)
+    }
+
+    pub fn restore_todo(&self, id: &str) -> AppResult<Option<Todo>> {
+        let conn = self.lock_conn()?;
+        todos::restore_todo(&conn, id)
+    }
+
+    pub fn permanent_delete_todo(&self, id: &str) -> AppResult<bool> {
+        let conn = self.lock_conn()?;
+        todos::permanent_delete_todo(&conn, id)
+    }
+
+    pub fn clear_completed(&self, category_id: Option<&str>) -> AppResult<Vec<Todo>> {
+        let mut conn = self.lock_conn()?;
+        todos::clear_completed(&mut conn, category_id)
+    }
+
+    pub fn reorder_todos(&self, ordered_ids: &[String]) -> AppResult<()> {
+        let mut conn = self.lock_conn()?;
+        todos::reorder_todos(&mut conn, ordered_ids)
+    }
+
+    pub fn empty_trash(&self) -> AppResult<(usize, usize)> {
+        let mut conn = self.lock_conn()?;
+        todos::empty_trash(&mut conn)
+    }
+
+    pub fn restore_all_trash(&self, scope: &str) -> AppResult<(usize, usize, BootstrapPayload)> {
+        let mut conn = self.lock_conn()?;
+        let (todos_n, cats_n) = todos::restore_all_trash(&mut conn, scope)?;
+        let snap = build_bootstrap(&conn)?;
+        Ok((todos_n, cats_n, snap))
+    }
+
+    pub fn purge_expired_trash(&self, max_age_days: i32) -> AppResult<(usize, usize)> {
+        let mut conn = self.lock_conn()?;
+        todos::purge_expired_trash(&mut conn, max_age_days)
+    }
+
+    pub fn create_subtask(&self, todo_id: &str, title: &str) -> AppResult<Option<Subtask>> {
+        let mut conn = self.lock_conn()?;
+        todos::create_subtask(&mut conn, todo_id, title)
+    }
+
+    pub fn update_subtask(
+        &self,
+        id: &str,
+        patch: UpdateSubtaskInput,
+    ) -> AppResult<Option<Subtask>> {
+        let mut conn = self.lock_conn()?;
+        todos::update_subtask(&mut conn, id, patch)
+    }
+
+    pub fn delete_subtask(&self, id: &str) -> AppResult<bool> {
+        let mut conn = self.lock_conn()?;
+        todos::delete_subtask(&mut conn, id)
+    }
+
+    pub fn export_backup(&self) -> AppResult<(String, String)> {
+        let snapshot = self.get_bootstrap()?;
+        backup::build_export_backup(&snapshot)
+    }
+
+    pub fn import_backup(&self, payload: &Value) -> AppResult<BootstrapPayload> {
+        let mut conn = self.lock_conn()?;
+        backup::import_backup_tx(&mut conn, payload)?;
+        build_bootstrap(&conn)
+    }
+
+    pub fn reset_all_data(&self, reset_settings: bool) -> AppResult<BootstrapPayload> {
+        let mut conn = self.lock_conn()?;
+        let current_lang = settings::read_settings_from_db(&conn)?.language;
+        let tx = conn.transaction()?;
+        tx.execute("DELETE FROM subtasks", [])?;
+        tx.execute("DELETE FROM todos", [])?;
+        tx.execute("DELETE FROM categories", [])?;
+        if reset_settings {
+            tx.execute("DELETE FROM settings", [])?;
+            seed_reset_settings_in_tx(&tx, &current_lang)?;
+        }
+        tx.commit()?;
+        build_bootstrap(&conn)
+    }
+
+    pub fn reset_settings_only(&self) -> AppResult<BootstrapPayload> {
+        let mut conn = self.lock_conn()?;
+        let current_lang = settings::read_settings_from_db(&conn)?.language;
+        let tx = conn.transaction()?;
+        // Preserve all tasks, subtasks, categories, trash, language, onboarding, and App Lock security keys.
+        tx.execute("DELETE FROM settings WHERE key NOT LIKE 'appLock%'", [])?;
+        seed_reset_settings_in_tx(&tx, &current_lang)?;
+        tx.commit()?;
+        build_bootstrap(&conn)
+    }
+
+    fn lock_conn(&self) -> AppResult<std::sync::MutexGuard<'_, Connection>> {
+        self.conn
+            .lock()
+            .map_err(|_| AppError::Internal("Database mutex poisoned".to_string()))
+    }
+}
+
+fn build_bootstrap(conn: &Connection) -> AppResult<BootstrapPayload> {
+    Ok(BootstrapPayload {
+        categories: categories::get_active_categories(conn)?,
+        todos: todos::get_active_todos(conn)?,
+        trashed_categories: categories::get_trashed_categories(conn)?,
+        trashed_todos: todos::get_trashed_todos(conn)?,
+        settings: settings::read_settings_from_db(conn)?,
+    })
+}
+
+fn seed_reset_settings_in_tx(tx: &Connection, current_lang: &str) -> AppResult<()> {
+    let defaults = [
+        ("themeMode", "system"),
+        ("themeId", "palette-black"),
+        ("sidebarCollapsed", "0"),
+        ("themeCustomized", "0"),
+        ("language", current_lang),
+        ("autoUpdateCheck", "1"),
+        ("onedriveAutoSync", "0"),
+        ("onedriveCustomPath", ""),
+        ("onboardingCompleted", "1"),
+    ];
+    for (k, v) in defaults {
+        tx.execute(
+            "INSERT OR REPLACE INTO settings (key, value) VALUES (?1, ?2)",
+            params![k, v],
+        )?;
+    }
+    Ok(())
+}
+
+fn seed_default_settings(conn: &Connection, initial_locale: &str) -> AppResult<()> {
+    let safe_locale = if initial_locale.trim().is_empty() {
+        "tr"
+    } else {
+        initial_locale.trim()
+    };
+    let defaults = [
+        ("themeMode", "system"),
+        ("themeId", "palette-black"),
+        ("sidebarCollapsed", "0"),
+        ("themeCustomized", "0"),
+        ("language", safe_locale),
+        ("autoUpdateCheck", "1"),
+        ("onedriveAutoSync", "0"),
+        ("onedriveCustomPath", ""),
+        ("onboardingCompleted", "0"),
+    ];
+    let mut stmt = conn.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (?1, ?2)")?;
+    for (k, v) in defaults {
+        stmt.execute(params![k, v])?;
+    }
+    Ok(())
+}
+
+pub fn is_genuine_sqlite_corruption(err: &rusqlite::Error) -> bool {
+    if let rusqlite::Error::SqliteFailure(ffi_err, msg) = err {
+        if matches!(
+            ffi_err.code,
+            ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase
+        ) {
+            return true;
+        }
+        if let Some(m) = msg {
+            let lower = m.to_ascii_lowercase();
+            if lower.contains("database disk image is malformed")
+                || lower.contains("file is not a database")
+            {
+                return true;
+            }
+        }
+    }
+    let lower = err.to_string().to_ascii_lowercase();
+    lower.contains("database disk image is malformed") || lower.contains("file is not a database")
+}
+
+fn open_connection_with_recovery(db_path: &Path) -> AppResult<Connection> {
+    let try_open = || -> Result<Connection, rusqlite::Error> {
+        let conn = Connection::open(db_path)?;
+        configure_and_migrate(&conn, false)?;
+        Ok(conn)
+    };
+
+    match try_open() {
+        Ok(conn) => Ok(conn),
+        Err(err) => {
+            if !is_genuine_sqlite_corruption(&err) {
+                return Err(AppError::Database(err.to_string()));
+            }
+            let ts = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_millis())
+                .unwrap_or(0);
+            let mut backup_os = db_path.as_os_str().to_os_string();
+            backup_os.push(format!(".corrupt-{ts}.bak"));
+            let backup_path = PathBuf::from(backup_os);
+            if db_path.exists() {
+                let _ = fs::rename(db_path, &backup_path);
+            }
+            for suffix in ["-wal", "-shm"] {
+                let mut sidecar = db_path.as_os_str().to_os_string();
+                sidecar.push(suffix);
+                let _ = fs::remove_file(PathBuf::from(sidecar));
+            }
+            let conn = try_open()?;
+            Ok(conn)
+        }
+    }
+}
+
+fn table_has_column(conn: &Connection, table: &str, col_name: &str) -> rusqlite::Result<bool> {
+    let sql = format!("PRAGMA table_info({table})");
+    let mut stmt = conn.prepare(&sql)?;
+    let rows = stmt.query_map([], |row| row.get::<_, String>(1))?;
+    for col in rows {
+        if col? == col_name {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+fn configure_and_migrate(conn: &Connection, in_memory: bool) -> rusqlite::Result<()> {
+    conn.pragma_update(None, "journal_mode", "WAL")?;
+    conn.pragma_update(None, "synchronous", "NORMAL")?;
+    conn.pragma_update(None, "foreign_keys", "ON")?;
+    conn.pragma_update(None, "busy_timeout", 5000)?;
+    conn.pragma_update(None, "cache_size", -16000)?;
+    conn.pragma_update(None, "temp_store", "MEMORY")?;
+    if !in_memory {
+        let _ = conn.pragma_update(None, "mmap_size", 67_108_864);
+    }
+
+    let current_version: i32 = conn.pragma_query_value(None, "user_version", |r| r.get(0))?;
+    if current_version >= SCHEMA_VERSION {
+        // Verify tables exist & self-heal FTS5 if needed
+        let todo_count: Result<i64, _> =
+            conn.query_row("SELECT COUNT(*) FROM todos", [], |r| r.get(0));
+        let fts_count: Result<i64, _> =
+            conn.query_row("SELECT COUNT(*) FROM todos_fts", [], |r| r.get(0));
+        match (todo_count, fts_count) {
+            (Ok(tc), Ok(fc)) if tc != fc => {
+                let _ = conn.execute_batch("INSERT INTO todos_fts(todos_fts) VALUES('rebuild');");
+            }
+            (Ok(_), Err(_)) => {
+                let _ = conn.execute_batch("INSERT INTO todos_fts(todos_fts) VALUES('rebuild');");
+            }
+            _ => {}
+        }
+        return Ok(());
+    }
+
+    conn.execute_batch(
+        "CREATE TABLE IF NOT EXISTS categories (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            color TEXT NOT NULL DEFAULT '#2563eb',
+            pinned INTEGER NOT NULL DEFAULT 0,
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL,
+            deleted_at TEXT DEFAULT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS todos (
+            id TEXT PRIMARY KEY,
+            title TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            completed INTEGER NOT NULL DEFAULT 0,
+            important INTEGER NOT NULL DEFAULT 0,
+            pinned INTEGER NOT NULL DEFAULT 0,
+            priority TEXT NOT NULL DEFAULT 'normal',
+            start_date TEXT DEFAULT NULL,
+            due_date TEXT,
+            due_time TEXT DEFAULT NULL,
+            tags TEXT NOT NULL DEFAULT '[]',
+            category_id TEXT,
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            deleted_at TEXT DEFAULT NULL,
+            FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS subtasks (
+            id TEXT PRIMARY KEY,
+            todo_id TEXT NOT NULL,
+            title TEXT NOT NULL,
+            completed INTEGER NOT NULL DEFAULT 0,
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            FOREIGN KEY (todo_id) REFERENCES todos(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS settings (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_todos_category ON todos(category_id);
+        CREATE INDEX IF NOT EXISTS idx_subtasks_todo ON subtasks(todo_id);",
+    )?;
+
+    if !table_has_column(conn, "categories", "deleted_at")? {
+        conn.execute_batch("ALTER TABLE categories ADD COLUMN deleted_at TEXT DEFAULT NULL;")?;
+    }
+    if !table_has_column(conn, "categories", "pinned")? {
+        conn.execute_batch("ALTER TABLE categories ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0;")?;
+    }
+    if !table_has_column(conn, "todos", "deleted_at")? {
+        conn.execute_batch("ALTER TABLE todos ADD COLUMN deleted_at TEXT DEFAULT NULL;")?;
+    }
+    if !table_has_column(conn, "todos", "pinned")? {
+        conn.execute_batch("ALTER TABLE todos ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0;")?;
+    }
+    if !table_has_column(conn, "todos", "start_date")? {
+        conn.execute_batch("ALTER TABLE todos ADD COLUMN start_date TEXT DEFAULT NULL;")?;
+    }
+    if !table_has_column(conn, "todos", "due_time")? {
+        conn.execute_batch("ALTER TABLE todos ADD COLUMN due_time TEXT DEFAULT NULL;")?;
+    }
+    if !table_has_column(conn, "todos", "tags")? {
+        conn.execute_batch("ALTER TABLE todos ADD COLUMN tags TEXT NOT NULL DEFAULT '[]';")?;
+    }
+
+    conn.execute_batch(
+        "CREATE INDEX IF NOT EXISTS idx_categories_deleted ON categories(deleted_at);
+         CREATE INDEX IF NOT EXISTS idx_todos_deleted ON todos(deleted_at);
+         CREATE INDEX IF NOT EXISTS idx_todos_active_order
+           ON todos(pinned DESC, sort_order ASC, created_at DESC)
+           WHERE deleted_at IS NULL;
+         CREATE INDEX IF NOT EXISTS idx_todos_active_schedule
+           ON todos(deleted_at, completed, due_date);
+         CREATE INDEX IF NOT EXISTS idx_categories_active_order
+           ON categories(pinned DESC, sort_order ASC, created_at ASC)
+           WHERE deleted_at IS NULL;
+
+         CREATE VIRTUAL TABLE IF NOT EXISTS todos_fts USING fts5(
+           title,
+           notes,
+           tags,
+           content='todos',
+           content_rowid='rowid',
+           tokenize='unicode61'
+         );
+
+         CREATE TRIGGER IF NOT EXISTS todos_fts_ai AFTER INSERT ON todos BEGIN
+           INSERT INTO todos_fts(rowid, title, notes, tags)
+           VALUES (new.rowid, new.title, new.notes, new.tags);
+         END;
+
+         CREATE TRIGGER IF NOT EXISTS todos_fts_ad AFTER DELETE ON todos BEGIN
+           INSERT INTO todos_fts(todos_fts, rowid, title, notes, tags)
+           VALUES ('delete', old.rowid, old.title, old.notes, old.tags);
+         END;
+
+         DROP TRIGGER IF EXISTS todos_fts_au;
+         CREATE TRIGGER todos_fts_au AFTER UPDATE OF title, notes, tags ON todos BEGIN
+           INSERT INTO todos_fts(todos_fts, rowid, title, notes, tags)
+           VALUES ('delete', old.rowid, old.title, old.notes, old.tags);
+           INSERT INTO todos_fts(rowid, title, notes, tags)
+           VALUES (new.rowid, new.title, new.notes, new.tags);
+         END;",
+    )?;
+
+    let _ = conn.execute_batch("INSERT INTO todos_fts(todos_fts) VALUES('rebuild');");
+    conn.pragma_update(None, "user_version", SCHEMA_VERSION)?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    use tempfile::tempdir;
+
+    #[test]
+    fn opens_legacy_v5_database_without_data_loss() {
+        let dir = tempdir().unwrap();
+        let db_path = dir.path().join("agendamea.db");
+
+        // Create a real legacy v5 database exactly as an older user installation would have
+        {
+            let conn = Connection::open(&db_path).unwrap();
+            conn.execute_batch(
+                "PRAGMA journal_mode = WAL;
+                 CREATE TABLE categories (
+                   id TEXT PRIMARY KEY, name TEXT NOT NULL, color TEXT NOT NULL DEFAULT '#2563eb',
+                   pinned INTEGER NOT NULL DEFAULT 0, sort_order INTEGER NOT NULL DEFAULT 0,
+                   created_at TEXT NOT NULL, deleted_at TEXT DEFAULT NULL
+                 );
+                 CREATE TABLE todos (
+                   id TEXT PRIMARY KEY, title TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '',
+                   completed INTEGER NOT NULL DEFAULT 0, important INTEGER NOT NULL DEFAULT 0,
+                   pinned INTEGER NOT NULL DEFAULT 0, priority TEXT NOT NULL DEFAULT 'normal',
+                   start_date TEXT DEFAULT NULL, due_date TEXT, due_time TEXT DEFAULT NULL,
+                   tags TEXT NOT NULL DEFAULT '[]', category_id TEXT,
+                   sort_order INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL,
+                   updated_at TEXT NOT NULL, deleted_at TEXT DEFAULT NULL
+                 );
+                 CREATE TABLE subtasks (
+                   id TEXT PRIMARY KEY, todo_id TEXT NOT NULL, title TEXT NOT NULL,
+                   completed INTEGER NOT NULL DEFAULT 0, sort_order INTEGER NOT NULL DEFAULT 0
+                 );
+                 CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+                 INSERT INTO categories VALUES ('cat-1', 'Work', '#2563eb', 1, 0, '2026-01-01T00:00:00.000Z', NULL);
+                 INSERT INTO todos VALUES ('todo-1', 'Legacy Task', 'Keep me', 0, 1, 0, 'high', NULL, '2026-12-31', '14:30', '[\"urgent\"]', 'cat-1', 0, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', NULL);
+                 INSERT INTO subtasks VALUES ('sub-1', 'todo-1', 'Step 1', 1, 0);
+                 INSERT INTO settings VALUES ('themeId', 'obsidian');
+                 INSERT INTO settings VALUES ('language', 'en');
+                 PRAGMA user_version = 5;",
+            )
+            .unwrap();
+        }
+
+        let db = AppDatabase::open(db_path, None, None).unwrap();
+        assert_eq!(db.schema_version().unwrap(), SCHEMA_VERSION);
+        let snap = db.get_bootstrap().unwrap();
+        assert_eq!(snap.categories.len(), 1);
+        assert_eq!(snap.categories[0].name, "Work");
+        assert_eq!(snap.todos.len(), 1);
+        assert_eq!(snap.todos[0].title, "Legacy Task");
+        assert_eq!(snap.todos[0].subtasks.len(), 1);
+        assert_eq!(snap.settings.theme_id, "palette-black");
+        assert_eq!(snap.settings.language, "en");
+    }
+
+    #[test]
+    fn quarantines_corrupt_database_and_refuses_non_corruption_directory_error() {
+        let dir = tempdir().unwrap();
+        let corrupt_path = dir.path().join("corrupt.db");
+        fs::write(
+            &corrupt_path,
+            b"THIS IS NOT A VALID SQLITE DATABASE FILE!!!",
+        )
+        .unwrap();
+
+        let db = AppDatabase::open(corrupt_path.clone(), Some("tr"), None).unwrap();
+        assert_eq!(db.schema_version().unwrap(), SCHEMA_VERSION);
+        let backups: Vec<_> = fs::read_dir(dir.path())
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .filter(|e| e.file_name().to_string_lossy().contains(".corrupt-"))
+            .collect();
+        assert_eq!(backups.len(), 1);
+
+        // Non-corruption error (directory passed as db path) must fail without deleting directory
+        let dir_as_db = dir.path().join("not-a-file");
+        fs::create_dir_all(&dir_as_db).unwrap();
+        assert!(AppDatabase::open(dir_as_db.clone(), None, None).is_err());
+        assert!(dir_as_db.exists());
+    }
+
+    #[test]
+    fn reset_settings_only_preserves_user_data_trash_language_and_applock() {
+        let db = AppDatabase::open_in_memory().unwrap();
+        let cat = db
+            .create_category(CreateCategoryInput {
+                id: None,
+                name: "Product".to_string(),
+                color: Some("#2563eb".to_string()),
+                pinned: None,
+            })
+            .unwrap();
+        let todo = db
+            .create_todo(CreateTodoInput {
+                id: None,
+                title: "Keep this task".to_string(),
+                notes: None,
+                completed: None,
+                important: None,
+                pinned: None,
+                priority: Some("high".to_string()),
+                start_date: None,
+                due_date: None,
+                due_time: None,
+                tags: None,
+                category_id: Some(cat.id.clone()),
+                subtasks: None,
+            })
+            .unwrap();
+        db.create_subtask(&todo.id, "Sub 1").unwrap();
+        db.update_settings(&json!({
+            "language": "de",
+            "themeMode": "dark",
+            "themeId": "gradient",
+            "priorityColors": { "high": "#7c3aed", "normal": "#16a34a", "low": "#d97706" }
+        }))
+        .unwrap();
+        db.write_raw_settings_tx(&[("appLockEnabled", Some("1")), ("appLockType", Some("pin4"))])
+            .unwrap();
+
+        let fresh = db.reset_settings_only().unwrap();
+        assert_eq!(fresh.categories.len(), 1);
+        assert_eq!(fresh.todos.len(), 1);
+        assert_eq!(fresh.todos[0].subtasks.len(), 1);
+        assert_eq!(fresh.settings.theme_mode, "system");
+        assert_eq!(fresh.settings.theme_id, "palette-black");
+        assert_eq!(fresh.settings.priority_colors, None);
+        assert_eq!(fresh.settings.language, "de");
+        assert_eq!(fresh.settings.onboarding_completed, Some(true));
+        assert_eq!(
+            db.read_raw_setting("appLockEnabled").unwrap().as_deref(),
+            Some("1")
+        );
+    }
+
+    #[test]
+    fn todo_subtask_crud_and_scoped_trash_restore() {
+        let db = AppDatabase::open_in_memory().unwrap();
+        let cat = db
+            .create_category(CreateCategoryInput {
+                id: None,
+                name: "Inbox".to_string(),
+                color: Some("#2563eb".to_string()),
+                pinned: Some(false),
+            })
+            .unwrap();
+        let todo = db
+            .create_todo(CreateTodoInput {
+                id: None,
+                title: "Initial Task".to_string(),
+                notes: Some("Notes".to_string()),
+                completed: Some(false),
+                important: Some(false),
+                pinned: Some(false),
+                priority: Some("normal".to_string()),
+                start_date: None,
+                due_date: Some("2026-12-20".to_string()),
+                due_time: Some("09:30".to_string()),
+                tags: Some(vec!["rust".to_string()]),
+                category_id: Some(cat.id.clone()),
+                subtasks: Some(vec![crate::models::SubtaskSeedInput {
+                    title: "Sub A".to_string(),
+                    completed: Some(false),
+                }]),
+            })
+            .unwrap();
+        assert_eq!(todo.subtasks.len(), 1);
+
+        let updated = db
+            .update_todo(
+                &todo.id,
+                UpdateTodoInput {
+                    title: Some("Renamed Task".to_string()),
+                    completed: Some(true),
+                    priority: Some("high".to_string()),
+                    category_id: Some(None),
+                    ..Default::default()
+                },
+            )
+            .unwrap()
+            .unwrap();
+        assert_eq!(updated.title, "Renamed Task");
+        assert!(updated.completed);
+        assert_eq!(updated.priority, "high");
+        assert_eq!(updated.category_id, None);
+
+        let sub = db.create_subtask(&todo.id, "Sub B").unwrap().unwrap();
+        let sub_up = db
+            .update_subtask(
+                &sub.id,
+                UpdateSubtaskInput {
+                    title: Some("Sub B Edited".to_string()),
+                    completed: Some(true),
+                },
+            )
+            .unwrap()
+            .unwrap();
+        assert_eq!(sub_up.title, "Sub B Edited");
+        assert!(sub_up.completed);
+        assert!(db.delete_subtask(&sub.id).unwrap());
+
+        // Soft-delete both todo and category, then restore ONLY todos first
+        db.soft_delete_todo(&todo.id).unwrap();
+        db.soft_delete_category(&cat.id).unwrap();
+
+        let (restored_todos, restored_cats, snap) = db.restore_all_trash("todos").unwrap();
+        assert_eq!(restored_todos, 1);
+        assert_eq!(restored_cats, 0);
+        assert_eq!(snap.todos.len(), 1);
+        assert_eq!(snap.trashed_todos.len(), 0);
+        assert_eq!(snap.trashed_categories.len(), 1);
+
+        // Now restore ONLY categories
+        let (restored_todos_2, restored_cats_2, snap_2) =
+            db.restore_all_trash("categories").unwrap();
+        assert_eq!(restored_todos_2, 0);
+        assert_eq!(restored_cats_2, 1);
+        assert_eq!(snap_2.categories.len(), 1);
+        assert_eq!(snap_2.trashed_categories.len(), 0);
+    }
+
+    #[test]
+    fn trash_auto_purge_removes_only_expired_items() {
+        let db = AppDatabase::open_in_memory().unwrap();
+        let old_todo = db
+            .create_todo(CreateTodoInput {
+                id: None,
+                title: "Expired".to_string(),
+                notes: None,
+                completed: None,
+                important: None,
+                pinned: None,
+                priority: None,
+                start_date: None,
+                due_date: None,
+                due_time: None,
+                tags: None,
+                category_id: None,
+                subtasks: None,
+            })
+            .unwrap();
+        let recent_todo = db
+            .create_todo(CreateTodoInput {
+                id: None,
+                title: "Recent".to_string(),
+                notes: None,
+                completed: None,
+                important: None,
+                pinned: None,
+                priority: None,
+                start_date: None,
+                due_date: None,
+                due_time: None,
+                tags: None,
+                category_id: None,
+                subtasks: None,
+            })
+            .unwrap();
+
+        db.soft_delete_todo(&old_todo.id).unwrap();
+        db.soft_delete_todo(&recent_todo.id).unwrap();
+        // Backdate old_todo to 2020
+        {
+            let conn = db.lock_conn().unwrap();
+            conn.execute(
+                "UPDATE todos SET deleted_at = '2020-01-01T00:00:00.000Z' WHERE id = ?1",
+                params![old_todo.id],
+            )
+            .unwrap();
+        }
+
+        let (purged_todos, purged_cats) = db.purge_expired_trash(30).unwrap();
+        assert_eq!(purged_todos, 1);
+        assert_eq!(purged_cats, 0);
+        let snap = db.get_bootstrap().unwrap();
+        assert_eq!(snap.trashed_todos.len(), 1);
+        assert_eq!(snap.trashed_todos[0].id, recent_todo.id);
+    }
+
+    #[test]
+    fn export_and_atomic_import_backup_preserves_state_and_rejects_invalid() {
+        let db = AppDatabase::open_in_memory().unwrap();
+        db.create_todo(CreateTodoInput {
+            id: None,
+            title: "Original Exported".to_string(),
+            notes: None,
+            completed: None,
+            important: None,
+            pinned: None,
+            priority: Some("high".to_string()),
+            start_date: None,
+            due_date: None,
+            due_time: None,
+            tags: None,
+            category_id: None,
+            subtasks: None,
+        })
+        .unwrap();
+
+        let (json_text, file_name) = db.export_backup().unwrap();
+        assert!(file_name.starts_with("agendamea-backup-"));
+        assert!(file_name.ends_with(".json"));
+        let parsed: Value = serde_json::from_str(&json_text).unwrap();
+
+        // Invalid payload must fail without wiping data
+        assert!(db.import_backup(&json!({ "invalid": true })).is_err());
+        assert_eq!(db.get_bootstrap().unwrap().todos.len(), 1);
+
+        // Reset all data and import backup back
+        db.reset_all_data(false).unwrap();
+        assert_eq!(db.get_bootstrap().unwrap().todos.len(), 0);
+        let restored = db.import_backup(&parsed).unwrap();
+        assert_eq!(restored.todos.len(), 1);
+        assert_eq!(restored.todos[0].title, "Original Exported");
+    }
+}

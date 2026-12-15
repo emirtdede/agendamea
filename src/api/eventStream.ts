@@ -1,8 +1,11 @@
 /**
- * Shared singleton Server-Sent Events (/api/events) subscription bus.
- * Ensures the entire SPA maintains at most ONE active EventSource connection
- * regardless of how many views or settings tabs listen for live server events.
+ * Shared singleton live event subscription bus.
+ * - Inside Tauri v2 desktop runtime: listens directly to Rust `agendamea://data-changed` events.
+ * - In browser/test environments: maintains at most ONE active EventSource (/api/events).
  */
+
+import { listen, type UnlistenFn } from '@tauri-apps/api/event';
+import { isTauriRuntime } from './tauriBridge';
 
 export interface ServerEventPayload {
   type?: string;
@@ -20,8 +23,20 @@ type EventListener = (payload: ServerEventPayload | null) => void;
 
 const listeners = new Set<EventListener>();
 let sharedSource: EventSource | null = null;
+let tauriUnlisten: UnlistenFn | null = null;
+let tauriListening = false;
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 let reconnectAttempt = 0;
+
+function dispatchToListeners(parsed: ServerEventPayload | null): void {
+  for (const listener of listeners) {
+    try {
+      listener(parsed);
+    } catch {
+      // Isolate individual subscriber errors
+    }
+  }
+}
 
 function clearReconnectTimer(): void {
   if (reconnectTimer !== null) {
@@ -41,7 +56,29 @@ function scheduleReconnect(): void {
 }
 
 function ensureConnection(): void {
-  if (typeof EventSource === 'undefined' || listeners.size === 0) return;
+  if (listeners.size === 0) return;
+
+  if (isTauriRuntime()) {
+    if (tauriListening) return;
+    tauriListening = true;
+    void listen<ServerEventPayload>('agendamea://data-changed', (evt) => {
+      dispatchToListeners(evt.payload ?? null);
+    })
+      .then((unlisten) => {
+        if (listeners.size === 0) {
+          unlisten();
+          tauriListening = false;
+        } else {
+          tauriUnlisten = unlisten;
+        }
+      })
+      .catch(() => {
+        tauriListening = false;
+      });
+    return;
+  }
+
+  if (typeof EventSource === 'undefined') return;
   if (sharedSource && sharedSource.readyState !== EventSource.CLOSED) return;
   if (sharedSource) {
     try {
@@ -64,13 +101,7 @@ function ensureConnection(): void {
       } catch {
         parsed = null;
       }
-      for (const listener of listeners) {
-        try {
-          listener(parsed);
-        } catch {
-          // Isolate individual subscriber errors
-        }
-      }
+      dispatchToListeners(parsed);
     };
     source.onerror = () => {
       if (source.readyState === EventSource.CLOSED) {
@@ -96,6 +127,11 @@ function releaseConnectionIfIdle(): void {
   if (listeners.size === 0) {
     clearReconnectTimer();
     reconnectAttempt = 0;
+    if (tauriUnlisten) {
+      tauriUnlisten();
+      tauriUnlisten = null;
+    }
+    tauriListening = false;
     if (sharedSource) {
       try {
         sharedSource.close();

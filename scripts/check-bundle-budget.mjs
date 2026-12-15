@@ -9,7 +9,7 @@ const rootDir = path.resolve(__dirname, '..');
 
 const distDir = path.join(rootDir, 'dist');
 const assetsDir = path.join(distDir, 'assets');
-const serverOut = path.join(rootDir, 'dist-server', 'server.mjs');
+const tauriBin = path.join(rootDir, 'src-tauri', 'target', 'release', 'Agendamea.exe');
 const indexHtmlPath = path.join(distDir, 'index.html');
 
 const BUDGETS = {
@@ -17,7 +17,7 @@ const BUDGETS = {
   i18nCoreGzipKb: 45,
   mainEntryRawKb: 500,
   mainEntryGzipKb: 115,
-  serverBundleRawKb: 2800,
+  tauriBinaryMaxMb: 25,
 };
 
 function fail(msg) {
@@ -27,9 +27,6 @@ function fail(msg) {
 
 if (!fs.existsSync(assetsDir) || !fs.existsSync(indexHtmlPath)) {
   fail('dist/ assets not found. Run `npm run build` before checking bundle budgets.');
-}
-if (!fs.existsSync(serverOut)) {
-  fail('dist-server/server.mjs not found. Run `npm run build:server` first.');
 }
 
 const files = fs.readdirSync(assetsDir);
@@ -50,14 +47,14 @@ const checkChunk = (prefix, maxRawKb, maxGzipKb) => {
 checkChunk('i18n-core-', BUDGETS.i18nCoreRawKb, BUDGETS.i18nCoreGzipKb);
 checkChunk('main-', BUDGETS.mainEntryRawKb, BUDGETS.mainEntryGzipKb);
 
-const serverRawKb = fs.statSync(serverOut).size / 1024;
-console.log(
-  `[bundle-budget] dist-server/server.mjs: ${serverRawKb.toFixed(1)} KB raw (max ${BUDGETS.serverBundleRawKb} KB)`,
-);
-if (serverRawKb > BUDGETS.serverBundleRawKb) {
-  fail(
-    `dist-server/server.mjs ${serverRawKb.toFixed(1)} KB exceeds ${BUDGETS.serverBundleRawKb} KB`,
+if (fs.existsSync(tauriBin)) {
+  const binMb = fs.statSync(tauriBin).size / (1024 * 1024);
+  console.log(
+    `[bundle-budget] src-tauri/target/release/Agendamea.exe: ${binMb.toFixed(2)} MB (max ${BUDGETS.tauriBinaryMaxMb} MB)`,
   );
+  if (binMb > BUDGETS.tauriBinaryMaxMb) {
+    fail(`Tauri binary ${binMb.toFixed(2)} MB exceeds ${BUDGETS.tauriBinaryMaxMb} MB`);
+  }
 }
 
 // Verify zero non-core locale chunks are eagerly preloaded in index.html

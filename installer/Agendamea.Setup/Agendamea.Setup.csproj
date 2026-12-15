@@ -14,7 +14,7 @@
     <Company>Vellium Teknoloji A.S.</Company>
     <Copyright>Copyright (c) 2026 Vellium Teknoloji A.S.</Copyright>
     <Description>Modern frameless monochrome Windows setup and uninstaller for Agendamea.</Description>
-    <ApplicationIcon>..\..\electron-resources\installer.ico</ApplicationIcon>
+    <ApplicationIcon>installer.ico</ApplicationIcon>
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>

@@ -9,6 +9,8 @@ node_modules/
 /server.js
 /cli/bin/
 /public/voice-assets/
+/src-tauri/target/
+/src-tauri/gen/
 
 # Windows Packaging & .NET Installer Artifacts
 /release/

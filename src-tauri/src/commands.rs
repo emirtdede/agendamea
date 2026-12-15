@@ -1,0 +1,995 @@
+use std::fs;
+use std::path::PathBuf;
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, Emitter, Manager, State, Theme};
+
+use crate::AppState;
+use crate::diagnostics::{self, CrashReportInput};
+use crate::error::{AppError, AppResult};
+use crate::icons;
+use crate::models::{
+    AppLockActionResponse, AppLockStatus, AppSettings, BootstrapPayload, Category,
+    CloudBackupFileEntry, CreateCategoryInput, CreateTodoInput, GradientSpec, OneDriveStatus,
+    Subtask, SystemInfoPayload, Todo, TrayLabels, UpdateCategoryInput, UpdateCheckResult,
+    UpdateSubtaskInput, UpdateTodoInput,
+};
+use crate::security::allowlist::assert_safe_local_sync_folder;
+use crate::shell_win;
+use crate::shortcuts::{ShortcutAutoResolveResult, ShortcutStatus};
+use crate::updater;
+
+fn notify_data_changed(app: &AppHandle, state: &AppState, reason: &str) {
+    let _ = app.emit(
+        "agendamea://data-changed",
+        json!({ "type": "data-changed", "reason": reason }),
+    );
+    state.schedule_cloud_auto_sync();
+}
+
+// ============================================================================
+// Core Data, Settings, Backup & Diagnostics Commands
+// ============================================================================
+
+#[tauri::command]
+pub fn cmd_bootstrap(state: State<'_, AppState>) -> AppResult<BootstrapPayload> {
+    state.app_lock.ensure_unlocked()?;
+    state.db.get_bootstrap()
+}
+
+#[tauri::command]
+pub fn cmd_get_settings(state: State<'_, AppState>) -> AppResult<AppSettings> {
+    state.app_lock.ensure_unlocked()?;
+    state.db.get_settings()
+}
+
+#[tauri::command]
+pub fn cmd_update_settings(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    patch: Value,
+) -> AppResult<AppSettings> {
+    state.app_lock.ensure_unlocked()?;
+    let updated = state.db.update_settings(&patch)?;
+    notify_data_changed(&app, &state, "settings-updated");
+    Ok(updated)
+}
+
+#[tauri::command]
+pub fn cmd_reset_settings_only(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> AppResult<BootstrapPayload> {
+    state.app_lock.ensure_unlocked()?;
+    let fresh = state.db.reset_settings_only()?;
+    notify_data_changed(&app, &state, "settings-reset");
+    Ok(fresh)
+}
+
+#[tauri::command]
+pub fn cmd_create_category(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    input: CreateCategoryInput,
+) -> AppResult<Category> {
+    state.app_lock.ensure_unlocked()?;
+    let created = state.db.create_category(input)?;
+    notify_data_changed(&app, &state, "category-created");
+    Ok(created)
+}
+
+#[tauri::command]
+pub fn cmd_update_category(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+    patch: UpdateCategoryInput,
+) -> AppResult<Category> {
+    state.app_lock.ensure_unlocked()?;
+    let updated = state
+        .db
+        .update_category(&id, patch)?
+        .ok_or_else(|| AppError::NotFound("Kategori bulunamadı.".to_string()))?;
+    notify_data_changed(&app, &state, "category-updated");
+    Ok(updated)
+}
+
+#[tauri::command]
+pub fn cmd_delete_category(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+) -> AppResult<Category> {
+    state.app_lock.ensure_unlocked()?;
+    let trashed = state
+        .db
+        .soft_delete_category(&id)?
+        .ok_or_else(|| AppError::NotFound("Kategori bulunamadı.".to_string()))?;
+    notify_data_changed(&app, &state, "category-deleted");
+    Ok(trashed)
+}
+
+#[tauri::command]
+pub fn cmd_restore_category(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+) -> AppResult<Category> {
+    state.app_lock.ensure_unlocked()?;
+    let restored = state
+        .db
+        .restore_category(&id)?
+        .ok_or_else(|| AppError::NotFound("Kategori çöp kutusunda bulunamadı.".to_string()))?;
+    notify_data_changed(&app, &state, "category-restored");
+    Ok(restored)
+}
+
+#[tauri::command]
+pub fn cmd_permanent_delete_category(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    if !state.db.permanent_delete_category(&id)? {
+        return Err(AppError::NotFound(
+            "Kategori çöp kutusunda bulunamadı.".to_string(),
+        ));
+    }
+    notify_data_changed(&app, &state, "category-permanent-deleted");
+    Ok(json!({ "ok": true }))
+}
+
+#[tauri::command]
+pub fn cmd_reorder_categories(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    ordered_ids: Vec<String>,
+) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    state.db.reorder_categories(&ordered_ids)?;
+    notify_data_changed(&app, &state, "categories-reordered");
+    Ok(json!({ "ok": true }))
+}
+
+#[tauri::command]
+pub fn cmd_create_todo(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    input: CreateTodoInput,
+) -> AppResult<Todo> {
+    state.app_lock.ensure_unlocked()?;
+    let created = state.db.create_todo(input)?;
+    notify_data_changed(&app, &state, "todo-created");
+    Ok(created)
+}
+
+#[tauri::command]
+pub fn cmd_update_todo(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+    patch: UpdateTodoInput,
+) -> AppResult<Todo> {
+    state.app_lock.ensure_unlocked()?;
+    let updated = state
+        .db
+        .update_todo(&id, patch)?
+        .ok_or_else(|| AppError::NotFound("Görev bulunamadı.".to_string()))?;
+    notify_data_changed(&app, &state, "todo-updated");
+    Ok(updated)
+}
+
+#[tauri::command]
+pub fn cmd_delete_todo(app: AppHandle, state: State<'_, AppState>, id: String) -> AppResult<Todo> {
+    state.app_lock.ensure_unlocked()?;
+    let trashed = state
+        .db
+        .soft_delete_todo(&id)?
+        .ok_or_else(|| AppError::NotFound("Görev bulunamadı.".to_string()))?;
+    notify_data_changed(&app, &state, "todo-deleted");
+    Ok(trashed)
+}
+
+#[tauri::command]
+pub fn cmd_restore_todo(app: AppHandle, state: State<'_, AppState>, id: String) -> AppResult<Todo> {
+    state.app_lock.ensure_unlocked()?;
+    let restored = state
+        .db
+        .restore_todo(&id)?
+        .ok_or_else(|| AppError::NotFound("Görev çöp kutusunda bulunamadı.".to_string()))?;
+    notify_data_changed(&app, &state, "todo-restored");
+    Ok(restored)
+}
+
+#[tauri::command]
+pub fn cmd_permanent_delete_todo(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    if !state.db.permanent_delete_todo(&id)? {
+        return Err(AppError::NotFound(
+            "Görev çöp kutusunda bulunamadı.".to_string(),
+        ));
+    }
+    notify_data_changed(&app, &state, "todo-permanent-deleted");
+    Ok(json!({ "ok": true }))
+}
+
+#[tauri::command]
+pub fn cmd_clear_completed(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    category_id: Option<String>,
+) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    let trashed_todos = state.db.clear_completed(category_id.as_deref())?;
+    notify_data_changed(&app, &state, "todos-cleared-completed");
+    Ok(json!({ "ok": true, "trashedTodos": trashed_todos }))
+}
+
+#[tauri::command]
+pub fn cmd_reorder_todos(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    ordered_ids: Vec<String>,
+) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    state.db.reorder_todos(&ordered_ids)?;
+    notify_data_changed(&app, &state, "todos-reordered");
+    Ok(json!({ "ok": true }))
+}
+
+#[tauri::command]
+pub fn cmd_empty_trash(app: AppHandle, state: State<'_, AppState>) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    let (deleted_todos, deleted_categories) = state.db.empty_trash()?;
+    notify_data_changed(&app, &state, "trash-emptied");
+    Ok(json!({
+        "ok": true,
+        "deletedTodos": deleted_todos,
+        "deletedCategories": deleted_categories,
+    }))
+}
+
+#[tauri::command]
+pub fn cmd_restore_all_trash(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    scope: Option<String>,
+) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    let eff_scope = scope.as_deref().unwrap_or("all");
+    let (restored_todos, restored_categories, bootstrap) = state.db.restore_all_trash(eff_scope)?;
+    notify_data_changed(&app, &state, "trash-restored-all");
+    Ok(json!({
+        "ok": true,
+        "restoredTodos": restored_todos,
+        "restoredCategories": restored_categories,
+        "bootstrap": bootstrap,
+    }))
+}
+
+#[tauri::command]
+pub fn cmd_create_subtask(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    todo_id: String,
+    title: String,
+) -> AppResult<Subtask> {
+    state.app_lock.ensure_unlocked()?;
+    let created = state
+        .db
+        .create_subtask(&todo_id, &title)?
+        .ok_or_else(|| AppError::NotFound("Üst görev bulunamadı.".to_string()))?;
+    notify_data_changed(&app, &state, "subtask-created");
+    Ok(created)
+}
+
+#[tauri::command]
+pub fn cmd_update_subtask(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+    patch: UpdateSubtaskInput,
+) -> AppResult<Subtask> {
+    state.app_lock.ensure_unlocked()?;
+    let updated = state
+        .db
+        .update_subtask(&id, patch)?
+        .ok_or_else(|| AppError::NotFound("Alt görev bulunamadı.".to_string()))?;
+    notify_data_changed(&app, &state, "subtask-updated");
+    Ok(updated)
+}
+
+#[tauri::command]
+pub fn cmd_delete_subtask(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    if !state.db.delete_subtask(&id)? {
+        return Err(AppError::NotFound("Alt görev bulunamadı.".to_string()));
+    }
+    notify_data_changed(&app, &state, "subtask-deleted");
+    Ok(json!({ "ok": true }))
+}
+
+#[tauri::command]
+pub fn cmd_export_backup(state: State<'_, AppState>) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    let (json_text, file_name) = state.db.export_backup()?;
+    Ok(json!({ "jsonText": json_text, "fileName": file_name }))
+}
+
+#[tauri::command]
+pub fn cmd_import_backup(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    payload: Value,
+) -> AppResult<BootstrapPayload> {
+    state.app_lock.ensure_unlocked()?;
+    let restored = state.db.import_backup(&payload)?;
+    notify_data_changed(&app, &state, "backup-imported");
+    Ok(restored)
+}
+
+#[tauri::command]
+pub fn cmd_reset_all_data(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    reset_settings: Option<bool>,
+) -> AppResult<BootstrapPayload> {
+    state.app_lock.ensure_unlocked()?;
+    let reset_flag = reset_settings.unwrap_or(false);
+    let fresh = state.db.reset_all_data(reset_flag)?;
+    if reset_flag {
+        state.app_lock.reset_lock_state();
+    }
+    notify_data_changed(&app, &state, "data-reset");
+    Ok(fresh)
+}
+
+#[tauri::command]
+pub fn cmd_get_system_info(state: State<'_, AppState>) -> AppResult<SystemInfoPayload> {
+    state.app_lock.ensure_unlocked()?;
+    let counts = state.db.get_system_counts()?;
+    let cloud = state.cloud_sync.resolve_status()?;
+    let reports = diagnostics::list_crash_reports(&state.data_dir);
+
+    Ok(SystemInfoPayload {
+        app_version: env!("CARGO_PKG_VERSION").to_string(),
+        schema_version: state.db.schema_version()?,
+        db_size_bytes: state.db.db_size_bytes(),
+        active_todos: counts.active_todos,
+        completed_todos: counts.completed_todos,
+        trashed_todos: counts.trashed_todos,
+        categories_count: counts.categories_count,
+        trashed_categories: counts.trashed_categories,
+        runtime_port: 0,
+        uptime_seconds: state.started_at.elapsed().as_secs(),
+        crash_report_count: reports.len(),
+        data_dir: state.data_dir.to_string_lossy().to_string(),
+        logs_dir: diagnostics::logs_dir(&state.data_dir)
+            .to_string_lossy()
+            .to_string(),
+        cloud_connected: cloud.connected,
+    })
+}
+
+#[tauri::command]
+pub fn cmd_write_crash_report(
+    state: State<'_, AppState>,
+    report: CrashReportInput,
+) -> AppResult<Value> {
+    let ok = diagnostics::write_crash_report(&state.data_dir, &report);
+    Ok(json!({ "ok": ok }))
+}
+
+#[tauri::command]
+pub fn cmd_list_crash_reports(state: State<'_, AppState>) -> AppResult<Value> {
+    let reports = diagnostics::list_crash_reports(&state.data_dir);
+    Ok(json!({ "reports": reports }))
+}
+
+// ============================================================================
+// App Lock & Security Commands (Always callable for unlock/recovery flows)
+// ============================================================================
+
+#[tauri::command]
+pub fn cmd_app_lock_status(state: State<'_, AppState>) -> AppLockStatus {
+    state.app_lock.get_status()
+}
+
+#[tauri::command]
+pub fn cmd_app_lock_now(state: State<'_, AppState>) -> AppLockStatus {
+    state.app_lock.lock_now()
+}
+
+#[tauri::command]
+pub async fn cmd_app_lock_verify(
+    state: State<'_, AppState>,
+    secret: String,
+) -> AppResult<AppLockActionResponse> {
+    let svc = state.app_lock.clone();
+    tokio::task::spawn_blocking(move || svc.verify_and_unlock(&secret))
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))
+}
+
+#[tauri::command]
+pub async fn cmd_app_lock_recover(
+    state: State<'_, AppState>,
+    recovery_code: String,
+) -> AppResult<AppLockActionResponse> {
+    let svc = state.app_lock.clone();
+    tokio::task::spawn_blocking(move || svc.recover_and_disable(&recovery_code))
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))?
+}
+
+#[tauri::command]
+pub async fn cmd_app_lock_setup(
+    state: State<'_, AppState>,
+    lock_type: String,
+    secret: String,
+    auto_lock_minutes: Option<i32>,
+    lock_on_minimize: Option<bool>,
+) -> AppResult<AppLockActionResponse> {
+    let svc = state.app_lock.clone();
+    tokio::task::spawn_blocking(move || {
+        svc.setup_lock(&lock_type, &secret, auto_lock_minutes, lock_on_minimize)
+    })
+    .await
+    .map_err(|e| AppError::Internal(e.to_string()))?
+}
+
+#[tauri::command]
+pub async fn cmd_app_lock_change(
+    state: State<'_, AppState>,
+    current_secret: String,
+    lock_type: String,
+    new_secret: String,
+) -> AppResult<AppLockActionResponse> {
+    let svc = state.app_lock.clone();
+    tokio::task::spawn_blocking(move || svc.change_lock(&current_secret, &lock_type, &new_secret))
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))?
+}
+
+#[tauri::command]
+pub async fn cmd_app_lock_disable(
+    state: State<'_, AppState>,
+    current_secret: String,
+) -> AppResult<AppLockActionResponse> {
+    let svc = state.app_lock.clone();
+    tokio::task::spawn_blocking(move || svc.disable_lock(&current_secret))
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))?
+}
+
+#[tauri::command]
+pub fn cmd_app_lock_update_config(
+    state: State<'_, AppState>,
+    auto_lock_minutes: Option<i32>,
+    lock_on_minimize: Option<bool>,
+) -> AppResult<AppLockStatus> {
+    state
+        .app_lock
+        .update_config(auto_lock_minutes, lock_on_minimize)
+}
+
+// ============================================================================
+// Cloud Folder Sync Commands
+// ============================================================================
+
+#[tauri::command]
+pub fn cmd_cloud_status(state: State<'_, AppState>) -> AppResult<OneDriveStatus> {
+    state.app_lock.ensure_unlocked()?;
+    state.cloud_sync.resolve_status()
+}
+
+#[tauri::command]
+pub fn cmd_cloud_connect(
+    state: State<'_, AppState>,
+    folder_path: Option<String>,
+    auto_sync: Option<bool>,
+) -> AppResult<OneDriveStatus> {
+    state.app_lock.ensure_unlocked()?;
+    state.cloud_sync.connect(folder_path.as_deref(), auto_sync)
+}
+
+#[tauri::command]
+pub fn cmd_cloud_disconnect(state: State<'_, AppState>) -> AppResult<OneDriveStatus> {
+    state.app_lock.ensure_unlocked()?;
+    state.cloud_sync.disconnect()
+}
+
+#[tauri::command]
+pub fn cmd_cloud_sync_push(state: State<'_, AppState>) -> AppResult<OneDriveStatus> {
+    state.app_lock.ensure_unlocked()?;
+    state.cloud_sync.sync_push()
+}
+
+#[tauri::command]
+pub fn cmd_cloud_sync_pull(app: AppHandle, state: State<'_, AppState>) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    let (status, bootstrap) = state.cloud_sync.sync_pull()?;
+    notify_data_changed(&app, &state, "cloud-sync-pull");
+    Ok(json!({ "status": status, "bootstrap": bootstrap }))
+}
+
+#[tauri::command]
+pub fn cmd_cloud_list_backups(state: State<'_, AppState>) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    let backups: Vec<CloudBackupFileEntry> = state.cloud_sync.list_backups()?;
+    Ok(json!({ "backups": backups }))
+}
+
+#[tauri::command]
+pub fn cmd_cloud_restore_file(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    file_name: String,
+) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    let (status, bootstrap) = state.cloud_sync.restore_file(&file_name)?;
+    notify_data_changed(&app, &state, "cloud-backup-restored");
+    Ok(json!({ "status": status, "bootstrap": bootstrap }))
+}
+
+#[tauri::command]
+pub async fn cmd_cloud_pick_folder(state: State<'_, AppState>) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    let default_dir = state.cloud_sync.detect_default_folder();
+    let picked = tokio::task::spawn_blocking(move || {
+        let mut dialog = rfd::FileDialog::new();
+        if default_dir.is_dir() {
+            dialog = dialog.set_directory(&default_dir);
+        }
+        dialog.pick_folder()
+    })
+    .await
+    .map_err(|e| AppError::Internal(e.to_string()))?;
+
+    match picked {
+        Some(path) => Ok(json!({
+            "ok": true,
+            "canceled": false,
+            "folderPath": path.to_string_lossy().to_string(),
+        })),
+        None => Ok(json!({ "ok": false, "canceled": true })),
+    }
+}
+
+#[tauri::command]
+pub fn cmd_cloud_open_folder(
+    state: State<'_, AppState>,
+    folder_path: Option<String>,
+) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    let target: PathBuf = match folder_path
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        Some(raw) => assert_safe_local_sync_folder(raw)?,
+        None => {
+            let status = state.cloud_sync.resolve_status()?;
+            status
+                .folder_path
+                .map(PathBuf::from)
+                .unwrap_or_else(|| state.cloud_sync.detect_default_folder())
+        }
+    };
+    fs::create_dir_all(&target)?;
+    shell_win::open_path_in_explorer(&target)?;
+    Ok(json!({ "ok": true, "path": target.to_string_lossy().to_string() }))
+}
+
+// ============================================================================
+// Native Desktop Window, Shell, Tray, Shortcuts, Notifications & Icons
+// ============================================================================
+
+#[tauri::command]
+pub fn cmd_window_minimize(app: AppHandle) -> AppResult<()> {
+    if let Some(win) = app.get_webview_window("main") {
+        let _ = win.minimize();
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn cmd_window_toggle_maximize(app: AppHandle) -> AppResult<bool> {
+    let Some(win) = app.get_webview_window("main") else {
+        return Ok(false);
+    };
+    if win.is_fullscreen().unwrap_or(false) {
+        let _ = win.set_fullscreen(false);
+        return Ok(false);
+    }
+    if win.is_maximized().unwrap_or(false) {
+        let _ = win.unmaximize();
+        Ok(false)
+    } else {
+        let _ = win.maximize();
+        Ok(true)
+    }
+}
+
+#[tauri::command]
+pub fn cmd_window_is_maximized(app: AppHandle) -> AppResult<bool> {
+    let Some(win) = app.get_webview_window("main") else {
+        return Ok(false);
+    };
+    Ok(win.is_maximized().unwrap_or(false) || win.is_fullscreen().unwrap_or(false))
+}
+
+#[tauri::command]
+pub fn cmd_window_close(app: AppHandle) -> AppResult<()> {
+    if let Some(win) = app.get_webview_window("main") {
+        let _ = win.close();
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn cmd_set_close_behavior(state: State<'_, AppState>, behavior: String) -> AppResult<Value> {
+    let clean = match behavior.as_str() {
+        "tray" => "tray",
+        "quit" => "quit",
+        _ => "ask",
+    };
+    if let Ok(mut prefs) = state.window_prefs.lock() {
+        prefs.close_behavior = clean.to_string();
+    }
+    state.save_window_prefs();
+    Ok(json!({ "ok": true, "closeBehavior": clean }))
+}
+
+#[tauri::command]
+pub fn cmd_perform_close_action(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    action: String,
+) -> AppResult<Value> {
+    if action == "tray" {
+        if let Some(win) = app.get_webview_window("main") {
+            let _ = win.hide();
+        }
+        return Ok(json!({ "ok": true, "action": "tray" }));
+    }
+    if action == "quit" {
+        state.mark_quitting();
+        state.cloud_sync.flush_auto_sync_if_enabled();
+        app.exit(0);
+        return Ok(json!({ "ok": true, "action": "quit" }));
+    }
+    Ok(json!({ "ok": false }))
+}
+
+#[tauri::command]
+pub fn cmd_set_launch_at_startup(
+    state: State<'_, AppState>,
+    enabled: bool,
+    minimized_to_tray: Option<bool>,
+) -> AppResult<Value> {
+    let eff_min = {
+        let mut prefs = state
+            .window_prefs
+            .lock()
+            .map_err(|_| AppError::Internal("Prefs mutex poisoned".to_string()))?;
+        prefs.launch_at_startup = enabled;
+        if let Some(min) = minimized_to_tray {
+            prefs.launch_minimized_to_tray = min;
+        }
+        prefs.launch_minimized_to_tray
+    };
+    let applied = shell_win::apply_launch_at_startup(enabled, eff_min);
+    state.save_window_prefs();
+    Ok(json!({ "ok": true, "launchAtStartup": applied }))
+}
+
+#[tauri::command]
+pub fn cmd_set_global_quick_add(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    enabled: bool,
+) -> AppResult<Value> {
+    let st = state
+        .shortcuts
+        .sync_quick_add(&app, Some(enabled), None, false);
+    state.save_window_prefs();
+    Ok(json!({
+        "ok": true,
+        "registered": st.quick_add_registered,
+        "globalQuickAddShortcut": st.quick_add_enabled,
+    }))
+}
+
+#[tauri::command]
+pub fn cmd_set_global_quick_add_key(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    shortcut: String,
+) -> AppResult<Value> {
+    let st = state
+        .shortcuts
+        .sync_quick_add(&app, None, Some(&shortcut), false);
+    state.save_window_prefs();
+    Ok(json!({
+        "ok": st.quick_add_registered,
+        "registered": st.quick_add_registered,
+        "globalQuickAddShortcutKey": st.quick_add_key,
+    }))
+}
+
+#[tauri::command]
+pub fn cmd_get_shortcut_status(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> AppResult<ShortcutStatus> {
+    Ok(state.shortcuts.get_status(&app))
+}
+
+#[tauri::command]
+pub fn cmd_auto_resolve_shortcuts(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> AppResult<ShortcutAutoResolveResult> {
+    let res = state.shortcuts.auto_resolve(&app);
+    if res.resolved_any {
+        state.save_window_prefs();
+    }
+    Ok(res)
+}
+
+#[tauri::command]
+pub fn cmd_show_desktop_notification(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    title: String,
+    body: String,
+    todo_id: Option<String>,
+    silent: Option<bool>,
+) -> AppResult<Value> {
+    let safe_title: String = {
+        let trimmed = title.trim();
+        if trimmed.is_empty() {
+            "Agendamea".to_string()
+        } else {
+            trimmed.chars().take(120).collect()
+        }
+    };
+    let safe_body: String = body.trim().chars().take(260).collect();
+    let icon_path = icons::read_saved_active_icon(&state.data_dir)
+        .map(|m| PathBuf::from(m.notif_png_path))
+        .filter(|p| p.exists());
+
+    let ok = shell_win::show_native_notification(
+        &app,
+        &safe_title,
+        &safe_body,
+        todo_id,
+        icon_path.as_deref(),
+        silent.unwrap_or(false),
+    );
+    Ok(json!({ "ok": ok, "supported": true }))
+}
+
+#[tauri::command]
+pub fn cmd_get_diagnostics(app: AppHandle, state: State<'_, AppState>) -> AppResult<Value> {
+    let is_store = shell_win::is_windows_store_runtime();
+    let channel = if is_store {
+        "store"
+    } else if cfg!(debug_assertions) {
+        "dev"
+    } else {
+        "setup"
+    };
+    let shortcut_status = state.shortcuts.get_status(&app);
+    let webview_ver = tauri::webview_version().unwrap_or_else(|_| "WebView2".to_string());
+
+    Ok(json!({
+        "appVersion": env!("CARGO_PKG_VERSION"),
+        "electronVersion": format!("Tauri {}", tauri::VERSION),
+        "chromeVersion": format!("WebView2 {webview_ver}"),
+        "nodeVersion": "Rust Native Core",
+        "platform": if cfg!(windows) { "win32" } else { std::env::consts::OS },
+        "arch": std::env::consts::ARCH,
+        "osRelease": "",
+        "isWindowsStore": is_store,
+        "distributionChannel": channel,
+        "locale": shell_win::detect_os_locale(),
+        "runtimePort": Value::Null,
+        "userDataDir": state.data_dir.to_string_lossy().to_string(),
+        "logsDir": diagnostics::logs_dir(&state.data_dir).to_string_lossy().to_string(),
+        "quickAddRegistered": shortcut_status.quick_add_registered,
+    }))
+}
+
+#[tauri::command]
+pub fn cmd_open_data_folder(state: State<'_, AppState>) -> AppResult<Value> {
+    fs::create_dir_all(&state.data_dir)?;
+    shell_win::open_path_in_explorer(&state.data_dir)?;
+    Ok(json!({ "ok": true, "path": state.data_dir.to_string_lossy().to_string() }))
+}
+
+#[tauri::command]
+pub fn cmd_open_logs_folder(state: State<'_, AppState>) -> AppResult<Value> {
+    let dir = diagnostics::logs_dir(&state.data_dir);
+    fs::create_dir_all(&dir)?;
+    shell_win::open_path_in_explorer(&dir)?;
+    Ok(json!({ "ok": true, "path": dir.to_string_lossy().to_string() }))
+}
+
+#[tauri::command]
+pub fn cmd_open_external_url(url: String) -> AppResult<Value> {
+    shell_win::open_external_url(&url)?;
+    Ok(json!({ "ok": true }))
+}
+
+#[tauri::command]
+pub fn cmd_update_tray_labels(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    labels: TrayLabels,
+) -> AppResult<Value> {
+    state.update_tray_and_jumplist(&app, labels);
+    Ok(json!({ "ok": true }))
+}
+
+#[tauri::command]
+pub fn cmd_apply_app_icon(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    bg: String,
+    fg: String,
+    gradient: Option<GradientSpec>,
+) -> AppResult<Value> {
+    let generated = icons::ensure_dynamic_icon_files(&state.data_dir, &bg, &fg, gradient.as_ref())?;
+
+    if let Some(win) = app.get_webview_window("main") {
+        let win_img = tauri::image::Image::new_owned(
+            generated.window_rgba,
+            generated.window_size,
+            generated.window_size,
+        );
+        let _ = win.set_icon(win_img);
+    }
+
+    if let Some(tray) = app.tray_by_id("main-tray") {
+        let tray_img = tauri::image::Image::new_owned(
+            generated.tray_rgba,
+            generated.tray_size,
+            generated.tray_size,
+        );
+        let _ = tray.set_icon(Some(tray_img));
+    }
+
+    let labels = state
+        .tray_labels
+        .lock()
+        .map(|g| g.clone())
+        .unwrap_or_default();
+    shell_win::update_windows_jump_list(Some(&generated.ico_path), &labels);
+
+    Ok(json!({
+        "ok": true,
+        "icoPath": generated.ico_path.to_string_lossy().to_string(),
+    }))
+}
+
+#[tauri::command]
+pub fn cmd_set_zoom_factor(app: AppHandle, factor: f64) -> AppResult<Value> {
+    if !factor.is_finite() {
+        return Ok(json!({ "ok": false }));
+    }
+    let clamped = factor.clamp(0.8, 1.5);
+    if let Some(win) = app.get_webview_window("main") {
+        let _ = win.set_zoom(clamped);
+    }
+    Ok(json!({ "ok": true, "factor": clamped }))
+}
+
+#[tauri::command]
+pub fn cmd_set_window_theme_mode(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    mode: String,
+) -> AppResult<Value> {
+    let clean = match mode.as_str() {
+        "dark" => "dark",
+        "light" => "light",
+        _ => "system",
+    };
+    if let Ok(mut prefs) = state.window_prefs.lock() {
+        prefs.theme_mode = clean.to_string();
+    }
+    state.save_window_prefs();
+
+    if let Some(win) = app.get_webview_window("main") {
+        let target = match clean {
+            "dark" => Some(Theme::Dark),
+            "light" => Some(Theme::Light),
+            _ => None,
+        };
+        let _ = win.set_theme(target);
+    }
+    Ok(json!({ "ok": true }))
+}
+
+#[tauri::command]
+pub fn cmd_get_initial_locale(state: State<'_, AppState>) -> AppResult<Value> {
+    let installer_locale = state.installer_locale.clone();
+    let os_locale = shell_win::detect_os_locale();
+    let preferred = installer_locale
+        .clone()
+        .unwrap_or_else(|| os_locale.clone());
+    Ok(json!({
+        "installerLocale": installer_locale,
+        "osLocale": os_locale,
+        "preferred": preferred,
+    }))
+}
+
+#[tauri::command]
+pub fn cmd_relaunch(app: AppHandle, state: State<'_, AppState>) -> AppResult<Value> {
+    state.mark_quitting();
+    state.cloud_sync.flush_auto_sync_if_enabled();
+    app.restart();
+}
+
+// ============================================================================
+// Channel-Aware Updater Commands
+// ============================================================================
+
+#[tauri::command]
+pub async fn cmd_updater_check(state: State<'_, AppState>) -> AppResult<UpdateCheckResult> {
+    Ok(updater::check_for_updates(env!("CARGO_PKG_VERSION"), &state.updater).await)
+}
+
+#[tauri::command]
+pub async fn cmd_updater_download_and_install(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    url: Option<String>,
+) -> AppResult<Value> {
+    let target_url = url.unwrap_or_default();
+    updater::download_and_verify_update(
+        &app,
+        env!("CARGO_PKG_VERSION"),
+        &target_url,
+        &state.updater,
+    )
+    .await
+}
+
+#[tauri::command]
+pub fn cmd_updater_cancel_download(state: State<'_, AppState>) -> AppResult<Value> {
+    state.updater.cancel_download();
+    Ok(json!({ "ok": true, "cancelled": true }))
+}
+
+#[tauri::command]
+pub fn cmd_updater_quit_and_install(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> AppResult<Value> {
+    if shell_win::is_windows_store_runtime() {
+        return Ok(json!({ "ok": false, "storeManaged": true }));
+    }
+    if let Some(installer_path) = state.updater.take_downloaded_installer()
+        && installer_path.exists()
+    {
+        let _ = std::process::Command::new(&installer_path).spawn();
+        state.mark_quitting();
+        state.cloud_sync.flush_auto_sync_if_enabled();
+        app.exit(0);
+        return Ok(json!({ "ok": true }));
+    }
+    Ok(json!({ "ok": false }))
+}

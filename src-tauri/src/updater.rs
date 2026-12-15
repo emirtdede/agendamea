@@ -1,0 +1,366 @@
+use std::cmp::Ordering;
+use std::fs;
+use std::path::PathBuf;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering as AtomicOrdering};
+use std::time::Duration;
+
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
+use chrono::Utc;
+use futures_util::StreamExt;
+use serde_json::{Value, json};
+use sha2::{Digest, Sha512};
+use tauri::{AppHandle, Emitter};
+use tokio::io::AsyncWriteExt;
+
+use crate::error::{AppError, AppResult};
+use crate::models::UpdateCheckResult;
+use crate::security::allowlist::is_allowed_update_download_url;
+use crate::shell_win;
+
+pub const GITHUB_RELEASES_API: &str =
+    "https://api.github.com/repos/emirtdede/agendamea/releases/latest";
+pub const GITHUB_RELEASES_HTML: &str = "https://github.com/emirtdede/agendamea/releases/latest";
+pub const STORE_PDP_URL: &str = "ms-windows-store://pdp/?ProductId=9MT5X1NGZJXZ";
+
+pub struct UpdaterState {
+    cancelled: AtomicBool,
+    downloaded_installer_path: Mutex<Option<PathBuf>>,
+    downloaded_version: Mutex<Option<String>>,
+}
+
+impl Default for UpdaterState {
+    fn default() -> Self {
+        Self {
+            cancelled: AtomicBool::new(false),
+            downloaded_installer_path: Mutex::new(None),
+            downloaded_version: Mutex::new(None),
+        }
+    }
+}
+
+impl UpdaterState {
+    pub fn cancel_download(&self) {
+        self.cancelled.store(true, AtomicOrdering::SeqCst);
+    }
+
+    pub fn take_downloaded_installer(&self) -> Option<PathBuf> {
+        self.downloaded_installer_path
+            .lock()
+            .ok()
+            .and_then(|mut g| g.take())
+    }
+}
+
+pub fn parse_semver(raw: &str) -> (u64, u64, u64) {
+    let clean = raw
+        .trim()
+        .trim_start_matches('v')
+        .trim_start_matches('V')
+        .split('-')
+        .next()
+        .unwrap_or("0.0.0");
+    let mut parts = clean.split('.');
+    let major = parts.next().and_then(|s| s.parse().ok()).unwrap_or(0);
+    let minor = parts.next().and_then(|s| s.parse().ok()).unwrap_or(0);
+    let patch = parts.next().and_then(|s| s.parse().ok()).unwrap_or(0);
+    (major, minor, patch)
+}
+
+pub fn compare_semver(a: &str, b: &str) -> Ordering {
+    parse_semver(a).cmp(&parse_semver(b))
+}
+
+pub async fn check_for_updates(current_version: &str, state: &UpdaterState) -> UpdateCheckResult {
+    let checked_at = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+
+    // Strictly disabled in Microsoft Store MSIX package!
+    if shell_win::is_windows_store_runtime() {
+        return UpdateCheckResult {
+            ok: true,
+            store_managed: Some(true),
+            native_auto_update_ready: Some(false),
+            downloaded: Some(false),
+            current_version: current_version.to_string(),
+            latest_version: current_version.to_string(),
+            update_available: false,
+            release_name: format!("Agendamea v{current_version}"),
+            release_notes: String::new(),
+            published_at: None,
+            release_url: STORE_PDP_URL.to_string(),
+            setup_url: None,
+            portable_url: None,
+            msix_url: None,
+            checked_at,
+            error: None,
+        };
+    }
+
+    let fallback = UpdateCheckResult {
+        ok: false,
+        store_managed: None,
+        native_auto_update_ready: None,
+        downloaded: None,
+        current_version: current_version.to_string(),
+        latest_version: current_version.to_string(),
+        update_available: false,
+        release_name: format!("Agendamea v{current_version}"),
+        release_notes: String::new(),
+        published_at: None,
+        release_url: GITHUB_RELEASES_HTML.to_string(),
+        setup_url: None,
+        portable_url: None,
+        msix_url: None,
+        checked_at: checked_at.clone(),
+        error: None,
+    };
+
+    let Ok(client) = reqwest::Client::builder()
+        .timeout(Duration::from_secs(8))
+        .user_agent(format!("Agendamea/{current_version} (Vellium)"))
+        .build()
+    else {
+        return fallback;
+    };
+
+    let Ok(resp) = client
+        .get(GITHUB_RELEASES_API)
+        .header("Accept", "application/vnd.github+json")
+        .send()
+        .await
+    else {
+        return fallback;
+    };
+    if !resp.status().is_success() {
+        return fallback;
+    }
+    let Ok(data) = resp.json::<Value>().await else {
+        return fallback;
+    };
+
+    let tag = data
+        .get("tag_name")
+        .and_then(Value::as_str)
+        .unwrap_or(current_version)
+        .trim_start_matches('v')
+        .trim_start_matches('V')
+        .to_string();
+    let latest_version = if tag.is_empty() {
+        current_version.to_string()
+    } else {
+        tag
+    };
+    let update_available = compare_semver(&latest_version, current_version) == Ordering::Greater;
+    let release_name = data
+        .get("name")
+        .and_then(Value::as_str)
+        .filter(|s| !s.trim().is_empty())
+        .map(ToString::to_string)
+        .unwrap_or_else(|| format!("Agendamea v{latest_version}"));
+    let release_notes = data
+        .get("body")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
+    let published_at = data
+        .get("published_at")
+        .and_then(Value::as_str)
+        .map(ToString::to_string);
+    let release_url = data
+        .get("html_url")
+        .and_then(Value::as_str)
+        .unwrap_or(GITHUB_RELEASES_HTML)
+        .to_string();
+
+    let mut setup_url = None;
+    let mut msix_url = None;
+    if let Some(assets) = data.get("assets").and_then(Value::as_array) {
+        for asset in assets {
+            let name = asset
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_ascii_lowercase();
+            let dl = asset
+                .get("browser_download_url")
+                .and_then(Value::as_str)
+                .map(ToString::to_string);
+            if let Some(url) = dl {
+                if name.ends_with(".exe") && name.contains("setup") && setup_url.is_none() {
+                    setup_url = Some(url);
+                } else if (name.ends_with(".msix") || name.ends_with(".appx")) && msix_url.is_none()
+                {
+                    msix_url = Some(url);
+                }
+            }
+        }
+    }
+
+    let already_downloaded = state
+        .downloaded_version
+        .lock()
+        .ok()
+        .and_then(|g| g.clone())
+        .is_some_and(|v| compare_semver(&v, current_version) == Ordering::Greater);
+
+    UpdateCheckResult {
+        ok: true,
+        store_managed: Some(false),
+        native_auto_update_ready: Some(setup_url.is_some()),
+        downloaded: Some(already_downloaded),
+        current_version: current_version.to_string(),
+        latest_version,
+        update_available,
+        release_name,
+        release_notes,
+        published_at,
+        release_url,
+        setup_url,
+        portable_url: None,
+        msix_url,
+        checked_at,
+        error: None,
+    }
+}
+
+async fn fetch_expected_sha512(client: &reqwest::Client, download_url: &str) -> Option<String> {
+    let slash_idx = download_url.rfind('/')?;
+    let file_name = &download_url[slash_idx + 1..];
+    let yml_url = format!("{}latest.yml", &download_url[..=slash_idx]);
+    let resp = client.get(&yml_url).send().await.ok()?;
+    if !resp.status().is_success() {
+        return None;
+    }
+    let text = resp.text().await.ok()?;
+    let mut matched = false;
+    for raw_line in text.lines() {
+        let line = raw_line.trim();
+        if let Some(rest) = line
+            .strip_prefix("- url:")
+            .or_else(|| line.strip_prefix("url:"))
+            .or_else(|| line.strip_prefix("path:"))
+        {
+            let val = rest.trim().trim_matches('\'').trim_matches('"');
+            matched = val == file_name;
+            continue;
+        }
+        if matched && let Some(rest) = line.strip_prefix("sha512:") {
+            let hash = rest.trim().trim_matches('\'').trim_matches('"');
+            if !hash.is_empty() {
+                return Some(hash.to_string());
+            }
+        }
+    }
+    None
+}
+
+pub async fn download_and_verify_update(
+    app: &AppHandle,
+    current_version: &str,
+    download_url: &str,
+    state: &UpdaterState,
+) -> AppResult<Value> {
+    if shell_win::is_windows_store_runtime() {
+        return Ok(json!({ "ok": false, "storeManaged": true }));
+    }
+
+    if !is_allowed_update_download_url(download_url) {
+        shell_win::open_external_url(GITHUB_RELEASES_HTML)?;
+        return Ok(json!({ "ok": true, "launchedExternal": true }));
+    }
+
+    state.cancelled.store(false, AtomicOrdering::SeqCst);
+
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(120))
+        .user_agent(format!("Agendamea/{current_version} (Vellium)"))
+        .build()
+        .map_err(|e| AppError::Internal(e.to_string()))?;
+
+    let Some(expected_sha512) = fetch_expected_sha512(&client, download_url).await else {
+        shell_win::open_external_url(GITHUB_RELEASES_HTML)?;
+        return Ok(json!({ "ok": true, "launchedExternal": true }));
+    };
+
+    let resp = client
+        .get(download_url)
+        .send()
+        .await
+        .map_err(|e| AppError::Io(e.to_string()))?;
+    if !resp.status().is_success() {
+        let _ = app.emit("updater:error", "Update download failed");
+        return Ok(json!({ "ok": false }));
+    }
+
+    let total_bytes = resp.content_length().unwrap_or(0);
+    let temp_dir = std::env::temp_dir().join("agendamea-updates");
+    fs::create_dir_all(&temp_dir)?;
+    let file_name = download_url
+        .rsplit('/')
+        .next()
+        .filter(|n| n.ends_with(".exe"))
+        .unwrap_or("Agendamea-Setup-update.exe");
+    let dest_path = temp_dir.join(file_name);
+    let mut file = tokio::fs::File::create(&dest_path)
+        .await
+        .map_err(|e| AppError::Io(e.to_string()))?;
+
+    let mut hasher = Sha512::new();
+    let mut downloaded: u64 = 0;
+    let mut last_pct: u64 = 0;
+    let mut stream = resp.bytes_stream();
+
+    while let Some(chunk_res) = stream.next().await {
+        if state.cancelled.load(AtomicOrdering::SeqCst) {
+            drop(file);
+            let _ = fs::remove_file(&dest_path);
+            return Ok(json!({ "ok": false, "cancelled": true }));
+        }
+        let chunk = chunk_res.map_err(|e| AppError::Io(e.to_string()))?;
+        hasher.update(&chunk);
+        file.write_all(&chunk)
+            .await
+            .map_err(|e| AppError::Io(e.to_string()))?;
+        downloaded += chunk.len() as u64;
+        if let Some(pct) = (downloaded * 100).checked_div(total_bytes) {
+            let pct = pct.min(100);
+            if pct != last_pct {
+                last_pct = pct;
+                let _ = app.emit("updater:progress", pct);
+            }
+        }
+    }
+    file.flush()
+        .await
+        .map_err(|e| AppError::Io(e.to_string()))?;
+    drop(file);
+
+    let actual_sha512 = BASE64_STANDARD.encode(hasher.finalize());
+    if actual_sha512 != expected_sha512 {
+        let _ = fs::remove_file(&dest_path);
+        let _ = app.emit("updater:error", "SHA-512 verification failed");
+        return Ok(json!({ "ok": false }));
+    }
+
+    if let Ok(mut guard) = state.downloaded_installer_path.lock() {
+        *guard = Some(dest_path);
+    }
+    let version_label =
+        extract_version_from_filename(file_name).unwrap_or_else(|| current_version.to_string());
+    if let Ok(mut guard) = state.downloaded_version.lock() {
+        *guard = Some(version_label.clone());
+    }
+    let _ = app.emit("updater:downloaded", json!({ "version": version_label }));
+    Ok(json!({ "ok": true, "downloaded": true, "nativeAutoUpdater": true }))
+}
+
+fn extract_version_from_filename(name: &str) -> Option<String> {
+    for part in name.split('-') {
+        let trimmed = part.trim_start_matches('v');
+        if trimmed.chars().next().is_some_and(|c| c.is_ascii_digit()) && trimmed.contains('.') {
+            return Some(trimmed.to_string());
+        }
+    }
+    None
+}

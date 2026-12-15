@@ -1,5 +1,7 @@
 import { RotateCcw } from 'lucide-react';
 import React from 'react';
+import { api } from '../api/client';
+import { isTauriRuntime } from '../api/tauriBridge';
 import { I18nProvider, readInitialLanguage, useI18n } from '../i18n/I18nContext';
 import { APP_VERSION } from '../utils/appVersion';
 import { BrandMark } from './BrandMark';
@@ -75,13 +77,20 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   override componentDidCatch(error: Error, info: React.ErrorInfo): void {
     console.error('Agendamea UI ErrorBoundary:', error, info.componentStack);
     try {
-      const payload = JSON.stringify({
+      const report = {
         source: 'renderer-error-boundary',
         name: error?.name || 'Error',
         message: error?.message || 'Unexpected UI error',
         stack: error?.stack || '',
         componentStack: info?.componentStack || '',
-      });
+      };
+      if (isTauriRuntime()) {
+        void api.reportCrash(report).catch(() => {
+          // Local crash persistence is best-effort only
+        });
+        return;
+      }
+      const payload = JSON.stringify(report);
       if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
         const blob = new Blob([payload], { type: 'application/json' });
         navigator.sendBeacon('/api/diagnostics/crash', blob);

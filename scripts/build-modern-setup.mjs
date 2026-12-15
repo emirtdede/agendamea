@@ -21,7 +21,9 @@ const setupPublishDir = path.join(
   'publish',
 );
 const stubExePath = path.join(setupPublishDir, 'Agendamea.Setup.exe');
-const unpackedDir = path.join(rootDir, 'release', 'win-unpacked');
+const tauriReleaseDir = path.join(rootDir, 'src-tauri', 'target', 'release');
+const tauriExePath = path.join(tauriReleaseDir, 'Agendamea.exe');
+const stageDir = path.join(rootDir, 'release', 'tauri-stage');
 const finalSetupExe = path.join(rootDir, 'release', `Agendamea-Setup-${version}-win-x64.exe`);
 
 function run(cmd, args, cwd = rootDir) {
@@ -29,34 +31,42 @@ function run(cmd, args, cwd = rootDir) {
   execFileSync(cmd, args, { cwd, stdio: 'inherit' });
 }
 
-// 1. Refresh embedded 73-language localization bundle for the setup UI
+// 1. Refresh embedded localization bundle for the 640x420 WPF setup UI
 const tsxCli = path.join(rootDir, 'node_modules', 'tsx', 'dist', 'cli.mjs');
 run(process.execPath, [tsxCli, 'scripts/generate-installer-locales.mjs']);
 
-// 2. Ensure win-unpacked exists (run electron-builder --dir if missing or --rebuild-app passed)
-if (
-  !fs.existsSync(path.join(unpackedDir, 'Agendamea.exe')) ||
-  process.argv.includes('--rebuild-app')
-) {
-  const ebCli = path.join(rootDir, 'node_modules', 'electron-builder', 'cli.js');
-  run(process.execPath, [ebCli, '--win', '--x64', '--dir', '--publish', 'never']);
+// 2. Ensure dist/ and Tauri release binary exist (or rebuild when --rebuild-app is passed)
+const rebuildApp = process.argv.includes('--rebuild-app');
+if (rebuildApp || !fs.existsSync(path.join(rootDir, 'dist', 'index.html'))) {
+  const viteCli = path.join(rootDir, 'node_modules', 'vite', 'bin', 'vite.js');
+  run(process.execPath, [viteCli, 'build']);
+}
+if (rebuildApp || !fs.existsSync(tauriExePath)) {
+  run('cargo', [
+    'build',
+    '--release',
+    '--features',
+    'custom-protocol',
+    '--manifest-path',
+    'src-tauri/Cargo.toml',
+  ]);
+}
+if (!fs.existsSync(tauriExePath)) {
+  throw new Error(`Tauri release binary not found at ${tauriExePath}`);
 }
 
-// Ensure electron-updater metadata exists inside win-unpacked/resources/app-update.yml
-const appUpdateYmlPath = path.join(unpackedDir, 'resources', 'app-update.yml');
-if (!fs.existsSync(appUpdateYmlPath)) {
-  const appUpdateContent = [
-    'owner: emirtdede',
-    'repo: agendamea',
-    'provider: github',
-    'releaseType: release',
-    'updaterCacheDirName: agendamea-updater',
-    '',
-  ].join('\n');
-  fs.writeFileSync(appUpdateYmlPath, appUpdateContent, 'utf8');
+// 3. Stage clean Tauri desktop runtime payload (Agendamea.exe + any sidecar runtime DLLs)
+fs.rmSync(stageDir, { recursive: true, force: true });
+fs.mkdirSync(stageDir, { recursive: true });
+fs.copyFileSync(tauriExePath, path.join(stageDir, 'Agendamea.exe'));
+for (const entry of fs.readdirSync(tauriReleaseDir, { withFileTypes: true })) {
+  const lower = entry.name.toLowerCase();
+  if (entry.isFile() && lower.endsWith('.dll') && lower !== 'agendamea_lib.dll') {
+    fs.copyFileSync(path.join(tauriReleaseDir, entry.name), path.join(stageDir, entry.name));
+  }
 }
 
-// 3. Publish native .NET 10 WPF single-file self-contained setup stub
+// 4. Publish native .NET 10 WPF single-file self-contained 640x420 monochrome setup stub
 run('dotnet', [
   'publish',
   path.join(setupProjectDir, 'Agendamea.Setup.csproj'),
@@ -75,15 +85,15 @@ if (!fs.existsSync(stubExePath)) {
   throw new Error(`Published WPF stub not found at ${stubExePath}`);
 }
 
-// 4. Pack win-unpacked into parallel indexed Brotli AGM_SFX2 directly onto the WPF stub
+// 5. Pack staged Tauri payload into parallel indexed Brotli AGM_SFX2 directly onto the WPF stub
 const packStats = await buildSfxV2Bundle({
   stubExePath,
-  sourceDir: unpackedDir,
+  sourceDir: stageDir,
   outputExePath: finalSetupExe,
   quality: 8,
 });
 
-// 5. Emit electron-updater compatible release/latest.yml with exact SHA-512 & byte size
+// 6. Emit release/latest.yml with exact SHA-512 & byte size for the Rust updater
 const finalStat = fs.statSync(finalSetupExe);
 const sha512Hash = crypto.createHash('sha512');
 {
@@ -118,6 +128,6 @@ fs.writeFileSync(latestYmlPath, latestYml, 'utf8');
 const finalSizeMb = (finalStat.size / (1024 * 1024)).toFixed(2);
 const rawMb = (packStats.rawBytes / (1024 * 1024)).toFixed(2);
 console.log(
-  `[modern-setup] Built single-file Brotli AGM_SFX2 setup: ${finalSetupExe} (${finalSizeMb} MB from ${rawMb} MB / ${packStats.fileCount} files in ${(packStats.elapsedMs / 1000).toFixed(1)}s)`,
+  `[modern-setup] Built Tauri + WPF AGM_SFX2 setup: ${finalSetupExe} (${finalSizeMb} MB from ${rawMb} MB / ${packStats.fileCount} files in ${(packStats.elapsedMs / 1000).toFixed(1)}s)`,
 );
 console.log(`[modern-setup] Wrote updater manifest: ${latestYmlPath}`);

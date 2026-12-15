@@ -252,7 +252,11 @@ export function useAppUpdater({
       return;
     }
     if (/^https?:\/\//i.test(downloadUrl)) {
-      window.open(downloadUrl, '_blank', 'noopener,noreferrer');
+      if (window.agendameaWindow?.openExternalUrl) {
+        void window.agendameaWindow.openExternalUrl(downloadUrl);
+      } else {
+        window.open(downloadUrl, '_blank', 'noopener,noreferrer');
+      }
     }
   }, [formatUiError, showInfoToast, tRef]);
 

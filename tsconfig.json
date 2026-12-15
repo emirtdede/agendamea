@@ -4,7 +4,7 @@
     "experimentalDecorators": true,
     "useDefineForClassFields": false,
     "module": "ESNext",
-    "types": ["node", "vite/client", "vite-plugin-pwa/client"],
+    "types": ["node", "vite/client"],
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "skipLibCheck": true,
     "moduleResolution": "bundler",
@@ -33,5 +33,5 @@
     "vitest.config.ts",
     "vite.config.ts"
   ],
-  "exclude": ["dist", "dist-server", "release", "node_modules"]
+  "exclude": ["dist", "dist-server", "release", "node_modules", "src-tauri"]
 }

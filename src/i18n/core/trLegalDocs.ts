@@ -71,7 +71,7 @@ export const TR_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
       {
         heading: '2. Yerel Güvenlik, Saklama Süresi ve İmha',
         paragraphs: [
-          'Tüm kayıtlar işletim sistemi kullanıcı profilinizde saklanır ve yerel API yalnızca 127.0.0.1 geri döngü arayüzünde çalışır. Çöp Kutusu otomatik temizleme süresi, Verileri Sıfırla ve kaldırıcı veri temizleme seçenekleriyle saklama ve imha kontrolü tamamen sizdedir.',
+          'Tüm kayıtlar işletim sistemi kullanıcı profilinizde saklanır ve yerel Rust çekirdeği dışa kapalı, port açmayan Tauri v2 IPC sınırında çalışır. Çöp Kutusu otomatik temizleme süresi, Verileri Sıfırla ve kaldırıcı veri temizleme seçenekleriyle saklama ve imha kontrolü tamamen sizdedir.',
         ],
       },
       {
@@ -97,7 +97,7 @@ export const TR_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
       {
         heading: '2. Üçüncü Taraf Açık Kaynak Bileşenleri',
         paragraphs: [
-          'Electron 45 (MIT) · Electron Updater 6 (MIT) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Better-SQLite3 13 (MIT) · SQLite (Kamu Malı) · Express 4 (MIT) · Zod 4 (MIT) · Pino 10 (MIT) · esbuild (MIT).',
+          'Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Kamu Malı) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT).',
         ],
       },
     ],

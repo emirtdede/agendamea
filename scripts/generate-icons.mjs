@@ -6,7 +6,7 @@ const ROOT = process.cwd();
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const ICONS_DIR = path.join(PUBLIC_DIR, 'icons');
 const WINDOWS_DIR = path.join(ICONS_DIR, 'windows');
-const APPX_DIR = path.join(ROOT, 'electron-resources', 'appx');
+const APPX_DIR = path.join(ROOT, 'assets', 'store', 'appx');
 const LOGOS_DIR = path.join(PUBLIC_DIR, 'logos');
 
 for (const dir of [PUBLIC_DIR, ICONS_DIR, WINDOWS_DIR, APPX_DIR, LOGOS_DIR]) {

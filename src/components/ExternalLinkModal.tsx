@@ -90,7 +90,11 @@ export function ExternalLinkModal({ variant, onClose }: ExternalLinkModalProps) 
   };
 
   const handleOpenExternal = () => {
-    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    if (window.agendameaWindow?.openExternalUrl) {
+      void window.agendameaWindow.openExternalUrl(targetUrl);
+    } else {
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    }
     onClose();
   };
 

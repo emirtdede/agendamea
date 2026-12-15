@@ -308,6 +308,7 @@ export interface UpdateCheckResult {
 
 export interface NativeWindowBridge {
   isWindowsStore?: boolean;
+  startDragging?: () => Promise<void> | undefined;
   minimize?: () => Promise<void> | undefined;
   toggleMaximize?: () => Promise<boolean | undefined> | undefined;
   close?: () => Promise<void> | undefined;
@@ -370,6 +371,7 @@ export interface NativeWindowBridge {
   }>;
   openDataFolder?: () => Promise<{ ok: boolean; path?: string }>;
   openLogsFolder?: () => Promise<{ ok: boolean; path?: string }>;
+  openExternalUrl?: (url: string) => Promise<{ ok: boolean }>;
   openWindowsNotificationSettings?: () => Promise<{ ok: boolean }>;
   openMicrosoftStorePage?: () => Promise<{ ok: boolean }>;
   updateTrayLabels?: (labels: {

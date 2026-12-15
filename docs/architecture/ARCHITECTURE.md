@@ -2,64 +2,60 @@
 
 ## 1. Process Model
 
-Agendamea runs as a modular, four-layer local-first architecture:
+Agendamea runs as a modular, two-layer native desktop architecture (see [ADR-001](ADR-001-tauri-v2-rust-migration.md)):
 
-1. **Sandboxed Renderer (`src/`)**: React 19 + TypeScript 7 + Tailwind CSS v4 SPA running without Node.js access (`contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`). Uses isolated zero-dependency `useSyncExternalStore` selector domain stores (`src/store/`: `appLockStore`, `preferencesStore`, `webhookStore`, `shortcutStore`, `notificationStore`, `updaterStore`, `workspaceSnapshotStore`, `workspaceUiStore`) for fine-grained updates, `VirtualizedTodoList` for large task lists, Spotlight `CommandPalette` (`Ctrl+K`), lazy-loaded `AppLockScreen` & `AppLockModal`, single-locale startup loading only the active language chunk (`src/i18n/localeLoader.ts`), self-hosted WOFF2 fonts (`public/fonts/`), a 100% offline neural voice pipeline (`src/voice/`: Mozilla RNNoise WASM, Silero VAD v5 ONNX, Piper VITS ONNX Neural TTS), and a shared singleton SSE event bus (`src/api/eventStream.ts`).
-2. **Electron Main Process (`electron/main.cjs` + `electron/modules/`)**: Modular desktop shell managing the frameless window, tray, Jump List, taskbar voice overlay (`electron/voiceOverlay.cjs` with App Lock cancel and activity hooks), single-instance lock, backend lifecycle (`electron/modules/backendProcess.cjs`), allowlisted IPC handlers (`electron/modules/ipcHandlers.cjs`), WinRT MSIX `StartupTask` / classic login-item management (`electron/modules/shortcutManager.cjs`), and channel-aware delta auto-updates (`electron/modules/updater.cjs`).
-3. **Loopback Local Server (`server.ts` + `server/` -> `dist-server/server.mjs`)**: Modular Express 4 server bound exclusively to `127.0.0.1` (default port `38721` / `47821` with Windows Hyper-V/WinNAT fallback). Injects `window.__AGENDAMEA_INITIAL_LOCK__` on cold-start HTML boot for zero-flash locking, enforces HTTP `423 Locked` across protected routes while App Lock is active, and organizes endpoints across `server/middleware/security.ts`, `server/routes/{core,security,webhooks,mcp,onedrive,ai}.ts`, and `server/services/{appLock,cloudSync,webhooks,aiRuntime,mcpInProcessStore}.ts`. Streamable HTTP MCP (`POST /api/mcp`) executes strictly in-process against the live database and services.
-4. **Shared Zero-Drift Domain Layer (`shared/`) & Native .NET 10 Tooling (`installer/`)**: Canonical CJS modules shared between the Express server, CLI (`cli/`), and stdio/HTTP MCP (`mcp/server.cjs`), including `sqliteCore.cjs`, `todoRepository.cjs`, `settingsCodec.cjs`, `appLockCrypto.cjs`, `webhookEngine.cjs`, `localStore.cjs`, `modelManager.cjs`, `aiCatalog.cjs`, and `piperVoices.cjs`; paired with native 64-bit `Agendamea.Cli` (`ag.exe`), `Agendamea.Setup` (`640x420` WPF), and `Agendamea.Portable` (NativeAOT + Brotli `AGM_SFX2`).
+1. **Sandboxed WebView2 Renderer (`src/`)**: React 19 + TypeScript 7 + Tailwind CSS v4 SPA running inside Windows WebView2 under a strict Tauri v2 CSP and least-privilege capability manifest (`src-tauri/capabilities/default.json`). Uses isolated `useSyncExternalStore` selector stores (`src/store/`: `appLockStore`, `preferencesStore`, `shortcutStore`, `notificationStore`, `updaterStore`, `workspaceSnapshotStore`, `workspaceUiStore`), `VirtualizedTodoList`, Spotlight `CommandPalette` (`Ctrl+K`), lazy-loaded `AppLockScreen`, single-locale startup (`src/i18n/localeLoader.ts`), self-hosted WOFF2 fonts (`public/fonts/`), and typed Tauri v2 IPC/event adapters (`src/api/tauriBridge.ts`, `src/api/client.ts`, `src/api/eventStream.ts`).
+2. **Native Rust + Tauri v2 Core (`src-tauri/`)**: Single compiled Rust binary (`Agendamea.exe`) owning SQLite WAL persistence (`rusqlite` bundled), App Lock cryptographic verification (`scrypt`), atomic cloud folder sync (`cloud_sync.rs`), frameless window management, single-instance handoff (`tauri-plugin-single-instance`), localized system tray, Windows COM Jump List, WinRT Toast notifications (`dev.vellium.agendamea`), global shortcut management with conflict auto-resolution (`tauri-plugin-global-shortcut`), pure-Rust SDF icon generation (`icons.rs`), redacted crash diagnostics (`diagnostics.rs`), and channel-aware SHA-512 GitHub updates (`updater.rs`). No local HTTP server or loopback TCP port is opened.
+3. **Native Windows Packaging (`installer/Agendamea.Setup` & `scripts/build-msix.mjs`)**: Dedicated .NET 10 WPF 640x420 monochrome Setup and Uninstaller using parallel Brotli `AGM_SFX2`, plus Microsoft Store MSIX packaging (`Vellium.Agendamea`, `CN=1DDB196A-421B-4090-8DC2-62C1AD43C8F0`).
 
-## 2. Database Schema (`shared/sqliteCore.cjs` & `src/db/database.ts`)
+## 2. Database Schema (`src-tauri/src/db/`)
 
-Agendamea uses `better-sqlite3` with:
+Agendamea uses bundled SQLite (`rusqlite`) in `%APPDATA%\agendamea\agendamea.db` (overridable via `AGENDAMEA_DATA_DIR`) with:
 
 - `PRAGMA journal_mode = WAL`
 - `PRAGMA synchronous = NORMAL`
 - `PRAGMA foreign_keys = ON`
 - `PRAGMA busy_timeout = 5000`
-- `PRAGMA user_version = 5`
+- `PRAGMA user_version = 6` (seamlessly upgrades legacy `user_version = 5` databases in place with zero data loss)
 
 ### Tables
 
 - `categories`: `id`, `name`, `color`, `pinned`, `sort_order`, `created_at`, `deleted_at`
 - `todos`: `id`, `title`, `notes`, `completed`, `important`, `pinned`, `priority`, `start_date`, `due_date`, `due_time`, `tags` (JSON array, max 12), `category_id`, `sort_order`, `created_at`, `updated_at`, `deleted_at`
 - `subtasks`: `id`, `todo_id` (`ON DELETE CASCADE`), `title`, `completed`, `sort_order`
-- `rag_chunks` & `rag_chunks_fts`: Chunked task/note FTS5 full-text index and vector embedding cache (`content_hash`) for hybrid local RAG search
-- `webhook_logs`, `webhook_outbox`, & `webhook_reminder_dispatches`: Persistent delivery audit log, Standard Webhooks v1 retry/dead-letter queue, and deduplicated due-date reminder tracker
-- `settings`: Key-value preferences decoded via `shared/settingsCodec.cjs` (theme, icons, accessibility, 73-language locale, custom keyboard shortcuts, notification profiles/channels, optional App PIN/Password Lock hashes & lockout metadata, cloud sync, webhooks, local AI tiers/Ollama, voice mic/VAD/TTS/chime)
+- `todos_fts` + sync triggers (`todos_fts_ai`, `todos_fts_ad`, `todos_fts_au`): FTS5 full-text index with automatic self-healing
+- `settings`: Key-value preferences decoded via `src-tauri/src/db/settings.rs` (theme, multi-stop gradients, live icon, customizable priority colors, accessibility, 21 global locales, custom shortcuts, notification profiles/channels, App Lock hashes & lockout metadata, cloud sync)
 
 ### Self-Healing Startup Recovery
 
-If SQLite encounters confirmed database corruption (`SQLITE_CORRUPT` / `SQLITE_NOTADB`), `TodoDatabase.openDatabaseWithRecovery()` quarantines the broken file to `<db>.corrupt-<timestamp>.bak`, removes stale `-wal`/`-shm` sidecars, and initializes a fresh database cleanly. Non-corruption OS errors (such as `EISDIR` or permissions lock) fail safely without wiping user files.
+If SQLite encounters confirmed database corruption (`Corrupt` / `NotADatabase`), `AppDatabase::open()` quarantines the broken file to `<db>.corrupt-<timestamp>.bak`, removes stale `-wal`/`-shm` sidecars, and initializes a fresh database cleanly. Non-corruption OS errors (such as a directory path or permission lock) fail safely without deleting user files.
 
-## 3. Loopback REST, Security, MCP & Webhook Endpoints
+## 3. Typed Tauri v2 Command & Event Surface (`src-tauri/src/commands.rs`)
 
-| Group                    | Endpoints                                                                                                                                                                                                                                                                      |
-| :----------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Health, Bootstrap & SSE  | `GET /api/health`, `GET /api/bootstrap`, `GET /api/events`                                                                                                                                                                                                                     |
-| App Lock & Security      | `GET /api/security/lock/status`, `POST /api/security/lock/setup`, `POST /api/security/lock/unlock`, `POST /api/security/lock/recover`, `POST /api/security/lock/lock`, `POST /api/security/lock/change`, `POST /api/security/lock/disable`, `PATCH /api/security/lock/options` |
-| Categories               | `POST /api/categories`, `PATCH /api/categories/reorder`, `PATCH /api/categories/:id`, `DELETE /api/categories/:id`, `POST /api/categories/:id/restore`, `DELETE /api/categories/:id/permanent`                                                                                 |
-| Todos                    | `POST /api/todos`, `PATCH /api/todos/reorder`, `DELETE /api/todos/completed`, `PATCH /api/todos/:id`, `DELETE /api/todos/:id`, `POST /api/todos/:id/restore`, `DELETE /api/todos/:id/permanent`                                                                                |
-| Subtasks                 | `POST /api/todos/:id/subtasks`, `PATCH /api/subtasks/:id`, `DELETE /api/subtasks/:id`                                                                                                                                                                                          |
-| Trash, Settings & Backup | `DELETE /api/trash`, `PATCH /api/settings`, `GET /api/export`, `POST /api/import`, `POST /api/reset`                                                                                                                                                                           |
-| MCP Streamable HTTP      | `POST /api/mcp`, `DELETE /api/mcp` (in-process JSON-RPC 2.0, MCP `2025-11-25`, 23 tools, 5 resources, 2 templates, 4 prompts)                                                                                                                                                  |
-| Webhooks                 | `POST /api/webhooks/test`, `GET /api/webhooks/logs`, `DELETE /api/webhooks/logs`, `GET /api/webhooks/outbox`, `POST /api/webhooks/outbox/:id/replay`, `POST /api/webhooks/incoming`                                                                                            |
-| Local AI, RAG & Voice    | `GET /api/ai/status`, `GET /api/ai/models`, `POST /api/ai/models/:id/download`, `POST /api/ai/transcribe`, `POST /api/ai/ask`, `POST /api/ai/rag/query`, `POST /api/ai/rag/reindex`, `GET /api/ai/tts/voices`                                                                  |
-| Cloud Sync & Updates     | `GET /api/onedrive/status`, `POST /api/onedrive/connect`, `POST /api/onedrive/disconnect`, `POST /api/onedrive/sync-push`, `POST /api/onedrive/sync-pull`, `POST /api/onedrive/open-folder`, `GET /api/update-check`                                                           |
+| Domain                   | Tauri Commands                                                                                                                                                                                                         |
+| :----------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bootstrap & Settings     | `cmd_bootstrap`, `cmd_get_settings`, `cmd_update_settings`, `cmd_reset_settings_only`, `cmd_get_system_info`, `cmd_write_crash_report`, `cmd_list_crash_reports`                                                       |
+| Categories               | `cmd_create_category`, `cmd_update_category`, `cmd_delete_category`, `cmd_restore_category`, `cmd_permanent_delete_category`, `cmd_reorder_categories`                                                                 |
+| Todos & Subtasks         | `cmd_create_todo`, `cmd_update_todo`, `cmd_delete_todo`, `cmd_restore_todo`, `cmd_permanent_delete_todo`, `cmd_clear_completed`, `cmd_reorder_todos`, `cmd_create_subtask`, `cmd_update_subtask`, `cmd_delete_subtask` |
+| Trash & Atomic Backup    | `cmd_empty_trash`, `cmd_restore_all_trash`, `cmd_export_backup`, `cmd_import_backup`, `cmd_reset_all_data`                                                                                                             |
+| App Lock & Security      | `cmd_app_lock_status`, `cmd_app_lock_now`, `cmd_app_lock_verify`, `cmd_app_lock_recover`, `cmd_app_lock_setup`, `cmd_app_lock_change`, `cmd_app_lock_disable`, `cmd_app_lock_update_config`                            |
+| Cloud Folder Sync        | `cmd_cloud_status`, `cmd_cloud_connect`, `cmd_cloud_disconnect`, `cmd_cloud_sync_push`, `cmd_cloud_sync_pull`, `cmd_cloud_list_backups`, `cmd_cloud_restore_file`, `cmd_cloud_pick_folder`, `cmd_cloud_open_folder`    |
+| Desktop Shell & Updating | `cmd_window_*`, `cmd_set_close_behavior`, `cmd_perform_close_action`, `cmd_set_launch_at_startup`, `cmd_set_global_quick_add*`, `cmd_show_desktop_notification`, `cmd_apply_app_icon`, `cmd_updater_*`                 |
 
-## 4. Zero-Cost Cloud Folder Sync Protocol
+Live data sync emits `agendamea://data-changed` directly over Tauri events (replacing legacy SSE `/api/events`).
+
+## 4. Zero-Cost Cloud Folder Sync Protocol (`src-tauri/src/cloud_sync.rs`)
 
 - **Primary snapshot:** `<SyncFolder>\agendamea-onedrive-sync.json`
 - **Previous backup & daily rolling history:** `<SyncFolder>\agendamea-onedrive-previous.json` and `agendamea-backup-YYYY-MM-DD.json` (15-day retention)
-- **Non-blocking atomic writes:** Background auto-sync cycles use async `fs.promises` temp-file + atomic rename (`atomicWriteJsonFileAsync`) to keep the Express event loop responsive, while shutdown flushes synchronously.
-- **Corrupt-primary fallback & empty-install protection:** If the primary JSON fails validation, the server falls back to previous/daily snapshots. Empty fresh installations never overwrite non-empty cloud backups and prompt the user to restore or start fresh.
+- **Atomic writes:** Writes to a sibling `.tmp` file before atomic rename, keeping backups consistent even on sudden power loss.
+- **Path validation & empty-install protection:** Rejects UNC network shares, drive roots, system directories (`C:\Windows`), and symlinks (`assert_safe_local_sync_folder`). Empty fresh installations never overwrite non-empty cloud backups and restore safely.
 
 ## 5. Security Controls
 
-- **Optional App PIN / Password Lock:** Salted `crypto.scrypt` (`N=16384`, `r=8`, `p=1`, `64-byte` key) with `crypto.timingSafeEqual`, exponential brute-force lockout, one-time Recovery Code (`XXXX-XXXX-XXXX-XXXX`), HTTP `423 Locked` backend enforcement, SSE pause, and Voice Overlay lock cancellation.
-- **DNS Rebinding Defense:** Rejects non-localhost `Host` headers.
-- **CSRF Defense:** Mutating requests (`POST`, `PATCH`, `PUT`, `DELETE`) verify `Sec-Fetch-Site` and `Origin` against the loopback origin (`403` on cross-site attempts).
-- **SSRF & Webhook Defense:** Standard Webhooks v1 HMAC-SHA256 signing, DNS resolution SSRF checks (blocking cloud metadata IPs and private ranges when `webhookAllowLocalNetwork` is false), and redirect blocking.
-- **Security Headers & Local Fonts:** `Content-Security-Policy` (strict `'self'`, self-hosted WOFF2 fonts), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer`, `Permissions-Policy`.
-- **External Navigation Allowlist:** Electron intercepts `setWindowOpenHandler` and `will-navigate` so only `vellium.dev` and `github.com` URLs can open in the system browser.
+- **Optional App PIN / Password Lock:** Backward-compatible salted `scrypt` (`scrypt$16384$8$1$<salt>$<key>`) verified in constant time (`subtle::ConstantTimeEq`), exponential brute-force cooldown, one-time Recovery Code (`AGDM-XXXX-XXXX-XXXX`), zero-flash startup script injection (`window.__AGENDAMEA_INITIAL_LOCK__`), and Rust-side `APP_LOCKED` gate on every protected data command.
+- **Zero-Port Architecture:** Eliminates local loopback HTTP/CSRF/DNS-rebinding attack surfaces completely.
+- **Strict CSP & Capabilities:** `src-tauri/tauri.conf.json` enforces `default-src 'self'`, `script-src 'self'`, `connect-src 'self' ipc: http://ipc.localhost`, and `src-tauri/capabilities/default.json` restricts WebView permissions to event listening, window dragging, and title updates.
+- **External Navigation Allowlist:** Both `cmd_open_external_url` and WebView `.on_navigation` enforce `is_allowed_external_url` (`vellium.dev`, `github.com/emirtdede`, `mailto:*@vellium.dev`, `ms-settings:notifications`, official Store link, and audited OSS license homepages).
+- **Store Channel Compliance:** `is_windows_store_runtime()` checks `GetCurrentPackageFullName` and strictly disables in-app update downloads in Microsoft Store MSIX builds.
 - **No Telemetry:** Zero third-party analytics, crash-upload endpoints, or background network beacons.

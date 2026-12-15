@@ -69,9 +69,9 @@ export const EN_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
         ],
       },
       {
-        heading: '2. Loopback Security, Retention & Erasure',
+        heading: '2. Local Isolation, Retention & Erasure',
         paragraphs: [
-          'All settings and task records stay within your OS user profile and local API access is bound exclusively to 127.0.0.1 loopback. Retention and deletion are fully under your control via Trash Auto-Purge, Clean Start reset, and the uninstaller full-wipe option.',
+          'All settings and task records stay within your OS user profile and communicate with the native Rust core strictly over port-free Tauri v2 IPC. Retention and deletion are fully under your control via Trash Auto-Purge, Clean Start reset, and the uninstaller full-wipe option.',
         ],
       },
       {
@@ -97,7 +97,7 @@ export const EN_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
       {
         heading: '2. Third-Party Open Source Attributions',
         paragraphs: [
-          'Electron 45 (MIT) · Electron Updater 6 (MIT) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Better-SQLite3 13 (MIT) · SQLite (Public Domain) · Express 4 (MIT) · Zod 4 (MIT) · Pino 10 (MIT) · esbuild (MIT).',
+          'Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT).',
         ],
       },
     ],

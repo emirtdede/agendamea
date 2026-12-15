@@ -1,0 +1,520 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use chrono::{DateTime, Local, Utc};
+use serde_json::{Value, json};
+
+use crate::db::AppDatabase;
+use crate::error::{AppError, AppResult};
+use crate::models::{BootstrapPayload, CloudBackupFileEntry, OneDriveStatus};
+use crate::security::allowlist::assert_safe_local_sync_folder;
+
+const PRIMARY_SYNC_FILE: &str = "agendamea-onedrive-sync.json";
+const PREVIOUS_SYNC_FILE: &str = "agendamea-onedrive-previous.json";
+const MAX_DAILY_BACKUPS: usize = 15;
+
+pub struct ParsedBackupFile {
+    pub file_path: PathBuf,
+    pub mtime_iso: String,
+    pub size_bytes: u64,
+    pub todo_count: usize,
+    pub category_count: usize,
+    pub payload: Value,
+}
+
+pub struct CloudSyncService {
+    db: Arc<AppDatabase>,
+    data_dir: PathBuf,
+    write_lock: Mutex<()>,
+}
+
+impl CloudSyncService {
+    pub fn new(db: Arc<AppDatabase>, data_dir: PathBuf) -> Self {
+        Self {
+            db,
+            data_dir,
+            write_lock: Mutex::new(()),
+        }
+    }
+
+    pub fn detect_default_folder(&self) -> PathBuf {
+        for var in ["OneDriveConsumer", "OneDrive", "OneDriveCommercial"] {
+            if let Ok(val) = std::env::var(var) {
+                let p = PathBuf::from(val.trim());
+                if p.is_dir() {
+                    return p.join("Agendamea");
+                }
+            }
+        }
+        if let Ok(home) = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")) {
+            let candidate = PathBuf::from(home).join("OneDrive");
+            if candidate.is_dir() {
+                return candidate.join("Agendamea");
+            }
+        }
+        self.data_dir.join("Backups")
+    }
+
+    pub fn resolve_status(&self) -> AppResult<OneDriveStatus> {
+        let settings = self.db.get_settings()?;
+        let custom = settings
+            .onedrive_custom_path
+            .as_deref()
+            .map(str::trim)
+            .unwrap_or("");
+        let connected = !custom.is_empty();
+        let folder = if connected {
+            PathBuf::from(custom)
+        } else {
+            self.detect_default_folder()
+        };
+        let sync_file = folder.join(PRIMARY_SYNC_FILE);
+        let candidates = list_candidate_files(&folder);
+        let valid = read_valid_backup(&folder);
+
+        Ok(OneDriveStatus {
+            available: true,
+            connected,
+            mode: if connected {
+                "folder".to_string()
+            } else {
+                "none".to_string()
+            },
+            folder_path: Some(folder.to_string_lossy().to_string()),
+            sync_file_path: Some(sync_file.to_string_lossy().to_string()),
+            account_email: None,
+            last_synced_at: valid.as_ref().map(|v| v.mtime_iso.clone()),
+            auto_sync: settings.onedrive_auto_sync.unwrap_or(false),
+            has_remote_backup: valid.is_some(),
+            remote_todo_count: valid.as_ref().map_or(0, |v| v.todo_count),
+            remote_category_count: valid.as_ref().map_or(0, |v| v.category_count),
+            backup_files_count: candidates.len(),
+            restored_bootstrap: None,
+        })
+    }
+
+    pub fn connect(
+        &self,
+        requested_folder: Option<&str>,
+        auto_sync: Option<bool>,
+    ) -> AppResult<OneDriveStatus> {
+        let folder = match requested_folder.map(str::trim).filter(|s| !s.is_empty()) {
+            Some(raw) => assert_safe_local_sync_folder(raw)?,
+            None => self.detect_default_folder(),
+        };
+        let auto = auto_sync.unwrap_or(true);
+        self.db.update_settings(&json!({
+            "onedriveCustomPath": folder.to_string_lossy().to_string(),
+            "onedriveAutoSync": auto,
+        }))?;
+
+        let local_snap = self.db.get_bootstrap()?;
+        let is_local_empty = is_snapshot_empty(&local_snap);
+        let existing_remote = read_valid_backup(&folder);
+
+        if is_local_empty
+            && let Some(remote) = existing_remote
+            && (remote.todo_count > 0 || remote.category_count > 0)
+        {
+            let restored = self.db.import_backup(&remote.payload)?;
+            let mut status = self.resolve_status()?;
+            status.restored_bootstrap = Some(restored);
+            return Ok(status);
+        }
+
+        if is_local_empty {
+            fs::create_dir_all(&folder)?;
+            return self.resolve_status();
+        }
+
+        self.write_snapshot(Some(&folder), true)
+    }
+
+    pub fn disconnect(&self) -> AppResult<OneDriveStatus> {
+        self.db.update_settings(&json!({
+            "onedriveCustomPath": "",
+            "onedriveAutoSync": false,
+        }))?;
+        self.resolve_status()
+    }
+
+    pub fn sync_push(&self) -> AppResult<OneDriveStatus> {
+        let current = self.resolve_status()?;
+        if !current.connected
+            && let Some(ref folder) = current.folder_path
+        {
+            self.db.update_settings(&json!({
+                "onedriveCustomPath": folder,
+                "onedriveAutoSync": true,
+            }))?;
+        }
+        self.write_snapshot(None, true)
+    }
+
+    pub fn sync_pull(&self) -> AppResult<(OneDriveStatus, BootstrapPayload)> {
+        let current = self.resolve_status()?;
+        let folder = current
+            .folder_path
+            .as_deref()
+            .map(PathBuf::from)
+            .unwrap_or_else(|| self.detect_default_folder());
+        let valid = read_valid_backup(&folder).ok_or_else(|| {
+            AppError::Validation("OneDrive yedek dosyası bulunamadı.".to_string())
+        })?;
+        if !current.connected {
+            self.db.update_settings(&json!({
+                "onedriveCustomPath": folder.to_string_lossy().to_string(),
+                "onedriveAutoSync": true,
+            }))?;
+        }
+        let bootstrap = self.db.import_backup(&valid.payload)?;
+        Ok((self.resolve_status()?, bootstrap))
+    }
+
+    pub fn list_backups(&self) -> AppResult<Vec<CloudBackupFileEntry>> {
+        let status = self.resolve_status()?;
+        let folder = status
+            .folder_path
+            .as_deref()
+            .map(PathBuf::from)
+            .unwrap_or_else(|| self.detect_default_folder());
+        let mut out = Vec::new();
+        for file_path in list_candidate_files(&folder) {
+            if let Some(parsed) = parse_backup_file(&file_path) {
+                let file_name = file_path
+                    .file_name()
+                    .map(|n| n.to_string_lossy().to_string())
+                    .unwrap_or_default();
+                let kind = if file_name.eq_ignore_ascii_case(PRIMARY_SYNC_FILE) {
+                    "primary"
+                } else if file_name.eq_ignore_ascii_case(PREVIOUS_SYNC_FILE) {
+                    "previous"
+                } else {
+                    "daily"
+                };
+                out.push(CloudBackupFileEntry {
+                    file_name,
+                    kind: kind.to_string(),
+                    mtime_iso: parsed.mtime_iso,
+                    size_bytes: parsed.size_bytes,
+                    todo_count: parsed.todo_count,
+                    category_count: parsed.category_count,
+                });
+            }
+        }
+        Ok(out)
+    }
+
+    pub fn restore_file(
+        &self,
+        raw_file_name: &str,
+    ) -> AppResult<(OneDriveStatus, BootstrapPayload)> {
+        let clean = raw_file_name.trim();
+        if clean.is_empty()
+            || clean.contains('/')
+            || clean.contains('\\')
+            || clean.contains("..")
+            || !is_recognized_backup_filename(clean)
+        {
+            return Err(AppError::Validation(
+                "Seçilen yedek dosyası bulunamadı veya geçersiz.".to_string(),
+            ));
+        }
+        let status = self.resolve_status()?;
+        let folder = status
+            .folder_path
+            .as_deref()
+            .map(PathBuf::from)
+            .unwrap_or_else(|| self.detect_default_folder());
+        let target = folder.join(clean);
+        let parsed = parse_backup_file(&target).ok_or_else(|| {
+            AppError::Validation("Seçilen yedek dosyası bulunamadı veya geçersiz.".to_string())
+        })?;
+        let bootstrap = self.db.import_backup(&parsed.payload)?;
+        Ok((self.resolve_status()?, bootstrap))
+    }
+
+    pub fn flush_auto_sync_if_enabled(&self) {
+        if let Ok(settings) = self.db.get_settings()
+            && settings.onedrive_auto_sync.unwrap_or(false)
+            && settings
+                .onedrive_custom_path
+                .as_deref()
+                .is_some_and(|p| !p.trim().is_empty())
+        {
+            let _ = self.write_snapshot(None, false);
+        }
+    }
+
+    pub fn write_snapshot(
+        &self,
+        target_folder: Option<&Path>,
+        allow_empty_overwrite: bool,
+    ) -> AppResult<OneDriveStatus> {
+        let _guard = self
+            .write_lock
+            .lock()
+            .map_err(|_| AppError::Internal("Cloud sync mutex poisoned".to_string()))?;
+
+        let settings = self.db.get_settings()?;
+        let folder = match target_folder {
+            Some(p) => p.to_path_buf(),
+            None => {
+                let configured = settings
+                    .onedrive_custom_path
+                    .as_deref()
+                    .map(str::trim)
+                    .unwrap_or("");
+                if !configured.is_empty() {
+                    PathBuf::from(configured)
+                } else {
+                    self.detect_default_folder()
+                }
+            }
+        };
+        fs::create_dir_all(&folder)?;
+
+        let sync_file = folder.join(PRIMARY_SYNC_FILE);
+        let prev_file = folder.join(PREVIOUS_SYNC_FILE);
+        let daily_name = format!("agendamea-backup-{}.json", Local::now().format("%Y-%m-%d"));
+        let daily_file = folder.join(daily_name);
+
+        let snapshot = self.db.get_bootstrap()?;
+        let is_local_empty = is_snapshot_empty(&snapshot);
+        let existing_valid = read_valid_backup(&folder);
+
+        if is_local_empty
+            && !allow_empty_overwrite
+            && let Some(ref existing) = existing_valid
+            && (existing.todo_count > 0 || existing.category_count > 0)
+        {
+            return self.resolve_status();
+        }
+
+        if sync_file.exists()
+            && existing_valid
+                .as_ref()
+                .is_some_and(|e| e.file_path == sync_file)
+        {
+            let _ = fs::copy(&sync_file, &prev_file);
+        }
+
+        let payload = json!({
+            "exportedAt": Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
+            "app": "Agendamea",
+            "categories": snapshot.categories,
+            "todos": snapshot.todos,
+            "trashedCategories": snapshot.trashed_categories,
+            "trashedTodos": snapshot.trashed_todos,
+            "settings": snapshot.settings,
+        });
+        let json_text = serde_json::to_string_pretty(&payload)
+            .map_err(|e| AppError::Internal(format!("Cloud backup serialize error: {e}")))?;
+        atomic_write_json_file(&sync_file, &json_text)?;
+
+        if !is_local_empty {
+            let _ = atomic_write_json_file(&daily_file, &json_text);
+            prune_old_daily_backups(&folder);
+        }
+
+        self.resolve_status()
+    }
+}
+
+pub fn atomic_write_json_file(target_path: &Path, json_text: &str) -> AppResult<()> {
+    let ts = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let mut tmp_os = target_path.as_os_str().to_os_string();
+    tmp_os.push(format!(".tmp-{}-{ts}", std::process::id()));
+    let tmp_path = PathBuf::from(tmp_os);
+
+    fs::write(&tmp_path, json_text.as_bytes())?;
+    if fs::rename(&tmp_path, target_path).is_err() {
+        fs::copy(&tmp_path, target_path)?;
+        let _ = fs::remove_file(&tmp_path);
+    }
+    Ok(())
+}
+
+fn is_snapshot_empty(snap: &BootstrapPayload) -> bool {
+    snap.todos.is_empty()
+        && snap.categories.is_empty()
+        && snap.trashed_todos.is_empty()
+        && snap.trashed_categories.is_empty()
+}
+
+fn is_daily_backup_filename(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    if let Some(rest) = lower.strip_prefix("agendamea-backup-")
+        && let Some(date) = rest.strip_suffix(".json")
+    {
+        return date.len() == 10
+            && date.as_bytes()[4] == b'-'
+            && date.as_bytes()[7] == b'-'
+            && date
+                .bytes()
+                .enumerate()
+                .all(|(i, b)| i == 4 || i == 7 || b.is_ascii_digit());
+    }
+    false
+}
+
+fn is_recognized_backup_filename(name: &str) -> bool {
+    name.eq_ignore_ascii_case(PRIMARY_SYNC_FILE)
+        || name.eq_ignore_ascii_case(PREVIOUS_SYNC_FILE)
+        || is_daily_backup_filename(name)
+}
+
+fn list_candidate_files(folder: &Path) -> Vec<PathBuf> {
+    let Ok(read_dir) = fs::read_dir(folder) else {
+        return Vec::new();
+    };
+    let mut has_primary = false;
+    let mut has_prev = false;
+    let mut rolling: Vec<String> = Vec::new();
+
+    for entry in read_dir.flatten() {
+        let name = entry.file_name().to_string_lossy().to_string();
+        if name.eq_ignore_ascii_case(PRIMARY_SYNC_FILE) {
+            has_primary = true;
+        } else if name.eq_ignore_ascii_case(PREVIOUS_SYNC_FILE) {
+            has_prev = true;
+        } else if is_daily_backup_filename(&name) {
+            rolling.push(name);
+        }
+    }
+    rolling.sort();
+    rolling.reverse();
+
+    let mut ordered = Vec::new();
+    if has_primary {
+        ordered.push(folder.join(PRIMARY_SYNC_FILE));
+    }
+    if has_prev {
+        ordered.push(folder.join(PREVIOUS_SYNC_FILE));
+    }
+    for name in rolling {
+        ordered.push(folder.join(name));
+    }
+    ordered
+}
+
+fn parse_backup_file(file_path: &Path) -> Option<ParsedBackupFile> {
+    let meta = fs::metadata(file_path).ok()?;
+    let raw = fs::read_to_string(file_path).ok()?;
+    if raw.trim().is_empty() {
+        return None;
+    }
+    let parsed: Value = serde_json::from_str(&raw).ok()?;
+    let obj = parsed.as_object()?;
+    let todos_arr = obj.get("todos").and_then(Value::as_array);
+    let cats_arr = obj.get("categories").and_then(Value::as_array);
+    if todos_arr.is_none() && cats_arr.is_none() {
+        return None;
+    }
+    let mtime_dt: DateTime<Utc> = meta
+        .modified()
+        .ok()
+        .map(DateTime::<Utc>::from)
+        .unwrap_or_else(Utc::now);
+
+    Some(ParsedBackupFile {
+        file_path: file_path.to_path_buf(),
+        mtime_iso: mtime_dt.to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
+        size_bytes: meta.len(),
+        todo_count: todos_arr.map_or(0, Vec::len),
+        category_count: cats_arr.map_or(0, Vec::len),
+        payload: parsed,
+    })
+}
+
+fn read_valid_backup(folder: &Path) -> Option<ParsedBackupFile> {
+    for path in list_candidate_files(folder) {
+        if let Some(entry) = parse_backup_file(&path) {
+            return Some(entry);
+        }
+    }
+    None
+}
+
+fn prune_old_daily_backups(folder: &Path) {
+    let Ok(read_dir) = fs::read_dir(folder) else {
+        return;
+    };
+    let mut dailies: Vec<String> = read_dir
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().to_string())
+        .filter(|n| is_daily_backup_filename(n))
+        .collect();
+    dailies.sort();
+    dailies.reverse();
+    for old in dailies.into_iter().skip(MAX_DAILY_BACKUPS) {
+        let _ = fs::remove_file(folder.join(old));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::models::CreateTodoInput;
+    use tempfile::tempdir;
+
+    #[test]
+    fn cloud_sync_atomic_write_backup_listing_and_empty_install_restore() {
+        let dir = tempdir().unwrap();
+        let sync_dir = dir.path().join("SyncFolder");
+        let db1 = Arc::new(AppDatabase::open_in_memory().unwrap());
+        db1.create_todo(CreateTodoInput {
+            id: None,
+            title: "Cloud Synced Task".to_string(),
+            notes: None,
+            completed: None,
+            important: None,
+            pinned: None,
+            priority: Some("high".to_string()),
+            start_date: None,
+            due_date: None,
+            due_time: None,
+            tags: None,
+            category_id: None,
+            subtasks: None,
+        })
+        .unwrap();
+
+        let sync1 = CloudSyncService::new(Arc::clone(&db1), dir.path().to_path_buf());
+        let st = sync1
+            .connect(Some(&sync_dir.to_string_lossy()), Some(true))
+            .unwrap();
+        assert!(st.connected);
+        assert!(st.has_remote_backup);
+        assert_eq!(st.remote_todo_count, 1);
+
+        // No leftover .tmp files in sync folder
+        let tmp_leftovers: Vec<_> = fs::read_dir(&sync_dir)
+            .unwrap()
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().contains(".tmp-"))
+            .collect();
+        assert!(tmp_leftovers.is_empty());
+
+        // Fresh empty installation connecting to same folder auto-restores instead of overwriting!
+        let db2 = Arc::new(AppDatabase::open_in_memory().unwrap());
+        let sync2 = CloudSyncService::new(Arc::clone(&db2), dir.path().to_path_buf());
+        let st2 = sync2
+            .connect(Some(&sync_dir.to_string_lossy()), Some(true))
+            .unwrap();
+        assert!(st2.restored_bootstrap.is_some());
+        assert_eq!(db2.get_bootstrap().unwrap().todos.len(), 1);
+        assert_eq!(
+            db2.get_bootstrap().unwrap().todos[0].title,
+            "Cloud Synced Task"
+        );
+
+        let backups = sync2.list_backups().unwrap();
+        assert!(!backups.is_empty());
+    }
+}

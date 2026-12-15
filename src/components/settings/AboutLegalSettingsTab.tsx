@@ -54,6 +54,10 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
   }, []);
 
   const openExternal = useCallback((url: string) => {
+    if (window.agendameaWindow?.openExternalUrl) {
+      void window.agendameaWindow.openExternalUrl(url);
+      return;
+    }
     window.open(url, '_blank', 'noopener,noreferrer');
   }, []);
 
@@ -278,6 +282,12 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
               <div className="flex items-center justify-between gap-2">
                 <a
                   href={`mailto:${item.email}`}
+                  onClick={(e) => {
+                    if (window.agendameaWindow?.openExternalUrl) {
+                      e.preventDefault();
+                      void window.agendameaWindow.openExternalUrl(`mailto:${item.email}`);
+                    }
+                  }}
                   className="inline-flex items-center gap-1.5 min-w-0 text-xs font-semibold text-[var(--app-accent-text)] ag-hover-crisp"
                 >
                   <Mail className="h-3.5 w-3.5 shrink-0" />

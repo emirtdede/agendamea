@@ -206,11 +206,11 @@ describe('Sidebar Minimal Mode & Spotlight Command Palette', () => {
     );
 
     expect(screen.getByTestId('legal-opensource-directory')).toBeInTheDocument();
-    expect(screen.getByText('Electron')).toBeInTheDocument();
-    expect(screen.getByText('Better-SQLite3')).toBeInTheDocument();
+    expect(screen.getByText('Tauri')).toBeInTheDocument();
+    expect(screen.getByText('Rusqlite & SQLite')).toBeInTheDocument();
 
     await user.type(screen.getByTestId('legal-opensource-search'), 'sqlite');
-    expect(screen.getByText('Better-SQLite3')).toBeInTheDocument();
-    expect(screen.queryByText('Electron')).not.toBeInTheDocument();
+    expect(screen.getByText('Rusqlite & SQLite')).toBeInTheDocument();
+    expect(screen.queryByText('Tauri')).not.toBeInTheDocument();
   });
 });

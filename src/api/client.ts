@@ -16,6 +16,7 @@ import type {
   TodoPatch,
   UpdateCheckResult,
 } from '../types';
+import { extractRustErrorShape, isTauriRuntime, tauriInvoke } from './tauriBridge';
 
 const DEFAULT_TIMEOUT_MS = 10_000;
 
@@ -33,6 +34,24 @@ export class AppLockRequiredError extends Error {
     super(message);
     this.name = 'AppLockRequiredError';
     this.lock = lock;
+  }
+}
+
+async function invokeTauri<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
+  try {
+    return await tauriInvoke<T>(cmd, args);
+  } catch (err) {
+    const shape = extractRustErrorShape(err);
+    if (shape?.code === 'APP_LOCKED' && shape.lock) {
+      throw new AppLockRequiredError(shape.lock, shape.message ?? 'APP_LOCKED');
+    }
+    if (shape?.message?.trim()) {
+      throw new ApiLocalizedError(shape.message.trim());
+    }
+    if (err instanceof Error) {
+      throw err;
+    }
+    throw new Error(String(err));
   }
 }
 
@@ -151,14 +170,17 @@ async function postAppLockJson<T extends { ok: boolean; code?: string }>(
 
 export const api = {
   prefetchBootstrap(): void {
-    if (typeof window === 'undefined' || typeof fetch !== 'function') return;
+    if (typeof window === 'undefined') return;
+    if (!isTauriRuntime() && typeof fetch !== 'function') return;
     if (
       prefetchedBootstrapPromise &&
       Date.now() - prefetchedBootstrapAt < BOOTSTRAP_PREFETCH_TTL_MS
     ) {
       return;
     }
-    const pending = request<BootstrapPayload>('/api/bootstrap');
+    const pending = isTauriRuntime()
+      ? invokeTauri<BootstrapPayload>('cmd_bootstrap')
+      : request<BootstrapPayload>('/api/bootstrap');
     prefetchedBootstrapPromise = pending;
     prefetchedBootstrapAt = Date.now();
     void pending.catch(() => {
@@ -178,10 +200,16 @@ export const api = {
       return pending;
     }
     prefetchedBootstrapPromise = null;
+    if (isTauriRuntime()) {
+      return invokeTauri<BootstrapPayload>('cmd_bootstrap');
+    }
     return request<BootstrapPayload>('/api/bootstrap');
   },
 
   getSettings(): Promise<AppSettings> {
+    if (isTauriRuntime()) {
+      return invokeTauri<AppSettings>('cmd_get_settings');
+    }
     return request<AppSettings>('/api/settings');
   },
 
@@ -191,6 +219,9 @@ export const api = {
     color: string;
     pinned?: boolean;
   }): Promise<Category> {
+    if (isTauriRuntime()) {
+      return invokeTauri<Category>('cmd_create_category', { input });
+    }
     return request<Category>('/api/categories', {
       method: 'POST',
       body: JSON.stringify(input),
@@ -198,6 +229,9 @@ export const api = {
   },
 
   updateCategory(id: string, patch: CategoryPatch): Promise<Category> {
+    if (isTauriRuntime()) {
+      return invokeTauri<Category>('cmd_update_category', { id, patch });
+    }
     return request<Category>(`/api/categories/${enc(id)}`, {
       method: 'PATCH',
       body: JSON.stringify(patch),
@@ -205,24 +239,36 @@ export const api = {
   },
 
   deleteCategory(id: string): Promise<Category> {
+    if (isTauriRuntime()) {
+      return invokeTauri<Category>('cmd_delete_category', { id });
+    }
     return request<Category>(`/api/categories/${enc(id)}`, {
       method: 'DELETE',
     });
   },
 
   restoreCategory(id: string): Promise<Category> {
+    if (isTauriRuntime()) {
+      return invokeTauri<Category>('cmd_restore_category', { id });
+    }
     return request<Category>(`/api/categories/${enc(id)}/restore`, {
       method: 'POST',
     });
   },
 
   permanentDeleteCategory(id: string): Promise<{ ok: boolean }> {
+    if (isTauriRuntime()) {
+      return invokeTauri<{ ok: boolean }>('cmd_permanent_delete_category', { id });
+    }
     return request<{ ok: boolean }>(`/api/categories/${enc(id)}/permanent`, {
       method: 'DELETE',
     });
   },
 
   reorderCategories(orderedIds: string[]): Promise<{ ok: boolean }> {
+    if (isTauriRuntime()) {
+      return invokeTauri<{ ok: boolean }>('cmd_reorder_categories', { orderedIds });
+    }
     return request<{ ok: boolean }>('/api/categories/reorder', {
       method: 'PATCH',
       body: JSON.stringify({ orderedIds }),
@@ -244,6 +290,9 @@ export const api = {
     categoryId?: string | null;
     subtasks?: Array<{ title: string; completed?: boolean }>;
   }): Promise<Todo> {
+    if (isTauriRuntime()) {
+      return invokeTauri<Todo>('cmd_create_todo', { input });
+    }
     return request<Todo>('/api/todos', {
       method: 'POST',
       body: JSON.stringify(input),
@@ -251,6 +300,9 @@ export const api = {
   },
 
   updateTodo(id: string, patch: TodoPatch, options?: { keepalive?: boolean }): Promise<Todo> {
+    if (isTauriRuntime()) {
+      return invokeTauri<Todo>('cmd_update_todo', { id, patch });
+    }
     return request<Todo>(`/api/todos/${enc(id)}`, {
       method: 'PATCH',
       ...(options?.keepalive ? { keepalive: true } : {}),
@@ -259,24 +311,38 @@ export const api = {
   },
 
   deleteTodo(id: string): Promise<Todo> {
+    if (isTauriRuntime()) {
+      return invokeTauri<Todo>('cmd_delete_todo', { id });
+    }
     return request<Todo>(`/api/todos/${enc(id)}`, {
       method: 'DELETE',
     });
   },
 
   restoreTodo(id: string): Promise<Todo> {
+    if (isTauriRuntime()) {
+      return invokeTauri<Todo>('cmd_restore_todo', { id });
+    }
     return request<Todo>(`/api/todos/${enc(id)}/restore`, {
       method: 'POST',
     });
   },
 
   permanentDeleteTodo(id: string): Promise<{ ok: boolean }> {
+    if (isTauriRuntime()) {
+      return invokeTauri<{ ok: boolean }>('cmd_permanent_delete_todo', { id });
+    }
     return request<{ ok: boolean }>(`/api/todos/${enc(id)}/permanent`, {
       method: 'DELETE',
     });
   },
 
   clearCompleted(categoryId?: string | null): Promise<{ ok: boolean; trashedTodos: Todo[] }> {
+    if (isTauriRuntime()) {
+      return invokeTauri<{ ok: boolean; trashedTodos: Todo[] }>('cmd_clear_completed', {
+        categoryId: categoryId ?? null,
+      });
+    }
     const query = categoryId ? `?categoryId=${enc(categoryId)}` : '';
     return request<{ ok: boolean; trashedTodos: Todo[] }>(`/api/todos/completed${query}`, {
       method: 'DELETE',
@@ -284,6 +350,11 @@ export const api = {
   },
 
   emptyTrash(): Promise<{ ok: boolean; deletedTodos: number; deletedCategories: number }> {
+    if (isTauriRuntime()) {
+      return invokeTauri<{ ok: boolean; deletedTodos: number; deletedCategories: number }>(
+        'cmd_empty_trash',
+      );
+    }
     return request<{ ok: boolean; deletedTodos: number; deletedCategories: number }>('/api/trash', {
       method: 'DELETE',
     });
@@ -295,6 +366,9 @@ export const api = {
     restoredCategories: number;
     bootstrap: BootstrapPayload;
   }> {
+    if (isTauriRuntime()) {
+      return invokeTauri('cmd_restore_all_trash', { scope });
+    }
     return request('/api/trash/restore-all', {
       method: 'POST',
       body: JSON.stringify(scope === 'all' ? {} : { scope }),
@@ -302,6 +376,9 @@ export const api = {
   },
 
   reorderTodos(orderedIds: string[]): Promise<{ ok: boolean }> {
+    if (isTauriRuntime()) {
+      return invokeTauri<{ ok: boolean }>('cmd_reorder_todos', { orderedIds });
+    }
     return request<{ ok: boolean }>('/api/todos/reorder', {
       method: 'PATCH',
       body: JSON.stringify({ orderedIds }),
@@ -309,6 +386,9 @@ export const api = {
   },
 
   createSubtask(todoId: string, title: string): Promise<Subtask> {
+    if (isTauriRuntime()) {
+      return invokeTauri<Subtask>('cmd_create_subtask', { todoId, title });
+    }
     return request<Subtask>(`/api/todos/${enc(todoId)}/subtasks`, {
       method: 'POST',
       body: JSON.stringify({ title }),
@@ -316,6 +396,9 @@ export const api = {
   },
 
   updateSubtask(id: string, patch: SubtaskPatch): Promise<Subtask> {
+    if (isTauriRuntime()) {
+      return invokeTauri<Subtask>('cmd_update_subtask', { id, patch });
+    }
     return request<Subtask>(`/api/subtasks/${enc(id)}`, {
       method: 'PATCH',
       body: JSON.stringify(patch),
@@ -323,12 +406,18 @@ export const api = {
   },
 
   deleteSubtask(id: string): Promise<{ ok: boolean }> {
+    if (isTauriRuntime()) {
+      return invokeTauri<{ ok: boolean }>('cmd_delete_subtask', { id });
+    }
     return request<{ ok: boolean }>(`/api/subtasks/${enc(id)}`, {
       method: 'DELETE',
     });
   },
 
   updateSettings(patch: Partial<AppSettings>): Promise<AppSettings> {
+    if (isTauriRuntime()) {
+      return invokeTauri<AppSettings>('cmd_update_settings', { patch });
+    }
     return request<AppSettings>('/api/settings', {
       method: 'PATCH',
       keepalive: true,
@@ -337,6 +426,9 @@ export const api = {
   },
 
   importBackup(payload: unknown): Promise<BootstrapPayload> {
+    if (isTauriRuntime()) {
+      return invokeTauri<BootstrapPayload>('cmd_import_backup', { payload });
+    }
     return request<BootstrapPayload>('/api/import', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -347,10 +439,16 @@ export const api = {
     if (typeof window !== 'undefined' && window.agendameaWindow?.checkForUpdates) {
       return window.agendameaWindow.checkForUpdates();
     }
+    if (isTauriRuntime()) {
+      return invokeTauri<UpdateCheckResult>('cmd_updater_check');
+    }
     return request<UpdateCheckResult>('/api/update-check');
   },
 
   getOneDriveStatus(): Promise<OneDriveStatus> {
+    if (isTauriRuntime()) {
+      return invokeTauri<OneDriveStatus>('cmd_cloud_status');
+    }
     return request<OneDriveStatus>('/api/onedrive/status');
   },
 
@@ -359,6 +457,12 @@ export const api = {
     accountEmail?: string;
     autoSync?: boolean;
   }): Promise<OneDriveStatus> {
+    if (isTauriRuntime()) {
+      return invokeTauri<OneDriveStatus>('cmd_cloud_connect', {
+        folderPath: input?.folderPath ?? null,
+        autoSync: typeof input?.autoSync === 'boolean' ? input.autoSync : null,
+      });
+    }
     return request<OneDriveStatus>('/api/onedrive/connect', {
       method: 'POST',
       body: JSON.stringify(input ?? {}),
@@ -366,18 +470,29 @@ export const api = {
   },
 
   disconnectOneDrive(): Promise<OneDriveStatus> {
+    if (isTauriRuntime()) {
+      return invokeTauri<OneDriveStatus>('cmd_cloud_disconnect');
+    }
     return request<OneDriveStatus>('/api/onedrive/disconnect', {
       method: 'POST',
     });
   },
 
   syncOneDrivePush(): Promise<OneDriveStatus> {
+    if (isTauriRuntime()) {
+      return invokeTauri<OneDriveStatus>('cmd_cloud_sync_push');
+    }
     return request<OneDriveStatus>('/api/onedrive/sync-push', {
       method: 'POST',
     });
   },
 
   syncOneDrivePull(): Promise<{ status: OneDriveStatus; bootstrap: BootstrapPayload }> {
+    if (isTauriRuntime()) {
+      return invokeTauri<{ status: OneDriveStatus; bootstrap: BootstrapPayload }>(
+        'cmd_cloud_sync_pull',
+      );
+    }
     return request<{ status: OneDriveStatus; bootstrap: BootstrapPayload }>(
       '/api/onedrive/sync-pull',
       {
@@ -390,6 +505,11 @@ export const api = {
     if (typeof window !== 'undefined' && window.agendameaWindow?.openOneDriveFolder) {
       return window.agendameaWindow.openOneDriveFolder(folderPath);
     }
+    if (isTauriRuntime()) {
+      return invokeTauri<{ ok: boolean; path?: string }>('cmd_cloud_open_folder', {
+        folderPath: folderPath ?? null,
+      });
+    }
     return request<{ ok: boolean; path?: string }>('/api/onedrive/open-folder', {
       method: 'POST',
       body: JSON.stringify({ folderPath: folderPath ?? undefined }),
@@ -397,6 +517,11 @@ export const api = {
   },
 
   resetAllData(options?: { resetSettings?: boolean }): Promise<BootstrapPayload> {
+    if (isTauriRuntime()) {
+      return invokeTauri<BootstrapPayload>('cmd_reset_all_data', {
+        resetSettings: Boolean(options?.resetSettings),
+      });
+    }
     return request<BootstrapPayload>('/api/reset', {
       method: 'POST',
       body: JSON.stringify(options ?? {}),
@@ -404,6 +529,9 @@ export const api = {
   },
 
   resetSettingsOnly(): Promise<BootstrapPayload> {
+    if (isTauriRuntime()) {
+      return invokeTauri<BootstrapPayload>('cmd_reset_settings_only');
+    }
     return request<BootstrapPayload>('/api/settings/reset', {
       method: 'POST',
       body: JSON.stringify({}),
@@ -411,10 +539,32 @@ export const api = {
   },
 
   getSystemInfo(): Promise<SystemInfoPayload> {
+    if (isTauriRuntime()) {
+      return invokeTauri<SystemInfoPayload>('cmd_get_system_info');
+    }
     return request('/api/system/info');
   },
 
+  reportCrash(report: {
+    source: string;
+    name: string;
+    message: string;
+    stack?: string;
+    componentStack?: string;
+  }): Promise<{ ok: boolean }> {
+    if (isTauriRuntime()) {
+      return invokeTauri<{ ok: boolean }>('cmd_write_crash_report', { report });
+    }
+    return request<{ ok: boolean }>('/api/diagnostics/crash', {
+      method: 'POST',
+      body: JSON.stringify(report),
+    });
+  },
+
   listCloudBackups(): Promise<{ backups: CloudBackupFileEntry[] }> {
+    if (isTauriRuntime()) {
+      return invokeTauri<{ backups: CloudBackupFileEntry[] }>('cmd_cloud_list_backups');
+    }
     return request('/api/onedrive/backups');
   },
 
@@ -422,6 +572,9 @@ export const api = {
     status: OneDriveStatus;
     bootstrap: BootstrapPayload;
   }> {
+    if (isTauriRuntime()) {
+      return invokeTauri('cmd_cloud_restore_file', { fileName });
+    }
     return request('/api/onedrive/restore-file', {
       method: 'POST',
       body: JSON.stringify({ fileName }),
@@ -434,6 +587,13 @@ export const api = {
   },
 
   async exportBackupBlob(lang?: string): Promise<{ blob: Blob; fileName: string }> {
+    if (isTauriRuntime()) {
+      const res = await invokeTauri<{ jsonText: string; fileName: string }>('cmd_export_backup');
+      return {
+        blob: new Blob([res.jsonText], { type: 'application/json;charset=utf-8' }),
+        fileName: res.fileName || 'agendamea-backup.json',
+      };
+    }
     const qs = new URLSearchParams({ format: 'json' });
     const activeLang = lang || getActiveClientLang();
     qs.set('lang', activeLang);
@@ -471,10 +631,16 @@ export const api = {
   },
 
   getAppLockStatus(): Promise<AppLockStatus> {
+    if (isTauriRuntime()) {
+      return invokeTauri<AppLockStatus>('cmd_app_lock_status');
+    }
     return request<AppLockStatus>('/api/security/lock/status');
   },
 
   lockAppNow(): Promise<AppLockStatus> {
+    if (isTauriRuntime()) {
+      return invokeTauri<AppLockStatus>('cmd_app_lock_now');
+    }
     return request<AppLockStatus>('/api/security/lock/lock', {
       method: 'POST',
     });
@@ -486,6 +652,9 @@ export const api = {
     code?: string;
     retryAfterSeconds?: number;
   }> {
+    if (isTauriRuntime()) {
+      return invokeTauri('cmd_app_lock_verify', { secret });
+    }
     return postAppLockJson('/api/security/lock/verify', { secret });
   },
 
@@ -495,6 +664,9 @@ export const api = {
     code?: string;
     retryAfterSeconds?: number;
   }> {
+    if (isTauriRuntime()) {
+      return invokeTauri('cmd_app_lock_recover', { recoveryCode });
+    }
     return postAppLockJson('/api/security/lock/recover', { recoveryCode });
   },
 
@@ -509,6 +681,14 @@ export const api = {
     status: AppLockStatus;
     code?: string;
   }> {
+    if (isTauriRuntime()) {
+      return invokeTauri('cmd_app_lock_setup', {
+        lockType: input.type,
+        secret: input.secret,
+        autoLockMinutes: input.autoLockMinutes ?? null,
+        lockOnMinimize: typeof input.lockOnMinimize === 'boolean' ? input.lockOnMinimize : null,
+      });
+    }
     return postAppLockJson('/api/security/lock/setup', input);
   },
 
@@ -519,6 +699,13 @@ export const api = {
     code?: string;
     retryAfterSeconds?: number;
   }> {
+    if (isTauriRuntime()) {
+      return invokeTauri('cmd_app_lock_change', {
+        currentSecret: input.currentSecret,
+        lockType: input.type,
+        newSecret: input.newSecret,
+      });
+    }
     return postAppLockJson('/api/security/lock/change', input);
   },
 
@@ -528,6 +715,9 @@ export const api = {
     code?: string;
     retryAfterSeconds?: number;
   }> {
+    if (isTauriRuntime()) {
+      return invokeTauri('cmd_app_lock_disable', { currentSecret });
+    }
     return postAppLockJson('/api/security/lock/disable', { currentSecret });
   },
 
@@ -535,6 +725,12 @@ export const api = {
     autoLockMinutes?: AppLockAutoLockMinutes;
     lockOnMinimize?: boolean;
   }): Promise<AppLockStatus> {
+    if (isTauriRuntime()) {
+      return invokeTauri<AppLockStatus>('cmd_app_lock_update_config', {
+        autoLockMinutes: input.autoLockMinutes ?? null,
+        lockOnMinimize: typeof input.lockOnMinimize === 'boolean' ? input.lockOnMinimize : null,
+      });
+    }
     return request<AppLockStatus>('/api/security/lock/config', {
       method: 'PATCH',
       body: JSON.stringify(input),
