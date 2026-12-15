@@ -11,8 +11,10 @@ export interface SharedBoardViewProps {
   categoryMap: Map<string, Category>;
   todayStr: string;
   selectedTodoId: string | null;
+  selectedTodoIds?: ReadonlySet<string>;
+  cutTodoIds?: ReadonlySet<string>;
   dragLocked?: boolean;
-  onSelectTodo: (id: string) => void;
+  onSelectTodo: (id: string, event?: React.MouseEvent) => void;
   onToggleComplete: (id: string, completed: boolean) => void;
   onToggleImportant: (id: string, important: boolean) => void;
   onTogglePin: (id: string, pinned: boolean) => void;
@@ -32,8 +34,11 @@ export interface CompactBoardCardProps {
   category?: Category;
   todayStr: string;
   isSelected: boolean;
+  isMultiSelected?: boolean;
+  isCut?: boolean;
+  showPriorityBadge?: boolean;
   dragLocked?: boolean;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, event?: React.MouseEvent) => void;
   onToggleComplete: (id: string, next: boolean) => void;
   onToggleImportant: (id: string, next: boolean) => void;
   onTogglePin: (id: string, next: boolean) => void;
@@ -47,6 +52,9 @@ export const CompactBoardCard = React.memo(function CompactBoardCard({
   category,
   todayStr,
   isSelected,
+  isMultiSelected = false,
+  isCut = false,
+  showPriorityBadge = false,
   dragLocked = false,
   onSelect,
   onToggleComplete,
@@ -98,6 +106,8 @@ export const CompactBoardCard = React.memo(function CompactBoardCard({
     <div
       data-testid="board-todo-card"
       data-todo-id={todo.id}
+      data-multi-selected={isMultiSelected ? 'true' : undefined}
+      data-cut={isCut ? 'true' : undefined}
       draggable={!dragLocked}
       onDragStart={(e) => {
         if (dragLocked) {
@@ -113,10 +123,12 @@ export const CompactBoardCard = React.memo(function CompactBoardCard({
         onContextMenu(e, todo);
       }}
       className={`group relative flex flex-col gap-2 rounded-xl border p-3 transition-colors duration-150 ${
-        isSelected
-          ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-          : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)]'
-      }`}
+        isMultiSelected
+          ? 'border-[var(--accent)] bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]/40'
+          : isSelected
+            ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+            : 'border-[var(--border)] bg-[var(--surface)] ag-hover-surface'
+      } ${isCut ? 'opacity-50 border-dashed' : ''}`}
     >
       <div className="flex items-start gap-2.5">
         <button
@@ -128,18 +140,19 @@ export const CompactBoardCard = React.memo(function CompactBoardCard({
               : `${t.markComplete}: ${todo.title}`
           }
           aria-pressed={todo.completed}
-          className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors"
+          className={`mt-0.5 flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors ${
+            todo.completed
+              ? 'app-accent-bg'
+              : 'border-[var(--app-text-muted)]/60 hover:border-[var(--app-accent-text)]'
+          }`}
           style={
             todo.completed
               ? {
-                  backgroundColor: 'var(--accent)',
-                  borderColor: 'var(--accent)',
-                  color: 'var(--accent-fg)',
+                  backgroundColor: 'var(--app-accent)',
+                  borderColor: 'var(--app-accent)',
+                  color: 'var(--app-accent-fg)',
                 }
-              : {
-                  borderColor: 'var(--border-strong)',
-                  backgroundColor: 'transparent',
-                }
+              : { backgroundColor: 'transparent' }
           }
         >
           {todo.completed && <Check className="h-2.5 w-2.5 stroke-[3]" />}
@@ -147,7 +160,7 @@ export const CompactBoardCard = React.memo(function CompactBoardCard({
 
         <button
           type="button"
-          onClick={() => onSelect(todo.id)}
+          onClick={(e) => onSelect(todo.id, e)}
           className="flex-1 min-w-0 text-start focus:outline-none"
         >
           <p
@@ -167,7 +180,7 @@ export const CompactBoardCard = React.memo(function CompactBoardCard({
               type="button"
               onClick={() => onTogglePin(todo.id, !todo.pinned)}
               aria-label={t.unpinLabel}
-              className="flex h-6 w-6 items-center justify-center rounded text-[var(--accent)]"
+              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[var(--app-accent-text)] ag-hover-crisp"
             >
               <Pin className="h-3 w-3 fill-current" />
             </button>
@@ -187,8 +200,37 @@ export const CompactBoardCard = React.memo(function CompactBoardCard({
         </div>
       </div>
 
-      {(category || dueInfo || totalSubtasks > 0 || tags.length > 0) && (
+      {(category ||
+        dueInfo ||
+        totalSubtasks > 0 ||
+        tags.length > 0 ||
+        (showPriorityBadge && !todo.completed)) && (
         <div className="flex flex-wrap items-center gap-1.5 ps-6 text-[11px] text-[var(--text-muted)]">
+          {showPriorityBadge && !todo.completed && (
+            <span
+              data-testid={`board-card-priority-${todo.priority}`}
+              className="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-medium"
+              style={{
+                borderColor: `var(--app-priority-${todo.priority}-border)`,
+                backgroundColor: `var(--app-priority-${todo.priority}-soft)`,
+                color: `var(--app-priority-${todo.priority}-text)`,
+              }}
+            >
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 shrink-0 rounded-full"
+                style={{ backgroundColor: `var(--app-priority-${todo.priority})` }}
+              />
+              <span>
+                {todo.priority === 'high'
+                  ? t.priorityHigh
+                  : todo.priority === 'low'
+                    ? t.priorityLow
+                    : t.priorityNormal}
+              </span>
+            </span>
+          )}
+
           {category && (
             <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-1.5 py-0.5">
               <ColorDot color={category.color} size="xs" />
@@ -202,7 +244,7 @@ export const CompactBoardCard = React.memo(function CompactBoardCard({
                 dueInfo.isOverdue && !todo.completed
                   ? 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 font-medium'
                   : dueInfo.isToday && !todo.completed
-                    ? 'border-[var(--accent)]/30 bg-[var(--accent-soft)] text-[var(--accent)] font-medium'
+                    ? 'border-[var(--app-accent)]/40 bg-[var(--app-accent-soft)] text-[var(--app-accent-text)] font-medium'
                     : 'border-[var(--border)] bg-[var(--canvas)]'
               }`}
             >
@@ -225,7 +267,7 @@ export const CompactBoardCard = React.memo(function CompactBoardCard({
                 e.stopPropagation();
                 onTagClick?.(tag);
               }}
-              className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+              className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-medium text-[var(--text-secondary)] hover:text-[var(--app-accent-text)] transition-colors"
             >
               #{tag}
             </button>

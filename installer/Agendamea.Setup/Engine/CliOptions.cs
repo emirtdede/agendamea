@@ -11,7 +11,6 @@ public sealed class CliOptions
     public bool CreateDesktopShortcut { get; set; } = true;
     public bool CreateStartMenuShortcut { get; set; } = true;
     public bool LaunchAtStartup { get; set; }
-    public bool InstallCliPath { get; set; } = true;
     public string InstallDir { get; set; } = GetDefaultInstallDir();
     public string? LanguageCode { get; set; }
     public string? ExternalPayloadPath { get; set; }
@@ -77,10 +76,6 @@ public sealed class CliOptions
             else if (upper is "--STARTUP" or "/STARTUP")
             {
                 opts.LaunchAtStartup = true;
-            }
-            else if (upper is "--NO-CLI" or "/NO-CLI")
-            {
-                opts.InstallCliPath = false;
             }
             else if (upper is "--SKIP-INTEGRATION")
             {

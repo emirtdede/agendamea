@@ -8,6 +8,7 @@ interface LanguageRestartModalProps {
   onRestartNow: () => Promise<void> | void;
   onLater: () => Promise<void> | void;
   onCancel: () => void;
+  isClosing?: boolean;
 }
 
 export function LanguageRestartModal({
@@ -15,6 +16,7 @@ export function LanguageRestartModal({
   onRestartNow,
   onLater,
   onCancel,
+  isClosing = false,
 }: LanguageRestartModalProps) {
   const { t, meta } = useI18n();
   const [busyAction, setBusyAction] = useState<'restart' | 'later' | null>(null);
@@ -58,14 +60,33 @@ export function LanguageRestartModal({
       aria-modal="true"
       aria-labelledby="lang-restart-modal-title"
       data-testid="language-restart-modal"
-      className="animate-fade-in fixed inset-0 z-[72] flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
+      className={`fixed inset-0 z-[72] flex items-center justify-center p-4 ${
+        isClosing ? 'pointer-events-none' : ''
+      }`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && busyAction === null) {
           onCancel();
         }
       }}
     >
-      <div className="animate-modal-pop w-full max-w-[440px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl">
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label={t.cancelButton}
+        disabled={busyAction !== null}
+        onClick={() => {
+          if (busyAction === null) onCancel();
+        }}
+        className={`fixed inset-0 border-0 bg-black/55 backdrop-blur-[2px] cursor-default ${
+          isClosing ? 'animate-fade-out' : 'animate-fade-in'
+        }`}
+      />
+      <div
+        data-modal-surface="true"
+        className={`relative z-10 w-full max-w-[440px] rounded-2xl border border-[var(--app-border-strong)] bg-[var(--app-surface)] p-5 shadow-2xl ${
+          isClosing ? 'animate-modal-out' : 'animate-modal-pop'
+        }`}
+      >
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0">
@@ -164,7 +185,7 @@ export function LanguageRestartModal({
             data-testid="lang-restart-now-btn"
             disabled={busyAction !== null}
             onClick={() => void handleRestartClick()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-fg)] transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="app-accent-bg inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--app-accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--app-accent-fg)] transition-opacity hover:opacity-90 disabled:opacity-60"
           >
             <RotateCw className={`h-3.5 w-3.5 ${busyAction === 'restart' ? 'animate-spin' : ''}`} />
             <span>{t.langRestartNowButton}</span>

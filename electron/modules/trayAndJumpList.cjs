@@ -5,16 +5,10 @@ const path = require('node:path');
 
 const APP_USER_MODEL_ID = 'dev.vellium.agendamea';
 let _iconGeneratorMod = null;
-let _cliInstallerMod = null;
 
 function getIconGenerator() {
   if (!_iconGeneratorMod) _iconGeneratorMod = require('../iconGenerator.cjs');
   return _iconGeneratorMod;
-}
-
-function getCliInstaller() {
-  if (!_cliInstallerMod) _cliInstallerMod = require('../../shared/cliInstaller.cjs');
-  return _cliInstallerMod;
 }
 
 function createTrayAndShellManager({
@@ -25,10 +19,8 @@ function createTrayAndShellManager({
   Tray,
   electronDir,
   getMainWindow,
-  getActivePort,
   getRuntimeRoot,
   showAndFocusMainWindow,
-  ensureVoiceOverlayManager,
   performFullQuit,
 }) {
   let tray = null;
@@ -39,7 +31,6 @@ function createTrayAndShellManager({
   let trayLabels = {
     openLabel: 'Open Agendamea',
     newTaskLabel: 'New Task',
-    dictateLabel: 'Voice Dictation (Ctrl+Alt+Space)',
     todayLabel: 'Today',
     importantLabel: 'Important',
     quitLabel: 'Quit',
@@ -201,13 +192,6 @@ function createTrayAndShellManager({
           }
         },
       },
-      {
-        label: trayLabels.dictateLabel || 'Voice Dictation (Ctrl+Alt+Space)',
-        click: () => {
-          const port = getActivePort();
-          if (port) void ensureVoiceOverlayManager().toggle(port);
-        },
-      },
       { type: 'separator' },
       { label: trayLabels.quitLabel || 'Quit', click: () => performFullQuit() },
     ]);
@@ -264,10 +248,6 @@ function createTrayAndShellManager({
           typeof labels.newTaskLabel === 'string' && labels.newTaskLabel.trim()
             ? labels.newTaskLabel.trim()
             : trayLabels.newTaskLabel,
-        dictateLabel:
-          typeof labels.dictateLabel === 'string' && labels.dictateLabel.trim()
-            ? labels.dictateLabel.trim()
-            : trayLabels.dictateLabel,
         todayLabel:
           typeof labels.todayLabel === 'string' && labels.todayLabel.trim()
             ? labels.todayLabel.trim()
@@ -284,7 +264,6 @@ function createTrayAndShellManager({
       const changed =
         next.openLabel !== trayLabels.openLabel ||
         next.newTaskLabel !== trayLabels.newTaskLabel ||
-        next.dictateLabel !== trayLabels.dictateLabel ||
         next.todayLabel !== trayLabels.todayLabel ||
         next.importantLabel !== trayLabels.importantLabel ||
         next.quitLabel !== trayLabels.quitLabel;
@@ -346,27 +325,7 @@ function createTrayAndShellManager({
         appUserModelId: APP_USER_MODEL_ID,
       });
     } catch {
-      // Best-effort AUMID repair for Windows native toast reliability
-    }
-  }
-
-  function syncExistingCliShimsOnStartup() {
-    if (process.platform !== 'win32') return;
-    try {
-      const cliInstaller = getCliInstaller();
-      const binDir = cliInstaller.getCliBinDir();
-      if (
-        fs.existsSync(path.join(binDir, 'ag.exe')) ||
-        fs.existsSync(path.join(binDir, 'ag.cmd')) ||
-        fs.existsSync(path.join(binDir, 'agendamea.cmd'))
-      ) {
-        cliInstaller.writeCliShimFiles({
-          runtimeRoot: getRuntimeRoot(),
-          execPath: process.execPath,
-        });
-      }
-    } catch {
-      // Ignore non-critical startup shim refresh failure
+      // Best-effort AUMID repair
     }
   }
 
@@ -382,7 +341,6 @@ function createTrayAndShellManager({
     updateTrayLabels,
     dispatchJumpListArgs,
     ensureStartMenuShortcutAumid,
-    syncExistingCliShimsOnStartup,
   };
 }
 

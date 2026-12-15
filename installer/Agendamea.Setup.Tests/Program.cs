@@ -18,25 +18,30 @@ void Check(bool condition, string name)
     }
 }
 
-// 1. All 73 languages embedded + RTL detection + zero em/en-dash leakage
+// 1. All 21 global languages (all continents) embedded + RTL detection + zero em/en-dash + zero AI reference
 var allLocales = LocaleManager.All;
-Check(allLocales.Count == 73, $"73 languages embedded (actual: {allLocales.Count})");
+Check(allLocales.Count == 21, $"21 global languages embedded (actual: {allLocales.Count})");
 var tr = LocaleManager.Resolve("tr");
 var en = LocaleManager.Resolve("en");
 var ar = LocaleManager.Resolve("ar");
+var swLocale = LocaleManager.Resolve("sw");
+Check(swLocale.Code == "sw" && !swLocale.IsRtl, "Swahili (Africa) locale resolves cleanly");
 Check(tr.Code == "tr" && !tr.IsRtl && tr.InstallButton == "Kur", "Turkish locale resolves cleanly");
-Check(tr.ToString() == tr.DisplayLabel && tr.ToString() == "Türkçe (TR)", "InstallerLocale.ToString() returns DisplayLabel (prevents ComboBox class-name leak)");
+Check(tr.ToString() == tr.DisplayLabel && tr.ToString() == "Türkçe (TR)", "InstallerLocale.ToString() returns DisplayLabel");
 Check(en.Code == "en" && !en.IsRtl && en.InstallButton == "Install", "English locale resolves cleanly");
 Check(ar.Code == "ar" && ar.IsRtl, "Arabic locale marks IsRtl = true");
+Check(!System.Text.RegularExpressions.Regex.IsMatch(en.Tagline, @"\bAI\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "English tagline removes removed AI claims");
+Check(!string.IsNullOrWhiteSpace(tr.OptionsTipText) && !string.IsNullOrWhiteSpace(tr.CopyDetailsButton),
+    "OptionsTipText and CopyDetailsButton are populated");
 
 var dashLeak = allLocales.Any(l =>
     new[]
     {
         l.WindowTitle, l.UninstallWindowTitle, l.Tagline, l.InstallButton, l.OptionsButton,
-        l.OptionsTitle, l.DoneTitle, l.DoneSubtitle, l.UninstallTitle, l.UninstallSubtitle,
-        l.UninstalledTitle, l.UninstalledSubtitle, l.FooterText,
+        l.OptionsTitle, l.OptionsTipText, l.DoneTitle, l.DoneSubtitle, l.UninstallTitle,
+        l.UninstallSubtitle, l.UninstalledTitle, l.UninstalledSubtitle, l.FooterText, l.CopyDetailsButton,
     }.Any(s => s.Contains('\u2013') || s.Contains('\u2014')));
-Check(!dashLeak, "Zero em/en-dash leakage across all 73 installer locales");
+Check(!dashLeak, "Zero em/en-dash leakage across all 21 installer locales");
 
 // 2. CLI Options Parsing (NSIS / Inno / Silent / Custom Dir / Uninstall flags)
 string[] cli1Args = ["/S", "/DIR=C:\\Temp\\AgendameaTest", "--lang=en", "--no-desktop", "--startup"];
@@ -59,9 +64,9 @@ try
     File.WriteAllBytes(fakeStub, fakeStubBytes);
 
     var payloadSrcDir = Path.Combine(tmpRoot, "payload-src");
-    Directory.CreateDirectory(Path.Combine(payloadSrcDir, "resources", "app.asar.unpacked", "cli"));
+    Directory.CreateDirectory(Path.Combine(payloadSrcDir, "resources"));
     File.WriteAllText(Path.Combine(payloadSrcDir, "Agendamea.exe"), "FAKE_ELECTRON_APP");
-    File.WriteAllText(Path.Combine(payloadSrcDir, "resources", "app.asar.unpacked", "cli", "agendamea.cjs"), "console.log('ok');");
+    File.WriteAllText(Path.Combine(payloadSrcDir, "resources", "app-update.yml"), "provider: github\n");
 
     var payloadZip = Path.Combine(tmpRoot, "payload.zip");
     ZipFile.CreateFromDirectory(payloadSrcDir, payloadZip);
@@ -73,7 +78,6 @@ try
     Check(trailer is not null && trailer.Value.PayloadOffset == fakeStubBytes.Length,
         "SFX trailer offset matches exact stub length");
 
-    // Headless install into isolated temp dir (SkipWindowsIntegration=true so test does not touch real user shortcuts/registry)
     var installDir = Path.Combine(tmpRoot, "installed");
     var engine = new InstallEngine();
     var installOpts = new CliOptions
@@ -117,20 +121,6 @@ try
     Check(readAumid == ShellIntegration.AppUserModelId,
         $"Shortcut embeds System.AppUserModel.ID ({ShellIntegration.AppUserModelId})");
 
-    // Verify ShellIntegration.InstallCliShims deploys native ag.exe + hardlinks + ag.target.json when bundled
-    var fakeShimSrcDir = Path.Combine(installDir, "resources", "app.asar.unpacked", "cli", "bin");
-    Directory.CreateDirectory(fakeShimSrcDir);
-    File.WriteAllBytes(Path.Combine(fakeShimSrcDir, "ag.exe"), Encoding.UTF8.GetBytes("MZ_FAKE_AG_EXE"));
-    var testBinDir = Path.Combine(tmpRoot, "test-cli-bin");
-    ShellIntegration.InstallCliShims(installDir, customBinDir: testBinDir, skipPathUpdate: true);
-    Check(
-        File.Exists(Path.Combine(testBinDir, "ag.exe")) &&
-        File.Exists(Path.Combine(testBinDir, "agenda.exe")) &&
-        File.Exists(Path.Combine(testBinDir, "agendamea.exe")) &&
-        File.Exists(Path.Combine(testBinDir, "ag.target.json")) &&
-        !File.Exists(Path.Combine(testBinDir, "ag.cmd")),
-        "ShellIntegration.InstallCliShims deploys native ag.exe/agenda.exe/agendamea.exe + ag.target.json");
-
     // Headless uninstall cleans up installed directory cleanly
     var uninstallOpts = new CliOptions
     {
@@ -156,7 +146,7 @@ try
     Check(
         File.Exists(Path.Combine(installV2Dir, "Agendamea.exe")) &&
         File.ReadAllText(Path.Combine(installV2Dir, "Agendamea.exe")) == "FAKE_ELECTRON_APP" &&
-        File.Exists(Path.Combine(installV2Dir, "resources", "app.asar.unpacked", "cli", "agendamea.cjs")) &&
+        File.Exists(Path.Combine(installV2Dir, "resources", "app-update.yml")) &&
         new FileInfo(Path.Combine(installV2Dir, "uninstall.exe")).Length == fakeStubBytes.Length,
         "AGM_SFX2 parallel Brotli extraction preserves file bytes and strips payload from uninstall.exe");
 

@@ -217,7 +217,7 @@ export function LegalDocumentView({ docId, onBack }: LegalDocumentViewProps) {
           type="button"
           data-testid="legal-doc-back-btn"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)]/80 px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] ag-hover-card-glow transition-colors"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-1.5 text-xs font-medium text-[var(--app-text)] ag-hover-card-glow transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
           <span>{t.backToSettingsButton}</span>
@@ -228,7 +228,7 @@ export function LegalDocumentView({ docId, onBack }: LegalDocumentViewProps) {
             type="button"
             data-testid="legal-copy-btn"
             onClick={() => void handleCopyDoc()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)]/80 px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] ag-hover-card-glow hover:text-[var(--text-primary)]"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--app-text-muted)] ag-hover-card-glow hover:text-[var(--app-text)]"
           >
             {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             <span>{copied ? t.docsCopiedLabel : t.docsCopyButton}</span>
@@ -237,7 +237,7 @@ export function LegalDocumentView({ docId, onBack }: LegalDocumentViewProps) {
             type="button"
             data-testid="legal-print-btn"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)]/80 px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] ag-hover-card-glow hover:text-[var(--text-primary)]"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--app-text-muted)] ag-hover-card-glow hover:text-[var(--app-text)]"
           >
             <Printer className="h-3.5 w-3.5" />
             <span>{t.legalPrintButton}</span>
@@ -248,7 +248,7 @@ export function LegalDocumentView({ docId, onBack }: LegalDocumentViewProps) {
       {/* Single Clean Document Card Container Matching Settings Card Proportions */}
       <article
         data-testid="legal-document-card"
-        className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/75 p-6 sm:p-7 space-y-8 print:border-0 print:bg-transparent print:p-0 print:space-y-6"
+        className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-6 sm:p-7 space-y-8 print:border-0 print:bg-transparent print:p-0 print:space-y-6"
       >
         <header className="space-y-4 border-b border-[var(--border)] pb-6">
           <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">

@@ -1,6 +1,5 @@
 import {
   Bell,
-  BookOpen,
   Calendar,
   Check,
   CheckCircle2,
@@ -8,13 +7,11 @@ import {
   Cloud,
   Columns3,
   Folder,
-  Grid2x2,
-  HelpCircle,
+  Globe,
   Inbox,
   Keyboard,
   List,
   Lock,
-  Mic,
   Monitor,
   Moon,
   Palette,
@@ -22,6 +19,7 @@ import {
   Plus,
   Search,
   Settings,
+  Shapes,
   Shield,
   SlidersHorizontal,
   Sparkles,
@@ -45,7 +43,7 @@ import type {
   Todo,
 } from '../types';
 import { formatShortcutDisplay } from '../utils/shortcuts';
-import { COLOR_THEMES } from '../utils/themes';
+import { COLOR_THEME_PRESETS } from '../utils/themes';
 
 type CommandGroupKey = 'actions' | 'records' | 'navigation' | 'themes';
 
@@ -70,7 +68,6 @@ interface CommandPaletteProps {
     categories: Record<string, number>;
   };
   onNewTask: () => void;
-  onStartDictation: () => void;
   onSelectView: (view: ActiveView) => void;
   onSelectLayout: (mode: LayoutMode) => void;
   onSelectTodo: (todo: Todo) => void;
@@ -113,7 +110,6 @@ export function CommandPalette({
   categories,
   counts,
   onNewTask,
-  onStartDictation,
   onSelectView,
   onSelectLayout,
   onSelectTodo,
@@ -122,11 +118,12 @@ export function CommandPalette({
   appLockEnabled = false,
   onLockAppNow,
 }: CommandPaletteProps) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const prefs = usePreferencesSelector((s) => ({
     themeMode: s.themeMode,
     themeId: s.themeId,
     sidebarCollapsed: s.sidebarCollapsed,
+    showMenuCounts: s.showMenuCounts,
   }));
 
   const [mounted, setMounted] = useState(open);
@@ -169,9 +166,7 @@ export function CommandPalette({
 
   useEffect(() => {
     return () => {
-      if (closeTimerRef.current !== null) {
-        window.clearTimeout(closeTimerRef.current);
-      }
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
     };
   }, []);
 
@@ -199,11 +194,9 @@ export function CommandPalette({
   );
 
   const categoryById = useMemo(() => new Map(categories.map((cat) => [cat.id, cat])), [categories]);
-
   const shortcuts = shortcutStore.getState().customShortcuts;
 
   const allItems = useMemo<CommandItem[]>(() => {
-    // Skip rebuilding command & todo index completely while palette is closed
     if (!open && !mounted) return [];
     const isDarkEffective =
       prefs.themeMode === 'dark' ||
@@ -223,21 +216,12 @@ export function CommandPalette({
         onSelect: () => onNewTask(),
       },
       {
-        id: 'act-dictate',
-        group: 'actions',
-        title: t.cmdPaletteActionDictate,
-        subtitle: t.settingsTabAi,
-        keywords: 'voice dictate mic speech ai sesli dikte mikrofon konus yapay zeka',
-        badge: formatShortcutDisplay(shortcutStore.getState().voiceShortcut || 'Ctrl+Alt+Space'),
-        icon: <Mic className="h-[15px] w-[15px]" />,
-        onSelect: () => onStartDictation(),
-      },
-      {
         id: 'act-toggle-sidebar',
         group: 'actions',
         title: t.cmdPaletteActionToggleSidebar,
         subtitle: prefs.sidebarCollapsed ? t.expandSidebar : t.collapseSidebar,
         keywords: 'sidebar minimal collapse expand menu kenar daralt genislet',
+        badge: formatShortcutDisplay(shortcuts.toggleSidebar || 'Ctrl+B'),
         icon: <PanelLeft className="h-[15px] w-[15px]" />,
         onSelect: () => preferencesStore.toggleSidebarCollapsed(),
       },
@@ -247,6 +231,7 @@ export function CommandPalette({
         title: t.cmdPaletteActionToggleTheme,
         subtitle: isDarkEffective ? t.lightMode : t.darkMode,
         keywords: 'dark light mode theme toggle koyu aydinlik acik gece gunduz tema',
+        badge: formatShortcutDisplay(shortcuts.toggleThemeMode || 'Alt+T'),
         icon: isDarkEffective ? (
           <Sun className="h-[15px] w-[15px]" />
         ) : (
@@ -293,10 +278,12 @@ export function CommandPalette({
       const cat = todo.categoryId ? categoryById.get(todo.categoryId) : undefined;
       const subParts: string[] = [];
       if (cat) subParts.push(cat.name);
-      if (todo.dueDate)
+      if (todo.dueDate) {
         subParts.push(todo.dueTime ? `${todo.dueDate} ${todo.dueTime}` : todo.dueDate);
-      if (todo.tags && todo.tags.length > 0)
+      }
+      if (todo.tags && todo.tags.length > 0) {
         subParts.push(todo.tags.map((tg) => `#${tg}`).join(' '));
+      }
       return {
         id: `todo-${todo.id}`,
         group: 'records',
@@ -325,8 +312,8 @@ export function CommandPalette({
         group: 'navigation',
         title: t.allTasks,
         keywords: 'all tasks inbox tum gorevler',
-        badge: String(counts.smart.all),
-        icon: <Inbox className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
+        badge: prefs.showMenuCounts ? String(counts.smart.all) : undefined,
+        icon: <Inbox className="h-[15px] w-[15px]" />,
         onSelect: () => onSelectView({ type: 'smart', id: 'all' }),
       },
       {
@@ -334,8 +321,8 @@ export function CommandPalette({
         group: 'navigation',
         title: t.today,
         keywords: 'today daily bugun gunluk',
-        badge: String(counts.smart.today),
-        icon: <Sun className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
+        badge: prefs.showMenuCounts ? String(counts.smart.today) : undefined,
+        icon: <Sun className="h-[15px] w-[15px]" />,
         onSelect: () => onSelectView({ type: 'smart', id: 'today' }),
       },
       {
@@ -343,8 +330,8 @@ export function CommandPalette({
         group: 'navigation',
         title: t.important,
         keywords: 'important star starred onemli yildiz',
-        badge: String(counts.smart.important),
-        icon: <Star className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
+        badge: prefs.showMenuCounts ? String(counts.smart.important) : undefined,
+        icon: <Star className="h-[15px] w-[15px]" />,
         onSelect: () => onSelectView({ type: 'smart', id: 'important' }),
       },
       {
@@ -352,8 +339,8 @@ export function CommandPalette({
         group: 'navigation',
         title: t.completed,
         keywords: 'completed done finished tamamlanan biten',
-        badge: String(counts.smart.completed),
-        icon: <CheckCircle2 className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
+        badge: prefs.showMenuCounts ? String(counts.smart.completed) : undefined,
+        icon: <CheckCircle2 className="h-[15px] w-[15px]" />,
         onSelect: () => onSelectView({ type: 'smart', id: 'completed' }),
       },
       ...categories.map((cat) => ({
@@ -362,7 +349,7 @@ export function CommandPalette({
         title: cat.name,
         subtitle: t.categories,
         keywords: `category list kategori liste ${cat.name}`,
-        badge: String(counts.categories[cat.id] ?? 0),
+        badge: prefs.showMenuCounts ? String(counts.categories[cat.id] ?? 0) : undefined,
         icon: <Folder className="h-[15px] w-[15px]" />,
         onSelect: () => onSelectView({ type: 'category', id: cat.id }),
       })),
@@ -371,8 +358,8 @@ export function CommandPalette({
         group: 'navigation',
         title: t.viewList,
         keywords: 'layout list view liste gorunum',
-        badge: formatShortcutDisplay(shortcuts.viewList || '1'),
-        icon: <List className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
+        badge: formatShortcutDisplay(shortcuts.viewList || 'Alt+1'),
+        icon: <List className="h-[15px] w-[15px]" />,
         onSelect: () => onSelectLayout('list'),
       },
       {
@@ -380,8 +367,8 @@ export function CommandPalette({
         group: 'navigation',
         title: t.viewKanban,
         keywords: 'layout kanban board pano gorunum',
-        badge: formatShortcutDisplay(shortcuts.viewKanban || '2'),
-        icon: <Columns3 className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
+        badge: formatShortcutDisplay(shortcuts.viewKanban || 'Alt+2'),
+        icon: <Columns3 className="h-[15px] w-[15px]" />,
         onSelect: () => onSelectLayout('kanban'),
       },
       {
@@ -389,45 +376,36 @@ export function CommandPalette({
         group: 'navigation',
         title: t.viewCalendar,
         keywords: 'layout calendar planner takvim gorunum',
-        badge: formatShortcutDisplay(shortcuts.viewCalendar || '3'),
-        icon: <Calendar className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
+        badge: formatShortcutDisplay(shortcuts.viewCalendar || 'Alt+3'),
+        icon: <Calendar className="h-[15px] w-[15px]" />,
         onSelect: () => onSelectLayout('calendar'),
       },
       {
-        id: 'nav-layout-matrix',
+        id: 'nav-settings-appicon',
         group: 'navigation',
-        title: t.viewMatrix,
-        keywords: 'layout matrix eisenhower matris gorunum',
-        badge: formatShortcutDisplay(shortcuts.viewMatrix || '4'),
-        icon: <Grid2x2 className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
-        onSelect: () => onSelectLayout('matrix'),
-      },
-      {
-        id: 'nav-settings-ai',
-        group: 'navigation',
-        title: t.settingsTabAi,
+        title: t.settingsTabAppIcon,
         subtitle: t.settings,
-        keywords: 'ai voice dictation whisper llm model setup yapay zeka dikte kurulum',
-        icon: <Mic className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
-        onSelect: () => onOpenSettings('ai'),
-      },
-      {
-        id: 'nav-settings-guide',
-        group: 'navigation',
-        title: t.settingsTabUserGuide,
-        subtitle: t.settingsNavGroupSystem,
-        keywords: 'guide manual help docs kullanim kilavuzu rehber yardim',
-        icon: <HelpCircle className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
-        onSelect: () => onOpenSettings('guide'),
+        keywords: 'icon logo badge simge ikon uygulama ikonu',
+        icon: <Shapes className="h-[15px] w-[15px]" />,
+        onSelect: () => onOpenSettings('appIcon'),
       },
       {
         id: 'nav-settings-general',
         group: 'navigation',
         title: t.settingsTabGeneral,
         subtitle: t.settings,
-        keywords: 'general language dil genel ayarlar',
-        icon: <SlidersHorizontal className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
+        keywords: 'general workspace layout density tasks genel gorev gorunum yogunluk',
+        icon: <SlidersHorizontal className="h-[15px] w-[15px]" />,
         onSelect: () => onOpenSettings('general'),
+      },
+      {
+        id: 'nav-settings-language',
+        group: 'navigation',
+        title: t.settingsTabLanguage,
+        subtitle: t.settings,
+        keywords: 'language region locale calendar time dil bolge takvim saat',
+        icon: <Globe className="h-[15px] w-[15px]" />,
+        onSelect: () => onOpenSettings('language'),
       },
       {
         id: 'nav-settings-notifications',
@@ -435,7 +413,7 @@ export function CommandPalette({
         title: t.settingsTabNotifications,
         subtitle: t.settings,
         keywords: 'notifications reminders bildirim hatirlatma',
-        icon: <Bell className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
+        icon: <Bell className="h-[15px] w-[15px]" />,
         onSelect: () => onOpenSettings('notifications'),
       },
       {
@@ -444,7 +422,7 @@ export function CommandPalette({
         title: t.keyboardShortcutsTitle,
         subtitle: t.settings,
         keywords: 'shortcuts hotkeys klavye kisayollar',
-        icon: <Keyboard className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
+        icon: <Keyboard className="h-[15px] w-[15px]" />,
         onSelect: () => onOpenSettings('shortcuts'),
       },
       {
@@ -453,16 +431,25 @@ export function CommandPalette({
         title: t.accessibilitySectionTitle,
         subtitle: t.settings,
         keywords: 'accessibility zoom contrast erisilebilirlik yakinlastirma kontrast',
-        icon: <ZoomIn className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
+        icon: <ZoomIn className="h-[15px] w-[15px]" />,
         onSelect: () => onOpenSettings('accessibility'),
+      },
+      {
+        id: 'nav-settings-security',
+        group: 'navigation',
+        title: t.settingsTabSecurity,
+        subtitle: t.settings,
+        keywords: 'security lock pin password confirm delete guvenlik kilit sifre parola',
+        icon: <Lock className="h-[15px] w-[15px]" />,
+        onSelect: () => onOpenSettings('security'),
       },
       {
         id: 'nav-settings-data',
         group: 'navigation',
         title: t.dataAndBackupTitle,
         subtitle: t.settings,
-        keywords: 'backup cloud sync export import veri yedekleme bulut',
-        icon: <Cloud className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
+        keywords: 'backup folder sync export import veri yedekleme klasor',
+        icon: <Cloud className="h-[15px] w-[15px]" />,
         onSelect: () => onOpenSettings('data'),
       },
       {
@@ -471,25 +458,25 @@ export function CommandPalette({
         title: t.tabTrash,
         subtitle: t.settings,
         keywords: 'trash deleted restore cop kutusu silinenler',
-        icon: <Trash2 className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
+        icon: <Trash2 className="h-[15px] w-[15px]" />,
         onSelect: () => onOpenSettings('trash'),
       },
       {
-        id: 'nav-settings-docs',
+        id: 'nav-settings-system',
         group: 'navigation',
-        title: t.settingsTabAutomation,
+        title: t.settingsTabSystem,
         subtitle: t.settingsNavGroupSystem,
-        keywords: 'automation cli mcp webhooks api otomasyon gelistirici',
-        icon: <BookOpen className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
-        onSelect: () => onOpenSettings('docs'),
+        keywords: 'system window tray startup updates sistem pencere tepsi guncelleme',
+        icon: <Monitor className="h-[15px] w-[15px]" />,
+        onSelect: () => onOpenSettings('system'),
       },
       {
         id: 'nav-settings-about',
         group: 'navigation',
         title: t.settingsTabAbout,
         subtitle: t.settingsNavGroupSystem,
-        keywords: 'about updates legal privacy license hakkinda guncelleme yasal gizlilik',
-        icon: <Shield className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
+        keywords: 'about legal privacy license hakkinda yasal gizlilik lisans',
+        icon: <Shield className="h-[15px] w-[15px]" />,
         onSelect: () => onOpenSettings('about'),
       },
     ];
@@ -527,21 +514,33 @@ export function CommandPalette({
         icon: m.icon,
         onSelect: () => preferencesStore.setThemeMode(m.mode),
       })),
-      ...COLOR_THEMES.map((theme) => {
-        const isCurrent = prefs.themeId === theme.id;
+      {
+        id: 'theme-gradient-mode',
+        group: 'themes' as const,
+        title: t.appearanceGradientLabel,
+        subtitle: t.colorThemeTitle,
+        keywords: 'gradient theme gradyan renk gecis tema',
+        badge: prefs.themeId === 'gradient' ? t.cmdPaletteActiveBadge : undefined,
+        icon: <Sparkles className="h-[15px] w-[15px]" />,
+        onSelect: () => preferencesStore.setThemeId('gradient'),
+      },
+      ...COLOR_THEME_PRESETS.map((preset) => {
+        const tid = `palette-${preset.id}` as ThemeId;
+        const isCurrent = prefs.themeId === tid;
+        const label = lang === 'tr' ? preset.labelTr : preset.labelEn;
         return {
-          id: `theme-color-${theme.id}`,
+          id: `theme-color-${preset.id}`,
           group: 'themes' as const,
-          title: theme.name,
+          title: label,
           subtitle: t.colorThemeTitle,
-          keywords: `theme color palette renk tema ${theme.id} ${theme.name}`,
+          keywords: `theme color palette renk tema ${preset.id} ${preset.labelTr} ${preset.labelEn}`,
           badge: isCurrent ? t.cmdPaletteActiveBadge : undefined,
           icon: isCurrent ? (
             <Check className="h-[15px] w-[15px]" />
           ) : (
             <Palette className="h-[15px] w-[15px]" />
           ),
-          onSelect: () => preferencesStore.setThemeId(theme.id as ThemeId),
+          onSelect: () => preferencesStore.setThemeId(tid),
         };
       }),
       {
@@ -549,8 +548,8 @@ export function CommandPalette({
         group: 'themes',
         title: t.settingsTabAppearance,
         subtitle: t.settings,
-        keywords: 'appearance font density icon gorunum yazi tipi yogunluk',
-        icon: <Palette className="h-[15px] w-[15px] text-[var(--text-muted)]" />,
+        keywords: 'appearance density icon gorunum yogunluk ikon',
+        icon: <Palette className="h-[15px] w-[15px]" />,
         onSelect: () => onOpenSettings('appearance'),
       },
     ];
@@ -564,6 +563,7 @@ export function CommandPalette({
     counts.smart.completed,
     counts.smart.important,
     counts.smart.today,
+    lang,
     mounted,
     appLockEnabled,
     onLockAppNow,
@@ -573,17 +573,18 @@ export function CommandPalette({
     onSelectLayout,
     onSelectTodo,
     onSelectView,
-    onStartDictation,
     open,
     prefs.sidebarCollapsed,
+    prefs.showMenuCounts,
     prefs.themeId,
     prefs.themeMode,
     shortcuts.newTask,
     shortcuts.openSettings,
+    shortcuts.toggleSidebar,
+    shortcuts.toggleThemeMode,
     shortcuts.viewCalendar,
     shortcuts.viewKanban,
     shortcuts.viewList,
-    shortcuts.viewMatrix,
     t,
     todos,
   ]);
@@ -604,7 +605,7 @@ export function CommandPalette({
       { key: 'actions', label: t.cmdPaletteGroupActions, limit: hasQuery ? 12 : 6 },
       { key: 'records', label: t.cmdPaletteGroupRecords, limit: hasQuery ? 20 : 6 },
       { key: 'navigation', label: t.cmdPaletteGroupNavigation, limit: hasQuery ? 18 : 10 },
-      { key: 'themes', label: t.cmdPaletteGroupThemes, limit: hasQuery ? 20 : 6 },
+      { key: 'themes', label: t.cmdPaletteGroupThemes, limit: hasQuery ? 24 : 6 },
     ];
 
     const sections: Array<{ key: CommandGroupKey; label: string; items: CommandItem[] }> = [];
@@ -628,7 +629,6 @@ export function CommandPalette({
     t.cmdPaletteGroupThemes,
   ]);
 
-  // Keep activeIndex in bounds whenever filtered results change
   useEffect(() => {
     setActiveIndex((prev) => {
       if (flatItems.length === 0) return 0;
@@ -636,7 +636,6 @@ export function CommandPalette({
     });
   }, [flatItems.length]);
 
-  // Ensure active row scrolls smoothly into view on keyboard navigation
   useEffect(() => {
     const node = itemRefs.current[activeIndex];
     if (node && typeof node.scrollIntoView === 'function') {
@@ -708,13 +707,12 @@ export function CommandPalette({
         aria-modal="true"
         aria-label={t.cmdPaletteAriaLabel}
         data-testid="command-palette"
-        className={`relative z-10 flex w-full max-w-[560px] max-h-[70vh] flex-col overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text-primary)] shadow-2xl ${
+        className={`app-menu-surface relative z-10 flex max-h-[70vh] w-full max-w-[560px] flex-col overflow-hidden rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-surface)] text-[var(--app-text)] shadow-2xl ${
           isClosing ? 'animate-cmd-panel-out' : 'animate-cmd-panel-in'
         }`}
       >
-        {/* 1. Top Search Bar (h-12, thin bottom border) */}
-        <div className="flex h-12 shrink-0 items-center gap-2.5 border-b border-[var(--border)] px-3.5">
-          <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+        <div className="flex h-12 shrink-0 items-center gap-2.5 border-b border-[var(--app-border)] px-3.5">
+          <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--app-text-muted)]" />
           <input
             ref={inputRef}
             type="text"
@@ -732,46 +730,45 @@ export function CommandPalette({
             placeholder={t.cmdPalettePlaceholder}
             autoComplete="off"
             spellCheck={false}
-            className="flex-1 min-w-0 border-0 bg-transparent text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:outline-none focus:ring-0"
+            className="min-w-0 flex-1 border-0 bg-transparent text-[14px] text-[var(--app-text)] placeholder:text-[var(--app-text-muted)] outline-none focus:outline-none focus:ring-0"
           />
           <button
             type="button"
             onClick={requestClose}
             aria-label={t.closeMenu}
-            className="shrink-0 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-1.5 py-0.5 font-mono-tabular text-[11px] text-[var(--text-muted)] ag-hover-card-glow"
+            className="shrink-0 cursor-pointer rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-1.5 py-0.5 font-mono-tabular text-[11px] text-[var(--app-text-muted)] ag-hover-card-glow"
           >
             Esc
           </button>
         </div>
 
-        {/* 2. Scrollable Results List (p-2, overflow-y-auto) */}
         <div
           id="command-palette-listbox"
           role="listbox"
           aria-label={t.cmdPaletteAriaLabel}
-          className="flex-1 min-h-0 overflow-y-auto p-2"
+          className="min-h-0 flex-1 overflow-y-auto p-2"
         >
           {groupedSections.length === 0 ? (
             <div
               data-testid="command-palette-empty"
               className="flex flex-col items-center justify-center py-10 text-center"
             >
-              <p className="text-[13.5px] font-medium text-[var(--text-muted)]">
+              <p className="text-[13.5px] font-medium text-[var(--app-text-muted)]">
                 {t.cmdPaletteNoResults}
               </p>
             </div>
           ) : (
-            <div className="space-y-1.5 min-w-0">
+            <div className="min-w-0 space-y-1.5">
               {groupedSections.map((section) => (
                 <fieldset
                   key={section.key}
                   aria-label={section.label}
-                  className="m-0 min-w-0 w-full border-0 p-0"
+                  className="m-0 w-full min-w-0 border-0 p-0"
                 >
-                  <div className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  <div className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--app-text-muted)]">
                     {section.label}
                   </div>
-                  <div className="space-y-0.5 min-w-0">
+                  <div className="min-w-0 space-y-0.5">
                     {section.items.map((item) => {
                       const idx = runningIndex;
                       runningIndex += 1;
@@ -788,33 +785,38 @@ export function CommandPalette({
                           aria-selected={isActive}
                           data-testid={`cmd-option-${item.id}`}
                           data-active={isActive ? 'true' : 'false'}
+                          data-highlighted={isActive ? 'true' : undefined}
                           onMouseEnter={() => setActiveIndex(idx)}
                           onClick={() => runAndClose(item.onSelect)}
-                          className={`flex w-full min-w-0 items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-start transition-colors duration-100 ${
-                            isActive
-                              ? 'bg-[var(--surface-hover)] text-[var(--text-primary)]'
-                              : 'text-[var(--text-secondary)]'
-                          }`}
+                          className="ag-menu-item py-2"
                         >
                           <span className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden">
                             <span
                               className={`flex h-[15px] w-[15px] shrink-0 items-center justify-center transition-colors ${
-                                isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
+                                isActive
+                                  ? 'text-[var(--app-accent-text)]'
+                                  : 'text-[var(--app-text-muted)]'
                               }`}
                             >
                               {item.icon}
                             </span>
-                            <span className="shrink-0 max-w-[62%] truncate text-[13.5px] font-medium text-[var(--text-primary)]">
+                            <span
+                              className={`max-w-[62%] shrink-0 truncate text-[13.5px] ${
+                                isActive
+                                  ? 'font-semibold text-[var(--app-text)]'
+                                  : 'font-medium text-[var(--app-text)]/85'
+                              }`}
+                            >
                               {item.title}
                             </span>
                             {item.subtitle && (
-                              <span className="min-w-0 flex-1 truncate text-[12px] text-[var(--text-muted)]">
+                              <span className="min-w-0 flex-1 truncate text-[12px] text-[var(--app-text-muted)]">
                                 {item.subtitle}
                               </span>
                             )}
                           </span>
                           {item.badge && (
-                            <span className="shrink-0 whitespace-nowrap rounded border border-[var(--border)] bg-[var(--canvas)] px-1.5 py-0.5 font-mono-tabular text-[11px] text-[var(--text-muted)]">
+                            <span className="shrink-0 whitespace-nowrap rounded border border-[var(--app-border)] bg-[var(--app-bg)] px-1.5 py-0.5 font-mono-tabular text-[11px] text-[var(--app-text-muted)]">
                               {item.badge}
                             </span>
                           )}
@@ -828,8 +830,10 @@ export function CommandPalette({
           )}
         </div>
 
-        {/* 3. Footer Hint Bar (border-t, 11.5px) */}
-        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface-subtle)]/55 px-3.5 py-2 text-[11.5px] text-[var(--text-muted)]">
+        <div
+          data-gradient-transparent="true"
+          className="flex shrink-0 items-center justify-between gap-2 border-t border-[var(--app-border)] bg-[var(--app-surface-muted)]/55 px-3.5 py-2 text-[11.5px] text-[var(--app-text-muted)]"
+        >
           <span className="truncate">{t.cmdPaletteFooterHint}</span>
           <span
             data-testid="command-palette-count"

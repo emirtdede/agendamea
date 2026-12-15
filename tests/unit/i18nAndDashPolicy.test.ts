@@ -15,9 +15,8 @@ import {
   type UiDictionary,
 } from '../../src/i18n/translations';
 import type { Todo } from '../../src/types';
-import { CATEGORY_COLORS, COLOR_THEMES } from '../../src/utils/themes';
+import { CATEGORY_COLORS, COLOR_THEME_PRESETS } from '../../src/utils/themes';
 import {
-  classifyEisenhowerQuadrant,
   compareSemver,
   filterAndSortTodos,
   formatTodoDateSchedule,
@@ -29,9 +28,9 @@ import {
   sanitizeTags,
 } from '../../src/utils/todoLogic';
 
-test('QA: Optional start-end dates, 73-language i18n, legal documents & semver update checker work cleanly', () => {
-  // 1. Exactly 73 supported languages, all valid with complete dictionaries and legal documents
-  assert.equal(SUPPORTED_LANGUAGES.length, 73);
+test('QA: Optional start-end dates, 21-language i18n, legal documents & semver update checker work cleanly', () => {
+  // 1. Exactly 21 global supported languages (all continents), all valid with complete dictionaries and legal documents
+  assert.equal(SUPPORTED_LANGUAGES.length, 21);
   for (const langMeta of SUPPORTED_LANGUAGES) {
     assert.ok(isValidLanguageCode(langMeta.code));
     const dict = getDictionary(langMeta.code);
@@ -98,7 +97,7 @@ test('QA: Optional start-end dates, 73-language i18n, legal documents & semver u
   assert.equal(compareSemver('1.0.0', '1.0.2'), -1);
 });
 
-test('QA: Zero language leakage across all 73 languages, UI components, color names, legal docs & international search', () => {
+test('QA: Zero language leakage across all 21 global languages, UI components, color names, legal docs & international search', () => {
   const requiredKeys = Object.keys(TR_DICTIONARY) as Array<keyof UiDictionary>;
   assert.ok(requiredKeys.length >= 170, 'UiDictionary must contain all 171 localized UI keys');
 
@@ -191,9 +190,9 @@ test('QA: Zero language leakage across all 73 languages, UI components, color na
       }
     }
 
-    // 3. All 14 theme colors & 8 category colors resolve to non-empty localized names
-    for (const theme of COLOR_THEMES) {
-      const localizedThemeName = resolveThemeColorName(theme.id, theme.name, dict);
+    // 3. All 20 theme colors & 8 category colors resolve to non-empty localized names
+    for (const theme of COLOR_THEME_PRESETS) {
+      const localizedThemeName = resolveThemeColorName(theme.id, theme.labelEn, dict);
       assert.ok(localizedThemeName.trim().length > 0);
       if (langMeta.code !== 'tr') {
         // Ensure non-TR languages don't leak Turkish-only color names like "Kırmızı" or "Kehribar"
@@ -298,13 +297,13 @@ test('QA: Zero language leakage across all 73 languages, UI components, color na
     });
   }
 
-  // 8. Zero runtime .replace() hacks in i18n locale files and strict Unicode script purity across all 73 languages
+  // 8. Zero runtime .replace() hacks in i18n locale files and strict Unicode script purity across all 21 global languages
   const localesDir = path.join(process.cwd(), 'src', 'i18n', 'locales');
   const localeFiles = fs
     .readdirSync(localesDir)
     .filter((f) => f.endsWith('.ts'))
     .map((f) => path.join(localesDir, f));
-  assert.equal(localeFiles.length, 73, 'Expected all 73 lazy locale modules in src/i18n/locales');
+  assert.equal(localeFiles.length, 21, 'Expected all 21 lazy locale modules in src/i18n/locales');
   for (const absFile of localeFiles) {
     const srcText = fs.readFileSync(absFile, 'utf8');
     assert.ok(
@@ -393,7 +392,7 @@ test('QA: Zero language leakage across all 73 languages, UI components, color na
   }
 });
 
-test('QA: Optional dueTime, post-creation #tags, Kanban/Calendar/Matrix helpers & OneDrive settings persist cleanly', () => {
+test('QA: Optional dueTime, post-creation #tags, Kanban/Calendar helpers & Backup Folder Sync settings persist cleanly', () => {
   assert.equal(isValidTimeString('09:30'), true);
   assert.equal(isValidTimeString('23:59'), true);
   assert.equal(isValidTimeString('24:00'), false);
@@ -415,35 +414,6 @@ test('QA: Optional dueTime, post-creation #tags, Kanban/Calendar/Matrix helpers 
     '14:30',
   );
   assert.equal(timedLabel?.label, 'Bugün · 14:30');
-
-  assert.equal(
-    classifyEisenhowerQuadrant(
-      { important: true, priority: 'high', startDate: null, dueDate: '2026-11-21' },
-      '2026-11-21',
-    ),
-    'q1',
-  );
-  assert.equal(
-    classifyEisenhowerQuadrant(
-      { important: true, priority: 'normal', startDate: null, dueDate: '2026-11-25' },
-      '2026-11-21',
-    ),
-    'q2',
-  );
-  assert.equal(
-    classifyEisenhowerQuadrant(
-      { important: false, priority: 'normal', startDate: null, dueDate: '2026-11-21' },
-      '2026-11-21',
-    ),
-    'q3',
-  );
-  assert.equal(
-    classifyEisenhowerQuadrant(
-      { important: false, priority: 'low', startDate: null, dueDate: null },
-      '2026-11-21',
-    ),
-    'q4',
-  );
 
   assert.equal(
     isTodoOnCalendarDate({ startDate: '2026-11-20', dueDate: '2026-11-22' }, '2026-11-21'),
@@ -516,7 +486,7 @@ test('QA: Optional dueTime, post-creation #tags, Kanban/Calendar/Matrix helpers 
   }
 });
 
-test('QA: Permanent ban on em-dash and en-dash characters across all 73 locales, legal docs, and source files', () => {
+test('QA: Permanent ban on em-dash and en-dash characters across all 21 locales, legal docs, and source files', () => {
   const forbiddenDashRegex = /[\u2013\u2014]/;
 
   // 1. Verify all 73 dictionaries and legal documents contain zero em-dash or en-dash characters

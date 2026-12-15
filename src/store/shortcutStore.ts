@@ -3,6 +3,7 @@ import type { AppSettings } from '../types';
 import {
   type CustomShortcutsMap,
   DEFAULT_CUSTOM_SHORTCUTS,
+  DEFAULT_GLOBAL_QUICK_ADD_SHORTCUT,
   type ShortcutActionId,
   sanitizeCustomShortcuts,
 } from '../utils/shortcuts';
@@ -15,16 +16,14 @@ import {
 } from './createSelectorStore';
 import { reportStoreError } from './storeErrorBus';
 
-export const DEFAULT_GLOBAL_QUICK_ADD_KEY = 'CommandOrControl+Alt+N';
-export const DEFAULT_VOICE_SHORTCUT_KEY = 'CommandOrControl+Alt+D';
+export const DEFAULT_GLOBAL_QUICK_ADD_KEY = DEFAULT_GLOBAL_QUICK_ADD_SHORTCUT;
 
 export interface ShortcutStoreState {
+  globalShortcutsEnabled: boolean;
+  chordNavigationEnabled: boolean;
   globalQuickAddShortcut: boolean;
   globalQuickAddShortcutKey: string;
   quickAddRegistered: boolean;
-  voiceShortcutEnabled: boolean;
-  voiceShortcut: string;
-  voiceRegistered: boolean;
   customShortcuts: CustomShortcutsMap;
 }
 
@@ -33,10 +32,10 @@ export interface ShortcutStore extends SelectorStore<ShortcutStoreState> {
     settings: AppSettings,
     options?: { fallbackDefaults?: boolean; syncElectron?: boolean },
   ) => void;
+  setGlobalShortcutsEnabled: (enabled: boolean) => void;
+  setChordNavigationEnabled: (enabled: boolean) => void;
   setGlobalQuickAddEnabled: (enabled: boolean) => void;
   setGlobalQuickAddKey: (nextKey: string) => void;
-  setVoiceShortcutEnabled: (enabled: boolean) => void;
-  setVoiceShortcut: (nextKey: string) => void;
   setCustomShortcut: (action: ShortcutActionId, nextShortcut: string) => void;
   refreshOsStatus: () => Promise<void>;
   autoResolveOsConflicts: () => Promise<void>;
@@ -45,12 +44,11 @@ export interface ShortcutStore extends SelectorStore<ShortcutStoreState> {
 
 function getInitialShortcutState(): ShortcutStoreState {
   return {
+    globalShortcutsEnabled: true,
+    chordNavigationEnabled: true,
     globalQuickAddShortcut: true,
     globalQuickAddShortcutKey: DEFAULT_GLOBAL_QUICK_ADD_KEY,
     quickAddRegistered: true,
-    voiceShortcutEnabled: true,
-    voiceShortcut: DEFAULT_VOICE_SHORTCUT_KEY,
-    voiceRegistered: true,
     customShortcuts: { ...DEFAULT_CUSTOM_SHORTCUTS },
   };
 }
@@ -69,24 +67,24 @@ export function createShortcutStore(
     options?: { fallbackDefaults?: boolean; syncElectron?: boolean },
   ): void => {
     const prev = base.getState();
-    const nextEnabled =
+    const nextGlobalEnabled =
+      typeof settings.globalShortcutsEnabled === 'boolean'
+        ? settings.globalShortcutsEnabled
+        : options?.fallbackDefaults
+          ? true
+          : prev.globalShortcutsEnabled;
+    const nextChordEnabled =
+      typeof settings.chordNavigationEnabled === 'boolean'
+        ? settings.chordNavigationEnabled
+        : options?.fallbackDefaults
+          ? true
+          : prev.chordNavigationEnabled;
+    const nextQuickAddEnabled =
       typeof settings.globalQuickAddShortcut === 'boolean'
         ? settings.globalQuickAddShortcut
         : options?.fallbackDefaults
           ? true
           : prev.globalQuickAddShortcut;
-    const nextVoiceEnabled =
-      typeof settings.voiceShortcutEnabled === 'boolean'
-        ? settings.voiceShortcutEnabled
-        : options?.fallbackDefaults
-          ? true
-          : prev.voiceShortcutEnabled;
-    const nextVoice =
-      typeof settings.voiceShortcut === 'string' && settings.voiceShortcut.trim()
-        ? settings.voiceShortcut.trim()
-        : options?.fallbackDefaults
-          ? DEFAULT_VOICE_SHORTCUT_KEY
-          : prev.voiceShortcut;
     const nextQuickAddKey =
       typeof settings.globalQuickAddShortcutKey === 'string' &&
       settings.globalQuickAddShortcutKey.trim()
@@ -98,10 +96,10 @@ export function createShortcutStore(
     const customChanged = !shallowEqual(prev.customShortcuts, nextCustom);
 
     base.patchState({
-      globalQuickAddShortcut: nextEnabled,
+      globalShortcutsEnabled: nextGlobalEnabled,
+      chordNavigationEnabled: nextChordEnabled,
+      globalQuickAddShortcut: nextQuickAddEnabled,
       globalQuickAddShortcutKey: nextQuickAddKey,
-      voiceShortcutEnabled: nextVoiceEnabled,
-      voiceShortcut: nextVoice,
       customShortcuts: customChanged ? nextCustom : prev.customShortcuts,
     });
 
@@ -109,41 +107,14 @@ export function createShortcutStore(
       const bridge = getBridge();
       if (typeof settings.globalQuickAddShortcut === 'boolean' || options.fallbackDefaults) {
         void bridge
-          ?.setGlobalQuickAddShortcut?.(nextEnabled)
+          ?.setGlobalQuickAddShortcut?.(nextQuickAddEnabled)
           ?.then((res) => {
             if (res && typeof res.registered === 'boolean') {
               base.patchState({ quickAddRegistered: res.registered });
             }
           })
           ?.catch(() => {
-            /* ignore */
-          });
-      }
-      if (typeof settings.voiceShortcutEnabled === 'boolean' || options.fallbackDefaults) {
-        void bridge
-          ?.setVoiceShortcutEnabled?.(nextVoiceEnabled)
-          ?.then((res) => {
-            if (res && typeof res.registered === 'boolean') {
-              base.patchState({ voiceRegistered: res.registered });
-            }
-          })
-          ?.catch(() => {
-            /* ignore */
-          });
-      }
-      if (
-        (typeof settings.voiceShortcut === 'string' && settings.voiceShortcut.trim()) ||
-        options.fallbackDefaults
-      ) {
-        void bridge
-          ?.setVoiceShortcut?.(nextVoice)
-          ?.then((res) => {
-            if (res && typeof res.registered === 'boolean') {
-              base.patchState({ voiceRegistered: res.registered });
-            }
-          })
-          ?.catch(() => {
-            /* ignore */
+            /* ignore desktop hotkey bridge error */
           });
       }
       if (
@@ -159,7 +130,7 @@ export function createShortcutStore(
             }
           })
           ?.catch(() => {
-            /* ignore */
+            /* ignore desktop hotkey bridge error */
           });
       }
     }
@@ -172,16 +143,11 @@ export function createShortcutStore(
         const prev = base.getState();
         const patch: Partial<ShortcutStoreState> = {
           quickAddRegistered: Boolean(st.quickAddRegistered),
-          voiceRegistered: Boolean(st.voiceRegistered),
         };
         const persistPatch: Partial<AppSettings> = {};
         if (st.quickAddKey && st.quickAddKey !== prev.globalQuickAddShortcutKey) {
           patch.globalQuickAddShortcutKey = st.quickAddKey;
           persistPatch.globalQuickAddShortcutKey = st.quickAddKey;
-        }
-        if (st.voiceShortcut && st.voiceShortcut !== prev.voiceShortcut) {
-          patch.voiceShortcut = st.voiceShortcut;
-          persistPatch.voiceShortcut = st.voiceShortcut;
         }
         base.patchState(patch);
         if (Object.keys(persistPatch).length > 0) {
@@ -189,7 +155,7 @@ export function createShortcutStore(
         }
       }
     } catch {
-      // Ignore in web mode
+      // Ignore outside desktop shell
     }
   };
 
@@ -206,25 +172,29 @@ export function createShortcutStore(
           typeof res.quickAddRegistered === 'boolean'
             ? res.quickAddRegistered
             : prev.quickAddRegistered,
-        voiceRegistered:
-          typeof res.voiceRegistered === 'boolean' ? res.voiceRegistered : prev.voiceRegistered,
       };
       const persistPatch: Partial<AppSettings> = {};
       if (res.quickAddKey && res.quickAddKey !== prev.globalQuickAddShortcutKey) {
         patch.globalQuickAddShortcutKey = res.quickAddKey;
         persistPatch.globalQuickAddShortcutKey = res.quickAddKey;
       }
-      if (res.voiceShortcut && res.voiceShortcut !== prev.voiceShortcut) {
-        patch.voiceShortcut = res.voiceShortcut;
-        persistPatch.voiceShortcut = res.voiceShortcut;
-      }
       base.patchState(patch);
       if (Object.keys(persistPatch).length > 0) {
         void persistSettings(persistPatch).catch(onError);
       }
     } catch {
-      // Ignore in web mode
+      // Ignore outside desktop shell
     }
+  };
+
+  const setGlobalShortcutsEnabled = (enabled: boolean): void => {
+    base.patchState({ globalShortcutsEnabled: enabled });
+    void persistSettings({ globalShortcutsEnabled: enabled }).catch(onError);
+  };
+
+  const setChordNavigationEnabled = (enabled: boolean): void => {
+    base.patchState({ chordNavigationEnabled: enabled });
+    void persistSettings({ chordNavigationEnabled: enabled }).catch(onError);
   };
 
   const setGlobalQuickAddEnabled = (enabled: boolean): void => {
@@ -237,7 +207,7 @@ export function createShortcutStore(
         }
       })
       ?.catch(() => {
-        /* ignore */
+        /* ignore desktop hotkey bridge error */
       });
     void persistSettings({ globalQuickAddShortcut: enabled }).catch(onError);
   };
@@ -252,39 +222,9 @@ export function createShortcutStore(
         }
       })
       ?.catch(() => {
-        /* ignore */
+        /* ignore desktop hotkey bridge error */
       });
     void persistSettings({ globalQuickAddShortcutKey: nextKey }).catch(onError);
-  };
-
-  const setVoiceShortcutEnabled = (enabled: boolean): void => {
-    base.patchState({ voiceShortcutEnabled: enabled });
-    void getBridge()
-      ?.setVoiceShortcutEnabled?.(enabled)
-      ?.then((res) => {
-        if (res && typeof res.registered === 'boolean') {
-          base.patchState({ voiceRegistered: res.registered });
-        }
-      })
-      ?.catch(() => {
-        /* ignore */
-      });
-    void persistSettings({ voiceShortcutEnabled: enabled }).catch(onError);
-  };
-
-  const setVoiceShortcut = (nextKey: string): void => {
-    base.patchState({ voiceShortcut: nextKey });
-    void getBridge()
-      ?.setVoiceShortcut?.(nextKey)
-      ?.then((res) => {
-        if (res && typeof res.registered === 'boolean') {
-          base.patchState({ voiceRegistered: res.registered });
-        }
-      })
-      ?.catch(() => {
-        /* ignore */
-      });
-    void persistSettings({ voiceShortcut: nextKey }).catch(onError);
   };
 
   const setCustomShortcut = (action: ShortcutActionId, nextShortcut: string): void => {
@@ -299,37 +239,35 @@ export function createShortcutStore(
   const resetAll = (): void => {
     const defaults: CustomShortcutsMap = { ...DEFAULT_CUSTOM_SHORTCUTS };
     base.patchState({
+      globalShortcutsEnabled: true,
+      chordNavigationEnabled: true,
       globalQuickAddShortcut: true,
       globalQuickAddShortcutKey: DEFAULT_GLOBAL_QUICK_ADD_KEY,
-      voiceShortcutEnabled: true,
-      voiceShortcut: DEFAULT_VOICE_SHORTCUT_KEY,
       customShortcuts: defaults,
     });
     const bridge = getBridge();
     void Promise.allSettled([
       bridge?.setGlobalQuickAddShortcut?.(true),
       bridge?.setGlobalQuickAddShortcutKey?.(DEFAULT_GLOBAL_QUICK_ADD_KEY),
-      bridge?.setVoiceShortcutEnabled?.(true),
-      bridge?.setVoiceShortcut?.(DEFAULT_VOICE_SHORTCUT_KEY),
     ]).finally(() => {
       void refreshOsStatus();
     });
     void persistSettings({
+      globalShortcutsEnabled: true,
+      chordNavigationEnabled: true,
       globalQuickAddShortcut: true,
-      customShortcuts: defaults,
       globalQuickAddShortcutKey: DEFAULT_GLOBAL_QUICK_ADD_KEY,
-      voiceShortcutEnabled: true,
-      voiceShortcut: DEFAULT_VOICE_SHORTCUT_KEY,
+      customShortcuts: defaults,
     }).catch(onError);
   };
 
   return {
     ...base,
     hydrate,
+    setGlobalShortcutsEnabled,
+    setChordNavigationEnabled,
     setGlobalQuickAddEnabled,
     setGlobalQuickAddKey,
-    setVoiceShortcutEnabled,
-    setVoiceShortcut,
     setCustomShortcut,
     refreshOsStatus,
     autoResolveOsConflicts,

@@ -109,7 +109,6 @@ function createBackendManager(deps) {
     const exeDir = path.dirname(process.execPath);
     const targets = [
       path.join(runtimeRoot, 'dist', 'index.html'),
-      path.join(runtimeRoot, 'dist', 'voice-worklet.js'),
       path.join(runtimeRoot, 'dist-server', 'server.mjs'),
       path.join(exeDir, 'icudtl.dat'),
     ];

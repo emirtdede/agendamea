@@ -298,13 +298,21 @@ export const EN_DICTIONARY: UiDictionary = {
   settingsBackToTasks: 'Back to Tasks',
   settingsNavGroupPersonalization: 'Personalization',
   settingsNavGroupWorkspace: 'Workspace',
+  settingsNavGroupSecurityData: 'Security & Data',
   settingsNavGroupSystem: 'System & About',
-  settingsTabAppearance: 'Appearance & Theme',
-  settingsTabGeneral: 'General & Language',
+  settingsTabAppearance: 'Theme & Colors',
+  settingsTabAppIcon: 'App Icon',
+  settingsTabGeneral: 'Tasks & Layout',
+  settingsTabLanguage: 'Language & Region',
+  settingsTabSecurity: 'Security & Lock',
+  settingsTabSystem: 'System & Updates',
   settingsTabDocs: 'CLI & MCP',
   settingsTabWebhooks: 'Webhooks',
   settingsTabLegal: 'Legal Documents',
-  settingsTabAbout: 'Updates & About',
+  settingsTabAbout: 'About & Legal',
+  settingsTabWorkspaceDesc: 'List density, menu counts, and default task behavior.',
+  settingsTabSecurityDesc: 'App lock protection and delete confirmation guards.',
+  settingsTabSystemDesc: 'Window behavior, startup options, and software updates.',
   shortcutsSubtitle: 'Customize all global and in-app keyboard shortcuts in one place.',
   welcomeLanguageDesc: 'Choose the language you would like to use in Agendamea.',
   welcomeBenefitOffline: 'Works offline',
@@ -396,7 +404,7 @@ export const EN_DICTIONARY: UiDictionary = {
   resetDataConfirmWarning:
     'All your tasks, categories, and Trash items will be permanently erased. Downloading a JSON backup first is recommended.',
   resetDataIncludeSettingsLabel:
-    'Also reset app preferences to defaults (theme, icon, cloud, webhook)',
+    'Also reset app preferences to defaults (theme, icon, notifications, backup)',
   resetDataConfirmButton: 'Yes, Reset Everything',
   resetDataDoneToast: 'All data cleared. Clean start ready.',
   settingsTabAi: 'Local AI & Dictation',
@@ -628,7 +636,7 @@ export const EN_DICTIONARY: UiDictionary = {
   aiHardwareMemoryWarningBadge: 'Low RAM/VRAM!',
 
   // v1.1.0 100/100 Settings, Docs & About Expansion
-  aboutBadgeLanguagesCount: '73 Languages',
+  aboutBadgeLanguagesCount: '21 Languages',
   aboutBadgeLocalFirst: '100% Local-First',
   aboutBadgeMitLicense: 'MIT Open Source',
   aboutBadgeZeroTelemetry: 'Zero Telemetry',
@@ -890,7 +898,11 @@ export const EN_DICTIONARY: UiDictionary = {
     'One or more global hotkeys could not be registered because another Windows application is already using them.',
   shortcutsUnboundLabel: 'Unassigned',
   trashRestoreAllButton: 'Restore All',
+  trashRestoreAllTodosButton: 'Restore All Tasks',
+  trashRestoreAllCategoriesButton: 'Restore All Categories',
   trashRestoredAllToast: 'All items in Trash have been restored.',
+  trashRestoredAllTodosToast: 'All tasks in Trash have been restored.',
+  trashRestoredAllCategoriesToast: 'All categories in Trash have been restored.',
   trashSelectAllLabel: 'Select all',
   updateNotCheckedYetLabel: 'Not checked yet. Click Check for Updates to verify.',
   updateOpenStoreButton: 'Open in Microsoft Store',
@@ -910,9 +922,9 @@ export const EN_DICTIONARY: UiDictionary = {
   changelogV110Item5:
     'Universal right-click context menus, multi-format export/import (JSON, CSV, Markdown, iCalendar, AES-256-GCM encrypted backups), and backup snapshot history.',
   changelogV110Item6:
-    'Frameless 640x420 monochrome Windows Setup and Uninstaller supporting all 73 languages with RTL mirroring.',
+    'Frameless 640x420 monochrome Windows Setup and Uninstaller supporting all 21 global languages with RTL mirroring.',
   changelogV100Item1:
-    '4-way workspace views: List, Kanban Board, Calendar Planner, and Eisenhower Matrix with drag-and-drop.',
+    '3-way workspace views: List, Kanban Board, and Calendar Planner with drag-and-drop.',
   changelogV100Item2:
     'Headless terminal CLI (ag / agenda / agendamea) and 23-tool MCP 2025-11-25 server for Claude, Cursor, Windsurf, and VS Code.',
   changelogV100Item3:
@@ -920,7 +932,7 @@ export const EN_DICTIONARY: UiDictionary = {
   changelogV100Item4:
     'Zero-cost multi-cloud folder sync (OneDrive, Google Drive, iCloud Drive, Dropbox) with 15-day rolling snapshots.',
   changelogV100Item5:
-    'Self-healing SQLite WAL storage, searchable Trash with undo toast, 28+ themes, custom HEX creator, dynamic app icons, and 73 languages.',
+    'Self-healing SQLite WAL storage, Trash with undo toast, 20 solid colors, 24 gradients, custom HEX creator, dynamic app icons, and 21 global languages.',
   colorHueLabel: 'Hue',
   cloudCustomFolderLabel: 'Custom Folder',
   docsCliEmptyOutput: '(empty output)',
@@ -1122,7 +1134,7 @@ export const EN_DICTIONARY: UiDictionary = {
   aboutSpecDistribution: 'Distribution',
   aboutSpecCore: 'Core',
   aboutLocalPrivacyBanner:
-    'All your tasks, voice dictation, and AI assistant run strictly on your device; your data never leaves your computer.',
+    'All your tasks, categories, app lock, and backups run strictly on your device; your data never leaves your computer.',
   aboutWelcomePrompt: 'Reopen the Agendamea feature overview and quick setup wizard.',
   aboutOpenWelcomeButton: 'Open Tour',
   aboutDeviceWorkspaceTitle: 'WORKSPACE ON THIS DEVICE',
@@ -1169,8 +1181,7 @@ export const EN_DICTIONARY: UiDictionary = {
     'Mutes desktop notifications during your chosen hours without losing scheduled reminders.',
   notifChannelsTooltip:
     'Choose whether each event notifies inside the app, on your desktop, or both.',
-  shortcutsGlobalTooltip:
-    'Triggers quick task entry or voice dictation even while working in other applications.',
+  shortcutsGlobalTooltip: 'Triggers quick task entry even while working in other applications.',
   dataEncryptedTooltip:
     'Encrypts your backup file locally with AES-256-GCM; keep your passphrase in a safe place.',
   dataExportMoreLabel: 'Additional Export Formats & Encrypted Backup',
@@ -1298,4 +1309,81 @@ export const EN_DICTIONARY: UiDictionary = {
   appLockCommandTitle: 'Lock App Now',
   appLockShowSecret: 'Show',
   appLockHideSecret: 'Hide',
+  notificationsEmptyTitle: 'No notifications yet',
+  notificationsEmptyDesc: 'Reminders and task alerts will appear here.',
+  confirmActionTitle: 'Confirm Action',
+  confirmPermanentDeleteDesc:
+    'This action permanently removes the selected item and cannot be undone.',
+  confirmResetSettingsDesc: 'Restore all settings in this section to their default values?',
+  confirmClearLogsDesc: 'Remove all saved delivery logs permanently?',
+  confirmClearNotificationsDesc: 'Clear all notifications from your inbox?',
+  confirmUninstallClientDesc: 'Remove Agendamea from this client configuration?',
+  confirmDeleteModelDesc:
+    'Delete downloaded model files from disk? You can download them again anytime.',
+  confirmMoveCompletedDesc: 'Move all completed tasks to Trash? You can restore them anytime.',
+  bulkSelectedCount: '{n} selected',
+  bulkCopyTasks: 'Copy',
+  bulkCutTasks: 'Cut',
+  bulkPasteTasks: 'Paste',
+  bulkClearSelection: 'Clear selection',
+  bulkCopiedToast: '{n} tasks copied.',
+  bulkCutToast: '{n} tasks cut. Press Ctrl+V to move.',
+  bulkPastedToast: '{n} tasks pasted.',
+  bulkMovedToast: '{n} tasks moved.',
+  bulkDeletedToast: '{n} tasks moved to Trash.',
+  bulkSelectAll: 'Select all',
+  shortcutsPowerSelectionTitle: 'Multi-Select & Clipboard',
+  shortcutsPowerSelectionDesc:
+    'Hold Ctrl to multi-select tasks, Shift for range select, Ctrl+C/X/V to copy, cut or paste, Ctrl+D to duplicate, Ctrl+Z to undo, and Delete to remove.',
+  appearanceMatchIcon: 'Match Icon',
+  appearanceGradientLabel: 'Gradient',
+  appearanceThemeGradientTitle: 'Theme Gradient',
+  appearanceIconGradientTitle: 'App Icon Gradient',
+  appearanceGradientHint: 'Build a custom gradient with 2 to 6 color stops and angle.',
+  appearanceGradientStart: 'Start',
+  appearanceGradientEnd: 'End',
+  appearanceGradientColorIndex: 'Color {n}',
+  appearanceGradientAddColor: 'Add Color',
+  appearanceGradientRemoveColor: 'Remove Color',
+  appearanceGradientSwap: 'Swap Colors',
+  appearanceGradientAngle: 'Angle',
+  topBarBackLabel: 'Back',
+  topBarForwardLabel: 'Forward',
+  githubModalTitle: 'GitHub Repository & Open Source',
+  githubModalDesc:
+    'Transparently inspect the source code, release notes, and local-first security architecture of Agendamea on the official GitHub repository.',
+  githubModalItem1:
+    'Review the source code, local SQLite storage layer, and privacy architecture directly.',
+  githubModalItem2:
+    'Report issues, suggest workspace improvements, or request Windows desktop enhancements.',
+  githubModalItem3: 'Follow release history, changelogs, and open-source community contributions.',
+  githubModalOpenButton: 'Open GitHub Page',
+  sponsorModalTitle: 'Sponsor the Project',
+  sponsorModalDesc:
+    'Agendamea is developed completely free, ad-free, and telemetry-free. Sponsorship is entirely optional and supports independent long-term maintenance.',
+  sponsorModalItem1: 'Helps keep the app forever free, ad-free, and account-free.',
+  sponsorModalItem2: 'Covers Windows code signing certificates and Microsoft Store packaging.',
+  sponsorModalItem3:
+    'Supports ongoing Windows 11 updates, 21-language localization, and continuous care.',
+  sponsorModalOpenButton: 'Go to Sponsor Page',
+  externalModalTargetAddressLabel: 'TARGET ADDRESS',
+  externalModalBrowserHint:
+    'Continuing opens the link in a new tab of your default browser; you can verify the target address above first.',
+  externalModalCloseButton: 'Close',
+  showMenuCountsTitle: 'Show Item Counts in Menus',
+  showMenuCountsDesc:
+    'Display count numbers next to sidebar smart views, categories, and settings tabs.',
+  notifEventTypesBoxTitle: 'Notification Types',
+  notifChannelsBoxTitle: 'Delivery Channels',
+  resetSettingsOnlyTitle: 'Reset Settings to Defaults',
+  resetSettingsOnlyDesc:
+    'Restore theme, icon, notification, shortcut, and layout settings to defaults without deleting tasks, categories, or trash.',
+  resetSettingsOnlyButton: 'Reset Settings',
+  resetSettingsOnlyConfirmDesc:
+    'All application preferences will return to their default values. Your tasks, categories, trash, and app lock remain untouched.',
+  resetSettingsOnlyConfirmButton: 'Yes, Reset Settings',
+  resetSettingsOnlyDoneToast: 'All settings restored to defaults. Your data was kept safe.',
+  priorityColorsTitle: 'Priority Colors',
+  priorityColorsDesc:
+    'Customize High, Normal, and Low priority colors across the task list, Kanban board, and detail panel.',
 };

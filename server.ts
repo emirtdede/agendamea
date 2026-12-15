@@ -6,17 +6,12 @@ import zlib from 'node:zlib';
 import express from 'express';
 import { registerRequestLogger } from './server/middleware/requestLogger.ts';
 import { isLoopbackAddress, registerSecurityMiddleware } from './server/middleware/security.ts';
-import { registerAiRoutes } from './server/routes/ai.ts';
 import { registerCoreRoutes } from './server/routes/core.ts';
-import { registerMcpRoutes } from './server/routes/mcp.ts';
 import { registerOneDriveRoutes } from './server/routes/onedrive.ts';
 import { registerSecurityRoutes } from './server/routes/security.ts';
-import { registerWebhookRoutes } from './server/routes/webhooks.ts';
-import { createAiRuntimeService } from './server/services/aiRuntime.ts';
 import { createAppLockService } from './server/services/appLock.ts';
 import { createCloudSyncService } from './server/services/cloudSync.ts';
 import { closeServerLogs, serverLogger } from './server/services/logger.ts';
-import { createWebhookService } from './server/services/webhooks.ts';
 import type { ServerContext } from './server/types.ts';
 import sharedConstants from './shared/constants.cjs';
 import crashDiagnostics from './shared/crashDiagnostics.cjs';
@@ -52,22 +47,11 @@ async function startServer() {
     broadcastSseEvent({ type: 'changed', reason });
   }
 
-  const aiDataDir = process.env.AGENDAMEA_DATA_DIR
+  const dataDir = process.env.AGENDAMEA_DATA_DIR
     ? path.resolve(process.env.AGENDAMEA_DATA_DIR)
     : path.join(process.cwd(), 'data');
 
   const cloudSync = createCloudSyncService(db);
-  const webhooks = createWebhookService({
-    db,
-    appVersion: APP_VERSION,
-    getActiveListenPort: () => activeListenPort,
-  });
-  const aiRuntime = createAiRuntimeService({
-    db,
-    aiDataDir,
-    broadcastSseEvent,
-    dispatchConfiguredWebhook: webhooks.dispatchConfiguredWebhook,
-  });
   const appLock = createAppLockService(db);
 
   registerRequestLogger(app);
@@ -77,14 +61,13 @@ async function startServer() {
     db,
     host: HOST,
     triggerOneDriveAutoSync: cloudSync.triggerOneDriveAutoSync,
-    scheduleBackgroundRagSync: aiRuntime.scheduleBackgroundRagSync,
     broadcastExternalChange,
   });
 
   const ctx: ServerContext = {
     app,
     db,
-    dataDir: aiDataDir,
+    dataDir,
     appVersion: APP_VERSION,
     githubReleasesApi: GITHUB_RELEASES_API,
     githubReleasesHtml: GITHUB_RELEASES_HTML,
@@ -94,31 +77,12 @@ async function startServer() {
     broadcastSseEvent,
     broadcastExternalChange,
     cloudSync,
-    webhooks,
-    aiRuntime,
     appLock,
   };
 
   registerSecurityRoutes(ctx);
   const disposeCoreRoutes = registerCoreRoutes(ctx);
-  registerWebhookRoutes(ctx);
-  registerMcpRoutes(ctx);
   registerOneDriveRoutes(ctx);
-  registerAiRoutes(ctx);
-
-  let shutdownHandler: () => void = () => {
-    // Reassigned once HTTP server starts listening
-  };
-  if (process.env.AGENDAMEA_HEADLESS_DAEMON === '1') {
-    app.post('/api/server/shutdown', (req, res) => {
-      if (!isLoopbackAddress(req.socket.remoteAddress)) {
-        res.status(403).json({ error: 'Yalnızca yerel erişime izin verilir.' });
-        return;
-      }
-      res.json({ ok: true, stopping: true, pid: process.pid });
-      setTimeout(() => shutdownHandler(), 40);
-    });
-  }
 
   app.all('/api/*', (_req, res) => {
     res.status(404).json({ error: 'API uç noktası bulunamadı.' });
@@ -139,7 +103,7 @@ async function startServer() {
       crashDiagnostics.writeCrashReport({
         source: 'express-middleware',
         error: err,
-        dataDir: aiDataDir,
+        dataDir,
       });
       res.status(500).json({ error: 'Beklenmeyen bir sunucu hatası oluştu.' });
     },
@@ -153,8 +117,7 @@ async function startServer() {
       : path.resolve(currentDir, '..');
   const distDir = path.join(appRoot, 'dist');
   const hasDistDir = fs.existsSync(distDir);
-  const isProd =
-    process.env.NODE_ENV === 'production' || process.env.AGENDAMEA_HEADLESS_DAEMON === '1';
+  const isProd = process.env.NODE_ENV === 'production';
 
   let viteServer: { close: () => Promise<void> } | null = null;
 
@@ -172,14 +135,9 @@ async function startServer() {
       '.html': 'text/html; charset=utf-8',
       '.js': 'application/javascript; charset=utf-8',
       '.mjs': 'application/javascript; charset=utf-8',
-      '.wasm': 'application/wasm',
-      '.onnx': 'application/octet-stream',
-      '.data': 'application/octet-stream',
       '.css': 'text/css; charset=utf-8',
       '.svg': 'image/svg+xml',
       '.json': 'application/json; charset=utf-8',
-      '.webmanifest': 'application/manifest+json; charset=utf-8',
-      '.xml': 'application/xml; charset=utf-8',
       '.png': 'image/png',
       '.ico': 'image/x-icon',
       '.jpg': 'image/jpeg',
@@ -189,17 +147,7 @@ async function startServer() {
       '.woff': 'font/woff',
       '.txt': 'text/plain; charset=utf-8',
     };
-    const COMPRESSIBLE_EXT = new Set([
-      '.html',
-      '.js',
-      '.mjs',
-      '.css',
-      '.svg',
-      '.json',
-      '.webmanifest',
-      '.xml',
-      '.txt',
-    ]);
+    const COMPRESSIBLE_EXT = new Set(['.html', '.js', '.mjs', '.css', '.svg', '.json', '.txt']);
     const MAX_CACHE_FILE_BYTES = 2 * 1024 * 1024;
     const MAX_CACHED_ASSETS = 64;
     const inMemoryAssets = new Map<string, InMemoryAsset>();
@@ -207,7 +155,7 @@ async function startServer() {
     const loadCachedAsset = (relKey: string): InMemoryAsset | null => {
       const existing = inMemoryAssets.get(relKey);
       if (existing) return existing;
-      if (!hasDistDir || relKey.startsWith('voice-assets/')) return null;
+      if (!hasDistDir) return null;
       const diskPath = path.resolve(distDir, relKey);
       if (!diskPath.startsWith(distDir + path.sep)) return null;
       try {
@@ -221,9 +169,7 @@ async function startServer() {
           contentType: MIME_BY_EXT[ext] ?? 'application/octet-stream',
           immutable:
             (relKey.startsWith('assets/') || relKey.startsWith('fonts/')) &&
-            !relKey.endsWith('index.html') &&
-            !relKey.endsWith('overlay.html') &&
-            !relKey.endsWith('sw.js'),
+            !relKey.endsWith('index.html'),
           compressible: COMPRESSIBLE_EXT.has(ext) && raw.length >= 512,
         };
         if (inMemoryAssets.size >= MAX_CACHED_ASSETS) {
@@ -237,7 +183,6 @@ async function startServer() {
       }
     };
 
-    // Pre-index hashed locale chunk filenames once so index.html can modulepreload strictly the active locale
     const localeChunkByLang = new Map<string, string>();
     const assetsDir = path.join(distDir, 'assets');
     if (hasDistDir && fs.existsSync(assetsDir)) {
@@ -253,14 +198,11 @@ async function startServer() {
       }
     }
 
-    const renderBootHtmlWithActiveLocale = (
-      htmlTemplate: Buffer,
-      preloadActiveLocale: boolean,
-    ): string => {
+    const renderBootHtmlWithActiveLocale = (htmlTemplate: Buffer): string => {
       const rawLang = String(db.getSettings().language || 'tr').trim() || 'tr';
       const activeLang = /^[a-z]{2}(?:-[A-Z]{2})?$/.test(rawLang) ? rawLang : 'tr';
       const dir = RTL_LANGS.has(activeLang) ? 'rtl' : 'ltr';
-      const localeChunk = preloadActiveLocale ? localeChunkByLang.get(activeLang) : undefined;
+      const localeChunk = localeChunkByLang.get(activeLang);
       const preloadTag = localeChunk
         ? `<link rel="modulepreload" href="/assets/${localeChunk}" crossorigin>`
         : '';
@@ -278,10 +220,10 @@ async function startServer() {
       return `${bootScript}${html}`;
     };
 
-    const serveBootHtml = (res: express.Response, fileName: 'index.html' | 'overlay.html') => {
-      const entry = loadCachedAsset(fileName);
+    const serveBootHtml = (res: express.Response) => {
+      const entry = loadCachedAsset('index.html');
       if (!entry) return false;
-      const html = renderBootHtmlWithActiveLocale(entry.raw, fileName === 'index.html');
+      const html = renderBootHtmlWithActiveLocale(entry.raw);
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('Cache-Control', 'no-store');
       res.send(html);
@@ -318,8 +260,8 @@ async function startServer() {
         return;
       }
       const relKey = req.path === '/' ? 'index.html' : req.path.replace(/^\/+/, '');
-      if (relKey === 'index.html' || relKey === 'overlay.html') {
-        if (serveBootHtml(res, relKey)) return;
+      if (relKey === 'index.html') {
+        if (serveBootHtml(res)) return;
       }
       const memEntry = loadCachedAsset(relKey);
       if (memEntry) {
@@ -343,26 +285,11 @@ async function startServer() {
     });
 
     if (hasDistDir) {
-      app.use(
-        express.static(distDir, {
-          setHeaders: (res, filePath) => {
-            const ext = path.extname(filePath).toLowerCase();
-            if (ext === '.wasm') {
-              res.setHeader('Content-Type', 'application/wasm');
-              res.setHeader('Cache-Control', 'public, max-age=86400');
-            } else if (ext === '.mjs' || ext === '.js') {
-              res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
-            } else if (ext === '.onnx' || ext === '.data') {
-              res.setHeader('Content-Type', 'application/octet-stream');
-              res.setHeader('Cache-Control', 'public, max-age=86400');
-            }
-          },
-        }),
-      );
+      app.use(express.static(distDir));
     }
 
     app.get('*', (_req, res) => {
-      if (serveBootHtml(res, 'index.html')) return;
+      if (serveBootHtml(res)) return;
       const indexPath = path.join(distDir, 'index.html');
       if (fs.existsSync(indexPath)) {
         res.setHeader('Cache-Control', 'no-cache');
@@ -373,64 +300,20 @@ async function startServer() {
     });
   } else {
     const { createServer: createViteServer } = await import('vite');
-    const hmrDisabled = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
-        hmr: hmrDisabled ? false : { server: httpServer },
-        ...(hmrDisabled ? { ws: false as const } : {}),
-        watch: hmrDisabled ? null : {},
+        hmr: { server: httpServer },
       },
       appType: 'spa',
     });
     viteServer = vite;
-
-    if (hmrDisabled) {
-      const noopViteClient = [
-        'const sheetsMap = new Map();',
-        'export function updateStyle(id, content) {',
-        '  let style = sheetsMap.get(id);',
-        '  if (!style) {',
-        '    style = document.createElement("style");',
-        '    style.setAttribute("type", "text/css");',
-        '    style.setAttribute("data-vite-dev-id", id);',
-        '    style.textContent = content;',
-        '    document.head.appendChild(style);',
-        '    sheetsMap.set(id, style);',
-        '  } else if (style.textContent !== content) {',
-        '    style.textContent = content;',
-        '  }',
-        '}',
-        'export function removeStyle(id) {',
-        '  const style = sheetsMap.get(id);',
-        '  if (style) { style.remove(); sheetsMap.delete(id); }',
-        '}',
-        'export function createHotContext() {',
-        '  return { data: {}, accept() {}, acceptExports() {}, dispose() {}, prune() {}, decline() {}, invalidate() {}, on() {}, off() {}, send() {} };',
-        '}',
-        'export function injectQuery(url, queryToInject) {',
-        '  if (url[0] !== "." && url[0] !== "/") return url;',
-        '  const pathname = url.replace(/[?#].*$/, "");',
-        '  const { search, hash } = new URL(url, "http://vite.dev");',
-        // biome-ignore lint/suspicious/noTemplateCurlyInString: literal JS client shim template string
-        '  return `${pathname}?${queryToInject}${search ? "&" + search.slice(1) : ""}${hash || ""}`;',
-        '}',
-        'export class ErrorOverlay extends HTMLElement {}',
-      ].join('\n');
-
-      app.get('/@vite/client', (_req, res) => {
-        res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
-        res.setHeader('Cache-Control', 'no-cache');
-        res.send(noopViteClient);
-      });
-    }
-
     app.use(vite.middlewares);
   }
 
   httpServer.on('error', (err) => {
     serverLogger.error({ err }, 'Agendamea HTTP server error');
-    crashDiagnostics.writeCrashReport({ source: 'http-server', error: err, dataDir: aiDataDir });
+    crashDiagnostics.writeCrashReport({ source: 'http-server', error: err, dataDir });
     try {
       db.close();
     } catch {
@@ -440,49 +323,10 @@ async function startServer() {
     process.exit(1);
   });
 
-  const isHeadlessDaemon = process.env.AGENDAMEA_HEADLESS_DAEMON === '1';
-  const daemonDataDir = aiDataDir;
-  const daemonPortFile = path.join(daemonDataDir, 'runtime-port.json');
-
-  const removeDaemonPortFileIfOwned = () => {
-    if (!isHeadlessDaemon) return;
-    try {
-      if (fs.existsSync(daemonPortFile)) {
-        const parsed = JSON.parse(fs.readFileSync(daemonPortFile, 'utf8')) as { pid?: number };
-        if (parsed?.pid === process.pid) {
-          fs.rmSync(daemonPortFile, { force: true });
-        }
-      }
-    } catch {
-      // Ignore cleanup failure
-    }
-  };
-
   const server = httpServer.listen(PORT, HOST, () => {
     const addr = server.address();
     const actualPort = typeof addr === 'object' && addr ? addr.port : PORT;
     activeListenPort = actualPort;
-    if (isHeadlessDaemon) {
-      try {
-        fs.mkdirSync(daemonDataDir, { recursive: true });
-        fs.writeFileSync(
-          daemonPortFile,
-          JSON.stringify(
-            {
-              port: actualPort,
-              pid: process.pid,
-              headless: true,
-              updatedAt: new Date().toISOString(),
-            },
-            null,
-            2,
-          ),
-          'utf8',
-        );
-      } catch {
-        // Ignore port file write error
-      }
-    }
     if (typeof process.send === 'function') {
       try {
         process.send({ type: 'ready', port: actualPort });
@@ -490,47 +334,16 @@ async function startServer() {
         // Ignore disconnected parent IPC
       }
     }
-    serverLogger.info(
-      { host: HOST, port: actualPort, headless: isHeadlessDaemon },
-      'Agendamea server listening',
-    );
+    serverLogger.info({ host: HOST, port: actualPort }, 'Agendamea server listening');
     console.log(`Agendamea server running on http://${HOST}:${actualPort}`);
   });
-
-  const webhookOutboxTimer = setInterval(() => {
-    void webhooks.processWebhookOutboxTick();
-  }, 5000);
-  webhookOutboxTimer.unref();
-
-  const webhookReminderTimer = setInterval(() => {
-    webhooks.processWebhookRemindersTick();
-  }, 30_000);
-  webhookReminderTimer.unref();
-
-  const initialOutboxTimer = setTimeout(() => {
-    void webhooks.processWebhookOutboxTick();
-    webhooks.processWebhookRemindersTick();
-  }, 1200);
-  initialOutboxTimer.unref();
 
   let shuttingDown = false;
   const shutdown = () => {
     if (shuttingDown) return;
     shuttingDown = true;
     disposeCoreRoutes();
-    clearInterval(webhookOutboxTimer);
-    clearInterval(webhookReminderTimer);
-    clearTimeout(initialOutboxTimer);
-    aiRuntime.clearRagSyncTimer();
-    for (const activeId of Array.from(aiRuntime.modelManager.activeControllers.keys())) {
-      aiRuntime.modelManager.cancelDownload(activeId, { cleanPart: false });
-    }
-    for (const activeVoiceId of Array.from(aiRuntime.piperVoiceManager.activeControllers.keys())) {
-      aiRuntime.piperVoiceManager.cancelDownload(activeVoiceId);
-    }
-    const unloadPromise = aiRuntime.unloadAll();
     cloudSync.flushOneDriveAutoSync();
-    removeDaemonPortFileIfOwned();
 
     const forceExit = setTimeout(() => {
       try {
@@ -562,28 +375,25 @@ async function startServer() {
         closeServerLogs();
         process.exit(0);
       };
-      void unloadPromise.finally(() => {
-        if (viteServer) {
-          void viteServer
-            .close()
-            .catch(() => {
-              // Ignore Vite shutdown errors
-            })
-            .finally(finish);
-        } else {
-          finish();
-        }
-      });
+      if (viteServer) {
+        void viteServer
+          .close()
+          .catch(() => {
+            // Ignore Vite shutdown errors
+          })
+          .finally(finish);
+      } else {
+        finish();
+      }
     });
   };
-  shutdownHandler = shutdown;
 
   process.on('uncaughtException', (err) => {
     serverLogger.error({ err }, 'Uncaught server exception');
     crashDiagnostics.writeCrashReport({
       source: 'server-uncaught',
       error: err,
-      dataDir: aiDataDir,
+      dataDir,
     });
   });
   process.on('unhandledRejection', (reason) => {
@@ -591,7 +401,7 @@ async function startServer() {
     crashDiagnostics.writeCrashReport({
       source: 'server-rejection',
       error: reason,
-      dataDir: aiDataDir,
+      dataDir,
     });
   });
 

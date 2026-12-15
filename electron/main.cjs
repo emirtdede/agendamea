@@ -26,7 +26,6 @@ const { createMainWindow } = require('./modules/windowFactory.cjs');
 const APP_USER_MODEL_ID = 'dev.vellium.agendamea';
 let _loggerMod = null;
 let _crashDiagnostics = null;
-let _voiceOverlayMod = null;
 
 function getLoggerMod() {
   if (!_loggerMod) _loggerMod = require('../shared/logger.cjs');
@@ -103,8 +102,7 @@ if (process.platform === 'win32' && !process.windowsStore) {
 let mainWindow = null;
 let isQuitting = false;
 let activeCloseBehavior = 'ask';
-let activeThemeMode = 'light';
-let voiceOverlayManager = null;
+let activeThemeMode = 'system';
 let consumedInstallerLocale;
 
 function readWindowPrefs(userDataDir) {
@@ -125,7 +123,7 @@ function readWindowPrefs(userDataDir) {
           parsed.themeMode === 'light' ||
           parsed.themeMode === 'system')
           ? parsed.themeMode
-          : 'light';
+          : 'system';
       return {
         closeBehavior,
         themeMode,
@@ -136,11 +134,6 @@ function readWindowPrefs(userDataDir) {
           typeof parsed?.globalQuickAddKey === 'string' && parsed.globalQuickAddKey.trim()
             ? parsed.globalQuickAddKey.trim()
             : 'CommandOrControl+Alt+N',
-        voiceShortcutEnabled: parsed?.voiceShortcutEnabled !== false,
-        voiceShortcut:
-          typeof parsed?.voiceShortcut === 'string' && parsed.voiceShortcut.trim()
-            ? parsed.voiceShortcut.trim()
-            : 'CommandOrControl+Alt+D',
       };
     }
   } catch {
@@ -148,20 +141,18 @@ function readWindowPrefs(userDataDir) {
   }
   return {
     closeBehavior: 'ask',
-    themeMode: 'light',
+    themeMode: 'system',
     launchAtStartup: false,
     launchMinimizedToTray: false,
     globalQuickAdd: true,
     globalQuickAddKey: 'CommandOrControl+Alt+N',
-    voiceShortcutEnabled: true,
-    voiceShortcut: 'CommandOrControl+Alt+D',
   };
 }
 
 function resolveWindowBackgroundColor() {
-  if (activeThemeMode === 'dark') return '#09090b';
-  if (activeThemeMode === 'system' && nativeTheme?.shouldUseDarkColors) return '#09090b';
-  return '#fafafa';
+  if (activeThemeMode === 'dark') return '#000000';
+  if (activeThemeMode === 'system' && nativeTheme?.shouldUseDarkColors) return '#000000';
+  return '#ffffff';
 }
 
 function readInstallerSelectedLocale(userDataDir) {
@@ -213,28 +204,8 @@ function showAndFocusMainWindow() {
   mainWindow.focus();
 }
 
-function ensureVoiceOverlayManager() {
-  if (!voiceOverlayManager) {
-    if (!_voiceOverlayMod) _voiceOverlayMod = require('./voiceOverlay.cjs');
-    voiceOverlayManager = new _voiceOverlayMod.VoiceOverlayManager({
-      preloadPath: path.join(__dirname, 'preload.cjs'),
-      onBlockedByLock: showAndFocusMainWindow,
-      onVoiceActivity: () => {
-        if (mainWindow && !mainWindow.isDestroyed()) {
-          mainWindow.webContents.send('window:voice-activity');
-        }
-      },
-    });
-  }
-  return voiceOverlayManager;
-}
-
 function teardownAppResources() {
   isQuitting = true;
-  if (voiceOverlayManager) {
-    voiceOverlayManager.destroy();
-    voiceOverlayManager = null;
-  }
   trayShell.destroyTray();
   backend.stopBackend();
 }
@@ -282,10 +253,8 @@ const trayShell = createTrayAndShellManager({
   Tray,
   electronDir: __dirname,
   getMainWindow: () => mainWindow,
-  getActivePort: () => backend.getActivePort(),
   getRuntimeRoot: () => backend.getRuntimeRoot(),
   showAndFocusMainWindow,
-  ensureVoiceOverlayManager,
   performFullQuit,
 });
 
@@ -293,9 +262,7 @@ const shortcuts = createShortcutAndStartupManager({
   app,
   globalShortcut,
   getMainWindow: () => mainWindow,
-  getActivePort: () => backend.getActivePort(),
   showAndFocusMainWindow,
-  ensureVoiceOverlayManager,
 });
 
 function saveWindowPrefs(userDataDir) {
@@ -312,34 +279,8 @@ function saveWindowPrefs(userDataDir) {
   }
 }
 
-function getPortableIdentity() {
-  const portableFile =
-    typeof process.env.PORTABLE_EXECUTABLE_FILE === 'string' &&
-    process.env.PORTABLE_EXECUTABLE_FILE.trim()
-      ? path.resolve(process.env.PORTABLE_EXECUTABLE_FILE.trim())
-      : '';
-  if (!portableFile) {
-    return { portableFile: '', portableSize: 0, portableMtimeMs: 0 };
-  }
-  try {
-    const stat = fs.statSync(portableFile);
-    return {
-      portableFile,
-      portableSize: stat.size,
-      portableMtimeMs: Math.round(stat.mtimeMs),
-    };
-  } catch {
-    return { portableFile, portableSize: 0, portableMtimeMs: 0 };
-  }
-}
-
-const CURRENT_PORTABLE_IDENTITY = getPortableIdentity();
-
 async function acquireSingleInstanceLockWithHandoff() {
-  const lockPayload = {
-    execPath: process.execPath,
-    ...CURRENT_PORTABLE_IDENTITY,
-  };
+  const lockPayload = { execPath: process.execPath };
   if (app.requestSingleInstanceLock(lockPayload)) return true;
   for (let i = 0; i < 20; i += 1) {
     await new Promise((r) => setTimeout(r, 150));
@@ -349,35 +290,19 @@ async function acquireSingleInstanceLockWithHandoff() {
 }
 
 app.on('second-instance', (_event, commandLine, _workingDir, additionalData) => {
-  const extraData =
-    /** @type {{ execPath?: unknown; portableFile?: unknown; portableSize?: unknown; portableMtimeMs?: unknown } | null | undefined} */ (
-      additionalData
-    );
+  const extraData = /** @type {{ execPath?: unknown } | null | undefined} */ (additionalData);
   const incomingExecPath =
     (extraData && typeof extraData.execPath === 'string' && extraData.execPath) ||
     (Array.isArray(commandLine) && typeof commandLine[0] === 'string' ? commandLine[0] : '');
-  const incomingPortableFile =
-    extraData && typeof extraData.portableFile === 'string' ? extraData.portableFile : '';
-  const incomingPortableSize = Number(extraData?.portableSize || 0);
-  const incomingPortableMtimeMs = Number(extraData?.portableMtimeMs || 0);
 
   const runtimeRoot = backend.getRuntimeRoot();
   const exeDir = path.dirname(process.execPath);
   const icuPath = path.join(exeDir, 'icudtl.dat');
   const runtimeIntact =
     fs.existsSync(path.join(runtimeRoot, 'dist-server', 'server.mjs')) &&
-    fs.existsSync(path.join(runtimeRoot, 'dist', 'voice-worklet.js')) &&
     (!app.isPackaged || fs.existsSync(icuPath));
 
-  const bothSamePortableExe =
-    Boolean(CURRENT_PORTABLE_IDENTITY.portableFile && incomingPortableFile) &&
-    path.resolve(CURRENT_PORTABLE_IDENTITY.portableFile).toLowerCase() ===
-      path.resolve(incomingPortableFile).toLowerCase() &&
-    CURRENT_PORTABLE_IDENTITY.portableSize === incomingPortableSize &&
-    CURRENT_PORTABLE_IDENTITY.portableMtimeMs === incomingPortableMtimeMs;
-
   const isDifferentExecutable =
-    !bothSamePortableExe &&
     Boolean(incomingExecPath) &&
     path.resolve(incomingExecPath).toLowerCase() !== path.resolve(process.execPath).toLowerCase();
 
@@ -467,12 +392,9 @@ registerCoreIpcHandlers({
   },
   applyLoginItemSetting: shortcuts.applyLoginItemSetting,
   syncGlobalQuickAddShortcut: shortcuts.syncGlobalQuickAddShortcut,
-  syncVoiceDictationShortcut: shortcuts.syncVoiceDictationShortcut,
   getShortcutRegistrationStatus: shortcuts.getRegistrationStatus,
   autoResolveBlockedShortcuts: shortcuts.autoResolveBlockedShortcuts,
   saveWindowPrefs,
-  ensureVoiceOverlayManager,
-  getVoiceOverlayManager: () => voiceOverlayManager,
   updateTrayLabels: trayShell.updateTrayLabels,
   rebuildWindowsJumpList: trayShell.rebuildWindowsJumpList,
   invalidateIconCache: trayShell.invalidateIconCache,
@@ -513,51 +435,22 @@ app
       prefs.globalQuickAddKey,
       { autoFallback: true },
     );
-    const voiceRes = shortcuts.syncVoiceDictationShortcut(
-      prefs.voiceShortcut,
-      prefs.voiceShortcutEnabled,
-      { autoFallback: true },
-    );
-    if (quickRes.key !== prefs.globalQuickAddKey || voiceRes.shortcut !== prefs.voiceShortcut) {
+    if (quickRes.key !== prefs.globalQuickAddKey) {
       saveWindowPrefs(app.getPath('userData'));
     }
 
     const { port, reusedExternalDaemon } = await backend.detectOrAllocatePort();
     const appUrl = `http://127.0.0.1:${port}`;
-    const allowedOrigin = new URL(appUrl).origin;
 
     if (!reusedExternalDaemon) {
       backend.startBackend(port);
     }
     backend.lockCriticalRuntimeFiles();
 
-    session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) => {
-      try {
-        const origin = new URL(wc.getURL() || '').origin;
-        const permName = String(permission);
-        const mediaTypes = /** @type {{ mediaTypes?: string[] } | undefined} */ (details)
-          ?.mediaTypes;
-        const isMicOnly =
-          (permName === 'media' || permName === 'audioCapture') &&
-          (!Array.isArray(mediaTypes) ||
-            mediaTypes.length === 0 ||
-            (mediaTypes.includes('audio') && !mediaTypes.includes('video')));
-        callback(origin === allowedOrigin && isMicOnly);
-      } catch {
-        callback(false);
-      }
+    session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => {
+      callback(false);
     });
-    session.defaultSession.setPermissionCheckHandler((wc, permission, requestingOrigin) => {
-      try {
-        const origin = requestingOrigin
-          ? new URL(requestingOrigin).origin
-          : new URL(wc?.getURL?.() || '').origin;
-        const permName = String(permission);
-        return origin === allowedOrigin && (permName === 'media' || permName === 'audioCapture');
-      } catch {
-        return false;
-      }
-    });
+    session.defaultSession.setPermissionCheckHandler(() => false);
 
     await createMainWindow({
       app,
@@ -584,11 +477,9 @@ app
       },
     });
 
-    // Defer non-critical Windows shell integration tasks until after window first paint
     const deferredShellTimer = setTimeout(() => {
       if (isQuitting) return;
       trayShell.rebuildWindowsJumpList();
-      trayShell.syncExistingCliShimsOnStartup();
       trayShell.ensureStartMenuShortcutAumid();
     }, 1500);
     deferredShellTimer.unref?.();

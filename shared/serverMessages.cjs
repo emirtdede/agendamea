@@ -1,7 +1,8 @@
 'use strict';
 
 /**
- * Localized Local API & Webhook Server Error Messages across all 73 supported languages.
+ * Localized Local API Server Error Messages across all 21 global languages
+ * (Europe, Americas, Asia, Africa, and Oceania, including RTL Arabic).
  * Lazy-loads per-language JSON from shared/serverLocales/<code>.json with in-memory cache.
  * Zero em-dash, zero emoji.
  */

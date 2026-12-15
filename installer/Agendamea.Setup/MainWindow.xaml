@@ -27,7 +27,7 @@
       </Border.Effect>
     </Border>
 
-    <!-- Main 640x420 Rounded-22 Card -->
+    <!-- Main 640x420 Rounded-22 Monochrome Dark Card -->
     <Border x:Name="RootCard"
             Width="640"
             Height="420"
@@ -41,12 +41,13 @@
           <RectangleGeometry RadiusX="22" RadiusY="22" Rect="0,0,640,420" />
         </Grid.Clip>
 
-        <!-- 30 FPS Monochrome SoftBackdrop (3 radial blobs rgba(255,255,255,0.09), static on reduced motion) -->
+        <!-- 30 FPS Monochrome SoftBackdrop (3 radial blobs, static on reduced motion) -->
         <Canvas x:Name="BackdropCanvas" IsHitTestVisible="False" Width="640" Height="420">
           <Ellipse x:Name="Blob1" Width="340" Height="340" Canvas.Left="-70" Canvas.Top="-110">
             <Ellipse.Fill>
               <RadialGradientBrush>
-                <GradientStop Color="#17FFFFFF" Offset="0" />
+                <GradientStop Color="#18FFFFFF" Offset="0" />
+                <GradientStop Color="#09D4D4D8" Offset="0.55" />
                 <GradientStop Color="#00FFFFFF" Offset="1" />
               </RadialGradientBrush>
             </Ellipse.Fill>
@@ -54,7 +55,8 @@
           <Ellipse x:Name="Blob2" Width="300" Height="300" Canvas.Left="400" Canvas.Top="-70">
             <Ellipse.Fill>
               <RadialGradientBrush>
-                <GradientStop Color="#14FFFFFF" Offset="0" />
+                <GradientStop Color="#13FFFFFF" Offset="0" />
+                <GradientStop Color="#07D4D4D8" Offset="0.55" />
                 <GradientStop Color="#00FFFFFF" Offset="1" />
               </RadialGradientBrush>
             </Ellipse.Fill>
@@ -62,14 +64,15 @@
           <Ellipse x:Name="Blob3" Width="360" Height="360" Canvas.Left="160" Canvas.Top="210">
             <Ellipse.Fill>
               <RadialGradientBrush>
-                <GradientStop Color="#12FFFFFF" Offset="0" />
+                <GradientStop Color="#0FFFFFFF" Offset="0" />
+                <GradientStop Color="#05D4D4D8" Offset="0.55" />
                 <GradientStop Color="#00FFFFFF" Offset="1" />
               </RadialGradientBrush>
             </Ellipse.Fill>
           </Ellipse>
         </Canvas>
 
-        <!-- 42px Draggable TitleBar (No Maximize!) -->
+        <!-- 42px Draggable TitleBar (Compact 73-Language Picker in Uninstall Mode + Min + Close) -->
         <Grid x:Name="TitleBar"
               Height="42"
               VerticalAlignment="Top"
@@ -86,7 +89,25 @@
                      Margin="20,0,0,0"
                      HorizontalAlignment="Left" />
 
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0">
+            <ComboBox x:Name="UninstallLanguageComboBox"
+                      Visibility="Collapsed"
+                      Height="26"
+                      MinWidth="132"
+                      MaxWidth="170"
+                      FontSize="11.5"
+                      Margin="0,0,6,0"
+                      Style="{StaticResource DarkComboBox}"
+                      SelectionChanged="UninstallLanguageComboBox_SelectionChanged">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding DisplayLabel}"
+                             TextTrimming="CharacterEllipsis"
+                             VerticalAlignment="Center" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+
             <Button x:Name="MinButton"
                     Style="{StaticResource TitleBarButton}"
                     Click="MinButton_Click"
@@ -108,6 +129,9 @@
           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,-14,0,0">
             <!-- 96x96 Crisp Vector Agendamea Squircle Logo -->
             <Border Width="96" Height="96" CornerRadius="24" Background="#18181B" BorderBrush="#24FFFFFF" BorderThickness="1" HorizontalAlignment="Center">
+              <Border.Effect>
+                <DropShadowEffect Color="#000000" BlurRadius="20" ShadowDepth="8" Direction="270" Opacity="0.4" />
+              </Border.Effect>
               <Viewbox Width="54" Height="54">
                 <Canvas Width="64" Height="64">
                   <Path Data="M 14,50 L 32,12 L 50,50" Stroke="#FAFAFA" StrokeThickness="6.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
@@ -116,47 +140,47 @@
               </Viewbox>
             </Border>
 
-            <!-- 26px Bold App Name (Vellium Standard: no duplicate version pill beside title) -->
+            <!-- 26px Bold App Name (Zero version pill next to title) -->
             <TextBlock Text="Agendamea"
                        Foreground="#FAFAFA"
                        FontFamily="Segoe UI Variable Display, Segoe UI"
                        FontSize="26"
                        FontWeight="Bold"
                        HorizontalAlignment="Center"
-                       Margin="0,18,0,0" />
+                       Margin="0,14,0,0" />
 
-            <!-- Subtitle Tagline with Dynamic Version -->
+            <!-- Subtitle Description (single inline version reference) -->
             <TextBlock x:Name="WelcomeTagline"
-                       Text="Fast, offline-first daily task manager with on-device AI."
+                       Text="Fast, offline-first daily task manager."
                        Foreground="#A1A1AA"
                        FontFamily="Segoe UI Variable Text, Segoe UI"
                        FontSize="13.5"
                        HorizontalAlignment="Center"
                        TextAlignment="Center"
-                       TextTrimming="CharacterEllipsis"
-                       MaxWidth="520"
-                       Margin="0,7,0,0" />
+                       TextWrapping="Wrap"
+                       MaxWidth="470"
+                       Margin="0,6,0,0" />
 
             <!-- Primary 200x46 Pill CTA -->
             <Button x:Name="PrimaryInstallButton"
                     Content="Install"
                     Width="200"
                     Height="46"
-                    Margin="0,24,0,0"
+                    Margin="0,20,0,0"
                     Style="{StaticResource PrimaryPillButton}"
                     Click="InstallButton_Click" />
 
             <!-- Options ^ Trigger -->
             <Button x:Name="OpenOptionsButton"
                     Style="{StaticResource SubtleLinkButton}"
-                    Margin="0,10,0,0"
+                    Margin="0,8,0,0"
                     HorizontalAlignment="Center"
                     Click="OpenOptionsButton_Click">
               <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock x:Name="OpenOptionsText" Text="Options" VerticalAlignment="Center" />
+                <TextBlock x:Name="OpenOptionsText" Text="Options" FontWeight="Bold" VerticalAlignment="Center" />
                 <Path Data="M 0,4 L 4,0 L 8,4"
                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                      StrokeThickness="1.4"
+                      StrokeThickness="1.6"
                       StrokeStartLineCap="Round"
                       StrokeEndLineCap="Round"
                       Margin="6,1,0,0"
@@ -165,15 +189,15 @@
             </Button>
           </StackPanel>
 
-          <!-- 12px Subtle Footer (WCAG AA contrast on #111113) -->
+          <!-- 12px Subtle Footer -->
           <TextBlock x:Name="FooterText"
-                     Text="Vellium Teknoloji A.S. · MIT"
+                     Text="100% local - Zero telemetry and complete privacy."
                      Foreground="#A1A1AA"
                      FontFamily="Segoe UI Variable Text, Segoe UI"
-                     FontSize="11.5"
+                     FontSize="12"
                      HorizontalAlignment="Center"
                      VerticalAlignment="Bottom"
-                     Margin="0,0,0,14" />
+                     Margin="0,0,0,16" />
         </Grid>
 
         <!-- VIEW 2: PROGRESS (84x84 Logo + Step + % + 7px ShimmerBar) -->
@@ -196,7 +220,7 @@
               <TextBlock x:Name="ProgressStepText"
                          Grid.Column="0"
                          Text="Extracting application files..."
-                         Foreground="#E4E4E7"
+                         Foreground="#A1A1AA"
                          FontFamily="Segoe UI Variable Text, Segoe UI"
                          FontSize="13"
                          FontWeight="Medium"
@@ -207,10 +231,10 @@
                          Grid.Column="1"
                          FlowDirection="LeftToRight"
                          Text="0%"
-                         Foreground="#A1A1AA"
+                         Foreground="#E4E4E7"
                          FontFamily="Cascadia Mono, Consolas, Segoe UI"
                          FontSize="12.5"
-                         FontWeight="SemiBold"
+                         FontWeight="Bold"
                          HorizontalAlignment="Right" />
             </Grid>
 
@@ -246,18 +270,17 @@
               <Ellipse x:Name="DoneBurstRing"
                        Width="88"
                        Height="88"
-                       Stroke="#66FAFAFA"
-                       StrokeThickness="1.5"
+                       Fill="#14FFFFFF"
                        RenderTransformOrigin="0.5,0.5"
-                       Opacity="0">
+                       Opacity="0.9">
                 <Ellipse.RenderTransform>
-                  <ScaleTransform x:Name="DoneBurstScale" ScaleX="0.7" ScaleY="0.7" />
+                  <ScaleTransform x:Name="DoneBurstScale" ScaleX="0.9" ScaleY="0.9" />
                 </Ellipse.RenderTransform>
               </Ellipse>
               <Border x:Name="DoneCheckCircle"
-                      Width="72"
-                      Height="72"
-                      CornerRadius="36"
+                      Width="64"
+                      Height="64"
+                      CornerRadius="32"
                       Background="#FAFAFA"
                       HorizontalAlignment="Center"
                       VerticalAlignment="Center"
@@ -265,9 +288,9 @@
                 <Border.RenderTransform>
                   <ScaleTransform x:Name="DoneCheckScale" ScaleX="0.75" ScaleY="0.75" />
                 </Border.RenderTransform>
-                <Path Data="M 21,37 L 31,47 L 51,26"
-                      Stroke="#111113"
-                      StrokeThickness="5"
+                <Path Data="M 18,33 L 28,43 L 46,23"
+                      Stroke="#09090B"
+                      StrokeThickness="5.5"
                       StrokeStartLineCap="Round"
                       StrokeEndLineCap="Round"
                       StrokeLineJoin="Round" />
@@ -287,7 +310,7 @@
                        Text="Installation finished cleanly."
                        Foreground="#A1A1AA"
                        FontFamily="Segoe UI Variable Text, Segoe UI"
-                       FontSize="12.5"
+                       FontSize="13.5"
                        HorizontalAlignment="Center"
                        MaxWidth="480"
                        TextTrimming="CharacterEllipsis"
@@ -296,14 +319,14 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,26,0,0">
               <Button x:Name="DoneCloseButton"
                       Content="Close"
-                      Height="40"
-                      MinWidth="112"
+                      Height="44"
+                      MinWidth="124"
                       Style="{StaticResource GhostPillButton}"
                       Click="CloseButton_Click" />
               <Button x:Name="DoneLaunchButton"
                       Content="Launch Agendamea"
-                      Height="40"
-                      MinWidth="172"
+                      Height="44"
+                      MinWidth="190"
                       Margin="10,0,0,0"
                       Style="{StaticResource PrimaryPillButton}"
                       Click="LaunchAndCloseButton_Click" />
@@ -313,7 +336,7 @@
 
         <!-- VIEW 4: UNINSTALL (72x72 Logo + #1C1C1F Rounded-14 Data Card + Cancel / Uninstall) -->
         <Grid x:Name="UninstallView" Margin="0,42,0,0" Visibility="Collapsed" Opacity="0">
-          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="476" Margin="0,-8,0,0">
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="484" Margin="0,-8,0,0">
             <Border Width="72" Height="72" CornerRadius="19" Background="#18181B" BorderBrush="#24FFFFFF" BorderThickness="1" HorizontalAlignment="Center">
               <Viewbox Width="40" Height="40">
                 <Canvas Width="64" Height="64">
@@ -336,76 +359,81 @@
                        Text="Application files and shortcuts will be removed."
                        Foreground="#A1A1AA"
                        FontFamily="Segoe UI Variable Text, Segoe UI"
-                       FontSize="12.5"
+                       FontSize="13.5"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
                        HorizontalAlignment="Center"
                        Margin="0,5,0,0" />
 
-            <!-- #1C1C1F Rounded-14 Inner Card for Optional Data Removal -->
+            <!-- #1C1C1F Rounded-14 Inner Card for Optional Data Removal (unchecked by default) -->
             <Border Background="#1C1C1F"
-                    BorderBrush="#27272A"
+                    BorderBrush="#1FFFFFFF"
                     BorderThickness="1"
                     CornerRadius="14"
-                    Padding="16,13"
-                    Margin="0,20,0,0">
+                    Padding="14,12"
+                    Margin="0,14,0,0">
               <StackPanel>
                 <CheckBox x:Name="DeleteUserDataCheck"
                           Content="Also delete local user data and tasks"
+                          IsChecked="False"
+                          FontSize="13"
+                          FontWeight="SemiBold"
+                          Foreground="#FAFAFA"
                           Style="{StaticResource MonochromeCheckBox}" />
                 <TextBlock x:Name="UserDataPathText"
                            FlowDirection="LeftToRight"
                            Text="%APPDATA%\Agendamea"
                            Foreground="#A1A1AA"
                            FontFamily="Cascadia Mono, Consolas, Segoe UI"
-                           FontSize="11"
-                           Margin="25,4,0,0"
+                           FontSize="11.5"
+                           Margin="26,4,0,0"
                            TextTrimming="CharacterEllipsis" />
               </StackPanel>
             </Border>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
               <Button x:Name="UninstallCancelButton"
                       Content="Cancel"
-                      Height="40"
-                      MinWidth="116"
+                      Height="44"
+                      MinWidth="124"
                       Style="{StaticResource GhostPillButton}"
                       Click="CloseButton_Click" />
               <Button x:Name="UninstallConfirmButton"
                       Content="Uninstall"
-                      Height="40"
-                      MinWidth="136"
+                      Height="44"
+                      MinWidth="160"
                       Margin="10,0,0,0"
-                      Style="{StaticResource DangerPillButton}"
+                      Style="{StaticResource PrimaryPillButton}"
                       Click="ConfirmUninstallButton_Click" />
             </StackPanel>
           </StackPanel>
         </Grid>
 
-        <!-- VIEW 5: UNINSTALLED / ERROR -->
+        <!-- VIEW 5: UNINSTALLED / FAILED -->
         <Grid x:Name="StatusDoneView" Margin="0,42,0,0" Visibility="Collapsed" Opacity="0">
-          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="480" Margin="0,-10,0,0">
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="484" Margin="0,-10,0,0">
             <Grid Width="88" Height="88" HorizontalAlignment="Center">
               <Ellipse x:Name="StatusBurstRing"
                        Width="88"
                        Height="88"
-                       Stroke="#66FAFAFA"
-                       StrokeThickness="1.5"
+                       Fill="#14FFFFFF"
                        RenderTransformOrigin="0.5,0.5"
-                       Opacity="0">
+                       Opacity="0.9">
                 <Ellipse.RenderTransform>
-                  <ScaleTransform x:Name="StatusBurstScale" ScaleX="0.7" ScaleY="0.7" />
+                  <ScaleTransform x:Name="StatusBurstScale" ScaleX="0.9" ScaleY="0.9" />
                 </Ellipse.RenderTransform>
               </Ellipse>
               <Border x:Name="StatusCircle"
-                      Width="72"
-                      Height="72"
-                      CornerRadius="36"
+                      Width="64"
+                      Height="64"
+                      CornerRadius="32"
                       Background="#FAFAFA"
                       HorizontalAlignment="Center"
                       VerticalAlignment="Center">
                 <Path x:Name="StatusGlyphPath"
-                      Data="M 21,37 L 31,47 L 51,26"
-                      Stroke="#111113"
-                      StrokeThickness="5"
+                      Data="M 18,33 L 28,43 L 46,23"
+                      Stroke="#09090B"
+                      StrokeThickness="5.5"
                       StrokeStartLineCap="Round"
                       StrokeEndLineCap="Round"
                       StrokeLineJoin="Round" />
@@ -416,14 +444,14 @@
                        Text="Agendamea was uninstalled"
                        Foreground="#FAFAFA"
                        FontFamily="Segoe UI Variable Display, Segoe UI"
-                       FontSize="21"
+                       FontSize="22"
                        FontWeight="Bold"
                        HorizontalAlignment="Center"
                        MaxWidth="460"
                        TextTrimming="CharacterEllipsis"
-                       Margin="0,18,0,0" />
+                       Margin="0,16,0,0" />
 
-            <ScrollViewer MaxHeight="96"
+            <ScrollViewer MaxHeight="90"
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled"
                           Margin="0,7,0,0">
@@ -435,26 +463,34 @@
                        Foreground="#A1A1AA"
                        CaretBrush="#FAFAFA"
                        FontFamily="Segoe UI Variable Text, Segoe UI"
-                       FontSize="12.5"
+                       FontSize="13"
                        TextAlignment="Center"
                        TextWrapping="Wrap"
                        Padding="4,0"
                        FocusVisualStyle="{x:Null}" />
             </ScrollViewer>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0">
+              <Button x:Name="StatusCopyDetailsButton"
+                      Content="Copy Details"
+                      Height="42"
+                      MinWidth="124"
+                      Margin="0,0,10,0"
+                      Visibility="Collapsed"
+                      Style="{StaticResource GhostPillButton}"
+                      Click="CopyDetailsButton_Click" />
               <Button x:Name="StatusRetryButton"
                       Content="Retry"
-                      Height="40"
-                      MinWidth="116"
+                      Height="42"
+                      MinWidth="110"
                       Margin="0,0,10,0"
                       Visibility="Collapsed"
                       Style="{StaticResource GhostPillButton}"
                       Click="RetryButton_Click" />
               <Button x:Name="StatusCloseButton"
                       Content="Close"
-                      Height="40"
-                      MinWidth="136"
+                      Height="42"
+                      MinWidth="148"
                       Style="{StaticResource PrimaryPillButton}"
                       Click="CloseButton_Click" />
             </StackPanel>
@@ -465,18 +501,18 @@
         <Border x:Name="OptionsSheet"
                 Margin="0,42,0,0"
                 Background="#1C1C1F"
-                BorderBrush="#1FFFFFFF"
+                BorderBrush="#24FFFFFF"
                 BorderThickness="0,1,0,0"
                 CornerRadius="22,22,22,22"
                 Panel.ZIndex="30"
                 Visibility="Collapsed">
           <Border.Effect>
-            <DropShadowEffect Color="#000000" BlurRadius="24" ShadowDepth="6" Direction="90" Opacity="0.45" />
+            <DropShadowEffect Color="#000000" BlurRadius="28" ShadowDepth="8" Direction="90" Opacity="0.5" />
           </Border.Effect>
           <Border.RenderTransform>
-            <TranslateTransform x:Name="OptionsSheetTransform" Y="380" />
+            <TranslateTransform x:Name="OptionsSheetTransform" Y="420" />
           </Border.RenderTransform>
-          <Grid Margin="24,14,24,18">
+          <Grid Margin="24,14,24,16">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto" />
               <RowDefinition Height="*" />
@@ -486,30 +522,29 @@
             <!-- Sheet Header -->
             <Grid Grid.Row="0" Margin="0,0,0,12">
               <TextBlock x:Name="OptionsTitleText"
-                         Text="Install Options"
+                         Text="Options"
                          Foreground="#FAFAFA"
                          FontFamily="Segoe UI Variable Display, Segoe UI"
-                         FontSize="14.5"
-                         FontWeight="SemiBold"
+                         FontSize="17"
+                         FontWeight="Bold"
                          VerticalAlignment="Center"
                          HorizontalAlignment="Left" />
               <Button x:Name="CloseOptionsButton"
                       Style="{StaticResource TitleBarButton}"
                       HorizontalAlignment="Right"
                       Click="CloseOptionsButton_Click"
-                      ToolTip="Close Options">
+                      ToolTip="Hide Options">
                 <Path Data="M 0,0 L 5,5 L 10,0"
                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                      StrokeThickness="1.5"
+                      StrokeThickness="1.6"
                       StrokeStartLineCap="Round"
                       StrokeEndLineCap="Round" />
               </Button>
             </Grid>
 
-            <!-- Sheet Body: Language + Folder + 4 Checkboxes -->
+            <!-- Sheet Body: Language + Folder + 3 Checkboxes + Tip -->
             <StackPanel Grid.Row="1" VerticalAlignment="Top">
-              <!-- Language + Folder 2-Row Compact Layout -->
-              <Grid Margin="0,0,0,11">
+              <Grid Margin="0,0,0,10">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="210" />
                   <ColumnDefinition Width="12" />
@@ -519,11 +554,12 @@
                 <StackPanel Grid.Column="0">
                   <TextBlock x:Name="LanguageLabelText"
                              Text="Language"
-                             Foreground="#A1A1AA"
-                             FontSize="11"
-                             FontWeight="Medium"
+                             Foreground="#FAFAFA"
+                             FontSize="12"
+                             FontWeight="SemiBold"
                              Margin="0,0,0,5" />
                   <ComboBox x:Name="LanguageComboBox"
+                            Height="34"
                             Style="{StaticResource DarkComboBox}"
                             SelectionChanged="LanguageComboBox_SelectionChanged">
                     <ComboBox.ItemTemplate>
@@ -540,8 +576,8 @@
                   <TextBlock x:Name="InstallDirLabelText"
                              Text="Install Folder"
                              Foreground="#A1A1AA"
-                             FontSize="11"
-                             FontWeight="Medium"
+                             FontSize="12"
+                             FontWeight="SemiBold"
                              Margin="0,0,0,5" />
                   <Grid>
                     <Grid.ColumnDefinitions>
@@ -551,84 +587,80 @@
                     <TextBox x:Name="InstallDirTextBox"
                              Grid.Column="0"
                              FlowDirection="LeftToRight"
-                             Height="32"
+                             Height="34"
                              Style="{StaticResource DarkTextBox}" />
                     <Button x:Name="BrowseDirButton"
                             Grid.Column="1"
-                            Content="Browse"
-                            Height="32"
+                            Content="Browse..."
+                            Height="34"
                             Margin="6,0,0,0"
-                            Padding="12,0"
+                            Padding="14,0"
                             Style="{StaticResource GhostPillButton}"
-                            FontSize="11.5"
+                            FontSize="12"
                             Click="BrowseDirButton_Click" />
                   </Grid>
                 </StackPanel>
               </Grid>
 
-              <!-- 4 Clean Checkboxes in 2x2 Grid -->
-              <Border Background="#141417" BorderBrush="#27272A" BorderThickness="1" CornerRadius="12" Padding="14,12">
-                <Grid>
-                  <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="10" />
-                    <RowDefinition Height="Auto" />
-                  </Grid.RowDefinitions>
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="14" />
-                    <ColumnDefinition Width="*" />
-                  </Grid.ColumnDefinitions>
-
+              <!-- 3 Clean Checkboxes (Desktop, Start Menu, Launch at Startup - NO CLI checkbox) -->
+              <Border Background="#141417" BorderBrush="#27272A" BorderThickness="1" CornerRadius="12" Padding="14,11">
+                <StackPanel>
                   <CheckBox x:Name="DesktopShortcutCheck"
-                            Grid.Row="0" Grid.Column="0"
                             IsChecked="True"
+                            FontSize="12.5"
                             Style="{StaticResource MonochromeCheckBox}"
                             Content="Create Desktop shortcut" />
                   <CheckBox x:Name="StartMenuShortcutCheck"
-                            Grid.Row="0" Grid.Column="2"
                             IsChecked="True"
+                            Margin="0,8,0,0"
+                            FontSize="12.5"
                             Style="{StaticResource MonochromeCheckBox}"
                             Content="Create Start Menu shortcut" />
                   <CheckBox x:Name="StartupCheck"
-                            Grid.Row="2" Grid.Column="0"
                             IsChecked="False"
+                            Margin="0,8,0,0"
+                            FontSize="12.5"
                             Style="{StaticResource MonochromeCheckBox}"
-                            Content="Launch at Windows startup" />
-                  <CheckBox x:Name="CliPathCheck"
-                            Grid.Row="2" Grid.Column="2"
-                            IsChecked="True"
-                            Style="{StaticResource MonochromeCheckBox}"
-                            Content="Add CLI (ag) to PATH" />
-                </Grid>
+                            Content="Launch Agendamea at Windows startup" />
+                </StackPanel>
               </Border>
+
+              <TextBlock x:Name="OptionsTipText"
+                         Text="You can change these preferences later in Settings inside the app."
+                         Foreground="#A1A1AA"
+                         FontFamily="Segoe UI Variable Text, Segoe UI"
+                         FontSize="11.5"
+                         TextWrapping="Wrap"
+                         Margin="2,9,2,0" />
             </StackPanel>
 
-            <!-- Sheet Footer: Disk Space + Primary Install Pill -->
-            <Grid Grid.Row="2" Margin="0,12,0,0">
-              <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
-                <TextBlock x:Name="DiskRequiredLabelText"
-                           Text="Required space:"
-                           Foreground="#71717A"
-                           FontSize="12" />
-                <TextBlock x:Name="DiskRequiredValueText"
-                           FlowDirection="LeftToRight"
-                           Text="~190 MB"
-                           Foreground="#E4E4E7"
-                           FontFamily="Cascadia Mono, Consolas, Segoe UI"
-                           FontSize="12"
-                           FontWeight="SemiBold"
-                           Margin="6,0,0,0" />
-              </StackPanel>
+            <!-- Sheet Footer: Disk Space + Compact Primary Install Pill -->
+            <Border Grid.Row="2" BorderBrush="#14FFFFFF" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,8,0,0">
+              <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                  <TextBlock x:Name="DiskRequiredLabelText"
+                             Text="Required space:"
+                             Foreground="#A1A1AA"
+                             FontSize="12" />
+                  <TextBlock x:Name="DiskRequiredValueText"
+                             FlowDirection="LeftToRight"
+                             Text="~160 MB"
+                             Foreground="#FAFAFA"
+                             FontFamily="Cascadia Mono, Consolas, Segoe UI"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             Margin="6,0,0,0" />
+                </StackPanel>
 
-              <Button x:Name="SheetInstallButton"
-                      Content="Install"
-                      Width="148"
-                      Height="38"
-                      HorizontalAlignment="Right"
-                      Style="{StaticResource PrimaryPillButton}"
-                      Click="InstallButton_Click" />
-            </Grid>
+                <Button x:Name="SheetInstallButton"
+                        Content="Install"
+                        MinWidth="156"
+                        Height="40"
+                        HorizontalAlignment="Right"
+                        Style="{StaticResource PrimaryPillButton}"
+                        Click="InstallButton_Click" />
+              </Grid>
+            </Border>
           </Grid>
         </Border>
       </Grid>

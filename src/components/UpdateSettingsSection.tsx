@@ -69,7 +69,7 @@ export const UpdateSettingsSection = React.memo(function UpdateSettingsSection({
             {t.updatesSectionTitle}
           </h3>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)]/75 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4">
           <div className="min-w-0 flex-1 space-y-1">
             <p className="text-[13.5px] font-semibold text-[var(--text-primary)]">
               {t.updateStoreManagedTitle}
@@ -115,7 +115,7 @@ export const UpdateSettingsSection = React.memo(function UpdateSettingsSection({
         </h3>
       </div>
 
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/75 divide-y divide-[var(--border)]/70">
+      <div className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] divide-y divide-[var(--app-border)]">
         {/* Primary Status & Check Row */}
         <div className="p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -171,8 +171,8 @@ export const UpdateSettingsSection = React.memo(function UpdateSettingsSection({
                 <button
                   type="button"
                   onClick={() => void onQuitAndInstall()}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ag-hover-accent-glow"
-                  style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                  className="app-accent-bg inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ag-hover-accent-glow"
+                  style={{ backgroundColor: 'var(--app-accent)', color: 'var(--app-accent-fg)' }}
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>{t.restartAndUpdateButton}</span>
@@ -194,8 +194,8 @@ export const UpdateSettingsSection = React.memo(function UpdateSettingsSection({
                     type="button"
                     onClick={() => void onDownloadAndInstall()}
                     disabled={isDownloading}
-                    className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ag-hover-accent-glow disabled:opacity-55"
-                    style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                    className="app-accent-bg inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ag-hover-accent-glow disabled:opacity-55"
+                    style={{ backgroundColor: 'var(--app-accent)', color: 'var(--app-accent-fg)' }}
                   >
                     <Download className="h-3.5 w-3.5" />
                     <span>

@@ -1,6 +1,7 @@
 import { Pencil, Pin, Trash2 } from 'lucide-react';
 import type React from 'react';
 import { useI18n } from '../../i18n/I18nContext';
+import { usePreferencesSelector } from '../../store/preferencesStore';
 import type { ActiveView, Category } from '../../types';
 import { getVerticalDropPosition, moveIdRelative } from '../../utils/todoLogic';
 import { CategoryColorPicker } from '../CategoryColorPicker';
@@ -76,6 +77,7 @@ export function SidebarCategoryList({
   setCatDropTarget,
 }: SidebarCategoryListProps) {
   const { t } = useI18n();
+  const showMenuCounts = usePreferencesSelector((s) => s.showMenuCounts);
 
   return (
     <div className="space-y-0.5">
@@ -168,8 +170,8 @@ export function SidebarCategoryList({
                 <button
                   type="submit"
                   disabled={!editCatName.trim() || isSavingEdit}
-                  className="rounded-md px-2.5 py-1 text-xs font-medium transition-opacity disabled:opacity-40"
-                  style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                  className="app-accent-bg cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-opacity disabled:opacity-40"
+                  style={{ backgroundColor: 'var(--app-accent)', color: 'var(--app-accent-fg)' }}
                 >
                   {t.applyButton}
                 </button>
@@ -198,7 +200,7 @@ export function SidebarCategoryList({
                 <button
                   type="button"
                   onClick={() => void onConfirmDelete(cat.id)}
-                  className="rounded-md px-2.5 py-1 text-xs font-medium text-white bg-red-600 hover:bg-red-700"
+                  className="cursor-pointer rounded-md bg-red-600 px-2.5 py-1 text-xs font-medium text-white transition-opacity hover:opacity-90"
                 >
                   {t.deleteToTrashButton}
                 </button>
@@ -279,8 +281,8 @@ export function SidebarCategoryList({
               setDraggedCatId(null);
               setCatDropTarget(null);
             }}
-            className={`group relative flex items-center rounded-lg transition-colors duration-150 ${
-              isActive ? 'bg-[var(--accent-soft)]' : 'ag-hover-glow'
+            className={`group relative flex items-center rounded-md transition-colors duration-120 ${
+              isActive ? 'bg-[var(--app-accent-soft)]' : 'ag-nav-item'
             } ${isDraggingCat ? 'opacity-45' : ''}`}
           >
             {dropPos === 'before' && (
@@ -334,7 +336,7 @@ export function SidebarCategoryList({
                 title={cat.pinned ? t.unpinLabel : t.pinLabel}
                 className={`flex h-6 w-6 items-center justify-center rounded transition-colors ${
                   cat.pinned
-                    ? 'text-[var(--accent)] ag-hover-glow'
+                    ? 'text-[var(--app-accent-text)] ag-hover-glow'
                     : isActive
                       ? 'text-[var(--text-muted)] ag-hover-glow hover:text-[var(--text-primary)]'
                       : 'flex md:hidden md:group-hover:flex md:group-focus-within:flex text-[var(--text-muted)] ag-hover-glow hover:text-[var(--text-primary)]'
@@ -362,13 +364,18 @@ export function SidebarCategoryList({
                   <Trash2 className="h-3 w-3" />
                 </button>
               </div>
-              <span
-                className={`font-mono-tabular px-1 text-xs hidden md:inline md:group-hover:hidden md:group-focus-within:hidden ${
-                  isActive ? 'text-[var(--accent)] font-medium' : 'text-[var(--text-muted)]'
-                }`}
-              >
-                {count}
-              </span>
+              {showMenuCounts && (
+                <span
+                  data-testid={`sidebar-category-count-${cat.id}`}
+                  className={`font-mono-tabular px-1 text-xs hidden md:inline md:group-hover:hidden md:group-focus-within:hidden transition-opacity duration-150 ${
+                    isActive
+                      ? 'text-[var(--app-accent-text)] font-medium'
+                      : 'text-[var(--text-muted)]'
+                  }`}
+                >
+                  {count}
+                </span>
+              )}
             </div>
           </div>
         );

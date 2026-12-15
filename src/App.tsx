@@ -10,13 +10,17 @@ import {
   useState,
 } from 'react';
 import { api } from './api/client';
+import { BulkSelectionBar } from './components/BulkSelectionBar';
+import { ConfirmDialogHost } from './components/ConfirmDialogHost';
 import { ContextMenu } from './components/ContextMenu';
-import { OfflineIndicator } from './components/OfflineIndicator';
+import { ExternalLinkModal } from './components/ExternalLinkModal';
 import { Sidebar } from './components/Sidebar';
 import type { SettingsRuntimeActions } from './components/settings/SettingsTabOutlet';
 import { ToastContainer } from './components/ToastContainer';
-import { WindowControls } from './components/WindowControls';
+import { TodoDetailShell } from './components/TodoDetailShell';
+import { TopBar } from './components/TopBar';
 import { WorkspaceMainContent } from './components/WorkspaceMainContent';
+import { useAnimatedPresence } from './hooks/useAnimatedPresence';
 import { useAppUpdater } from './hooks/useAppUpdater';
 import { useDelayedFocus } from './hooks/useDelayedFocus';
 import { useGlobalHotkeys } from './hooks/useGlobalHotkeys';
@@ -28,6 +32,7 @@ import { useTodayDate } from './hooks/useTodayDate';
 import { useTodoDragReorder } from './hooks/useTodoDragReorder';
 import { useTodoWorkspaceData } from './hooks/useTodoWorkspaceData';
 import { useWorkspaceContextMenus } from './hooks/useWorkspaceContextMenus';
+import { useWorkspaceKeyboardActions } from './hooks/useWorkspaceKeyboardActions';
 import { localizeErrorMessage } from './i18n/core/errorLocalizer';
 import { I18nProvider } from './i18n/I18nContext';
 import type { LanguageCode } from './i18n/languages';
@@ -37,7 +42,8 @@ import { setStoreErrorReporter } from './store/storeErrorBus';
 import { workspaceSnapshotStore } from './store/workspaceSnapshotStore';
 import { useWorkspaceUiSelector, workspaceUiStore } from './store/workspaceUiStore';
 import type { ActiveView, AppLockStatus, LayoutMode, SettingsTabId, Todo } from './types';
-import { playCompletionSound } from './utils/soundEffects';
+import type { ShortcutActionId } from './utils/shortcuts';
+import { getNextZoomPreset, getPrevZoomPreset, resolveEffectiveThemeMode } from './utils/themes';
 import { computeViewCounts, filterAndSortTodos } from './utils/todoLogic';
 
 const AppLockScreen = lazy(() =>
@@ -48,9 +54,6 @@ const SettingsModal = lazy(() =>
 );
 const CommandPalette = lazy(() =>
   import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette })),
-);
-const TodoDetailPanel = lazy(() =>
-  import('./components/TodoDetailPanel').then((m) => ({ default: m.TodoDetailPanel })),
 );
 const WelcomeModal = lazy(() =>
   import('./components/WelcomeModal').then((m) => ({ default: m.WelcomeModal })),
@@ -63,7 +66,7 @@ const LanguageRestartModal = lazy(() =>
 );
 
 export default function App() {
-  const { language, pendingLanguage, sidebarCollapsed, dragLocked, langMeta, t, langRef, tRef } =
+  const { language, pendingLanguage, sidebarCollapsed, langMeta, t, langRef, tRef } =
     useThemeAndPreferences();
   const [restartLangTarget, setRestartLangTarget] = useState<LanguageCode | null>(null);
   const [hasOpenedCommandPalette, setHasOpenedCommandPalette] = useState(false);
@@ -136,15 +139,15 @@ export default function App() {
   const hydrateNotifRef = useRef<
     (settings: Parameters<typeof hydrateNotificationSettings>[0]) => void
   >(() => {
-    /* noop */
+    /* bound after hook init */
   });
   const clearRemindersRef = useRef<() => void>(() => {
-    /* noop */
+    /* bound after hook init */
   });
   const dispatchCloudSyncRef = useRef<
     (payload: { title: string; body?: string; variant?: 'info' | 'error' }) => void
   >(() => {
-    /* noop */
+    /* bound after hook init */
   });
 
   const stableHydrateNotif = useCallback(
@@ -196,12 +199,6 @@ export default function App() {
     },
     [dispatchNotification],
   );
-  const dispatchVoiceNotification = useCallback(
-    (payload: { title: string; body?: string; variant?: 'info' | 'error' }) => {
-      dispatchNotification('voiceAssistant', payload);
-    },
-    [dispatchNotification],
-  );
   const dispatchCloudSyncNotification = useCallback(
     (payload: { title: string; body?: string; variant?: 'info' | 'error' }) => {
       dispatchNotification('cloudSync', payload);
@@ -218,13 +215,11 @@ export default function App() {
   } = useAppUpdater({ tRef, showInfoToast, formatUiError, dispatchUpdateNotification });
 
   useServerSseSync({
-    tRef,
     quickAddRef,
     scheduleFocus,
     launchViewOverriddenRef,
     isAppLocked: lockState.enabled && lockState.locked,
     focusTodoFromNotification,
-    dispatchVoiceNotification,
     loadData: workspace.loadData,
   });
 
@@ -241,24 +236,20 @@ export default function App() {
     searchInputRef.current?.focus();
   }, [scheduleFocus]);
 
+  const handleToggleSidebarFromTopBar = useCallback(() => {
+    if (window.innerWidth < 768) {
+      workspaceUiStore.setIsMobileSidebarOpen(!workspaceUiStore.getState().isMobileSidebarOpen);
+      return;
+    }
+    preferencesStore.toggleSidebarCollapsed();
+  }, []);
+
   const openCommandPalette = useCallback(() => {
     workspaceUiStore.setIsCommandPaletteOpen((prev) => !prev);
   }, []);
 
   const closeCommandPalette = useCallback(() => {
     workspaceUiStore.setIsCommandPaletteOpen(false);
-  }, []);
-
-  const handleOpenAiSetup = useCallback(() => {
-    workspaceUiStore.openSettings('ai');
-  }, []);
-
-  const handleStartDictationFromPalette = useCallback(() => {
-    if (typeof window !== 'undefined' && window.agendameaWindow?.toggleVoiceOverlay) {
-      void window.agendameaWindow.toggleVoiceOverlay();
-      return;
-    }
-    workspaceUiStore.openSettings('ai');
   }, []);
 
   const handleSelectTodoFromPalette = useCallback((todo: Todo) => {
@@ -338,17 +329,13 @@ export default function App() {
 
   const isCompletedView = ui.activeView.type === 'smart' && ui.activeView.id === 'completed';
   const canDragTodos =
-    !dragLocked &&
-    !deferredSearchQuery.trim() &&
-    !ui.tagFilter &&
-    !hasDateRangeFilter &&
-    visibleTodos.length > 1;
+    !deferredSearchQuery.trim() && !ui.tagFilter && !hasDateRangeFilter && visibleTodos.length > 1;
 
   const dragReorder = useTodoDragReorder({
     visibleTodos,
     todosRef: workspace.todosRef,
     setTodos: workspace.setTodos,
-    dragLocked,
+    dragLocked: false,
     canDragTodos,
     sortBy: ui.sortBy,
     setSortBy: workspaceUiStore.setSortBy,
@@ -379,45 +366,32 @@ export default function App() {
     handleImportBackup: workspaceHandleImportBackup,
     handleApplyRestoredBootstrap: workspaceHandleApplyRestoredBootstrap,
     handleResetAllData: workspaceHandleResetAllData,
+    handleResetSettingsOnly: workspaceHandleResetSettingsOnly,
     handleRestoreTodo: workspaceHandleRestoreTodo,
     handlePermanentDeleteTodo: workspaceHandlePermanentDeleteTodo,
     handleRestoreCategory: workspaceHandleRestoreCategory,
     handlePermanentDeleteCategory: workspaceHandlePermanentDeleteCategory,
     handleEmptyTrash: workspaceHandleEmptyTrash,
     handleRestoreAllTrash: workspaceHandleRestoreAllTrash,
+    handleRestoreAllTrashedTodos: workspaceHandleRestoreAllTrashedTodos,
+    handleRestoreAllTrashedCategories: workspaceHandleRestoreAllTrashedCategories,
     handleUndoSoftDelete: workspaceHandleUndoSoftDelete,
     setLoadError: workspaceSetLoadError,
     handleRestoreOneDriveFromBanner: workspaceHandleRestoreOneDriveFromBanner,
   } = workspace;
-  const { clearDragState } = dragReorder;
-
-  const handleToggleDragLock = useCallback(
-    (locked: boolean) => {
-      if (locked) clearDragState();
-      preferencesStore.setDragLocked(locked, () => {
-        void workspaceLoadData(true);
-      });
-    },
-    [clearDragState, workspaceLoadData],
-  );
 
   const handleLockAppNow = useCallback(async () => {
     const cur = appLockStore.getState();
     if (!cur.enabled || cur.locked) return;
     workspaceUiStore.dismissModals();
-    workspaceUiStore.closeSettings();
-    workspaceUiStore.setIsCommandPaletteOpen(false);
     workspaceUiStore.setSelectedTodoId(null);
     workspaceClearForLock();
     appLockStore.setLockedLocal(true);
-    void window.agendameaWindow?.hideVoiceOverlay?.()?.catch?.(() => {
-      /* ignore */
-    });
     try {
       const status = await api.lockAppNow();
       appLockStore.applyStatus(status);
     } catch {
-      // Already locked locally; next request will reconcile server status
+      // Already locked locally
     }
   }, [workspaceClearForLock]);
 
@@ -429,7 +403,7 @@ export default function App() {
     [workspaceLoadData],
   );
 
-  // Auto-lock on user inactivity (including immediate sleep/wake & window focus check)
+  // Auto-lock on user inactivity
   const lastActivityAtRef = useRef<number>(Date.now());
   useEffect(() => {
     if (!lockState.enabled || lockState.locked || lockState.autoLockMinutes <= 0) return;
@@ -452,14 +426,10 @@ export default function App() {
         void handleLockAppNow();
         return;
       }
-      if (now - lastActivityAtRef.current >= 5000) {
-        lastActivityAtRef.current = now;
-      }
+      if (now - lastActivityAtRef.current >= 5000) lastActivityAtRef.current = now;
     };
     const handleVisibilityOrFocus = () => {
-      if (document.visibilityState === 'visible') {
-        checkIdleNow();
-      }
+      if (document.visibilityState === 'visible') checkIdleNow();
     };
     const opts: AddEventListenerOptions = { passive: true, capture: true };
     window.addEventListener('pointerdown', bumpActivity, opts);
@@ -469,13 +439,9 @@ export default function App() {
     window.addEventListener('pointermove', bumpPointerMove, opts);
     window.addEventListener('focus', handleVisibilityOrFocus);
     document.addEventListener('visibilitychange', handleVisibilityOrFocus);
-    const unsubVoiceActivity = window.agendameaWindow?.onVoiceActivity?.(() => {
-      lastActivityAtRef.current = Date.now();
-    });
     const timer = window.setInterval(checkIdleNow, 10_000);
     return () => {
       window.clearInterval(timer);
-      unsubVoiceActivity?.();
       window.removeEventListener('pointerdown', bumpActivity, opts);
       window.removeEventListener('keydown', bumpActivity, opts);
       window.removeEventListener('wheel', bumpActivity, opts);
@@ -486,7 +452,6 @@ export default function App() {
     };
   }, [lockState.enabled, lockState.locked, lockState.autoLockMinutes, handleLockAppNow]);
 
-  // Auto-lock when desktop window is minimized or hidden to system tray
   useEffect(() => {
     if (!lockState.enabled || lockState.locked || !lockState.lockOnMinimize) return;
     const unsubscribe = window.agendameaWindow?.onWindowMinimizedOrHidden?.(() => {
@@ -497,7 +462,6 @@ export default function App() {
     };
   }, [lockState.enabled, lockState.locked, lockState.lockOnMinimize, handleLockAppNow]);
 
-  // Ctrl+Shift+L instant lock shortcut when App Lock is enabled
   useEffect(() => {
     if (!lockState.enabled || lockState.locked) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -513,9 +477,6 @@ export default function App() {
   const handleToggleTodoComplete = useCallback(
     (id: string, completed: boolean) => {
       const target = workspaceTodosRef.current.find((item) => item.id === id);
-      if (completed) {
-        playCompletionSound(preferencesStore.getState().completionSound);
-      }
       void workspaceHandleUpdateTodo(id, { completed }).then((ok) => {
         if (ok && completed && target) {
           dispatchNotification('taskCompleted', {
@@ -529,9 +490,28 @@ export default function App() {
     [dispatchNotification, workspaceTodosRef, workspaceHandleUpdateTodo, tRef],
   );
 
-  const handleSelectTodo = useCallback((id: string) => {
-    workspaceUiStore.setSelectedTodoId((prev) => (prev === id ? null : id));
-  }, []);
+  const handleSelectTodo = useCallback(
+    (id: string, event?: React.MouseEvent) => {
+      if (event && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        workspaceUiStore.toggleTodoInSelection(id);
+        return;
+      }
+      if (event?.shiftKey) {
+        event.preventDefault();
+        workspaceUiStore.selectTodoRange(
+          visibleTodos.map((td) => td.id),
+          id,
+        );
+        return;
+      }
+      workspaceUiStore.clearMultiSelection();
+      workspaceUiStore.patchState({ selectionAnchorId: id });
+      workspaceUiStore.setSelectedTodoId((prev) => (prev === id ? null : id));
+    },
+    [visibleTodos],
+  );
+
   const handleToggleTodoImportant = useCallback(
     (id: string, important: boolean) => {
       void workspaceHandleUpdateTodo(id, { important });
@@ -554,13 +534,13 @@ export default function App() {
   }, []);
   const handleSearchChange = useCallback((value: string) => {
     workspaceUiStore.setSearchQuery(value);
-    if (value.trim().length > 0) workspaceUiStore.setIsSettingsOpen(false);
   }, []);
   const handleTagClick = useCallback((tag: string) => {
     workspaceUiStore.setTagFilter((prev) =>
       prev && prev.toLowerCase() === tag.toLowerCase() ? null : tag,
     );
   }, []);
+
   const handleCloseModalSelectAction = useCallback(
     async (action: 'tray' | 'quit', rememberChoice: boolean) => {
       workspaceUiStore.setIsCloseModalOpen(false);
@@ -575,6 +555,7 @@ export default function App() {
     },
     [],
   );
+
   const handleCompleteWelcome = useCallback(
     (openSettingsTarget?: boolean | SettingsTabId) => {
       workspaceUiStore.setIsWelcomeOpen(false);
@@ -584,7 +565,7 @@ export default function App() {
         // Ignore storage errors
       }
       void api.updateSettings({ onboardingCompleted: true }).catch(() => {
-        /* ignore */
+        /* ignore offline persist failure */
       });
       if (openSettingsTarget) {
         workspaceUiStore.openSettings(
@@ -613,6 +594,46 @@ export default function App() {
       ? smartViewTitles[ui.activeView.id]
       : (activeCategory?.name ?? t.categories);
 
+  const selectedTodoIdSet = useMemo(() => new Set(ui.selectedTodoIds), [ui.selectedTodoIds]);
+  const cutTodoIdSet = useMemo(
+    () => new Set(ui.clipboard?.mode === 'cut' ? ui.clipboard.todoIds : []),
+    [ui.clipboard],
+  );
+  const selectedTodosForContext = useMemo(
+    () =>
+      ui.selectedTodoIds.length > 0
+        ? workspace.todos.filter((td) => selectedTodoIdSet.has(td.id))
+        : [],
+    [workspace.todos, ui.selectedTodoIds.length, selectedTodoIdSet],
+  );
+
+  useEffect(() => {
+    if (ui.selectedTodoIds.length === 0) return;
+    const visibleIdSet = new Set(visibleTodos.map((td) => td.id));
+    const pruned = ui.selectedTodoIds.filter((id) => visibleIdSet.has(id));
+    if (pruned.length !== ui.selectedTodoIds.length) {
+      workspaceUiStore.setSelectedTodoIds(pruned);
+    }
+  }, [visibleTodos, ui.selectedTodoIds]);
+
+  const keyboardActions = useWorkspaceKeyboardActions({
+    visibleTodos,
+    allTodosRef: workspaceTodosRef,
+    activeView: ui.activeView,
+    todayStr,
+    selectedTodoId: ui.selectedTodoId,
+    selectedTodoIds: ui.selectedTodoIds,
+    tRef,
+    hasActiveUndo: Boolean(undoToast),
+    onUndoSoftDelete: workspaceHandleUndoSoftDelete,
+    onAddTodo: workspace.handleAddTodo,
+    onUpdateTodo: workspaceHandleUpdateTodo,
+    onToggleComplete: handleToggleTodoComplete,
+    onDeleteTodo: workspace.handleDeleteTodo,
+    onDeleteTodosBulk: workspace.handleDeleteTodosBulk,
+    onShowInfoToast: showInfoToast,
+  });
+
   const { todoContextMenuItems, dayContextMenuItems } = useWorkspaceContextMenus({
     todoContextMenu: ui.todoContextMenu,
     dayContextMenu: ui.dayContextMenu,
@@ -627,6 +648,12 @@ export default function App() {
     onToggleTodoImportant: handleToggleTodoImportant,
     onUpdateTodo: workspaceHandleUpdateTodo,
     onDeleteTodo: workspace.handleDeleteTodo,
+    onDeleteTodosBulk: workspace.handleDeleteTodosBulk,
+    onCopyTodos: keyboardActions.copyTodos,
+    onCutTodos: keyboardActions.cutTodos,
+    onPasteTodos: keyboardActions.pasteTodos,
+    hasClipboard: Boolean(ui.clipboard && ui.clipboard.snapshots.length > 0),
+    selectedTodosForContext,
     onAddTodo: workspace.handleAddTodo,
     onShowInfoToast: showInfoToast,
   });
@@ -644,15 +671,117 @@ export default function App() {
     [showInfoToast],
   );
 
+  // Real executable shortcut runner for ShortcutsSettingsTab "Çalıştır" button
+  const handleExecuteShortcutAction = useCallback(
+    (actionId: ShortcutActionId | string) => {
+      switch (actionId) {
+        case 'commandPalette':
+          workspaceUiStore.closeSettings();
+          workspaceUiStore.setIsCommandPaletteOpen(true);
+          break;
+        case 'newTask':
+          workspaceUiStore.closeSettings();
+          scheduleFocus(() => quickAddRef.current?.focus(), 60);
+          break;
+        case 'search':
+          workspaceUiStore.closeSettings();
+          focusSidebarSearch();
+          break;
+        case 'toggleSidebar':
+          handleToggleSidebarFromTopBar();
+          break;
+        case 'navBack':
+          workspaceUiStore.goBack();
+          break;
+        case 'navForward':
+          workspaceUiStore.goForward();
+          break;
+        case 'openSettings':
+          workspaceUiStore.openSettings('appearance');
+          break;
+        case 'openNotifications':
+          workspaceUiStore.closeSettings();
+          workspaceUiStore.setIsNotificationsOpen(true);
+          break;
+        case 'toggleThemeMode': {
+          const cur = resolveEffectiveThemeMode(preferencesStore.getState().themeMode);
+          preferencesStore.setThemeMode(cur === 'dark' ? 'light' : 'dark');
+          break;
+        }
+        case 'viewList':
+          workspaceUiStore.closeSettings();
+          workspaceUiStore.setLayoutMode('list');
+          break;
+        case 'viewKanban':
+          workspaceUiStore.closeSettings();
+          workspaceUiStore.setLayoutMode('kanban');
+          break;
+        case 'viewCalendar':
+          workspaceUiStore.closeSettings();
+          workspaceUiStore.setLayoutMode('calendar');
+          break;
+        case 'zoomIn':
+          preferencesStore.setZoomPercent(
+            getNextZoomPreset(preferencesStore.getState().zoomPercent),
+          );
+          break;
+        case 'zoomOut':
+          preferencesStore.setZoomPercent(
+            getPrevZoomPreset(preferencesStore.getState().zoomPercent),
+          );
+          break;
+        case 'zoomReset':
+          preferencesStore.setZoomPercent(100);
+          break;
+        case 'toggleHighContrast':
+          preferencesStore.setHighContrast(!preferencesStore.getState().highContrast);
+          break;
+        case 'chordAll':
+          workspaceUiStore.selectView({ type: 'smart', id: 'all' });
+          break;
+        case 'chordToday':
+          workspaceUiStore.selectView({ type: 'smart', id: 'today' });
+          break;
+        case 'chordImportant':
+          workspaceUiStore.selectView({ type: 'smart', id: 'important' });
+          break;
+        case 'chordCompleted':
+          workspaceUiStore.selectView({ type: 'smart', id: 'completed' });
+          break;
+        case 'chordSettings':
+          workspaceUiStore.openSettings('appearance');
+          break;
+        case 'chordShortcuts':
+          workspaceUiStore.openSettings('shortcuts');
+          break;
+        case 'chordData':
+          workspaceUiStore.openSettings('data');
+          break;
+        case 'chordTrash':
+          workspaceUiStore.openSettings('trash');
+          break;
+        case 'reorderUp':
+          workspaceUiStore.closeSettings();
+          keyboardReorderRef.current?.('up');
+          break;
+        case 'reorderDown':
+          workspaceUiStore.closeSettings();
+          keyboardReorderRef.current?.('down');
+          break;
+        default:
+          break;
+      }
+    },
+    [focusSidebarSearch, handleToggleSidebarFromTopBar, scheduleFocus],
+  );
+
   const settingsRuntimeActions = useMemo<SettingsRuntimeActions>(
     () => ({
-      onToggleDragLock: handleToggleDragLock,
       onLockAppNow: () => {
         void handleLockAppNow();
       },
       onNotifyInfo: handleWindowNotify,
       onSendTestNotification: sendTestNotification,
-      onNotifyVoice: dispatchVoiceNotification,
       onNotifyCloudSync: dispatchCloudSyncNotification,
       onCheckForUpdates: handleManualCheckForUpdates,
       onDownloadAndInstall: handleDownloadAndInstallUpdate,
@@ -662,19 +791,23 @@ export default function App() {
       onImportBackup: workspaceHandleImportBackup,
       onApplyRestoredBootstrap: workspaceHandleApplyRestoredBootstrap,
       onResetAllData: workspaceHandleResetAllData,
+      onResetSettingsOnly: workspaceHandleResetSettingsOnly,
       onRestoreTodo: workspaceHandleRestoreTodo,
       onPermanentDeleteTodo: workspaceHandlePermanentDeleteTodo,
       onRestoreCategory: workspaceHandleRestoreCategory,
       onPermanentDeleteCategory: workspaceHandlePermanentDeleteCategory,
       onEmptyTrash: workspaceHandleEmptyTrash,
       onRestoreAllTrash: workspaceHandleRestoreAllTrash,
+      onRestoreAllTrashedTodos: workspaceHandleRestoreAllTrashedTodos,
+      onRestoreAllTrashedCategories: workspaceHandleRestoreAllTrashedCategories,
+      onExecuteShortcutAction: handleExecuteShortcutAction,
+      onOpenGithubModal: () => workspaceUiStore.setExternalLinkModal('github'),
+      onOpenSponsorModal: () => workspaceUiStore.setExternalLinkModal('sponsor'),
     }),
     [
-      handleToggleDragLock,
       handleLockAppNow,
       handleWindowNotify,
       sendTestNotification,
-      dispatchVoiceNotification,
       dispatchCloudSyncNotification,
       handleManualCheckForUpdates,
       handleDownloadAndInstallUpdate,
@@ -684,19 +817,19 @@ export default function App() {
       workspaceHandleImportBackup,
       workspaceHandleApplyRestoredBootstrap,
       workspaceHandleResetAllData,
+      workspaceHandleResetSettingsOnly,
       workspaceHandleRestoreTodo,
       workspaceHandlePermanentDeleteTodo,
       workspaceHandleRestoreCategory,
       workspaceHandlePermanentDeleteCategory,
       workspaceHandleEmptyTrash,
       workspaceHandleRestoreAllTrash,
+      workspaceHandleRestoreAllTrashedTodos,
+      workspaceHandleRestoreAllTrashedCategories,
+      handleExecuteShortcutAction,
     ],
   );
 
-  const handleWorkspaceNotify = useCallback(
-    (msg: string, variant?: 'info' | 'error') => showInfoToast(msg, variant ?? 'info'),
-    [showInfoToast],
-  );
   const handleOpenCommandPaletteModal = useCallback(() => {
     workspaceUiStore.setIsCommandPaletteOpen(true);
   }, []);
@@ -717,11 +850,20 @@ export default function App() {
   const handleOpenSettings = useCallback(() => {
     workspaceUiStore.openSettings('appearance');
   }, []);
+  const handleOpenNotificationSettings = useCallback(() => {
+    workspaceUiStore.openSettings('notifications');
+  }, []);
+  const handleOpenGithubModal = useCallback(() => {
+    workspaceUiStore.setExternalLinkModal('github');
+  }, []);
+  const handleOpenSponsorModal = useCallback(() => {
+    workspaceUiStore.setExternalLinkModal('sponsor');
+  }, []);
+  const handleCloseExternalModal = useCallback(() => {
+    workspaceUiStore.setExternalLinkModal(null);
+  }, []);
   const handleCloseMobileSidebar = useCallback(() => {
     workspaceUiStore.setIsMobileSidebarOpen(false);
-  }, []);
-  const handleOpenMobileSidebar = useCallback(() => {
-    workspaceUiStore.setIsMobileSidebarOpen(true);
   }, []);
   const handleOpenWelcomeGuide = useCallback(() => {
     workspaceUiStore.setIsSettingsOpen(false);
@@ -807,6 +949,12 @@ export default function App() {
     void handleLockAppNow();
   }, [handleLockAppNow]);
 
+  const settingsPresence = useAnimatedPresence(ui.isSettingsOpen, 175);
+  const restartLangPresence = useAnimatedPresence(restartLangTarget, 175);
+  const welcomeOpen = ui.isWelcomeOpen && !workspace.oneDrivePrompt && !ui.isSettingsOpen;
+  const welcomePresence = useAnimatedPresence(welcomeOpen, 175);
+  const closeModalPresence = useAnimatedPresence(ui.isCloseModalOpen, 175);
+
   return (
     <I18nProvider
       lang={language}
@@ -823,15 +971,32 @@ export default function App() {
           />
         </Suspense>
       ) : (
-        <div className="relative flex h-full w-full flex-col overflow-hidden bg-[var(--canvas)] text-[var(--text-primary)]">
-          <OfflineIndicator />
+        <div
+          data-gradient-canvas="true"
+          className="relative flex h-full w-full flex-col overflow-hidden bg-[var(--app-bg)] text-[var(--app-text)]"
+        >
+          {/* Unified Full-Width Antigravity-Inspired Top Bar */}
+          <TopBar
+            viewTitle={viewTitle}
+            sidebarCollapsed={sidebarCollapsed}
+            onToggleSidebar={handleToggleSidebarFromTopBar}
+            onOpenSettings={handleOpenSettings}
+            onOpenNotificationSettings={handleOpenNotificationSettings}
+            onOpenGithubModal={handleOpenGithubModal}
+            onOpenSponsorModal={handleOpenSponsorModal}
+            onFocusTodo={focusTodoFromNotification}
+            appLockEnabled={lockState.enabled}
+            onLockAppNow={handleLockNowSync}
+            onNotify={handleWindowNotify}
+          />
+
+          {/* Straight-Corner Workspace Shell (Left Sidebar + Sharp 90-degree Main Content) */}
           <div className="relative flex min-h-0 flex-1 w-full overflow-hidden">
             <Sidebar
               activeView={ui.activeView}
               onSelectView={workspaceUiStore.selectView}
               categories={workspace.categories}
               counts={counts}
-              dragLocked={dragLocked}
               isCollapsed={sidebarCollapsed}
               onToggleCollapse={preferencesStore.toggleSidebarCollapsed}
               searchQuery={ui.searchQuery}
@@ -839,9 +1004,6 @@ export default function App() {
               searchInputRef={searchInputRef}
               onOpenCommandPalette={handleOpenCommandPaletteModal}
               isSettingsOpen={ui.isSettingsOpen}
-              onOpenSettings={handleOpenSettings}
-              appLockEnabled={lockState.enabled}
-              onLockAppNow={handleLockNowSync}
               onNewTaskInView={handleNewTaskInView}
               onClearAllCompleted={handleClearAllCompletedGlobal}
               onNotifyInfo={handleWindowNotify}
@@ -854,102 +1016,88 @@ export default function App() {
               onCloseMobile={handleCloseMobileSidebar}
             />
 
-            <div className="relative flex flex-1 min-w-0 flex-col h-full overflow-hidden">
-              {!ui.isSettingsOpen && (
-                <div
-                  aria-hidden="true"
-                  className="app-drag-region absolute start-0 end-36 top-0 z-10 h-9 select-none"
-                />
-              )}
-
-              {ui.isSettingsOpen ? (
-                <Suspense fallback={null}>
-                  <SettingsModal
-                    onClose={workspaceUiStore.closeSettings}
-                    initialTab={ui.settingsInitialTab}
-                    onOpenMobileSidebar={handleOpenMobileSidebar}
-                    onOpenWelcomeGuide={handleOpenWelcomeGuide}
-                    actions={settingsRuntimeActions}
-                  />
-                </Suspense>
-              ) : (
-                <WorkspaceMainContent
-                  ui={ui}
-                  activeCategory={activeCategory}
-                  categories={workspace.categories}
-                  categoryMap={categoryMap}
-                  visibleTodos={visibleTodos}
-                  viewTitle={viewTitle}
-                  todayStr={todayStr}
-                  todayFormatted={todayFormatted}
-                  activeCountInView={activeCountInView}
-                  completedCountInView={completedCountInView}
-                  isCompletedView={isCompletedView}
-                  hasDateRangeFilter={hasDateRangeFilter}
-                  showDateRangeBar={showDateRangeBar}
-                  dragLocked={dragLocked}
-                  canDragTodos={canDragTodos}
-                  isLoading={workspace.isLoading}
-                  loadError={workspace.loadError}
-                  oneDrivePrompt={workspace.oneDrivePrompt}
-                  isRestoringOneDrivePrompt={workspace.isRestoringOneDrivePrompt}
-                  quickAddRef={quickAddRef}
-                  draggedTodoId={dragReorder.draggedTodoId}
-                  todoDropTarget={dragReorder.todoDropTarget}
-                  onRetryLoad={handleRetryLoad}
-                  onDismissLoadError={handleDismissLoadError}
-                  onOpenAiSetup={handleOpenAiSetup}
-                  onNotifyInfo={handleWorkspaceNotify}
-                  onAddTodo={workspace.handleAddTodo}
-                  onClearCompleted={handleClearCompletedView}
-                  onRestoreOneDrive={handleRestoreOneDriveBanner}
-                  onDismissOneDrive={workspace.handleDismissOneDriveBanner}
-                  onOpenOneDriveFolder={workspace.handleOpenOneDriveFolderFromBanner}
-                  onSelectTodo={handleSelectTodo}
-                  onToggleComplete={handleToggleTodoComplete}
-                  onToggleImportant={handleToggleTodoImportant}
-                  onTogglePin={handleToggleTodoPin}
-                  onUpdateTodo={workspaceHandleUpdateTodo}
-                  onDeleteTodo={workspace.handleDeleteTodo}
-                  onTagClick={handleTagClick}
-                  onTodoContextMenu={handleOpenTodoContextMenu}
-                  onDayContextMenu={handleOpenDayContextMenu}
-                  onOpenCommandPalette={handleOpenCommandPaletteModal}
-                  onOpenSettings={handleOpenSettings}
-                  onTodoDragStart={dragReorder.handleTodoDragStart}
-                  onTodoDragOver={dragReorder.handleTodoDragOver}
-                  onTodoDragLeave={dragReorder.handleTodoDragLeave}
-                  onTodoDrop={dragReorder.handleTodoDrop}
-                  onTodoDragEnd={dragReorder.handleTodoDragEnd}
-                />
-              )}
+            <div className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-none">
+              <WorkspaceMainContent
+                ui={ui}
+                activeCategory={activeCategory}
+                categories={workspace.categories}
+                categoryMap={categoryMap}
+                visibleTodos={visibleTodos}
+                viewTitle={viewTitle}
+                todayStr={todayStr}
+                todayFormatted={todayFormatted}
+                activeCountInView={activeCountInView}
+                completedCountInView={completedCountInView}
+                isCompletedView={isCompletedView}
+                hasDateRangeFilter={hasDateRangeFilter}
+                showDateRangeBar={showDateRangeBar}
+                canDragTodos={canDragTodos}
+                isLoading={workspace.isLoading}
+                loadError={workspace.loadError}
+                oneDrivePrompt={workspace.oneDrivePrompt}
+                isRestoringOneDrivePrompt={workspace.isRestoringOneDrivePrompt}
+                quickAddRef={quickAddRef}
+                draggedTodoId={dragReorder.draggedTodoId}
+                todoDropTarget={dragReorder.todoDropTarget}
+                onRetryLoad={handleRetryLoad}
+                onDismissLoadError={handleDismissLoadError}
+                onAddTodo={workspace.handleAddTodo}
+                onClearCompleted={handleClearCompletedView}
+                onRestoreOneDrive={handleRestoreOneDriveBanner}
+                onDismissOneDrive={workspace.handleDismissOneDriveBanner}
+                onOpenOneDriveFolder={workspace.handleOpenOneDriveFolderFromBanner}
+                onSelectTodo={handleSelectTodo}
+                selectedTodoIds={selectedTodoIdSet}
+                cutTodoIds={cutTodoIdSet}
+                onToggleComplete={handleToggleTodoComplete}
+                onToggleImportant={handleToggleTodoImportant}
+                onTogglePin={handleToggleTodoPin}
+                onUpdateTodo={workspaceHandleUpdateTodo}
+                onDeleteTodo={workspace.handleDeleteTodo}
+                onTagClick={handleTagClick}
+                onTodoContextMenu={handleOpenTodoContextMenu}
+                onDayContextMenu={handleOpenDayContextMenu}
+                onOpenCommandPalette={handleOpenCommandPaletteModal}
+                onOpenSettings={handleOpenSettings}
+                onTodoDragStart={dragReorder.handleTodoDragStart}
+                onTodoDragOver={dragReorder.handleTodoDragOver}
+                onTodoDragLeave={dragReorder.handleTodoDragLeave}
+                onTodoDrop={dragReorder.handleTodoDrop}
+                onTodoDragEnd={dragReorder.handleTodoDragEnd}
+              />
             </div>
 
-            {!ui.isSettingsOpen && selectedTodo && (
-              <>
-                <button
-                  type="button"
-                  aria-label={t.closeMenu}
-                  onClick={handleCloseDetailPanel}
-                  className="animate-fade-in fixed inset-0 z-20 bg-black/35 lg:hidden"
-                />
-                <Suspense fallback={null}>
-                  <TodoDetailPanel
-                    todo={selectedTodo}
-                    categories={workspace.categories}
-                    todayStr={todayStr}
-                    onClose={handleCloseDetailPanel}
-                    onUpdate={workspaceHandleUpdateTodo}
-                    onToggleComplete={handleToggleTodoComplete}
-                    onDelete={workspace.handleDeleteTodo}
-                    onAddSubtask={workspace.handleAddSubtask}
-                    onToggleSubtask={workspace.handleToggleSubtask}
-                    onRenameSubtask={workspace.handleRenameSubtask}
-                    onDeleteSubtask={workspace.handleDeleteSubtask}
-                  />
-                </Suspense>
-              </>
-            )}
+            <TodoDetailShell
+              todo={selectedTodo}
+              hidden={false}
+              categories={workspace.categories}
+              todayStr={todayStr}
+              onClose={handleCloseDetailPanel}
+              onUpdate={workspaceHandleUpdateTodo}
+              onToggleComplete={handleToggleTodoComplete}
+              onDelete={workspace.handleDeleteTodo}
+              onAddSubtask={workspace.handleAddSubtask}
+              onToggleSubtask={workspace.handleToggleSubtask}
+              onRenameSubtask={workspace.handleRenameSubtask}
+              onDeleteSubtask={workspace.handleDeleteSubtask}
+            />
+
+            <BulkSelectionBar
+              selectedCount={keyboardActions.activeSelectionCount}
+              totalVisibleCount={visibleTodos.length}
+              allSelectedCompleted={keyboardActions.allSelectedCompleted}
+              categories={workspace.categories}
+              onSelectAll={keyboardActions.selectAllVisible}
+              onToggleCompleteAll={keyboardActions.toggleCompleteSelected}
+              onTogglePinAll={keyboardActions.togglePinSelected}
+              onToggleImportantAll={keyboardActions.toggleImportantSelected}
+              onMoveToCategory={keyboardActions.moveSelectedToCategory}
+              onCopy={() => keyboardActions.copyTodos()}
+              onCut={() => keyboardActions.cutTodos()}
+              onDuplicate={() => void keyboardActions.duplicateTodos()}
+              onDelete={() => void keyboardActions.deleteSelected()}
+              onClearSelection={workspaceUiStore.clearMultiSelection}
+            />
 
             {ui.todoContextMenu && (
               <ContextMenu
@@ -974,66 +1122,84 @@ export default function App() {
             <ToastContainer
               undoToast={undoToast}
               infoToast={infoToast}
+              liftForBulkBar={ui.selectedTodoIds.length > 0 && !ui.isSettingsOpen}
               onUndo={handleUndoToastAction}
               onClearUndo={clearUndoToast}
               onPauseUndo={pauseUndoToast}
               onResumeUndo={resumeUndoToast}
               onClearInfo={clearInfoToast}
             />
-
-            {restartLangTarget && (
-              <Suspense fallback={null}>
-                <LanguageRestartModal
-                  targetLanguage={restartLangTarget}
-                  onRestartNow={handleConfirmLanguageRestartNow}
-                  onLater={handleDeferLanguageRestart}
-                  onCancel={handleCancelLanguageRestart}
-                />
-              </Suspense>
-            )}
-
-            {ui.isWelcomeOpen && !workspace.oneDrivePrompt && !ui.isSettingsOpen && (
-              <Suspense fallback={null}>
-                <WelcomeModal onComplete={handleCompleteWelcome} />
-              </Suspense>
-            )}
-
-            {hasOpenedCommandPalette && (
-              <Suspense fallback={null}>
-                <CommandPalette
-                  open={ui.isCommandPaletteOpen}
-                  onClose={closeCommandPalette}
-                  todos={workspace.todos}
-                  categories={workspace.categories}
-                  counts={counts}
-                  onNewTask={handleNewTaskFromPalette}
-                  onStartDictation={handleStartDictationFromPalette}
-                  onSelectView={workspaceUiStore.selectView}
-                  onSelectLayout={handleSelectLayoutFromPalette}
-                  onSelectTodo={handleSelectTodoFromPalette}
-                  onOpenSettings={workspaceUiStore.openSettings}
-                  onOpenWelcomeWizard={handleOpenWelcomeGuide}
-                  appLockEnabled={lockState.enabled}
-                  onLockAppNow={handleLockNowSync}
-                />
-              </Suspense>
-            )}
           </div>
 
-          <div className="app-no-drag fixed top-2 end-2.5 z-[50]">
-            <WindowControls onNotify={handleWindowNotify} />
-          </div>
+          {/* Settings as Centered Overlay Popup Modal */}
+          {settingsPresence.shouldRender && (
+            <Suspense fallback={null}>
+              <SettingsModal
+                onClose={workspaceUiStore.closeSettings}
+                initialTab={ui.settingsInitialTab}
+                onOpenWelcomeGuide={handleOpenWelcomeGuide}
+                actions={settingsRuntimeActions}
+                isClosing={settingsPresence.isClosing}
+              />
+            </Suspense>
+          )}
+
+          {/* GitHub & Sponsor Confirmation Popups */}
+          <ExternalLinkModal variant={ui.externalLinkModal} onClose={handleCloseExternalModal} />
+
+          {restartLangPresence.shouldRender && restartLangPresence.retainedValue && (
+            <Suspense fallback={null}>
+              <LanguageRestartModal
+                targetLanguage={restartLangPresence.retainedValue}
+                isClosing={restartLangPresence.isClosing}
+                onRestartNow={handleConfirmLanguageRestartNow}
+                onLater={handleDeferLanguageRestart}
+                onCancel={handleCancelLanguageRestart}
+              />
+            </Suspense>
+          )}
+
+          {welcomePresence.shouldRender && (
+            <Suspense fallback={null}>
+              <WelcomeModal
+                onComplete={handleCompleteWelcome}
+                isClosing={welcomePresence.isClosing}
+              />
+            </Suspense>
+          )}
+
+          {hasOpenedCommandPalette && (
+            <Suspense fallback={null}>
+              <CommandPalette
+                open={ui.isCommandPaletteOpen}
+                onClose={closeCommandPalette}
+                todos={workspace.todos}
+                categories={workspace.categories}
+                counts={counts}
+                onNewTask={handleNewTaskFromPalette}
+                onSelectView={workspaceUiStore.selectView}
+                onSelectLayout={handleSelectLayoutFromPalette}
+                onSelectTodo={handleSelectTodoFromPalette}
+                onOpenSettings={workspaceUiStore.openSettings}
+                onOpenWelcomeWizard={handleOpenWelcomeGuide}
+                appLockEnabled={lockState.enabled}
+                onLockAppNow={handleLockNowSync}
+              />
+            </Suspense>
+          )}
         </div>
       )}
 
-      {ui.isCloseModalOpen && (
+      {closeModalPresence.shouldRender && (
         <Suspense fallback={null}>
           <CloseActionModal
+            isClosing={closeModalPresence.isClosing}
             onSelectAction={handleCloseModalSelectActionSync}
             onCancel={handleCloseModalCancel}
           />
         </Suspense>
       )}
+      <ConfirmDialogHost />
     </I18nProvider>
   );
 }

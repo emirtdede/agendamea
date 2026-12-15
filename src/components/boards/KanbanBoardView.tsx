@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useI18n } from '../../i18n/I18nContext';
+import { usePreferencesSelector } from '../../store/preferencesStore';
 import type { KanbanGroupBy, Priority } from '../../types';
 import { ContextMenu } from '../ContextMenu';
 import { CompactBoardCard, type SharedBoardViewProps } from './CompactBoardCard';
@@ -10,6 +11,8 @@ export const KanbanBoardView = React.memo(function KanbanBoardView({
   categoryMap,
   todayStr,
   selectedTodoId,
+  selectedTodoIds,
+  cutTodoIds,
   dragLocked = false,
   onSelectTodo,
   onToggleComplete,
@@ -21,6 +24,7 @@ export const KanbanBoardView = React.memo(function KanbanBoardView({
   onQuickCreateInBoard,
 }: SharedBoardViewProps) {
   const { t } = useI18n();
+  const priorityColors = usePreferencesSelector((s) => s.priorityColors);
   const [groupBy, setGroupBy] = useState<KanbanGroupBy>('priority');
   const [dragOverColumn, setDragOverColumn] = useState<string | null>(null);
   const [colCtxMenu, setColCtxMenu] = useState<{
@@ -78,23 +82,23 @@ export const KanbanBoardView = React.memo(function KanbanBoardView({
       {
         id: 'high',
         title: t.priorityHigh,
-        dotColor: '#dc2626',
+        dotColor: priorityColors.high,
         items: highItems,
       },
       {
         id: 'normal',
         title: t.priorityNormal,
-        dotColor: '#2563eb',
+        dotColor: priorityColors.normal,
         items: normalItems,
       },
       {
         id: 'low',
         title: t.priorityLow,
-        dotColor: '#71717a',
+        dotColor: priorityColors.low,
         items: lowItems,
       },
     ];
-  }, [groupBy, todos, t]);
+  }, [groupBy, todos, t, priorityColors]);
 
   const handleColumnDrop = (e: React.DragEvent<HTMLDivElement>, colId: string) => {
     e.preventDefault();
@@ -118,17 +122,17 @@ export const KanbanBoardView = React.memo(function KanbanBoardView({
         <div
           role="tablist"
           aria-label={t.viewKanban}
-          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-1"
+          className="inline-flex items-center gap-1 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] p-1"
         >
           <button
             type="button"
             role="tab"
             aria-selected={groupBy === 'priority'}
             onClick={() => setGroupBy('priority')}
-            className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
               groupBy === 'priority'
-                ? 'bg-[var(--surface)] text-[var(--text-primary)] border border-[var(--border)] shadow-2xs'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
+                : 'border-transparent text-[var(--app-text-muted)] ag-hover-surface'
             }`}
           >
             {t.kanbanGroupByPriority}
@@ -138,10 +142,10 @@ export const KanbanBoardView = React.memo(function KanbanBoardView({
             role="tab"
             aria-selected={groupBy === 'status'}
             onClick={() => setGroupBy('status')}
-            className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
               groupBy === 'status'
-                ? 'bg-[var(--surface)] text-[var(--text-primary)] border border-[var(--border)] shadow-2xs'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
+                : 'border-transparent text-[var(--app-text-muted)] ag-hover-surface'
             }`}
           >
             {t.kanbanGroupByStatus}
@@ -188,7 +192,8 @@ export const KanbanBoardView = React.memo(function KanbanBoardView({
               <div className="mb-3 flex items-center justify-between gap-2 px-1">
                 <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className="h-2.5 w-2.5 rounded-full shrink-0"
+                    data-testid={`kanban-col-dot-${col.id}`}
+                    className="h-2.5 w-2.5 rounded-full border border-black/20 dark:border-white/25 shrink-0"
                     style={{ backgroundColor: col.dotColor }}
                   />
                   <h3 className="font-display text-xs font-semibold text-[var(--text-primary)] truncate">
@@ -200,9 +205,12 @@ export const KanbanBoardView = React.memo(function KanbanBoardView({
                 </span>
               </div>
 
-              <div className="flex-1 space-y-2">
+              <div className="flex flex-1 flex-col gap-2">
                 {col.items.length === 0 ? (
-                  <div className="flex h-36 items-center justify-center rounded-lg border border-dashed border-[var(--border)] px-3 text-center text-xs text-[var(--text-muted)]">
+                  <div
+                    data-testid={`kanban-empty-${col.id}`}
+                    className="flex flex-1 min-h-[180px] items-center justify-center rounded-lg border border-dashed border-[var(--app-border)] px-3 text-center text-xs text-[var(--app-text-muted)]"
+                  >
                     {t.emptyListTitle}
                   </div>
                 ) : (
@@ -213,6 +221,9 @@ export const KanbanBoardView = React.memo(function KanbanBoardView({
                       category={todo.categoryId ? categoryMap.get(todo.categoryId) : undefined}
                       todayStr={todayStr}
                       isSelected={selectedTodoId === todo.id}
+                      isMultiSelected={selectedTodoIds?.has(todo.id) ?? false}
+                      isCut={cutTodoIds?.has(todo.id) ?? false}
+                      showPriorityBadge={groupBy === 'status'}
                       dragLocked={dragLocked}
                       onSelect={onSelectTodo}
                       onToggleComplete={onToggleComplete}

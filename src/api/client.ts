@@ -1,6 +1,4 @@
 import type {
-  AiModelStatus,
-  AiStatusPayload,
   AppLockAutoLockMinutes,
   AppLockStatus,
   AppLockType,
@@ -8,27 +6,18 @@ import type {
   BootstrapPayload,
   Category,
   CategoryPatch,
-  HardwareProfile,
-  HybridRagHit,
+  CloudBackupFileEntry,
   OneDriveStatus,
   Priority,
   Subtask,
   SubtaskPatch,
+  SystemInfoPayload,
   Todo,
   TodoPatch,
   UpdateCheckResult,
-  VoiceAskResponse,
-  WebhookLogEntry,
-  WebhookOutboxEntry,
-  WebhookTestResult,
 } from '../types';
 
 const DEFAULT_TIMEOUT_MS = 10_000;
-const AI_SEARCH_TIMEOUT_MS = 20_000;
-const AI_ASK_TIMEOUT_MS = 45_000;
-const AI_STT_TIMEOUT_MS = 60_000;
-const AI_REINDEX_TIMEOUT_MS = 120_000;
-const AI_VOICE_DOWNLOAD_TIMEOUT_MS = 300_000;
 
 export class ApiLocalizedError extends Error {
   constructor(message: string) {
@@ -172,7 +161,6 @@ export const api = {
     const pending = request<BootstrapPayload>('/api/bootstrap');
     prefetchedBootstrapPromise = pending;
     prefetchedBootstrapAt = Date.now();
-    // Prevent unhandled rejection if caller doesn't consume or server is briefly unavailable
     void pending.catch(() => {
       if (prefetchedBootstrapPromise === pending) {
         prefetchedBootstrapPromise = null;
@@ -241,27 +229,23 @@ export const api = {
     });
   },
 
-  createTodo(
-    input: {
-      id?: string;
-      title: string;
-      notes?: string;
-      completed?: boolean;
-      important?: boolean;
-      pinned?: boolean;
-      priority?: Priority;
-      startDate?: string | null;
-      dueDate?: string | null;
-      dueTime?: string | null;
-      tags?: string[];
-      categoryId?: string | null;
-      subtasks?: Array<{ title: string; completed?: boolean }>;
-    },
-    options?: { source?: 'ui' | 'overlay' | 'playground' },
-  ): Promise<Todo> {
+  createTodo(input: {
+    id?: string;
+    title: string;
+    notes?: string;
+    completed?: boolean;
+    important?: boolean;
+    pinned?: boolean;
+    priority?: Priority;
+    startDate?: string | null;
+    dueDate?: string | null;
+    dueTime?: string | null;
+    tags?: string[];
+    categoryId?: string | null;
+    subtasks?: Array<{ title: string; completed?: boolean }>;
+  }): Promise<Todo> {
     return request<Todo>('/api/todos', {
       method: 'POST',
-      headers: options?.source ? { 'X-Agendamea-Source': options.source } : undefined,
       body: JSON.stringify(input),
     });
   },
@@ -305,6 +289,18 @@ export const api = {
     });
   },
 
+  restoreAllTrash(scope: 'all' | 'todos' | 'categories' = 'all'): Promise<{
+    ok: boolean;
+    restoredTodos: number;
+    restoredCategories: number;
+    bootstrap: BootstrapPayload;
+  }> {
+    return request('/api/trash/restore-all', {
+      method: 'POST',
+      body: JSON.stringify(scope === 'all' ? {} : { scope }),
+    });
+  },
+
   reorderTodos(orderedIds: string[]): Promise<{ ok: boolean }> {
     return request<{ ok: boolean }>('/api/todos/reorder', {
       method: 'PATCH',
@@ -344,12 +340,6 @@ export const api = {
     return request<BootstrapPayload>('/api/import', {
       method: 'POST',
       body: JSON.stringify(payload),
-    });
-  },
-
-  minimizeWindow(): Promise<{ ok: boolean; supported: boolean }> {
-    return request<{ ok: boolean; supported: boolean }>('/api/window/minimize', {
-      method: 'POST',
     });
   },
 
@@ -406,62 +396,6 @@ export const api = {
     });
   },
 
-  testWebhook(input?: {
-    url?: string;
-    secret?: string;
-    format?: string;
-  }): Promise<WebhookTestResult> {
-    return request<WebhookTestResult>('/api/webhooks/test', {
-      method: 'POST',
-      body: JSON.stringify(input ?? {}),
-    });
-  },
-
-  getWebhookLogs(limit = 30): Promise<WebhookLogEntry[]> {
-    return request<WebhookLogEntry[]>(
-      `/api/webhooks/logs?limit=${Math.max(1, Math.min(200, limit))}`,
-    );
-  },
-
-  clearWebhookLogs(): Promise<{ ok: boolean; cleared: number }> {
-    return request<{ ok: boolean; cleared: number }>('/api/webhooks/logs', {
-      method: 'DELETE',
-    });
-  },
-
-  getWebhookOutbox(limit = 30): Promise<WebhookOutboxEntry[]> {
-    return request<WebhookOutboxEntry[]>(
-      `/api/webhooks/outbox?limit=${Math.max(1, Math.min(200, limit))}`,
-    );
-  },
-
-  replayWebhookOutbox(
-    id: string,
-  ): Promise<{ ok: boolean; id: string; statusCode?: number | null; error?: string }> {
-    return request<{ ok: boolean; id: string; statusCode?: number | null; error?: string }>(
-      `/api/webhooks/replay/${enc(id)}`,
-      { method: 'POST', body: '{}' },
-    );
-  },
-
-  testIncomingWebhook(secret?: string): Promise<{
-    ok: boolean;
-    action?: string;
-    listening?: boolean;
-    port?: number;
-    error?: string;
-  }> {
-    const headers: Record<string, string> = {};
-    if (secret?.trim()) {
-      headers['X-Agendamea-Secret'] = secret.trim();
-    }
-    return request('/api/webhook/incoming', {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ action: 'ping' }),
-    });
-  },
-
   resetAllData(options?: { resetSettings?: boolean }): Promise<BootstrapPayload> {
     return request<BootstrapPayload>('/api/reset', {
       method: 'POST',
@@ -469,240 +403,18 @@ export const api = {
     });
   },
 
-  getAiStatus(force = false): Promise<AiStatusPayload> {
-    return request<AiStatusPayload>(force ? '/api/ai/status?force=1' : '/api/ai/status');
-  },
-
-  getHardwareProfile(force = false): Promise<HardwareProfile> {
-    return request<HardwareProfile>(force ? '/api/ai/hardware?force=1' : '/api/ai/hardware');
-  },
-
-  getAiModels(): Promise<{
-    modelsDir: string;
-    installedDiskBytes: number;
-    models: AiModelStatus[];
-  }> {
-    return request('/api/ai/models');
-  },
-
-  downloadAiModel(
-    modelId: string,
-    options?: { activate?: boolean },
-  ): Promise<{ ok: boolean; started?: boolean; modelId?: string; error?: string; code?: string }> {
-    return request(`/api/ai/models/${enc(modelId)}/download`, {
-      method: 'POST',
-      body: JSON.stringify(options ?? {}),
-    });
-  },
-
-  activateAiModel(
-    modelId: string,
-  ): Promise<{ ok: boolean; modelId?: string; role?: string; error?: string }> {
-    return request(`/api/ai/models/${enc(modelId)}/activate`, {
+  resetSettingsOnly(): Promise<BootstrapPayload> {
+    return request<BootstrapPayload>('/api/settings/reset', {
       method: 'POST',
       body: JSON.stringify({}),
     });
   },
 
-  startAiOneClickSetup(options?: {
-    tier?: import('../types').AiTierId;
-    profileId?: import('../types').AiTierId;
-    customModels?: {
-      sttModelId: string;
-      llmModelId: string;
-      embedModelId: string;
-    };
-  }): Promise<{ ok: boolean; setup: import('../types').AiSetupState }> {
-    return request('/api/ai/setup', {
-      method: 'POST',
-      body: JSON.stringify(options ?? {}),
-    });
-  },
-
-  cancelAiOneClickSetup(): Promise<{ ok: boolean; setup: import('../types').AiSetupState }> {
-    return request('/api/ai/setup/cancel', {
-      method: 'POST',
-      body: JSON.stringify({}),
-    });
-  },
-
-  getAiSetupStatus(): Promise<{ ok: boolean; setup: import('../types').AiSetupState }> {
-    return request('/api/ai/setup/status');
-  },
-
-  warmupAiEngines(options?: { includeLlm?: boolean }): Promise<{
-    ok: boolean;
-    stt: { ok: boolean; loaded?: boolean; code?: string };
-    llm?: { ok: boolean; loaded?: boolean; code?: string };
-  }> {
-    return request(
-      '/api/ai/warmup',
-      {
-        method: 'POST',
-        body: JSON.stringify(options ?? {}),
-      },
-      AI_REINDEX_TIMEOUT_MS,
-    );
-  },
-
-  cancelAiModelDownload(modelId: string): Promise<{ ok: boolean; cancelled: boolean }> {
-    return request(`/api/ai/models/${enc(modelId)}/cancel`, {
-      method: 'POST',
-      body: JSON.stringify({}),
-    });
-  },
-
-  deleteAiModel(modelId: string): Promise<{ ok: boolean; removed?: boolean }> {
-    return request(`/api/ai/models/${enc(modelId)}`, {
-      method: 'DELETE',
-    });
-  },
-
-  deleteAllAiModels(): Promise<{ ok: boolean; removedFiles: number }> {
-    return request('/api/ai/models/all', {
-      method: 'DELETE',
-    });
-  },
-
-  reindexRag(): Promise<{ ok: boolean; mode: string; recomputed: number; skipped: number }> {
-    return request(
-      '/api/ai/rag/reindex',
-      {
-        method: 'POST',
-        body: JSON.stringify({}),
-      },
-      AI_REINDEX_TIMEOUT_MS,
-    );
-  },
-
-  searchHybridRag(
-    query: string,
-    topK = 5,
-  ): Promise<{ hits: HybridRagHit[]; disambiguationRequired: boolean; mode: string }> {
-    return request(
-      '/api/ai/rag/search',
-      {
-        method: 'POST',
-        body: JSON.stringify({ query, topK }),
-      },
-      AI_SEARCH_TIMEOUT_MS,
-    );
-  },
-
-  askAi(payload: {
-    text: string;
-    language?: string;
-    readOnly?: boolean;
-    confirmToken?: string;
-    selectedTodoId?: string;
-  }): Promise<VoiceAskResponse> {
-    return request<VoiceAskResponse>(
-      '/api/ai/ask',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      AI_ASK_TIMEOUT_MS,
-    );
-  },
-
-  transcribeAudio(
-    pcmOrBase64: Float32Array | string,
-    language?: string,
-    options?: { cleanup?: boolean },
-  ): Promise<{
-    ok: boolean;
-    text?: string;
-    rawText?: string;
-    cleaned?: boolean;
-    language?: string;
-    code?: string;
-    message?: string;
-    parsed?: {
-      intent: string;
-      title: string;
-      dueDate: string | null;
-      dueTime: string | null;
-      priority: Priority;
-      important: boolean;
-      category: string | null;
-      tags: string[];
-    };
-  }> {
-    if (pcmOrBase64 instanceof Float32Array) {
-      const pcm16 = new Int16Array(pcmOrBase64.length);
-      for (let i = 0; i < pcmOrBase64.length; i += 1) {
-        const v = pcmOrBase64[i] ?? 0;
-        const clamped = Math.max(-1, Math.min(1, v));
-        pcm16[i] = clamped < 0 ? Math.round(clamped * 32768) : Math.round(clamped * 32767);
-      }
-      const params = new URLSearchParams();
-      if (language) params.set('language', language);
-      if (options?.cleanup) params.set('cleanup', '1');
-      const qs = params.toString();
-      return request(
-        `/api/ai/transcribe${qs ? `?${qs}` : ''}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/octet-stream' },
-          body: new Uint8Array(pcm16.buffer, pcm16.byteOffset, pcm16.byteLength),
-        },
-        AI_STT_TIMEOUT_MS,
-      );
-    }
-    return request(
-      '/api/ai/transcribe',
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          pcmBase64: pcmOrBase64,
-          language,
-          ...(options?.cleanup ? { cleanup: true } : {}),
-        }),
-      },
-      AI_STT_TIMEOUT_MS,
-    );
-  },
-
-  getPiperVoices(): Promise<{ voices: import('../types').PiperVoiceStatus[] }> {
-    return request('/api/ai/tts-voices');
-  },
-
-  downloadPiperVoice(voiceId: string): Promise<{
-    ok: boolean;
-    voiceId?: string;
-    alreadyInstalled?: boolean;
-    code?: string;
-    message?: string;
-  }> {
-    return request(
-      '/api/ai/tts-voices/download',
-      {
-        method: 'POST',
-        body: JSON.stringify({ voiceId }),
-      },
-      AI_VOICE_DOWNLOAD_TIMEOUT_MS,
-    );
-  },
-
-  cancelPiperVoiceDownload(voiceId: string): Promise<{ ok: boolean; cancelled: boolean }> {
-    return request('/api/ai/tts-voices/cancel', {
-      method: 'POST',
-      body: JSON.stringify({ voiceId }),
-    });
-  },
-
-  deletePiperVoice(voiceId: string): Promise<{ ok: boolean; removed: boolean }> {
-    return request(`/api/ai/tts-voices/${enc(voiceId)}`, {
-      method: 'DELETE',
-    });
-  },
-
-  getSystemInfo(): Promise<import('../types').SystemInfoPayload> {
+  getSystemInfo(): Promise<SystemInfoPayload> {
     return request('/api/system/info');
   },
 
-  listCloudBackups(): Promise<{ backups: import('../types').CloudBackupFileEntry[] }> {
+  listCloudBackups(): Promise<{ backups: CloudBackupFileEntry[] }> {
     return request('/api/onedrive/backups');
   },
 
@@ -716,28 +428,13 @@ export const api = {
     });
   },
 
-  restoreAllTrash(): Promise<{
-    ok: boolean;
-    restoredTodos: number;
-    restoredCategories: number;
-    bootstrap: BootstrapPayload;
-  }> {
-    return request('/api/trash/restore-all', {
-      method: 'POST',
-      body: JSON.stringify({}),
-    });
-  },
-
-  async exportBackupText(format: 'json' | 'csv' | 'md' | 'ics', lang?: string): Promise<string> {
-    const { blob } = await api.exportBackupBlob(format, lang);
+  async exportBackupText(lang?: string): Promise<string> {
+    const { blob } = await api.exportBackupBlob(lang);
     return blob.text();
   },
 
-  async exportBackupBlob(
-    format: 'json' | 'csv' | 'md' | 'ics',
-    lang?: string,
-  ): Promise<{ blob: Blob; fileName: string }> {
-    const qs = new URLSearchParams({ format });
+  async exportBackupBlob(lang?: string): Promise<{ blob: Blob; fileName: string }> {
+    const qs = new URLSearchParams({ format: 'json' });
     const activeLang = lang || getActiveClientLang();
     qs.set('lang', activeLang);
     const controller = new AbortController();
@@ -765,27 +462,12 @@ export const api = {
       }
       const disp = res.headers.get('content-disposition') ?? '';
       const match = disp.match(/filename="([^"]+)"/);
-      const fileName = match?.[1] ?? `agendamea-backup.${format}`;
+      const fileName = match?.[1] ?? 'agendamea-backup.json';
       const blob = await res.blob();
       return { blob, fileName };
     } finally {
       window.clearTimeout(timer);
     }
-  },
-
-  async callMcpTool(
-    name: string,
-    args: Record<string, unknown> = {},
-  ): Promise<Record<string, unknown>> {
-    return request('/api/mcp', {
-      method: 'POST',
-      body: JSON.stringify({
-        jsonrpc: '2.0',
-        id: `docs-${Date.now()}`,
-        method: 'tools/call',
-        params: { name, arguments: args },
-      }),
-    });
   },
 
   getAppLockStatus(): Promise<AppLockStatus> {

@@ -1,71 +1,73 @@
 import { useI18n } from '../../i18n/I18nContext';
-import type { AppIconId, ThemeId, ThemeMode } from '../../types';
-import { type COLOR_THEMES, resolveAppIconColors } from '../../utils/themes';
+import type { AppIconMode, ColorThemePresetId } from '../../types';
+import { COLOR_THEME_PRESETS, getContrastingForeground } from '../../utils/themes';
 import { BrandMark } from '../BrandMark';
 import { ColorSpectrumPicker } from '../ColorSpectrumPicker';
 
 interface WelcomeIconStepProps {
-  appIconId: AppIconId;
-  themeId: ThemeId;
-  themeMode: ThemeMode;
-  customThemeColor: string;
+  appIconMode: AppIconMode;
+  appIconPresetId: ColorThemePresetId;
   customIconColor: string;
-  activeIconColors: { bg: string; fg: string };
-  featuredThemes: Array<(typeof COLOR_THEMES)[number]>;
-  onChangeAppIcon: (id: AppIconId) => void;
+  onChangeAppIconMode: (mode: AppIconMode) => void;
+  onChangeAppIconPresetId: (presetId: ColorThemePresetId) => void;
   onChangeCustomIconColor: (hex: string) => void;
 }
 
+const FEATURED_ICON_PRESETS: readonly ColorThemePresetId[] = [
+  'black',
+  'white',
+  'blue',
+  'green',
+  'turquoise',
+  'purple',
+  'burgundy',
+  'orange',
+  'gold',
+];
+
 export function WelcomeIconStep({
-  appIconId,
-  themeId,
-  themeMode,
-  customThemeColor,
+  appIconMode,
+  appIconPresetId,
   customIconColor,
-  activeIconColors,
-  featuredThemes,
-  onChangeAppIcon,
+  onChangeAppIconMode,
+  onChangeAppIconPresetId,
   onChangeCustomIconColor,
 }: WelcomeIconStepProps) {
-  const { t, getThemeDisplayName } = useI18n();
+  const { t, lang } = useI18n();
+  const isTr = lang === 'tr';
+
+  const presets = COLOR_THEME_PRESETS.filter((p) => FEATURED_ICON_PRESETS.includes(p.id));
 
   return (
     <div className="flex flex-1 flex-col justify-between" data-testid="welcome-icon-step">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <BrandMark
-            className="h-12 w-12 shrink-0 rounded-xl border border-[var(--border-strong)] shadow-sm"
-            bgColor={activeIconColors.bg}
-            fgColor={activeIconColors.fg}
-          />
-          <span className="font-display text-sm font-semibold text-[var(--text-primary)] truncate">
+          <BrandMark className="h-12 w-12 shrink-0" />
+          <span className="font-display text-sm font-semibold text-[var(--app-text)] truncate">
             Agendamea
           </span>
         </div>
-        <div className="inline-flex max-w-full flex-wrap items-center rounded-lg border border-[var(--border)] bg-[var(--canvas)] p-1">
+        <div className="inline-flex max-w-full flex-wrap items-center rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] p-1">
           {(
             [
-              { id: 'match-theme', label: t.appIconMatchTheme },
-              { id: 'obsidian', label: t.appIconDarkMono },
-              { id: 'obsidian-light', label: t.appIconLightMono },
-              { id: 'custom', label: t.appIconCustom },
+              { id: 'match-theme' as const, label: t.appIconMatchTheme },
+              { id: 'preset' as const, label: t.colorThemeTitle },
+              { id: 'custom' as const, label: t.appIconCustom },
             ] as const
           ).map((modeOpt) => {
-            const active = appIconId === modeOpt.id;
+            const active = appIconMode === modeOpt.id;
             return (
               <button
                 key={modeOpt.id}
                 type="button"
                 data-testid={`welcome-app-icon-${modeOpt.id}`}
-                onClick={() => onChangeAppIcon(modeOpt.id)}
+                onClick={() => onChangeAppIconMode(modeOpt.id)}
                 className={`h-7 rounded-md px-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                  active
-                    ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  active ? 'app-accent-bg' : 'text-[var(--app-text-muted)] ag-hover-crisp'
                 }`}
                 style={
                   active
-                    ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }
+                    ? { backgroundColor: 'var(--app-accent)', color: 'var(--app-accent-fg)' }
                     : undefined
                 }
               >
@@ -77,56 +79,44 @@ export function WelcomeIconStep({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        {featuredThemes.map((item) => {
-          const selected = appIconId === item.id;
-          const preview = resolveAppIconColors(
-            item.id,
-            themeId,
-            themeMode,
-            customThemeColor,
-            customIconColor,
-          );
+        {presets.map((preset) => {
+          const selected = appIconMode === 'preset' && appIconPresetId === preset.id;
+          const label = isTr ? preset.labelTr : preset.labelEn;
           return (
             <button
-              key={item.id}
+              key={preset.id}
               type="button"
-              title={getThemeDisplayName(item.id, item.name)}
-              aria-label={getThemeDisplayName(item.id, item.name)}
+              title={label}
+              aria-label={label}
               aria-pressed={selected}
-              onClick={() => onChangeAppIcon(item.id)}
+              onClick={() => onChangeAppIconPresetId(preset.id)}
               className={`rounded-xl p-0.5 transition-transform ${
                 selected
-                  ? 'scale-110 ring-2 ring-[var(--text-primary)]'
-                  : 'opacity-90 hover:scale-105 hover:opacity-100'
+                  ? 'scale-110 ring-2 ring-[var(--app-accent)]'
+                  : 'opacity-90 hover:opacity-100'
               }`}
             >
               <BrandMark
-                className="h-9 w-9 rounded-lg border border-[var(--border-strong)]"
-                bgColor={preview.bg}
-                fgColor={preview.fg}
+                className="h-9 w-9"
+                bgColor={preset.hex}
+                fgColor={getContrastingForeground(preset.hex)}
               />
             </button>
           );
         })}
       </div>
 
-      <div className="border-t border-[var(--border)] pt-4">
+      <div className="border-t border-[var(--app-border)] pt-4">
         <ColorSpectrumPicker
           value={customIconColor}
           onChange={(hex) => {
-            if (appIconId !== 'custom') onChangeAppIcon('custom');
+            if (appIconMode !== 'custom') onChangeAppIconMode('custom');
             onChangeCustomIconColor(hex);
           }}
           hexInputLabel={`${t.appIconCustom} (HEX)`}
           hexInputTestId="welcome-custom-icon-hex"
           paletteHeightClass="h-[92px]"
-          previewNode={
-            <BrandMark
-              className="h-8 w-8 rounded-lg border border-[var(--border-strong)] shrink-0"
-              bgColor={activeIconColors.bg}
-              fgColor={activeIconColors.fg}
-            />
-          }
+          previewNode={<BrandMark className="h-8 w-8 shrink-0" />}
         />
       </div>
     </div>

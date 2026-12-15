@@ -1,14 +1,4 @@
-import {
-  Calendar,
-  Columns3,
-  LayoutGrid,
-  List,
-  Menu,
-  Plus,
-  Search,
-  Settings,
-  X,
-} from 'lucide-react';
+import { Calendar, Columns3, List, Plus, Search, Settings, X } from 'lucide-react';
 import React, { lazy, Suspense, useCallback, useState } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 import { type WorkspaceUiState, workspaceUiStore } from '../store/workspaceUiStore';
@@ -28,9 +18,6 @@ const CalendarPlannerView = lazy(() =>
 const KanbanBoardView = lazy(() =>
   import('./boards/KanbanBoardView').then((m) => ({ default: m.KanbanBoardView })),
 );
-const EisenhowerMatrixView = lazy(() =>
-  import('./boards/EisenhowerMatrixView').then((m) => ({ default: m.EisenhowerMatrixView })),
-);
 
 interface WorkspaceMainContentProps {
   ui: WorkspaceUiState;
@@ -46,7 +33,6 @@ interface WorkspaceMainContentProps {
   isCompletedView: boolean;
   hasDateRangeFilter: boolean;
   showDateRangeBar: boolean;
-  dragLocked: boolean;
   canDragTodos: boolean;
   isLoading: boolean;
   loadError: string | null;
@@ -57,8 +43,6 @@ interface WorkspaceMainContentProps {
   todoDropTarget: { id: string; position: 'before' | 'after' } | null;
   onRetryLoad: () => void;
   onDismissLoadError: () => void;
-  onOpenAiSetup?: () => void;
-  onNotifyInfo?: (message: string, variant?: 'info' | 'error') => void;
   onAddTodo: (payload: {
     id?: string;
     title: string;
@@ -73,7 +57,9 @@ interface WorkspaceMainContentProps {
   onRestoreOneDrive: () => void;
   onDismissOneDrive: () => void;
   onOpenOneDriveFolder: () => void;
-  onSelectTodo: (id: string) => void;
+  onSelectTodo: (id: string, event?: React.MouseEvent) => void;
+  selectedTodoIds?: ReadonlySet<string>;
+  cutTodoIds?: ReadonlySet<string>;
   onToggleComplete: (id: string, completed: boolean) => void;
   onToggleImportant: (id: string, important: boolean) => void;
   onTogglePin: (id: string, pinned: boolean) => void;
@@ -105,7 +91,6 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
   isCompletedView,
   hasDateRangeFilter,
   showDateRangeBar,
-  dragLocked,
   canDragTodos,
   isLoading,
   loadError,
@@ -116,14 +101,14 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
   todoDropTarget,
   onRetryLoad,
   onDismissLoadError,
-  onOpenAiSetup,
-  onNotifyInfo,
   onAddTodo,
   onClearCompleted,
   onRestoreOneDrive,
   onDismissOneDrive,
   onOpenOneDriveFolder,
   onSelectTodo,
+  selectedTodoIds,
+  cutTodoIds,
   onToggleComplete,
   onToggleImportant,
   onTogglePin,
@@ -187,30 +172,20 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
         e.preventDefault();
         setCanvasCtxMenu({ x: e.clientX, y: e.clientY });
       }}
-      className="flex-1 overflow-y-auto px-4 pt-11 pb-8 sm:px-8 sm:pt-10"
+      className="flex-1 overflow-y-auto rounded-none bg-[var(--app-bg)] px-4 pt-6 pb-8 sm:px-8"
     >
-      <div className="mx-auto w-full max-w-[820px] space-y-5">
+      <div className="mx-auto w-full max-w-[840px] space-y-5">
         <div className="space-y-1">
-          <div className="flex items-center gap-3 pe-28 md:pe-0">
-            <button
-              type="button"
-              onClick={() => workspaceUiStore.setIsMobileSidebarOpen(true)}
-              aria-label={t.openMenu}
-              className="app-no-drag flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] ag-hover-card-glow hover:text-[var(--text-primary)] md:hidden shrink-0"
-            >
-              <Menu className="h-4 w-4" />
-            </button>
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              {activeCategory && <ColorDot color={activeCategory.color} size="md" />}
-              <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] truncate">
-                {viewTitle}
-              </h1>
-            </div>
+          <div className="flex items-center gap-2.5 min-w-0">
+            {activeCategory && <ColorDot color={activeCategory.color} size="md" />}
+            <h1 className="truncate font-display text-2xl font-bold tracking-tight text-[var(--app-text)]">
+              {viewTitle}
+            </h1>
           </div>
 
           <div className="flex items-baseline justify-between gap-3">
-            <p className="text-sm text-[var(--text-muted)] capitalize">{todayFormatted}</p>
-            <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] font-mono-tabular whitespace-nowrap shrink-0">
+            <p className="capitalize text-sm text-[var(--app-text-muted)]">{todayFormatted}</p>
+            <div className="flex shrink-0 items-center gap-2 font-mono-tabular text-xs whitespace-nowrap text-[var(--app-text-muted)]">
               <span>
                 {activeCountInView} {t.activeCountLabel}
               </span>
@@ -229,14 +204,14 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
         {loadError && (
           <div
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/35 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300 animate-fade-in"
+            className="animate-fade-in flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/35 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300"
           >
             <span className="min-w-0 flex-1 break-words leading-snug">{loadError}</span>
             <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
                 onClick={onRetryLoad}
-                className="rounded-md border border-current px-3 py-1 text-xs font-medium whitespace-nowrap ag-hover-danger-glow transition-colors"
+                className="cursor-pointer rounded-md border border-current px-3 py-1 text-xs font-medium whitespace-nowrap ag-hover-danger-glow transition-colors"
               >
                 {t.retry}
               </button>
@@ -244,7 +219,7 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
                 type="button"
                 onClick={onDismissLoadError}
                 aria-label={t.closeMenu}
-                className="rounded-md p-1 opacity-75 hover:opacity-100 transition-opacity"
+                className="cursor-pointer p-1 opacity-75 transition-opacity hover:opacity-100"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -263,8 +238,6 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
               ui.activeView.type === 'smart' && ui.activeView.id === 'today' ? todayStr : null
             }
             onAdd={onAddTodo}
-            onOpenAiSetup={onOpenAiSetup}
-            onNotifyInfo={onNotifyInfo}
           />
         )}
 
@@ -321,7 +294,9 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
                 categoryMap={categoryMap}
                 todayStr={todayStr}
                 selectedTodoId={ui.selectedTodoId}
-                dragLocked={dragLocked}
+                selectedTodoIds={selectedTodoIds}
+                cutTodoIds={cutTodoIds}
+                dragLocked={false}
                 onSelectTodo={onSelectTodo}
                 onToggleComplete={onToggleComplete}
                 onToggleImportant={onToggleImportant}
@@ -341,27 +316,9 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
                 categoryMap={categoryMap}
                 todayStr={todayStr}
                 selectedTodoId={ui.selectedTodoId}
-                dragLocked={dragLocked}
-                onSelectTodo={onSelectTodo}
-                onToggleComplete={onToggleComplete}
-                onToggleImportant={onToggleImportant}
-                onTogglePin={onTogglePin}
-                onUpdateTodo={onUpdateTodo}
-                onTagClick={onTagClick}
-                onTodoContextMenu={onTodoContextMenu}
-                onQuickCreateInBoard={handleQuickCreateInBoard}
-              />
-            </Suspense>
-          </div>
-        ) : ui.layoutMode === 'matrix' ? (
-          <div key="view-matrix" className="animate-tab-enter">
-            <Suspense fallback={<WorkspaceSkeletons layoutMode="matrix" />}>
-              <EisenhowerMatrixView
-                todos={visibleTodos}
-                categoryMap={categoryMap}
-                todayStr={todayStr}
-                selectedTodoId={ui.selectedTodoId}
-                dragLocked={dragLocked}
+                selectedTodoIds={selectedTodoIds}
+                cutTodoIds={cutTodoIds}
+                dragLocked={false}
                 onSelectTodo={onSelectTodo}
                 onToggleComplete={onToggleComplete}
                 onToggleImportant={onToggleImportant}
@@ -374,37 +331,49 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
             </Suspense>
           </div>
         ) : visibleTodos.length === 0 ? (
-          <WorkspaceEmptyState
-            activeView={ui.activeView}
-            hasActiveSearchOrFilter={Boolean(
-              ui.searchQuery.trim() || ui.tagFilter || hasDateRangeFilter,
-            )}
-            isCompletedView={isCompletedView}
-            onClearSearchAndFilters={workspaceUiStore.clearSearchAndFilters}
-            onFocusQuickAdd={() => quickAddRef.current?.focus()}
-          />
+          <div
+            key={`view-empty-${ui.activeView.type}-${ui.activeView.id}`}
+            className="animate-tab-enter"
+          >
+            <WorkspaceEmptyState
+              activeView={ui.activeView}
+              hasActiveSearchOrFilter={Boolean(
+                ui.searchQuery.trim() || ui.tagFilter || hasDateRangeFilter,
+              )}
+              isCompletedView={isCompletedView}
+              onClearSearchAndFilters={workspaceUiStore.clearSearchAndFilters}
+              onFocusQuickAdd={() => quickAddRef.current?.focus()}
+            />
+          </div>
         ) : (
-          <VirtualizedTodoList
-            todos={visibleTodos}
-            categoryMap={categoryMap}
-            todayStr={todayStr}
-            selectedTodoId={ui.selectedTodoId}
-            canDrag={canDragTodos}
-            draggedTodoId={draggedTodoId}
-            todoDropTarget={todoDropTarget}
-            onSelect={onSelectTodo}
-            onToggleComplete={onToggleComplete}
-            onToggleImportant={onToggleImportant}
-            onTogglePin={onTogglePin}
-            onDelete={onDeleteTodo}
-            onDragStart={onTodoDragStart}
-            onDragOver={onTodoDragOver}
-            onDragLeave={onTodoDragLeave}
-            onDrop={onTodoDrop}
-            onDragEnd={onTodoDragEnd}
-            onTagClick={onTagClick}
-            onContextMenu={onTodoContextMenu}
-          />
+          <div
+            key={`view-list-${ui.activeView.type}-${ui.activeView.id}`}
+            className="animate-tab-enter"
+          >
+            <VirtualizedTodoList
+              todos={visibleTodos}
+              categoryMap={categoryMap}
+              todayStr={todayStr}
+              selectedTodoId={ui.selectedTodoId}
+              selectedTodoIds={selectedTodoIds}
+              cutTodoIds={cutTodoIds}
+              canDrag={canDragTodos}
+              draggedTodoId={draggedTodoId}
+              todoDropTarget={todoDropTarget}
+              onSelect={onSelectTodo}
+              onToggleComplete={onToggleComplete}
+              onToggleImportant={onToggleImportant}
+              onTogglePin={onTogglePin}
+              onDelete={onDeleteTodo}
+              onDragStart={onTodoDragStart}
+              onDragOver={onTodoDragOver}
+              onDragLeave={onTodoDragLeave}
+              onDrop={onTodoDrop}
+              onDragEnd={onTodoDragEnd}
+              onTagClick={onTagClick}
+              onContextMenu={onTodoContextMenu}
+            />
+          </div>
         )}
       </div>
 
@@ -456,13 +425,6 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
               icon: <Calendar className="h-3.5 w-3.5" />,
               disabled: ui.layoutMode === 'calendar',
               onSelect: () => workspaceUiStore.setLayoutMode('calendar'),
-            },
-            {
-              id: 'layout-matrix',
-              label: t.viewMatrix,
-              icon: <LayoutGrid className="h-3.5 w-3.5" />,
-              disabled: ui.layoutMode === 'matrix',
-              onSelect: () => workspaceUiStore.setLayoutMode('matrix'),
             },
             ...(onOpenSettings
               ? [

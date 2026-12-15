@@ -15,11 +15,6 @@ const SERVER_TR_TO_KEY = new Map<string, string>(
 
 const SERVER_TR_FALLBACK_ALIASES = new Map<string, string>([
   ['Ayarlar kaydedilemedi.', 'settingsLoadFailed'],
-  ['Model indirilemedi.', 'aiModelsListFailed'],
-  ['Model silinemedi.', 'aiModelsListFailed'],
-  ['Ses paketleri listelenemedi.', 'aiVoiceConfigReadFailed'],
-  ['Ses paketi indirilemedi.', 'aiVoiceModelReadFailed'],
-  ['Ses paketi silinemedi.', 'aiVoiceModelReadFailed'],
 ]);
 
 const SUBTASK_LIMIT_TR_RE = /^Bir görevde en fazla (\d+) alt görev bulunabilir\.$/;
@@ -74,37 +69,6 @@ export function timingSafeCompareStrings(a: string, b: string): boolean {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-export function createMemoryRateLimiter(opts: {
-  windowMs: number;
-  maxRequests: number;
-  maxKeys?: number;
-}) {
-  const hits = new Map<string, { count: number; resetAt: number }>();
-  const maxKeys = opts.maxKeys ?? 1024;
-  return (key: string): boolean => {
-    const now = Date.now();
-    const existing = hits.get(key);
-    if (!existing || now >= existing.resetAt) {
-      if (hits.size >= maxKeys) {
-        for (const [k, v] of hits.entries()) {
-          if (now >= v.resetAt) hits.delete(k);
-        }
-        if (hits.size >= maxKeys) {
-          const oldest = hits.keys().next().value;
-          if (oldest !== undefined) hits.delete(oldest);
-        }
-      }
-      hits.set(key, { count: 1, resetAt: now + opts.windowMs });
-      return true;
-    }
-    if (existing.count >= opts.maxRequests) {
-      return false;
-    }
-    existing.count += 1;
-    return true;
-  };
-}
-
 export function parseHostHeaderHostname(hostHeader: string | undefined): string | null {
   if (!hostHeader) return null;
   try {
@@ -133,21 +97,12 @@ export function registerSecurityMiddleware(options: {
   db: TodoDatabase;
   host: string;
   triggerOneDriveAutoSync: () => void;
-  scheduleBackgroundRagSync: () => void;
   broadcastExternalChange: (reason: string) => void;
 }): void {
-  const {
-    app,
-    db,
-    host,
-    triggerOneDriveAutoSync,
-    scheduleBackgroundRagSync,
-    broadcastExternalChange,
-  } = options;
+  const { app, db, host, triggerOneDriveAutoSync, broadcastExternalChange } = options;
 
   app.disable('x-powered-by');
 
-  // Non-mutating localized error message middleware (73 languages), scoped strictly to /api
   app.use('/api', (req, res, next) => {
     const origJson = res.json.bind(res);
     const resolveReqLang = (): string => {
@@ -205,15 +160,11 @@ export function registerSecurityMiddleware(options: {
   });
 
   const isLoopbackServer = isLoopbackHostname(host);
-  const checkSensitiveEndpointRateLimit = createMemoryRateLimiter({
-    windowMs: 10_000,
-    maxRequests: 120,
-  });
 
   if (!isLoopbackServer) {
     const configuredApiToken = (process.env.AGENDAMEA_API_TOKEN || '').trim();
     app.use('/api', (req, res, next) => {
-      if (req.path === '/health' || req.path === '/webhook/incoming' || req.path === '/mcp') {
+      if (req.path === '/health') {
         next();
         return;
       }
@@ -229,19 +180,6 @@ export function registerSecurityMiddleware(options: {
     });
   }
 
-  app.use('/api', (req, res, next) => {
-    if (req.path === '/mcp' || req.path === '/webhook/incoming' || req.path.startsWith('/ai/')) {
-      const rateKey = `${req.socket.remoteAddress || 'unknown'}:${req.path.startsWith('/ai/') ? '/ai' : req.path}`;
-      if (!checkSensitiveEndpointRateLimit(rateKey)) {
-        res
-          .status(429)
-          .json({ error: 'Çok fazla istek gönderildi. Lütfen kısa bir süre bekleyin.' });
-        return;
-      }
-    }
-    next();
-  });
-
   app.use((req, res, next) => {
     if (isLoopbackServer) {
       const hostName = parseHostHeaderHostname(req.headers.host);
@@ -255,11 +193,11 @@ export function registerSecurityMiddleware(options: {
       res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     }
     res.setHeader('Referrer-Policy', 'no-referrer');
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     if (process.env.NODE_ENV === 'production' && !process.env.CSP_HEADER_VALUE) {
       res.setHeader(
         'Content-Security-Policy',
-        "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'",
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'",
       );
     }
     next();
@@ -330,7 +268,6 @@ export function registerSecurityMiddleware(options: {
 
     if (
       (req.method === 'POST' || req.method === 'PATCH' || req.method === 'PUT') &&
-      req.path !== '/mcp' &&
       req.body !== undefined &&
       !isPlainObject(req.body)
     ) {
@@ -338,28 +275,12 @@ export function registerSecurityMiddleware(options: {
       return;
     }
 
-    if (
-      isMutation &&
-      !req.path.startsWith('/onedrive/') &&
-      !req.path.startsWith('/window/') &&
-      !req.path.startsWith('/webhooks/') &&
-      !req.path.startsWith('/ai/') &&
-      req.path !== '/mcp'
-    ) {
+    if (isMutation && !req.path.startsWith('/onedrive/')) {
       const sourceHeader = String(req.headers['x-agendamea-source'] ?? '').toLowerCase();
       res.on('finish', () => {
         if (res.statusCode >= 200 && res.statusCode < 300) {
           if (req.path !== '/reset') {
             triggerOneDriveAutoSync();
-          }
-          if (
-            req.path.startsWith('/todos') ||
-            req.path.startsWith('/subtasks') ||
-            req.path === '/webhook/incoming' ||
-            req.path === '/import' ||
-            req.path === '/reset'
-          ) {
-            scheduleBackgroundRagSync();
           }
           if (sourceHeader !== 'ui') {
             broadcastExternalChange(`${req.method} ${req.path}`);

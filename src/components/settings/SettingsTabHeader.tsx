@@ -1,6 +1,7 @@
 import { RotateCcw } from 'lucide-react';
-import React from 'react';
+import React, { useState } from 'react';
 import { useI18n } from '../../i18n/I18nContext';
+import { ConfirmDialog } from '../ConfirmDialog';
 
 export interface SettingsTabHeaderProps {
   subtitle?: string;
@@ -18,6 +19,7 @@ export const SettingsTabHeader = React.memo(function SettingsTabHeader({
   actions,
 }: SettingsTabHeaderProps) {
   const { t } = useI18n();
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   return (
     <div
@@ -37,7 +39,7 @@ export const SettingsTabHeader = React.memo(function SettingsTabHeader({
             <button
               type="button"
               data-testid={resetTestId}
-              onClick={onReset}
+              onClick={() => setConfirmOpen(true)}
               className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] ag-hover-glow hover:text-[var(--text-primary)] transition-colors shrink-0 whitespace-nowrap"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -45,6 +47,24 @@ export const SettingsTabHeader = React.memo(function SettingsTabHeader({
             </button>
           )}
         </div>
+      )}
+
+      {onReset && (
+        <ConfirmDialog
+          open={confirmOpen}
+          title={resetLabel ?? t.resetTabDefaultsButton}
+          description={t.confirmResetSettingsDesc}
+          confirmLabel={resetLabel ?? t.resetTabDefaultsButton}
+          tone="danger"
+          icon="reset"
+          dialogTestId="settings-reset-confirm-dialog"
+          confirmTestId="settings-reset-confirm-btn"
+          onConfirm={() => {
+            setConfirmOpen(false);
+            onReset();
+          }}
+          onCancel={() => setConfirmOpen(false)}
+        />
       )}
     </div>
   );

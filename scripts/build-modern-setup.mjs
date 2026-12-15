@@ -29,10 +29,9 @@ function run(cmd, args, cwd = rootDir) {
   execFileSync(cmd, args, { cwd, stdio: 'inherit' });
 }
 
-// 1. Refresh embedded 73-language localization bundle for the setup UI & native CLI console shim
+// 1. Refresh embedded 73-language localization bundle for the setup UI
 const tsxCli = path.join(rootDir, 'node_modules', 'tsx', 'dist', 'cli.mjs');
 run(process.execPath, [tsxCli, 'scripts/generate-installer-locales.mjs']);
-run(process.execPath, [path.join(rootDir, 'scripts', 'build-cli-shim.mjs')]);
 
 // 2. Ensure win-unpacked exists (run electron-builder --dir if missing or --rebuild-app passed)
 if (

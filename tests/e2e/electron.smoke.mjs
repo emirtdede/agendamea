@@ -96,21 +96,25 @@ async function runSmoke() {
       .getByText('Electron E2E Verified Task')
       .waitFor({ state: 'visible', timeout: 10_000 });
 
-    // 4. Open Settings modal and assert strictly single role="tablist"
-    const settingsBtn = page
-      .locator('aside button')
-      .filter({ hasText: /Settings|Ayarlar/i })
-      .first();
-    if (await settingsBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await settingsBtn.click();
-      await page
-        .locator('[data-testid="settings-page"]')
-        .waitFor({ state: 'visible', timeout: 5000 });
-      const tablistCount = await page
-        .locator('[data-testid="settings-page"] [role="tablist"]')
-        .count();
-      assert.equal(tablistCount, 1, `Expected 1 visible Settings tablist, found ${tablistCount}`);
-    }
+    // 4. Open Settings centered popup from TopBar and assert strictly single role="tablist" + modal dialog
+    const settingsBtn = page.locator('[data-testid="topbar-settings-btn"]').first();
+    await settingsBtn.waitFor({ state: 'visible', timeout: 5000 });
+    await settingsBtn.click();
+    await page
+      .locator('[data-testid="settings-page"]')
+      .waitFor({ state: 'visible', timeout: 5000 });
+    const tablistCount = await page
+      .locator('[data-testid="settings-page"] [role="tablist"]')
+      .count();
+    assert.equal(tablistCount, 1, `Expected 1 visible Settings tablist, found ${tablistCount}`);
+    await page.keyboard.press('Escape');
+
+    // 5. Open GitHub confirmation popup from TopBar and verify URL + close
+    await page.locator('[data-testid="topbar-github-btn"]').click();
+    await page
+      .getByText('https://github.com/emirtdede/agendamea')
+      .waitFor({ state: 'visible', timeout: 4000 });
+    await page.keyboard.press('Escape');
 
     assert.equal(
       pageErrors.length,

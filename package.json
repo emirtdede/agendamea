@@ -4,12 +4,9 @@
   "version": "1.1.0",
   "license": "MIT",
   "main": "electron/main.cjs",
-  "bin": {
-    "agendamea": "./cli/agendamea.cjs"
-  },
-  "description": "Fast, local-first daily task manager, local AI voice planner, CLI & MCP automation suite for Windows.",
+  "description": "Fast, local-first daily task manager for Windows by Vellium Teknoloji Anonim Şirketi.",
   "author": {
-    "name": "Vellium",
+    "name": "Vellium Teknoloji Anonim Şirketi",
     "email": "support@vellium.dev",
     "url": "https://vellium.dev"
   },
@@ -24,25 +21,22 @@
   },
   "type": "module",
   "scripts": {
-    "dev": "node scripts/sync-voice-assets.mjs && tsx server.ts",
+    "dev": "tsx server.ts",
     "start": "node server.ts",
-    "build:cli-shim": "node scripts/build-cli-shim.mjs",
     "build:server": "node scripts/build-server.mjs",
-    "build": "node scripts/sync-voice-assets.mjs && node scripts/build-cli-shim.mjs && vite build && npm run build:server",
-    "sync:voice-assets": "node scripts/sync-voice-assets.mjs",
+    "build": "vite build && npm run build:server",
     "preview": "vite preview",
     "electron:dev": "electron .",
     "electron:rebuild": "electron-builder install-app-deps",
-    "dist:win": "npm run build && node scripts/build-fast-portable.mjs --rebuild-app && node scripts/build-modern-setup.mjs",
-    "dist:win:portable": "npm run build && node scripts/build-fast-portable.mjs --rebuild-app",
+    "dist:win": "npm run build && node scripts/build-modern-setup.mjs --rebuild-app",
     "dist:win:setup": "npm run build && node scripts/build-modern-setup.mjs --rebuild-app",
     "dist:win:appx": "npm run build && electron-builder --win appx --x64 --publish never",
     "dist:win:dir": "npm run build && electron-builder --win --x64 --dir --publish never",
     "test:setup": "npx tsx scripts/generate-installer-locales.mjs && dotnet run --project installer/Agendamea.Setup.Tests/Agendamea.Setup.Tests.csproj -c Release",
     "icons:generate": "node scripts/generate-icons.mjs",
     "icons:installer": "node scripts/generate-installer-assets.mjs",
-    "test": "node scripts/sync-voice-assets.mjs && node scripts/build-cli-shim.mjs && tsx --test --test-concurrency=1 tests/unit/*.test.ts tests/integration/*.test.ts tests/automation100.test.ts tests/i18n73.test.ts tests/qaAuditFixes.test.ts",
-    "test:coverage": "node scripts/sync-voice-assets.mjs && node scripts/build-cli-shim.mjs && c8 --check-coverage --lines 75 --branches 65 --functions 75 --include=\"shared/*.cjs\" --include=\"shared/store/*.cjs\" --include=\"shared/schemas/*.cjs\" --include=\"mcp/*.cjs\" --include=\"src/utils/*.ts\" --include=\"src/db/**/*.ts\" --include=\"server/**/*.ts\" --exclude=\"shared/*Locales/**\" --exclude=\"**/*.d.ts\" tsx --test --test-concurrency=1 tests/unit/*.test.ts tests/integration/*.test.ts tests/automation100.test.ts tests/i18n73.test.ts tests/qaAuditFixes.test.ts",
+    "test": "tsx --test --test-concurrency=1 tests/unit/*.test.ts tests/automation100.test.ts tests/i18n73.test.ts tests/qaAuditFixes.test.ts",
+    "test:coverage": "c8 --check-coverage --lines 75 --branches 65 --functions 75 --include=\"shared/*.cjs\" --include=\"src/utils/*.ts\" --include=\"src/db/**/*.ts\" --include=\"server/**/*.ts\" --exclude=\"shared/*Locales/**\" --exclude=\"**/*.d.ts\" tsx --test --test-concurrency=1 tests/unit/*.test.ts tests/automation100.test.ts tests/i18n73.test.ts tests/qaAuditFixes.test.ts",
     "test:ui": "vitest run",
     "test:ui:coverage": "vitest run --coverage",
     "test:e2e": "node tests/e2e/electron.smoke.mjs",
@@ -55,10 +49,6 @@
     "lint": "tsc --noEmit && tsc -p tsconfig.cjs.json --noEmit"
   },
   "dependencies": {
-    "@diffusionstudio/piper-wasm": "^1.0.0",
-    "@fugood/whisper.node": "^1.2.0-rc.2",
-    "@ricky0123/vad-web": "^0.0.31",
-    "@sapphi-red/web-noise-suppressor": "^0.4.2",
     "@tailwindcss/vite": "^4.3.3",
     "@types/better-sqlite3": "^9.6.0",
     "@vitejs/plugin-react": "^6.1.1",
@@ -66,7 +56,6 @@
     "electron-updater": "^6.8.11",
     "express": "^4.21.2",
     "lucide-react": "^0.546.0",
-    "node-llama-cpp": "^3.22.3",
     "pino": "^10.4.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
@@ -93,7 +82,6 @@
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",
-    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.1"
   }
 }

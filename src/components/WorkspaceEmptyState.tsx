@@ -23,22 +23,17 @@ export const WorkspaceEmptyState = React.memo(function WorkspaceEmptyState({
   return (
     <div
       key={`empty-${activeView.type}-${activeView.id}`}
-      className="animate-tab-enter flex flex-col items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6 py-14 text-center"
+      className="animate-tab-enter flex flex-col items-center justify-center rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-6 py-14 text-center"
     >
-      <div
-        className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl"
-        style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
-      >
-        <CheckCheck className="h-5 w-5" />
-      </div>
-      <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
+      <CheckCheck aria-hidden="true" className="mb-3 h-7 w-7 text-[var(--app-accent-text)]" />
+      <h2 className="font-display text-base font-semibold text-[var(--app-text)]">
         {hasActiveSearchOrFilter
           ? t.emptySearchTitle
           : isCompletedView
             ? t.emptyCompletedTitle
             : t.emptyListTitle}
       </h2>
-      <p className="mt-1 max-w-sm text-sm text-[var(--text-muted)]">
+      <p className="mt-1 max-w-sm text-sm text-[var(--app-text-muted)]">
         {hasActiveSearchOrFilter
           ? t.emptySearchDesc
           : isCompletedView
@@ -49,7 +44,7 @@ export const WorkspaceEmptyState = React.memo(function WorkspaceEmptyState({
         <button
           type="button"
           onClick={onClearSearchAndFilters}
-          className="mt-4 rounded-lg border border-[var(--border)] bg-[var(--canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] ag-hover-card-glow transition-colors"
+          className="mt-4 cursor-pointer rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-4 py-2 text-xs font-medium text-[var(--app-text)] ag-hover-card-glow transition-colors"
         >
           {t.clearSearch}
         </button>
@@ -57,8 +52,8 @@ export const WorkspaceEmptyState = React.memo(function WorkspaceEmptyState({
         <button
           type="button"
           onClick={onFocusQuickAdd}
-          className="mt-4 rounded-lg px-4 py-2 text-xs font-medium transition-opacity"
-          style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+          className="app-accent-bg mt-4 cursor-pointer rounded-lg px-4 py-2 text-xs font-semibold ag-hover-accent-glow"
+          style={{ backgroundColor: 'var(--app-accent)', color: 'var(--app-accent-fg)' }}
         >
           {t.addFirstTaskButton}
         </button>

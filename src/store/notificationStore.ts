@@ -27,6 +27,17 @@ import {
 } from './createSelectorStore';
 import { reportStoreError } from './storeErrorBus';
 
+export interface NotificationInboxItem {
+  id: string;
+  title: string;
+  body?: string;
+  eventType: NotificationEventType | 'test';
+  todoId?: string;
+  variant: 'info' | 'error';
+  createdAt: string;
+  read: boolean;
+}
+
 export interface NotificationStoreState {
   profile: NotificationProfileId;
   leadMinutes: number;
@@ -37,6 +48,7 @@ export interface NotificationStoreState {
   notificationSoundEnabled: boolean;
   dailyDigestEnabled: boolean;
   dailyDigestTime: string;
+  inbox: NotificationInboxItem[];
 }
 
 export interface NotificationStore extends SelectorStore<NotificationStoreState> {
@@ -51,6 +63,49 @@ export interface NotificationStore extends SelectorStore<NotificationStoreState>
   setDailyDigestEnabled: (enabled: boolean) => void;
   setDailyDigestTime: (time: string) => void;
   resetNotifications: () => void;
+  pushInboxItem: (payload: {
+    title: string;
+    body?: string;
+    eventType: NotificationEventType | 'test';
+    todoId?: string;
+    variant?: 'info' | 'error';
+  }) => void;
+  markInboxRead: (id: string) => void;
+  markAllInboxRead: () => void;
+  clearInbox: () => void;
+}
+
+const NOTIF_INBOX_STORAGE_KEY = 'agendamea-notif-inbox-v1';
+const MAX_INBOX_ITEMS = 30;
+
+function loadPersistedInbox(): NotificationInboxItem[] {
+  if (typeof localStorage === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(NOTIF_INBOX_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (item): item is NotificationInboxItem =>
+          Boolean(item) &&
+          typeof item.id === 'string' &&
+          typeof item.title === 'string' &&
+          typeof item.createdAt === 'string',
+      )
+      .slice(0, MAX_INBOX_ITEMS);
+  } catch {
+    return [];
+  }
+}
+
+function persistInbox(items: NotificationInboxItem[]): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(NOTIF_INBOX_STORAGE_KEY, JSON.stringify(items.slice(0, MAX_INBOX_ITEMS)));
+  } catch {
+    // Ignore storage write errors
+  }
 }
 
 function requestBrowserNotificationPermissionIfNeeded(wantsDesktop: boolean): void {
@@ -74,6 +129,7 @@ function getInitialNotificationState(): NotificationStoreState {
     notificationSoundEnabled: true,
     dailyDigestEnabled: false,
     dailyDigestTime: DEFAULT_DAILY_DIGEST_TIME,
+    inbox: loadPersistedInbox(),
   };
 }
 
@@ -172,7 +228,7 @@ export function createNotificationStore(
 
   const resetNotifications = (): void => {
     const defaults = getInitialNotificationState();
-    base.patchState(defaults);
+    base.patchState({ ...defaults, inbox: base.getState().inbox });
     void persistSettings({
       notificationProfile: defaults.profile,
       notificationLeadMinutes: defaults.leadMinutes,
@@ -184,6 +240,54 @@ export function createNotificationStore(
       dailyDigestEnabled: defaults.dailyDigestEnabled,
       dailyDigestTime: defaults.dailyDigestTime,
     }).catch(onError);
+  };
+
+  const pushInboxItem: NotificationStore['pushInboxItem'] = (payload) => {
+    const title = payload.title.trim();
+    if (!title) return;
+    const item: NotificationInboxItem = {
+      id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      title,
+      body: payload.body?.trim() || undefined,
+      eventType: payload.eventType,
+      todoId: payload.todoId,
+      variant: payload.variant ?? 'info',
+      createdAt: new Date().toISOString(),
+      read: false,
+    };
+    const next = [item, ...base.getState().inbox].slice(0, MAX_INBOX_ITEMS);
+    base.patchState({ inbox: next });
+    persistInbox(next);
+  };
+
+  const markInboxRead = (id: string): void => {
+    const prev = base.getState().inbox;
+    let changed = false;
+    const next = prev.map((item) => {
+      if (item.id === id && !item.read) {
+        changed = true;
+        return { ...item, read: true };
+      }
+      return item;
+    });
+    if (changed) {
+      base.patchState({ inbox: next });
+      persistInbox(next);
+    }
+  };
+
+  const markAllInboxRead = (): void => {
+    const prev = base.getState().inbox;
+    if (!prev.some((item) => !item.read)) return;
+    const next = prev.map((item) => (item.read ? item : { ...item, read: true }));
+    base.patchState({ inbox: next });
+    persistInbox(next);
+  };
+
+  const clearInbox = (): void => {
+    if (base.getState().inbox.length === 0) return;
+    base.patchState({ inbox: [] });
+    persistInbox([]);
   };
 
   return {
@@ -199,6 +303,10 @@ export function createNotificationStore(
     setDailyDigestEnabled,
     setDailyDigestTime,
     resetNotifications,
+    pushInboxItem,
+    markInboxRead,
+    markAllInboxRead,
+    clearInbox,
   };
 }
 

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LanguageRestartModal } from '../../src/components/LanguageRestartModal';
-import { GeneralSettingsTab } from '../../src/components/settings/GeneralSettingsTab';
+import { LanguageRegionSettingsTab } from '../../src/components/settings/LanguageRegionSettingsTab';
 import { I18nProvider, readInitialLanguage } from '../../src/i18n/I18nContext';
 import type { LanguageCode } from '../../src/i18n/languages';
 import { EN_DICTIONARY, TR_DICTIONARY } from '../../src/i18n/translations';
@@ -32,32 +32,12 @@ function LanguageChangeHarness({
       }}
       onRestartApp={onRelaunch}
     >
-      <GeneralSettingsTab
-        closeBehavior="ask"
-        launchAtStartup={false}
-        launchMinimizedToTray={false}
+      <LanguageRegionSettingsTab
         weekStartsOn="monday"
         timeFormat="24h"
-        defaultStartupView="all"
-        defaultLayoutMode="list"
-        defaultPriority="normal"
-        completedTaskBehavior="bottom"
-        completionSound="none"
-        confirmBeforeDelete={false}
-        dragLocked={false}
-        onChangeCloseBehavior={vi.fn()}
-        onToggleLaunchAtStartup={vi.fn()}
-        onToggleLaunchMinimizedToTray={vi.fn()}
         onChangeWeekStartsOn={vi.fn()}
         onChangeTimeFormat={vi.fn()}
-        onChangeDefaultStartupView={vi.fn()}
-        onChangeDefaultLayoutMode={vi.fn()}
-        onChangeDefaultPriority={vi.fn()}
-        onChangeCompletedTaskBehavior={vi.fn()}
-        onChangeCompletionSound={vi.fn()}
-        onToggleConfirmBeforeDelete={vi.fn()}
-        onToggleDragLock={vi.fn()}
-        onResetGeneral={vi.fn()}
+        onResetLanguageRegion={vi.fn()}
       />
       {targetLang && (
         <LanguageRestartModal
@@ -82,7 +62,7 @@ function LanguageChangeHarness({
   );
 }
 
-describe('Single-Locale Startup & Language Restart Flow', () => {
+describe('Single-Locale Startup & Language Restart Flow (18 Global Languages)', () => {
   afterEach(() => {
     delete window.__AGENDAMEA_INITIAL_LANG__;
     localStorage.clear();
@@ -103,8 +83,7 @@ describe('Single-Locale Startup & Language Restart Flow', () => {
       async (patch: Partial<AppSettings>) =>
         ({
           themeMode: 'dark',
-          themeId: 'obsidian',
-          dragLocked: false,
+          themeId: 'palette-black',
           sidebarCollapsed: false,
           language: patch.language ?? 'tr',
         }) as AppSettings,
@@ -112,11 +91,8 @@ describe('Single-Locale Startup & Language Restart Flow', () => {
 
     render(<LanguageChangeHarness initialLang="tr" onRelaunch={relaunch} onPersist={persist} />);
 
-    // Open language picker and pick English
-    fireEvent.click(screen.getByTestId('general-language-toggle-btn'));
     fireEvent.click(screen.getByRole('option', { name: /English/i }));
 
-    // Restart popup appears; active UI stays in Turkish (never hot-swaps!)
     const modal = screen.getByTestId('language-restart-modal');
     expect(modal).toBeInTheDocument();
     expect(screen.getByText(TR_DICTIONARY.langRestartModalTitle)).toBeInTheDocument();
@@ -124,7 +100,6 @@ describe('Single-Locale Startup & Language Restart Flow', () => {
     expect(screen.queryByText(EN_DICTIONARY.langRestartModalTitle)).not.toBeInTheDocument();
     expect(persist).not.toHaveBeenCalled();
 
-    // Confirm Restart Now -> persists language then triggers relaunch
     fireEvent.click(screen.getByTestId('lang-restart-now-btn'));
     await waitFor(() => {
       expect(persist).toHaveBeenCalledWith({ language: 'en' });
@@ -139,8 +114,7 @@ describe('Single-Locale Startup & Language Restart Flow', () => {
       async (patch: Partial<AppSettings>) =>
         ({
           themeMode: 'dark',
-          themeId: 'obsidian',
-          dragLocked: false,
+          themeId: 'palette-black',
           sidebarCollapsed: false,
           language: patch.language ?? 'tr',
         }) as AppSettings,
@@ -148,16 +122,12 @@ describe('Single-Locale Startup & Language Restart Flow', () => {
 
     render(<LanguageChangeHarness initialLang="tr" onRelaunch={relaunch} onPersist={persist} />);
 
-    // Pick Deutsch then Cancel -> nothing persisted
-    fireEvent.click(screen.getByTestId('general-language-toggle-btn'));
     fireEvent.click(screen.getByRole('option', { name: /Deutsch/i }));
     expect(screen.getByTestId('language-restart-modal')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('lang-restart-cancel-btn'));
     expect(screen.queryByTestId('language-restart-modal')).not.toBeInTheDocument();
     expect(persist).not.toHaveBeenCalled();
 
-    // Pick Deutsch then Later -> persisted for next launch, active UI stays Turkish, pending banner shown
-    fireEvent.click(screen.getByTestId('general-language-toggle-btn'));
     fireEvent.click(screen.getByRole('option', { name: /Deutsch/i }));
     fireEvent.click(screen.getByTestId('lang-restart-later-btn'));
 
@@ -169,7 +139,6 @@ describe('Single-Locale Startup & Language Restart Flow', () => {
     expect(screen.getByTestId('general-active-language-pill')).toHaveTextContent('Türkçe');
     expect(localStorage.getItem('agendamea-language')).toBe('de');
 
-    // Clicking Restart Now inside pending banner triggers relaunch
     fireEvent.click(screen.getByTestId('general-language-restart-now-btn'));
     await waitFor(() => {
       expect(relaunch).toHaveBeenCalledTimes(1);

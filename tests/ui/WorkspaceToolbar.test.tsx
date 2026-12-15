@@ -41,10 +41,12 @@ function renderToolbar(overrides: Partial<React.ComponentProps<typeof WorkspaceT
 }
 
 describe('WorkspaceToolbar (Option A single-row minimal design)', () => {
-  it('switches 4 layout views directly from hairline tabs and toggles date range', () => {
+  it('switches 3 layout views (List, Kanban, Calendar) directly from hairline tabs and omits removed Matrix tab', () => {
     const props = renderToolbar();
 
     expect(screen.getByTestId('layout-tab-list')).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByTestId('layout-tab-calendar')).toBeInTheDocument();
+    expect(screen.queryByTestId('layout-tab-matrix')).toBeNull();
     fireEvent.click(screen.getByTestId('layout-tab-kanban'));
     expect(props.onChangeLayoutMode).toHaveBeenCalledWith('kanban');
 

@@ -162,10 +162,11 @@ export function AppLockScreen({
   return (
     <div
       data-testid="app-lock-screen"
+      data-gradient-canvas="true"
       role="dialog"
       aria-modal="true"
       aria-labelledby="app-lock-screen-title"
-      className="fixed inset-0 z-[60] flex flex-col bg-[var(--canvas)] text-[var(--text-primary)] select-none"
+      className="fixed inset-0 z-[60] flex flex-col bg-[var(--app-bg)] text-[var(--app-text)] select-none"
     >
       {/* Keep frameless desktop window bar draggable and controllable while locked */}
       <div className="app-drag-region flex h-10 shrink-0 items-center justify-end px-2">
@@ -173,11 +174,17 @@ export function AppLockScreen({
       </div>
 
       <div className="flex flex-1 items-center justify-center p-4">
-        <div className="w-full max-w-[400px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7 shadow-xl space-y-6">
+        <div
+          data-modal-surface="true"
+          className="w-full max-w-[400px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7 shadow-xl space-y-6"
+        >
           <div className="flex flex-col items-center text-center space-y-3">
             <div className="relative">
               <BrandMark className="h-12 w-12 rounded-xl border border-[var(--border-strong)]" />
-              <span className="absolute -bottom-1.5 -end-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] shadow-sm">
+              <span
+                data-gradient-surface="true"
+                className="absolute -bottom-1.5 -end-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] shadow-sm"
+              >
                 {mode === 'unlock' ? (
                   <Lock className="h-3 w-3" />
                 ) : (
@@ -300,8 +307,8 @@ export function AppLockScreen({
                   cooldownSec > 0 ||
                   (isPin ? secret.length !== pinLen : secret.trim().length === 0)
                 }
-                className="w-full rounded-xl py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-45"
-                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                className="app-accent-bg w-full cursor-pointer rounded-xl py-2.5 text-sm font-semibold ag-hover-accent-glow disabled:opacity-45"
+                style={{ backgroundColor: 'var(--app-accent)', color: 'var(--app-accent-fg)' }}
               >
                 {submitting ? t.appLockUnlockingButton : t.appLockUnlockButton}
               </button>
@@ -355,8 +362,8 @@ export function AppLockScreen({
                 type="submit"
                 data-testid="app-lock-recover-submit-btn"
                 disabled={submitting || cooldownSec > 0 || recoveryCode.trim().length < 4}
-                className="w-full rounded-xl py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-45"
-                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                className="app-accent-bg w-full cursor-pointer rounded-xl py-2.5 text-sm font-semibold ag-hover-accent-glow disabled:opacity-45"
+                style={{ backgroundColor: 'var(--app-accent)', color: 'var(--app-accent-fg)' }}
               >
                 {submitting ? t.appLockUnlockingButton : t.appLockUnlockButton}
               </button>

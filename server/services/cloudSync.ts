@@ -2,27 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { TodoDatabase } from '../../src/db/database.ts';
-import type {
-  CloudBackupFileEntry,
-  CloudProviderId,
-  DetectedCloudProvider,
-  OneDriveStatus,
-} from '../../src/types.ts';
+import type { CloudBackupFileEntry, OneDriveStatus } from '../../src/types.ts';
 import { getLocalDateString } from '../../src/utils/todoLogic.ts';
-
-function findFirstExistingDir(candidates: Array<string | undefined>): string | null {
-  for (const candidate of candidates) {
-    if (typeof candidate !== 'string' || !candidate.trim()) continue;
-    try {
-      if (fs.existsSync(candidate) && fs.statSync(candidate).isDirectory()) {
-        return candidate;
-      }
-    } catch {
-      // Ignore inaccessible paths
-    }
-  }
-  return null;
-}
 
 function atomicWriteJsonFile(targetPath: string, jsonText: string): void {
   const tmpPath = `${targetPath}.tmp-${process.pid}`;
@@ -53,9 +34,6 @@ async function atomicWriteJsonFileAsync(targetPath: string, jsonText: string): P
 }
 
 export function createCloudSyncService(db: TodoDatabase) {
-  let cachedCloudProviders: DetectedCloudProvider[] | null = null;
-  let cachedCloudProvidersAt = 0;
-  const CLOUD_PROVIDERS_TTL_MS = 300_000;
   const parsedBackupCache = new Map<
     string,
     {
@@ -71,148 +49,20 @@ export function createCloudSyncService(db: TodoDatabase) {
   let autoSyncInFlight = false;
   let autoSyncPendingAgain = false;
 
-  function detectCloudProviders(force = false): DetectedCloudProvider[] {
-    if (
-      !force &&
-      cachedCloudProviders &&
-      Date.now() - cachedCloudProvidersAt < CLOUD_PROVIDERS_TTL_MS
-    ) {
-      return cachedCloudProviders;
-    }
-    const home = os.homedir();
-
-    const oneDriveRoot = findFirstExistingDir([
-      process.env.OneDriveConsumer,
-      process.env.OneDrive,
-      process.env.OneDriveCommercial,
-      path.join(home, 'OneDrive'),
-    ]);
-
-    const googleCandidates: string[] = [
-      path.join(home, 'Google Drive'),
-      path.join(home, 'My Drive'),
-      path.join(home, "Drive'ım"),
-    ];
-    if (process.platform === 'win32') {
-      // Only probe drive letters whose root actually exists (avoids 5x redundant stats per missing drive)
-      for (const letter of ['G', 'H', 'I', 'D', 'E', 'F']) {
-        const root = `${letter}:\\`;
-        try {
-          if (!fs.existsSync(root)) continue;
-        } catch {
-          continue;
-        }
-        googleCandidates.push(`${letter}:\\My Drive`);
-        googleCandidates.push(`${letter}:\\Drive'ım`);
-        googleCandidates.push(`${letter}:\\Mon Drive`);
-        googleCandidates.push(`${letter}:\\Meine Ablage`);
-        googleCandidates.push(`${letter}:\\Mi unidad`);
-      }
-    }
-    const googleDriveRoot = findFirstExistingDir(googleCandidates);
-
-    const iCloudRoot = findFirstExistingDir([
-      path.join(home, 'iCloudDrive'),
-      path.join(home, 'iCloud Drive'),
-      path.join(home, 'Library', 'Mobile Documents', 'com~apple~CloudDocs'),
-    ]);
-
-    const dropboxCandidates: Array<string | undefined> = [
-      path.join(home, 'Dropbox'),
-      path.join(home, 'Dropbox (Personal)'),
-    ];
-    for (const infoBase of [process.env.LOCALAPPDATA, process.env.APPDATA]) {
-      if (!infoBase) continue;
-      try {
-        const infoPath = path.join(infoBase, 'Dropbox', 'info.json');
-        if (fs.existsSync(infoPath)) {
-          const parsed = JSON.parse(fs.readFileSync(infoPath, 'utf8')) as {
-            personal?: { path?: string };
-            business?: { path?: string };
-          };
-          if (parsed?.personal?.path) dropboxCandidates.unshift(parsed.personal.path);
-          if (parsed?.business?.path) dropboxCandidates.push(parsed.business.path);
-        }
-      } catch {
-        // Ignore unreadable Dropbox metadata
-      }
-    }
-    const dropboxRoot = findFirstExistingDir(dropboxCandidates);
-
-    const providers: DetectedCloudProvider[] = [
-      {
-        id: 'onedrive',
-        label: 'OneDrive',
-        folderPath: oneDriveRoot
-          ? path.join(oneDriveRoot, 'Agendamea')
-          : path.join(home, 'OneDrive', 'Agendamea'),
-        detected: Boolean(oneDriveRoot),
-      },
-      {
-        id: 'googledrive',
-        label: 'Google Drive',
-        folderPath: googleDriveRoot
-          ? path.join(googleDriveRoot, 'Agendamea')
-          : path.join(home, 'Google Drive', 'Agendamea'),
-        detected: Boolean(googleDriveRoot),
-      },
-      {
-        id: 'icloud',
-        label: 'iCloud Drive',
-        folderPath: iCloudRoot
-          ? path.join(iCloudRoot, 'Agendamea')
-          : path.join(home, 'iCloudDrive', 'Agendamea'),
-        detected: Boolean(iCloudRoot),
-      },
-      {
-        id: 'dropbox',
-        label: 'Dropbox',
-        folderPath: dropboxRoot
-          ? path.join(dropboxRoot, 'Agendamea')
-          : path.join(home, 'Dropbox', 'Agendamea'),
-        detected: Boolean(dropboxRoot),
-      },
-    ];
-    cachedCloudProviders = providers;
-    cachedCloudProvidersAt = Date.now();
-    return providers;
-  }
-
-  function detectProviderForFolder(
-    folderPath: string,
-    providers: DetectedCloudProvider[],
-  ): CloudProviderId | 'custom' {
-    const normalized = path.resolve(folderPath).toLowerCase();
-    for (const p of providers) {
-      const pNorm = path.resolve(p.folderPath).toLowerCase();
-      const pParent = path.dirname(pNorm);
-      if (normalized === pNorm || normalized.startsWith(`${pParent}${path.sep}`)) {
-        return p.id;
-      }
-    }
-    if (normalized.includes('onedrive')) return 'onedrive';
-    if (
-      normalized.includes('google drive') ||
-      normalized.includes('my drive') ||
-      normalized.includes("drive'ım")
-    ) {
-      return 'googledrive';
-    }
-    if (normalized.includes('icloud')) return 'icloud';
-    if (normalized.includes('dropbox')) return 'dropbox';
-    return 'custom';
-  }
-
   function detectDefaultOneDriveRoot(): string {
-    const providers = detectCloudProviders();
-    const firstDetected = providers.find((p) => p.detected);
-    if (firstDetected) {
-      return firstDetected.folderPath;
+    const oneDriveEnv =
+      process.env.OneDriveConsumer || process.env.OneDrive || process.env.OneDriveCommercial;
+    if (oneDriveEnv && fs.existsSync(oneDriveEnv)) {
+      return path.join(oneDriveEnv, 'Agendamea');
+    }
+    const homeOneDrive = path.join(os.homedir(), 'OneDrive');
+    if (fs.existsSync(homeOneDrive)) {
+      return path.join(homeOneDrive, 'Agendamea');
     }
     const baseDataDir = process.env.AGENDAMEA_DATA_DIR
       ? path.resolve(process.env.AGENDAMEA_DATA_DIR)
       : path.join(process.cwd(), 'data');
-    return path.join(baseDataDir, 'OneDrive-Agendamea');
+    return path.join(baseDataDir, 'Backups');
   }
 
   function listOneDriveBackupCandidateFiles(folderPath: string): string[] {
@@ -228,23 +78,14 @@ export function createCloudSyncService(db: TodoDatabase) {
       const ordered: string[] = [];
       if (entries.includes(primary)) ordered.push(path.join(folderPath, primary));
       if (entries.includes(previous)) ordered.push(path.join(folderPath, previous));
-      for (const r of rolling) {
-        ordered.push(path.join(folderPath, r));
-      }
+      for (const r of rolling) ordered.push(path.join(folderPath, r));
       return ordered;
     } catch {
       return [];
     }
   }
 
-  function readCachedBackupFile(filePath: string): {
-    filePath: string;
-    mtimeIso: string;
-    sizeBytes: number;
-    todoCount: number;
-    categoryCount: number;
-    payload: Record<string, unknown>;
-  } | null {
+  function readCachedBackupFile(filePath: string) {
     try {
       const stat = fs.statSync(filePath);
       const cached = parsedBackupCache.get(filePath);
@@ -292,13 +133,7 @@ export function createCloudSyncService(db: TodoDatabase) {
     }
   }
 
-  function readValidOneDriveBackup(folderPath: string): {
-    filePath: string;
-    mtimeIso: string;
-    todoCount: number;
-    categoryCount: number;
-    payload: Record<string, unknown>;
-  } | null {
+  function readValidOneDriveBackup(folderPath: string) {
     const candidates = listOneDriveBackupCandidateFiles(folderPath);
     for (const filePath of candidates) {
       const entry = readCachedBackupFile(filePath);
@@ -317,7 +152,6 @@ export function createCloudSyncService(db: TodoDatabase) {
 
   function resolveOneDriveStatus(): OneDriveStatus {
     const settings = db.getSettings();
-    const detectedProviders = detectCloudProviders();
     const customPath = (settings.onedriveCustomPath ?? '').trim();
     const connected = customPath.length > 0;
     const folderPath = connected ? customPath : detectDefaultOneDriveRoot();
@@ -338,22 +172,7 @@ export function createCloudSyncService(db: TodoDatabase) {
       remoteTodoCount: validBackup ? validBackup.todoCount : 0,
       remoteCategoryCount: validBackup ? validBackup.categoryCount : 0,
       backupFilesCount: candidates.length,
-      activeProvider: connected ? detectProviderForFolder(folderPath, detectedProviders) : null,
-      detectedProviders,
     };
-  }
-
-  function resolveProviderDisplayName(folder: string): string {
-    const activeProvider = detectProviderForFolder(folder, detectCloudProviders());
-    return activeProvider === 'onedrive'
-      ? 'OneDrive'
-      : activeProvider === 'googledrive'
-        ? 'Google Drive'
-        : activeProvider === 'icloud'
-          ? 'iCloud Drive'
-          : activeProvider === 'dropbox'
-            ? 'Dropbox'
-            : 'Custom Cloud Folder';
   }
 
   function writeOneDriveSyncSnapshot(
@@ -399,7 +218,6 @@ export function createCloudSyncService(db: TodoDatabase) {
     const payload = {
       exportedAt: new Date().toISOString(),
       app: 'Agendamea',
-      provider: resolveProviderDisplayName(folder),
       ...snapshot,
     };
     const jsonText = JSON.stringify(payload, null, 2);
@@ -457,14 +275,13 @@ export function createCloudSyncService(db: TodoDatabase) {
 
     if (fs.existsSync(syncFile) && existingValid && existingValid.filePath === syncFile) {
       await fs.promises.copyFile(syncFile, prevFile).catch(() => {
-        // Previous snapshot backup is best-effort
+        // Best-effort previous snapshot
       });
     }
 
     const payload = {
       exportedAt: new Date().toISOString(),
       app: 'Agendamea',
-      provider: resolveProviderDisplayName(folder),
       ...snapshot,
     };
     const jsonText = JSON.stringify(payload, null, 2);
@@ -512,7 +329,7 @@ export function createCloudSyncService(db: TodoDatabase) {
     autoSyncInFlight = true;
     void writeOneDriveSyncSnapshotAsync()
       .catch(() => {
-        // Background auto-sync must never fail primary user mutation
+        // Non-fatal
       })
       .finally(() => {
         autoSyncInFlight = false;
@@ -524,9 +341,7 @@ export function createCloudSyncService(db: TodoDatabase) {
   }
 
   function triggerOneDriveAutoSync(): void {
-    if (autoSyncTimer) {
-      clearTimeout(autoSyncTimer);
-    }
+    if (autoSyncTimer) clearTimeout(autoSyncTimer);
     autoSyncTimer = setTimeout(() => {
       autoSyncTimer = null;
       runAutoSyncAsyncCycle();
@@ -590,8 +405,6 @@ export function createCloudSyncService(db: TodoDatabase) {
   }
 
   return {
-    detectCloudProviders,
-    detectProviderForFolder,
     detectDefaultOneDriveRoot,
     readValidOneDriveBackup,
     listCloudBackupSnapshots,

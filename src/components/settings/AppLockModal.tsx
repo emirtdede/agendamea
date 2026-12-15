@@ -24,6 +24,7 @@ interface AppLockModalProps {
   currentType: AppLockType;
   onClose: () => void;
   onSuccessToast?: (message: string) => void;
+  isClosing?: boolean;
 }
 
 function getExpectedPinLen(type: AppLockType): number {
@@ -33,7 +34,13 @@ function getExpectedPinLen(type: AppLockType): number {
   return 0;
 }
 
-export function AppLockModal({ mode, currentType, onClose, onSuccessToast }: AppLockModalProps) {
+export function AppLockModal({
+  mode,
+  currentType,
+  onClose,
+  onSuccessToast,
+  isClosing = false,
+}: AppLockModalProps) {
   const { t } = useI18n();
   const [selectedType, setSelectedType] = useState<AppLockType>(
     mode === 'setup' ? 'pin4' : currentType,
@@ -225,7 +232,11 @@ export function AppLockModal({ mode, currentType, onClose, onSuccessToast }: App
         : t.appLockDisableButton;
 
   const modalContent = (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
+    <div
+      className={`fixed inset-0 z-[80] flex items-center justify-center p-4 ${
+        isClosing ? 'pointer-events-none' : ''
+      }`}
+    >
       <button
         type="button"
         tabIndex={-1}
@@ -233,14 +244,19 @@ export function AppLockModal({ mode, currentType, onClose, onSuccessToast }: App
         onClick={() => {
           if (!generatedRecovery) onClose();
         }}
-        className="fixed inset-0 border-0 bg-black/55 backdrop-blur-[2px]"
+        className={`fixed inset-0 border-0 bg-black/55 backdrop-blur-[2px] ${
+          isClosing ? 'animate-fade-out' : 'animate-fade-in'
+        }`}
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="app-lock-modal-title"
         data-testid="app-lock-modal"
-        className="relative z-10 w-full max-w-[440px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden"
+        data-modal-surface="true"
+        className={`relative z-10 w-full max-w-[440px] rounded-2xl border border-[var(--app-border-strong)] bg-[var(--app-surface)] shadow-2xl overflow-hidden ${
+          isClosing ? 'animate-modal-out' : 'animate-modal-pop'
+        }`}
       >
         <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-3.5">
           <div className="flex items-center gap-2 min-w-0">
@@ -299,8 +315,8 @@ export function AppLockModal({ mode, currentType, onClose, onSuccessToast }: App
                 type="button"
                 data-testid="app-lock-recovery-done-btn"
                 onClick={onClose}
-                className="rounded-xl px-4 py-2 text-xs font-semibold transition-opacity hover:opacity-90"
-                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                className="app-accent-bg cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold ag-hover-accent-glow"
+                style={{ backgroundColor: 'var(--app-accent)', color: 'var(--app-accent-fg)' }}
               >
                 {t.appLockRecoveryDoneButton}
               </button>
@@ -517,8 +533,8 @@ export function AppLockModal({ mode, currentType, onClose, onSuccessToast }: App
                 type="submit"
                 data-testid="app-lock-modal-submit-btn"
                 disabled={submitting}
-                className="rounded-xl px-4 py-2 text-xs font-semibold transition-opacity hover:opacity-90 disabled:opacity-45"
-                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                className="app-accent-bg cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold ag-hover-accent-glow disabled:opacity-45"
+                style={{ backgroundColor: 'var(--app-accent)', color: 'var(--app-accent-fg)' }}
               >
                 {t.applyButton}
               </button>

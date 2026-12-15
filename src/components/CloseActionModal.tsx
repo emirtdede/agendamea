@@ -6,9 +6,14 @@ import { BrandMark } from './BrandMark';
 interface CloseActionModalProps {
   onSelectAction: (action: 'tray' | 'quit', rememberChoice: boolean) => void;
   onCancel: () => void;
+  isClosing?: boolean;
 }
 
-export function CloseActionModal({ onSelectAction, onCancel }: CloseActionModalProps) {
+export function CloseActionModal({
+  onSelectAction,
+  onCancel,
+  isClosing = false,
+}: CloseActionModalProps) {
   const { t } = useI18n();
   const [rememberChoice, setRememberChoice] = useState(false);
 
@@ -29,12 +34,28 @@ export function CloseActionModal({ onSelectAction, onCancel }: CloseActionModalP
       aria-modal="true"
       aria-labelledby="close-action-modal-title"
       data-testid="close-action-modal"
-      className="animate-fade-in fixed inset-0 z-[68] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
+      className={`fixed inset-0 z-[68] flex items-center justify-center p-4 ${
+        isClosing ? 'pointer-events-none' : ''
+      }`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}
     >
-      <div className="animate-modal-pop w-full max-w-[404px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl">
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label={t.cancelButton}
+        onClick={onCancel}
+        className={`fixed inset-0 border-0 bg-black/50 backdrop-blur-[2px] cursor-default ${
+          isClosing ? 'animate-fade-out' : 'animate-fade-in'
+        }`}
+      />
+      <div
+        data-modal-surface="true"
+        className={`relative z-10 w-full max-w-[404px] rounded-2xl border border-[var(--app-border-strong)] bg-[var(--app-surface)] p-5 shadow-2xl ${
+          isClosing ? 'animate-modal-out' : 'animate-modal-pop'
+        }`}
+      >
         {/* Clean Borderless Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -69,7 +90,7 @@ export function CloseActionModal({ onSelectAction, onCancel }: CloseActionModalP
             onClick={() => onSelectAction('tray', rememberChoice)}
             className="group flex w-full items-center gap-3 px-3.5 py-3 text-start ag-hover-glow transition-colors"
           >
-            <ArrowDownToLine className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+            <ArrowDownToLine className="h-4 w-4 shrink-0 text-[var(--app-accent-text)]" />
             <span className="min-w-0 flex-1">
               <span className="block font-display text-[13px] font-semibold text-[var(--text-primary)] truncate">
                 {t.closeActionTrayTitle}

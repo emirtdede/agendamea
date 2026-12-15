@@ -14,17 +14,17 @@ public sealed class InstallerLocale
     [JsonPropertyName("dir")] public string Dir { get; set; } = "ltr";
     [JsonPropertyName("windowTitle")] public string WindowTitle { get; set; } = "Agendamea Setup";
     [JsonPropertyName("uninstallWindowTitle")] public string UninstallWindowTitle { get; set; } = "Uninstall Agendamea";
-    [JsonPropertyName("tagline")] public string Tagline { get; set; } = "Fast, offline-first daily task manager with on-device AI.";
+    [JsonPropertyName("tagline")] public string Tagline { get; set; } = "Fast, offline-first daily task manager.";
     [JsonPropertyName("installButton")] public string InstallButton { get; set; } = "Install";
     [JsonPropertyName("optionsButton")] public string OptionsButton { get; set; } = "Options";
-    [JsonPropertyName("optionsTitle")] public string OptionsTitle { get; set; } = "Install Options";
+    [JsonPropertyName("optionsTitle")] public string OptionsTitle { get; set; } = "Options";
+    [JsonPropertyName("optionsTipText")] public string OptionsTipText { get; set; } = "You can change these preferences later in Settings inside the app.";
     [JsonPropertyName("languageLabel")] public string LanguageLabel { get; set; } = "Language";
     [JsonPropertyName("installDirLabel")] public string InstallDirLabel { get; set; } = "Install Folder";
     [JsonPropertyName("browseButton")] public string BrowseButton { get; set; } = "Browse";
     [JsonPropertyName("desktopShortcutLabel")] public string DesktopShortcutLabel { get; set; } = "Create Desktop shortcut";
     [JsonPropertyName("startMenuShortcutLabel")] public string StartMenuShortcutLabel { get; set; } = "Create Start Menu shortcut";
     [JsonPropertyName("launchAtStartupLabel")] public string LaunchAtStartupLabel { get; set; } = "Launch at Windows startup";
-    [JsonPropertyName("installCliLabel")] public string InstallCliLabel { get; set; } = "Add terminal CLI commands (ag) to user PATH";
     [JsonPropertyName("diskRequiredLabel")] public string DiskRequiredLabel { get; set; } = "Required space";
     [JsonPropertyName("stepPreparing")] public string StepPreparing { get; set; } = "Preparing installation...";
     [JsonPropertyName("stepClosingApp")] public string StepClosingApp { get; set; } = "Closing running Agendamea...";
@@ -45,8 +45,9 @@ public sealed class InstallerLocale
     [JsonPropertyName("uninstalledSubtitle")] public string UninstalledSubtitle { get; set; } = "All application files have been removed cleanly.";
     [JsonPropertyName("errorTitle")] public string ErrorTitle { get; set; } = "Setup could not finish";
     [JsonPropertyName("retryButton")] public string RetryButton { get; set; } = "Retry";
-    [JsonPropertyName("footerText")] public string FooterText { get; set; } = "Vellium Teknoloji A.S. · MIT";
-    [JsonPropertyName("closeOptionsTooltip")] public string CloseOptionsTooltip { get; set; } = "Close Options";
+    [JsonPropertyName("copyDetailsButton")] public string CopyDetailsButton { get; set; } = "Copy Details";
+    [JsonPropertyName("footerText")] public string FooterText { get; set; } = "100% local - Zero telemetry and complete privacy.";
+    [JsonPropertyName("closeOptionsTooltip")] public string CloseOptionsTooltip { get; set; } = "Hide Options";
 
     public bool IsRtl => string.Equals(Dir, "rtl", StringComparison.OrdinalIgnoreCase);
 
@@ -70,7 +71,6 @@ public static class LocaleManager
             if (hit is not null) return hit;
         }
 
-        // Check previously saved installer language
         try
         {
             var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
@@ -87,7 +87,6 @@ public static class LocaleManager
             // Ignore unreadable language file
         }
 
-        // OS UI culture auto-detection
         var uiCulture = CultureInfo.CurrentUICulture;
         var osHit = MatchCode(list, uiCulture.Name)
                     ?? MatchCode(list, uiCulture.TwoLetterISOLanguageName);
@@ -104,7 +103,6 @@ public static class LocaleManager
         var exact = list.FirstOrDefault(l => l.Code.Equals(clean, StringComparison.OrdinalIgnoreCase));
         if (exact is not null) return exact;
 
-        // Special mapping for Traditional vs Simplified Chinese and Portuguese
         if (clean.StartsWith("zh-hant") || clean.StartsWith("zh-tw") || clean.StartsWith("zh-hk"))
         {
             return list.FirstOrDefault(l => l.Code.Equals("zh-TW", StringComparison.OrdinalIgnoreCase));

@@ -113,7 +113,7 @@ export function CategoryColorPicker({ value, onChange, ariaLabel }: CategoryColo
 
       {showSpectrum && (
         <div
-          className="animate-modal-pop rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2.5"
+          className="ag-menu-panel animate-context-menu p-2.5"
           data-testid="category-color-spectrum-panel"
         >
           <ColorSpectrumPicker

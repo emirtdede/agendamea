@@ -1,6 +1,7 @@
 import { Info } from 'lucide-react';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { useI18n } from '../i18n/I18nContext';
 
 interface InfoTooltipProps {
@@ -11,7 +12,8 @@ interface InfoTooltipProps {
 }
 
 interface PopoverCoords {
-  top: number;
+  top?: number;
+  bottom?: number;
   left: number;
   placement: 'top' | 'bottom';
 }
@@ -23,6 +25,7 @@ export function InfoTooltip({ text, label, className = '', testId }: InfoTooltip
   const { t } = useI18n();
   const tooltipId = useId();
   const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const tooltipRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<PopoverCoords | null>(null);
@@ -41,18 +44,34 @@ export function InfoTooltip({ text, label, className = '', testId }: InfoTooltip
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const showBelow = rect.top < 110 && vh - rect.bottom > 110;
-    const desiredCenter = rect.left + rect.width / 2;
-    const halfWidth = TOOLTIP_MAX_WIDTH / 2;
-    const clampedCenter = Math.max(
-      VIEWPORT_PADDING + halfWidth,
-      Math.min(vw - VIEWPORT_PADDING - halfWidth, desiredCenter),
+    const measuredW =
+      tooltipRef.current?.offsetWidth || Math.min(TOOLTIP_MAX_WIDTH, vw - VIEWPORT_PADDING * 2);
+    const desiredLeft = rect.left + rect.width / 2 - measuredW / 2;
+    const clampedLeft = Math.max(
+      VIEWPORT_PADDING,
+      Math.min(vw - VIEWPORT_PADDING - measuredW, desiredLeft),
     );
-    setCoords({
-      top: showBelow ? rect.bottom + 8 : rect.top - 8,
-      left: clampedCenter,
-      placement: showBelow ? 'bottom' : 'top',
-    });
+    setCoords(
+      showBelow
+        ? {
+            top: rect.bottom + 8,
+            left: clampedLeft,
+            placement: 'bottom',
+          }
+        : {
+            bottom: vh - rect.top + 8,
+            left: clampedLeft,
+            placement: 'top',
+          },
+    );
   }, []);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    updatePosition();
+    const raf = window.requestAnimationFrame(updatePosition);
+    return () => window.cancelAnimationFrame(raf);
+  }, [open, updatePosition]);
 
   const handleOpen = useCallback(() => {
     clearCloseTimer();
@@ -93,6 +112,7 @@ export function InfoTooltip({ text, label, className = '', testId }: InfoTooltip
   useEffect(() => () => clearCloseTimer(), [clearCloseTimer]);
 
   const accessibleLabel = label || t.moreInfoLabel;
+  const tooltipPresence = useAnimatedPresence(open && Boolean(coords), 125);
 
   return (
     <span className={`inline-flex items-center align-middle ${className}`}>
@@ -119,17 +139,17 @@ export function InfoTooltip({ text, label, className = '', testId }: InfoTooltip
       >
         <Info className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
-      {open &&
+      {tooltipPresence.shouldRender &&
         coords &&
         typeof document !== 'undefined' &&
         createPortal(
           <div
+            ref={tooltipRef}
             style={{
               position: 'fixed',
               top: coords.top,
+              bottom: coords.bottom,
               left: coords.left,
-              transform:
-                coords.placement === 'top' ? 'translate(-50%, -100%)' : 'translate(-50%, 0)',
               maxWidth: TOOLTIP_MAX_WIDTH,
             }}
             className="pointer-events-none z-[120]"
@@ -137,7 +157,9 @@ export function InfoTooltip({ text, label, className = '', testId }: InfoTooltip
             <div
               id={tooltipId}
               role="tooltip"
-              className="animate-tooltip-pop rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-[11.5px] leading-relaxed font-normal text-[var(--text-secondary)] shadow-xl"
+              className={`app-menu-surface rounded-lg border border-[var(--app-border-strong)] bg-[var(--app-surface)] px-3 py-2 text-[11.5px] leading-relaxed font-normal text-[var(--app-text-secondary)] shadow-xl ${
+                tooltipPresence.isClosing ? 'animate-tooltip-out' : 'animate-tooltip-pop'
+              }`}
             >
               {text}
             </div>

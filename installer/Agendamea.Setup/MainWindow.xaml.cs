@@ -42,17 +42,18 @@ public partial class MainWindow : Window
         DesktopShortcutCheck.IsChecked = _options.CreateDesktopShortcut;
         StartMenuShortcutCheck.IsChecked = _options.CreateStartMenuShortcut;
         StartupCheck.IsChecked = _options.LaunchAtStartup;
-        CliPathCheck.IsChecked = _options.InstallCliPath;
         DeleteUserDataCheck.IsChecked = _options.DeleteUserData;
         UserDataPathText.Text = CliOptions.GetUserDataDir();
 
         var estBytes = SfxPayloadReader.EstimateInstalledSizeBytes(_currentExePath, _options.ExternalPayloadPath);
         DiskRequiredValueText.Text = FormatBytes(estBytes);
 
-        // Populate all 73 languages
+        // Populate all 73 languages in both Options Sheet and Uninstall TitleBar selector
         _isSuppressingLangEvent = true;
         LanguageComboBox.ItemsSource = LocaleManager.All;
         LanguageComboBox.SelectedItem = _locale;
+        UninstallLanguageComboBox.ItemsSource = LocaleManager.All;
+        UninstallLanguageComboBox.SelectedItem = _locale;
         _isSuppressingLangEvent = false;
 
         ApplyLocale(_locale);
@@ -74,6 +75,7 @@ public partial class MainWindow : Window
             WelcomeView.Opacity = 0;
             UninstallView.Visibility = Visibility.Visible;
             UninstallView.Opacity = 1;
+            UninstallLanguageComboBox.Visibility = Visibility.Visible;
         }
     }
 
@@ -109,7 +111,7 @@ public partial class MainWindow : Window
 
         Title = _options.Uninstall ? loc.UninstallWindowTitle : loc.WindowTitle;
         TitleBarText.Text = Title;
-        WelcomeTagline.Text = $"{loc.Tagline} (v{_appVersion})";
+        WelcomeTagline.Text = $"{loc.Tagline} ({_appVersion})";
         PrimaryInstallButton.Content = loc.InstallButton;
         OpenOptionsText.Text = loc.OptionsButton;
         FooterText.Text = loc.FooterText;
@@ -122,7 +124,7 @@ public partial class MainWindow : Window
         DesktopShortcutCheck.Content = loc.DesktopShortcutLabel;
         StartMenuShortcutCheck.Content = loc.StartMenuShortcutLabel;
         StartupCheck.Content = loc.LaunchAtStartupLabel;
-        CliPathCheck.Content = loc.InstallCliLabel;
+        OptionsTipText.Text = loc.OptionsTipText;
         DiskRequiredLabelText.Text = $"{loc.DiskRequiredLabel}:";
         SheetInstallButton.Content = loc.InstallButton;
 
@@ -137,6 +139,7 @@ public partial class MainWindow : Window
         UninstallCancelButton.Content = loc.CancelButton;
         UninstallConfirmButton.Content = loc.UninstallButton;
 
+        StatusCopyDetailsButton.Content = loc.CopyDetailsButton;
         StatusRetryButton.Content = loc.RetryButton;
         StatusCloseButton.Content = loc.CloseButton;
     }
@@ -182,14 +185,14 @@ public partial class MainWindow : Window
         if (_reducedMotion)
         {
             OptionsSheet.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
-            OptionsSheetTransform.Y = open ? 0 : 380;
+            OptionsSheetTransform.Y = open ? 0 : 420;
             return;
         }
 
         if (open)
         {
             OptionsSheet.Visibility = Visibility.Visible;
-            var anim = new DoubleAnimation(380, 0, TimeSpan.FromMilliseconds(340))
+            var anim = new DoubleAnimation(420, 0, TimeSpan.FromMilliseconds(340))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
             };
@@ -197,7 +200,7 @@ public partial class MainWindow : Window
         }
         else
         {
-            var anim = new DoubleAnimation(0, 380, TimeSpan.FromMilliseconds(280))
+            var anim = new DoubleAnimation(0, 420, TimeSpan.FromMilliseconds(280))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn },
             };
@@ -209,12 +212,30 @@ public partial class MainWindow : Window
         }
     }
 
+    private void SyncLanguageSelection(InstallerLocale selected)
+    {
+        _isSuppressingLangEvent = true;
+        LanguageComboBox.SelectedItem = selected;
+        UninstallLanguageComboBox.SelectedItem = selected;
+        _isSuppressingLangEvent = false;
+        ApplyLocale(selected);
+    }
+
     private void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_isSuppressingLangEvent) return;
         if (LanguageComboBox.SelectedItem is InstallerLocale selected)
         {
-            ApplyLocale(selected);
+            SyncLanguageSelection(selected);
+        }
+    }
+
+    private void UninstallLanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isSuppressingLangEvent) return;
+        if (UninstallLanguageComboBox.SelectedItem is InstallerLocale selected)
+        {
+            SyncLanguageSelection(selected);
         }
     }
 
@@ -247,7 +268,6 @@ public partial class MainWindow : Window
         _options.CreateDesktopShortcut = DesktopShortcutCheck.IsChecked == true;
         _options.CreateStartMenuShortcut = StartMenuShortcutCheck.IsChecked == true;
         _options.LaunchAtStartup = StartupCheck.IsChecked == true;
-        _options.InstallCliPath = CliPathCheck.IsChecked == true;
 
         SwitchView(WelcomeView, ProgressView);
         StartShimmer();
@@ -288,6 +308,7 @@ public partial class MainWindow : Window
         _isBusy = true;
         CloseButton.IsEnabled = false;
         CloseButton.Visibility = Visibility.Collapsed;
+        UninstallLanguageComboBox.Visibility = Visibility.Collapsed;
         _options.DeleteUserData = DeleteUserDataCheck.IsChecked == true;
 
         SwitchView(UninstallView, ProgressView);
@@ -307,11 +328,12 @@ public partial class MainWindow : Window
             StopShimmer();
             _uninstalledSuccessfully = true;
             StatusCircle.Background = new SolidColorBrush(Color.FromRgb(250, 250, 250));
-            StatusGlyphPath.Data = Geometry.Parse("M 21,37 L 31,47 L 51,26");
-            StatusGlyphPath.Stroke = new SolidColorBrush(Color.FromRgb(17, 17, 19));
+            StatusGlyphPath.Data = Geometry.Parse("M 18,33 L 28,43 L 46,23");
+            StatusGlyphPath.Stroke = new SolidColorBrush(Color.FromRgb(9, 9, 11));
             StatusTitleText.Text = _locale.UninstalledTitle;
             StatusSubtitleText.TextAlignment = TextAlignment.Center;
             StatusSubtitleText.Text = _locale.UninstalledSubtitle;
+            StatusCopyDetailsButton.Visibility = Visibility.Collapsed;
             StatusRetryButton.Visibility = Visibility.Collapsed;
             SwitchView(ProgressView, StatusDoneView);
             PlayCheckBurst(StatusBurstRing, StatusBurstScale, null);
@@ -332,17 +354,34 @@ public partial class MainWindow : Window
 
     private void ShowError(string message)
     {
-        StatusCircle.Background = new SolidColorBrush(Color.FromRgb(220, 38, 38));
-        StatusGlyphPath.Data = Geometry.Parse("M 24,24 L 48,48 M 48,24 L 24,48");
-        StatusGlyphPath.Stroke = new SolidColorBrush(Color.FromRgb(250, 250, 250));
+        StatusCircle.Background = new SolidColorBrush(Color.FromArgb(51, 239, 68, 68));
+        StatusGlyphPath.Data = Geometry.Parse("M 32,18 L 32,36 M 32,44 L 32,45");
+        StatusGlyphPath.Stroke = new SolidColorBrush(Color.FromRgb(248, 113, 113));
         StatusTitleText.Text = _locale.ErrorTitle;
         StatusSubtitleText.TextAlignment = message.Length > 140 ? TextAlignment.Left : TextAlignment.Center;
         StatusSubtitleText.Text = message;
+        StatusCopyDetailsButton.Visibility = Visibility.Visible;
         StatusRetryButton.Visibility = Visibility.Visible;
+    }
+
+    private void CopyDetailsButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Clipboard.SetText(StatusSubtitleText.Text);
+        }
+        catch
+        {
+            // Ignore clipboard lock
+        }
     }
 
     private void RetryButton_Click(object sender, RoutedEventArgs e)
     {
+        if (_options.Uninstall)
+        {
+            UninstallLanguageComboBox.Visibility = Visibility.Visible;
+        }
         SwitchView(StatusDoneView, _options.Uninstall ? UninstallView : WelcomeView);
     }
 
@@ -373,9 +412,9 @@ public partial class MainWindow : Window
         fadeOut.Completed += (_, _) => from.Visibility = Visibility.Collapsed;
         from.BeginAnimation(OpacityProperty, fadeOut);
 
-        var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(240))
+        var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))
         {
-            BeginTime = TimeSpan.FromMilliseconds(80),
+            BeginTime = TimeSpan.FromMilliseconds(60),
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
         };
         to.BeginAnimation(OpacityProperty, fadeIn);
@@ -385,7 +424,7 @@ public partial class MainWindow : Window
     {
         if (_reducedMotion) return;
         _shimmerStoryboard?.Stop();
-        var anim = new DoubleAnimation(-120, 480, TimeSpan.FromMilliseconds(1250))
+        var anim = new DoubleAnimation(-120, 480, TimeSpan.FromMilliseconds(1400))
         {
             RepeatBehavior = RepeatBehavior.Forever,
         };
@@ -413,21 +452,16 @@ public partial class MainWindow : Window
             return;
         }
 
-        var ringAnimX = new DoubleAnimation(0.7, 1.38, TimeSpan.FromMilliseconds(620))
+        var ringAnimX = new DoubleAnimation(0.82, 1.05, TimeSpan.FromMilliseconds(450))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
         };
-        var ringAnimY = new DoubleAnimation(0.7, 1.38, TimeSpan.FromMilliseconds(620))
+        var ringAnimY = new DoubleAnimation(0.82, 1.05, TimeSpan.FromMilliseconds(450))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
         };
-        var ringOpacity = new DoubleAnimationUsingKeyFrames();
-        ringOpacity.KeyFrames.Add(new LinearDoubleKeyFrame(0.85, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(90))));
-        ringOpacity.KeyFrames.Add(new LinearDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(620))));
-
         ringScale.BeginAnimation(ScaleTransform.ScaleXProperty, ringAnimX);
         ringScale.BeginAnimation(ScaleTransform.ScaleYProperty, ringAnimY);
-        ring.BeginAnimation(OpacityProperty, ringOpacity);
 
         if (circleScale is not null)
         {

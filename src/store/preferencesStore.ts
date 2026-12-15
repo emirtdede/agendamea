@@ -2,17 +2,17 @@ import { api } from '../api/client';
 import { readInitialLanguage } from '../i18n/I18nContext';
 import { isValidLanguageCode, type LanguageCode, resolveSystemLanguage } from '../i18n/languages';
 import type {
-  AppIconId,
+  AppIconMode,
   AppSettings,
   CloseBehavior,
+  ColorThemePresetId,
   CompletedTaskBehavior,
-  CompletionSoundPreset,
   DefaultStartupView,
-  FontFamilyPreset,
-  FontScalePreset,
+  GradientSpec,
   LayoutMode,
   ListDensity,
   Priority,
+  PriorityColors,
   ThemeId,
   ThemeMode,
   TimeFormatPreference,
@@ -21,9 +21,15 @@ import type {
 } from '../types';
 import {
   clampZoomPercent,
-  isValidAppIconId,
-  isValidThemeId,
+  DEFAULT_GRADIENT,
+  DEFAULT_PRIORITY_COLORS,
+  getColorPreset,
+  isValidAppIconMode,
+  isValidColorPresetId,
   normalizeHexColor,
+  normalizeThemeId,
+  sanitizeGradientSpec,
+  sanitizePriorityColors,
 } from '../utils/themes';
 import {
   createSelectorStore,
@@ -38,17 +44,16 @@ export interface PreferencesStoreState {
   themeMode: ThemeMode;
   themeId: ThemeId;
   customThemeColor: string;
-  recentCustomColors: string[];
-  appIconId: AppIconId;
+  themeGradient: GradientSpec;
+  appIconMode: AppIconMode;
+  appIconPresetId: ColorThemePresetId;
   customIconColor: string;
+  appIconGradient: GradientSpec;
   listDensity: ListDensity;
-  fontFamily: FontFamilyPreset;
-  fontScale: FontScalePreset;
+  showMenuCounts: boolean;
   zoomPercent: number;
   highContrast: boolean;
   reducedMotion: boolean;
-  readableSpacing: boolean;
-  colorBlindShapes: boolean;
   strongFocusRing: boolean;
   closeBehavior: CloseBehavior;
   launchAtStartup: boolean;
@@ -58,32 +63,33 @@ export interface PreferencesStoreState {
   defaultStartupView: DefaultStartupView;
   defaultLayoutMode: LayoutMode;
   defaultPriority: Priority;
+  priorityColors: PriorityColors;
   completedTaskBehavior: CompletedTaskBehavior;
-  completionSound: CompletionSoundPreset;
   confirmBeforeDelete: boolean;
   trashAutoPurgeDays: TrashAutoPurgeDays;
-  dragLocked: boolean;
   language: LanguageCode;
   pendingLanguage: LanguageCode | null;
   sidebarCollapsed: boolean;
 }
 
 export interface PreferencesStore extends SelectorStore<PreferencesStoreState> {
-  consumeIconDirty: () => boolean;
   setThemeMode: (mode: ThemeMode) => void;
   setThemeId: (id: ThemeId) => void;
   setCustomThemeColor: (rawHex: string) => void;
-  setAppIconId: (id: AppIconId) => void;
+  setThemeGradient: (spec: GradientSpec, activate?: boolean) => void;
+  setAppIconMode: (mode: AppIconMode) => void;
+  setAppIconPresetId: (presetId: ColorThemePresetId) => void;
   setCustomIconColor: (rawHex: string) => void;
+  setAppIconGradient: (spec: GradientSpec, activate?: boolean) => void;
   setListDensity: (density: ListDensity) => void;
-  setFontFamily: (font: FontFamilyPreset) => void;
+  setShowMenuCounts: (enabled: boolean) => void;
   resetAppearance: () => void;
+  resetAppIcon: () => void;
+  resetWorkspaceDefaults: () => void;
+  resetLanguageRegion: () => void;
   setZoomPercent: (zoom: number, options?: { silentError?: boolean }) => void;
-  setFontScale: (scale: FontScalePreset) => void;
   setHighContrast: (enabled: boolean) => void;
   setReducedMotion: (enabled: boolean) => void;
-  setReadableSpacing: (enabled: boolean) => void;
-  setColorBlindShapes: (enabled: boolean) => void;
   setStrongFocusRing: (enabled: boolean) => void;
   resetAccessibility: () => void;
   setCloseBehavior: (behavior: CloseBehavior, options?: { persist?: boolean }) => Promise<void>;
@@ -94,12 +100,12 @@ export interface PreferencesStore extends SelectorStore<PreferencesStoreState> {
   setDefaultStartupView: (view: DefaultStartupView) => void;
   setDefaultLayoutMode: (mode: LayoutMode) => void;
   setDefaultPriority: (prio: Priority) => void;
+  setPriorityColor: (priority: Priority, rawHex: string) => void;
+  resetPriorityColors: () => void;
   setCompletedTaskBehavior: (behavior: CompletedTaskBehavior) => void;
-  setCompletionSound: (sound: CompletionSoundPreset) => void;
   setConfirmBeforeDelete: (enabled: boolean) => void;
   setTrashAutoPurgeDays: (days: TrashAutoPurgeDays) => void;
   resetGeneral: () => void;
-  setDragLocked: (locked: boolean, onRollback?: () => void) => void;
   setLanguage: (nextLang: LanguageCode) => void;
   saveLanguageForNextLaunch: (nextLang: LanguageCode) => Promise<void>;
   toggleSidebarCollapsed: () => void;
@@ -116,6 +122,7 @@ export function readInitialTheme(): {
   mode: ThemeMode;
   themeId: ThemeId;
   customThemeColor: string;
+  themeGradient: GradientSpec;
   hasStoredPreference: boolean;
 } {
   try {
@@ -124,19 +131,25 @@ export function readInitialTheme(): {
     const savedCustom = normalizeHexColor(
       localStorage.getItem('agendamea-custom-theme-color') ?? '',
     );
+    const savedGradRaw = localStorage.getItem('agendamea-theme-gradient');
+    const savedGrad = savedGradRaw
+      ? sanitizeGradientSpec(JSON.parse(savedGradRaw))
+      : sanitizeGradientSpec(DEFAULT_GRADIENT);
     const hasMode = savedMode === 'light' || savedMode === 'dark' || savedMode === 'system';
-    const hasId = Boolean(savedId && isValidThemeId(savedId));
+    const hasId = Boolean(savedId);
     return {
-      mode: savedMode === 'dark' ? 'dark' : savedMode === 'system' ? 'system' : 'light',
-      themeId: hasId && savedId ? (savedId as ThemeId) : 'obsidian',
-      customThemeColor: savedCustom ?? '#2563eb',
+      mode: savedMode === 'dark' ? 'dark' : savedMode === 'light' ? 'light' : 'system',
+      themeId: savedId ? normalizeThemeId(savedId) : 'palette-black',
+      customThemeColor: savedCustom ?? '#1d4ed8',
+      themeGradient: savedGrad,
       hasStoredPreference: hasMode || hasId,
     };
   } catch {
     return {
-      mode: 'light',
-      themeId: 'obsidian',
-      customThemeColor: '#2563eb',
+      mode: 'system',
+      themeId: 'palette-black',
+      customThemeColor: '#1d4ed8',
+      themeGradient: sanitizeGradientSpec(DEFAULT_GRADIENT),
       hasStoredPreference: false,
     };
   }
@@ -144,29 +157,20 @@ export function readInitialTheme(): {
 
 function readInitialAccessibility(): {
   zoomPercent: number;
-  fontScale: FontScalePreset;
   highContrast: boolean;
   reducedMotion: boolean;
-  readableSpacing: boolean;
 } {
   try {
-    const rawScale = localStorage.getItem('agendamea-font-scale');
-    const fontScale: FontScalePreset =
-      rawScale === 'small' || rawScale === 'large' || rawScale === 'xlarge' ? rawScale : 'normal';
     return {
       zoomPercent: clampZoomPercent(localStorage.getItem('agendamea-zoom-percent') ?? 100),
-      fontScale,
       highContrast: localStorage.getItem('agendamea-high-contrast') === 'true',
       reducedMotion: localStorage.getItem('agendamea-reduced-motion') === 'true',
-      readableSpacing: localStorage.getItem('agendamea-readable-spacing') === 'true',
     };
   } catch {
     return {
       zoomPercent: 100,
-      fontScale: 'normal',
       highContrast: false,
       reducedMotion: false,
-      readableSpacing: false,
     };
   }
 }
@@ -179,6 +183,18 @@ function readInitialSidebarCollapsed(): boolean {
   }
 }
 
+function readInitialPriorityColors(): PriorityColors {
+  try {
+    const raw = localStorage.getItem('agendamea-priority-colors');
+    if (raw) {
+      return sanitizePriorityColors(JSON.parse(raw) as Partial<PriorityColors>);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return { ...DEFAULT_PRIORITY_COLORS };
+}
+
 function buildInitialPreferencesState(): PreferencesStoreState {
   const initialTheme = readInitialTheme();
   const initialAccessibility = readInitialAccessibility();
@@ -187,17 +203,16 @@ function buildInitialPreferencesState(): PreferencesStoreState {
     themeMode: initialTheme.mode,
     themeId: initialTheme.themeId,
     customThemeColor: initialTheme.customThemeColor,
-    recentCustomColors: [],
-    appIconId: 'match-theme',
-    customIconColor: '#2563eb',
+    themeGradient: initialTheme.themeGradient,
+    appIconMode: 'match-theme',
+    appIconPresetId: 'black',
+    customIconColor: '#ad4040',
+    appIconGradient: sanitizeGradientSpec(DEFAULT_GRADIENT),
     listDensity: 'comfortable',
-    fontFamily: 'system',
-    fontScale: initialAccessibility.fontScale,
+    showMenuCounts: true,
     zoomPercent: initialAccessibility.zoomPercent,
     highContrast: initialAccessibility.highContrast,
     reducedMotion: initialAccessibility.reducedMotion,
-    readableSpacing: initialAccessibility.readableSpacing,
-    colorBlindShapes: false,
     strongFocusRing: false,
     closeBehavior: 'ask',
     launchAtStartup: false,
@@ -207,11 +222,10 @@ function buildInitialPreferencesState(): PreferencesStoreState {
     defaultStartupView: 'all',
     defaultLayoutMode: 'list',
     defaultPriority: 'normal',
+    priorityColors: readInitialPriorityColors(),
     completedTaskBehavior: 'bottom',
-    completionSound: 'none',
     confirmBeforeDelete: false,
     trashAutoPurgeDays: 0,
-    dragLocked: false,
     language: initialLang.code,
     pendingLanguage: null,
     sidebarCollapsed: readInitialSidebarCollapsed(),
@@ -227,84 +241,184 @@ export function createPreferencesStore(
   const base = createSelectorStore<PreferencesStoreState>(buildInitialPreferencesState);
 
   let themeDirty = false;
-  let iconDirty = false;
   let sidebarDirty = false;
   let langDirty = false;
   let customThemeSaveTimer: ReturnType<typeof setTimeout> | null = null;
   let customIconSaveTimer: ReturnType<typeof setTimeout> | null = null;
+  let themeGradientSaveTimer: ReturnType<typeof setTimeout> | null = null;
+  let iconGradientSaveTimer: ReturnType<typeof setTimeout> | null = null;
+  let priorityColorsSaveTimer: ReturnType<typeof setTimeout> | null = null;
 
   const getBridge = () => (typeof window !== 'undefined' ? window.agendameaWindow : undefined);
 
-  const consumeIconDirty = (): boolean => {
-    if (!iconDirty) return false;
-    iconDirty = false;
-    return true;
-  };
-
   const disposeTimers = (): void => {
-    if (customThemeSaveTimer !== null) {
-      clearTimeout(customThemeSaveTimer);
-      customThemeSaveTimer = null;
+    for (const timer of [
+      customThemeSaveTimer,
+      customIconSaveTimer,
+      themeGradientSaveTimer,
+      iconGradientSaveTimer,
+      priorityColorsSaveTimer,
+    ]) {
+      if (timer !== null) clearTimeout(timer);
     }
-    if (customIconSaveTimer !== null) {
-      clearTimeout(customIconSaveTimer);
-      customIconSaveTimer = null;
-    }
+    customThemeSaveTimer = null;
+    customIconSaveTimer = null;
+    themeGradientSaveTimer = null;
+    iconGradientSaveTimer = null;
+    priorityColorsSaveTimer = null;
   };
 
   const setThemeMode = (nextMode: ThemeMode): void => {
     themeDirty = true;
-    iconDirty = true;
     base.patchState({ themeMode: nextMode });
-    void persistSettings({ themeMode: nextMode }).catch(onError);
+    void persistSettings({ themeMode: nextMode, themeCustomized: true }).catch(onError);
   };
 
-  const setThemeId = (nextId: ThemeId): void => {
+  const setThemeId = (rawId: ThemeId): void => {
+    const nextId = normalizeThemeId(rawId);
     themeDirty = true;
-    iconDirty = true;
+    const prev = base.getState();
+
+    // Spec 4.7 Cycle Guard: match-icon <-> match-theme
+    if (nextId === 'match-icon' && prev.appIconMode === 'match-theme') {
+      const iconPatch: Partial<PreferencesStoreState> = {};
+      const persistPatch: Partial<AppSettings> = { themeId: 'match-icon', themeCustomized: true };
+      if (prev.themeId === 'gradient') {
+        iconPatch.appIconMode = 'gradient';
+        iconPatch.appIconGradient = sanitizeGradientSpec(prev.themeGradient);
+        persistPatch.appIconMode = 'gradient';
+        persistPatch.appIconGradient = iconPatch.appIconGradient;
+      } else if (prev.themeId === 'custom') {
+        iconPatch.appIconMode = 'custom';
+        iconPatch.customIconColor = prev.customThemeColor;
+        persistPatch.appIconMode = 'custom';
+        persistPatch.customIconColor = prev.customThemeColor;
+      } else {
+        const preset = getColorPreset(prev.themeId);
+        iconPatch.appIconMode = 'preset';
+        iconPatch.appIconPresetId = preset.id;
+        persistPatch.appIconMode = 'preset';
+        persistPatch.appIconPresetId = preset.id;
+      }
+      base.patchState({ ...iconPatch, themeId: 'match-icon' });
+      void persistSettings(persistPatch).catch(onError);
+      return;
+    }
+
     base.patchState({ themeId: nextId });
-    void persistSettings({ themeId: nextId }).catch(onError);
+    void persistSettings({ themeId: nextId, themeCustomized: true }).catch(onError);
   };
 
   const setCustomThemeColor = (rawHex: string): void => {
     const norm = normalizeHexColor(rawHex);
     if (!norm) return;
     themeDirty = true;
-    iconDirty = true;
-    const prevRecent = base.getState().recentCustomColors;
-    const nextRecent = [norm, ...prevRecent.filter((c) => c !== norm)].slice(0, 6);
-    base.patchState({ customThemeColor: norm, themeId: 'custom', recentCustomColors: nextRecent });
-    if (customThemeSaveTimer !== null) {
-      clearTimeout(customThemeSaveTimer);
+    base.patchState({ customThemeColor: norm, themeId: 'custom' });
+    try {
+      localStorage.setItem('agendamea-custom-theme-color', norm);
+    } catch {
+      // Ignore storage errors
     }
+    if (customThemeSaveTimer !== null) clearTimeout(customThemeSaveTimer);
     customThemeSaveTimer = setTimeout(() => {
       customThemeSaveTimer = null;
       void persistSettings({
         themeId: 'custom',
         customThemeColor: norm,
-        recentCustomColors: nextRecent,
+        themeCustomized: true,
       }).catch(onError);
-    }, 250);
+    }, 220);
   };
 
-  const setAppIconId = (nextIconId: AppIconId): void => {
-    iconDirty = true;
-    base.patchState({ appIconId: nextIconId });
-    void persistSettings({ appIconId: nextIconId }).catch(onError);
+  const setThemeGradient = (spec: GradientSpec, activate = true): void => {
+    const clean = sanitizeGradientSpec(spec);
+    themeDirty = true;
+    base.patchState({
+      themeGradient: clean,
+      ...(activate ? { themeId: 'gradient' } : {}),
+    });
+    try {
+      localStorage.setItem('agendamea-theme-gradient', JSON.stringify(clean));
+    } catch {
+      // Ignore storage errors
+    }
+    if (themeGradientSaveTimer !== null) clearTimeout(themeGradientSaveTimer);
+    themeGradientSaveTimer = setTimeout(() => {
+      themeGradientSaveTimer = null;
+      void persistSettings({
+        themeGradient: clean,
+        ...(activate ? { themeId: 'gradient' } : {}),
+        themeCustomized: true,
+      }).catch(onError);
+    }, 220);
+  };
+
+  const setAppIconMode = (nextMode: AppIconMode): void => {
+    const prev = base.getState();
+
+    // Spec 4.7 Cycle Guard: match-theme <-> match-icon
+    if (nextMode === 'match-theme' && prev.themeId === 'match-icon') {
+      themeDirty = true;
+      const themePatch: Partial<PreferencesStoreState> = {};
+      const persistPatch: Partial<AppSettings> = {
+        appIconMode: 'match-theme',
+        themeCustomized: true,
+      };
+      if (prev.appIconMode === 'gradient') {
+        themePatch.themeId = 'gradient';
+        themePatch.themeGradient = sanitizeGradientSpec(prev.appIconGradient);
+        persistPatch.themeId = 'gradient';
+        persistPatch.themeGradient = themePatch.themeGradient;
+      } else if (prev.appIconMode === 'custom') {
+        themePatch.themeId = 'custom';
+        themePatch.customThemeColor = prev.customIconColor;
+        persistPatch.themeId = 'custom';
+        persistPatch.customThemeColor = prev.customIconColor;
+      } else {
+        const preset = getColorPreset(prev.appIconPresetId);
+        themePatch.themeId = `palette-${preset.id}`;
+        persistPatch.themeId = themePatch.themeId;
+      }
+      base.patchState({ ...themePatch, appIconMode: 'match-theme' });
+      void persistSettings(persistPatch).catch(onError);
+      return;
+    }
+
+    base.patchState({ appIconMode: nextMode });
+    void persistSettings({ appIconMode: nextMode }).catch(onError);
+  };
+
+  const setAppIconPresetId = (presetId: ColorThemePresetId): void => {
+    if (!isValidColorPresetId(presetId)) return;
+    base.patchState({ appIconMode: 'preset', appIconPresetId: presetId });
+    void persistSettings({ appIconMode: 'preset', appIconPresetId: presetId }).catch(onError);
   };
 
   const setCustomIconColor = (rawHex: string): void => {
     const norm = normalizeHexColor(rawHex);
     if (!norm) return;
-    iconDirty = true;
-    base.patchState({ customIconColor: norm, appIconId: 'custom' });
-    if (customIconSaveTimer !== null) {
-      clearTimeout(customIconSaveTimer);
-    }
+    base.patchState({ customIconColor: norm, appIconMode: 'custom' });
+    if (customIconSaveTimer !== null) clearTimeout(customIconSaveTimer);
     customIconSaveTimer = setTimeout(() => {
       customIconSaveTimer = null;
-      void persistSettings({ appIconId: 'custom', customIconColor: norm }).catch(onError);
-    }, 250);
+      void persistSettings({ appIconMode: 'custom', customIconColor: norm }).catch(onError);
+    }, 220);
+  };
+
+  const setAppIconGradient = (spec: GradientSpec, activate = true): void => {
+    const clean = sanitizeGradientSpec(spec);
+    base.patchState({
+      appIconGradient: clean,
+      ...(activate ? { appIconMode: 'gradient' } : {}),
+    });
+    if (iconGradientSaveTimer !== null) clearTimeout(iconGradientSaveTimer);
+    iconGradientSaveTimer = setTimeout(() => {
+      iconGradientSaveTimer = null;
+      void persistSettings({
+        appIconGradient: clean,
+        ...(activate ? { appIconMode: 'gradient' } : {}),
+      }).catch(onError);
+    }, 220);
   };
 
   const setListDensity = (density: ListDensity): void => {
@@ -312,27 +426,83 @@ export function createPreferencesStore(
     void persistSettings({ listDensity: density }).catch(onError);
   };
 
-  const setFontFamily = (font: FontFamilyPreset): void => {
-    base.patchState({ fontFamily: font });
-    void persistSettings({ fontFamily: font }).catch(onError);
+  const setShowMenuCounts = (enabled: boolean): void => {
+    base.patchState({ showMenuCounts: enabled });
+    void persistSettings({ showMenuCounts: enabled }).catch(onError);
   };
 
   const resetAppearance = (): void => {
     themeDirty = true;
-    iconDirty = true;
+    const defGrad = sanitizeGradientSpec(DEFAULT_GRADIENT);
     base.patchState({
-      themeMode: 'light',
-      themeId: 'obsidian',
-      appIconId: 'match-theme',
-      listDensity: 'comfortable',
-      fontFamily: 'system',
+      themeMode: 'system',
+      themeId: 'palette-black',
+      customThemeColor: '#1d4ed8',
+      themeGradient: defGrad,
     });
     void persistSettings({
-      themeMode: 'light',
-      themeId: 'obsidian',
-      appIconId: 'match-theme',
+      themeMode: 'system',
+      themeId: 'palette-black',
+      customThemeColor: '#1d4ed8',
+      themeGradient: defGrad,
+    }).catch(onError);
+  };
+
+  const resetAppIcon = (): void => {
+    const defGrad = sanitizeGradientSpec(DEFAULT_GRADIENT);
+    base.patchState({
+      appIconMode: 'match-theme',
+      appIconPresetId: 'black',
+      customIconColor: '#ad4040',
+      appIconGradient: defGrad,
+    });
+    void persistSettings({
+      appIconMode: 'match-theme',
+      appIconPresetId: 'black',
+      customIconColor: '#ad4040',
+      appIconGradient: defGrad,
+    }).catch(onError);
+  };
+
+  const resetWorkspaceDefaults = (): void => {
+    if (priorityColorsSaveTimer !== null) {
+      clearTimeout(priorityColorsSaveTimer);
+      priorityColorsSaveTimer = null;
+    }
+    const defaultColors = { ...DEFAULT_PRIORITY_COLORS };
+    base.patchState({
       listDensity: 'comfortable',
-      fontFamily: 'system',
+      showMenuCounts: true,
+      defaultStartupView: 'all',
+      defaultLayoutMode: 'list',
+      defaultPriority: 'normal',
+      priorityColors: defaultColors,
+      completedTaskBehavior: 'bottom',
+    });
+    try {
+      localStorage.setItem('agendamea-priority-colors', JSON.stringify(defaultColors));
+    } catch {
+      // Ignore storage errors
+    }
+    void persistSettings({
+      listDensity: 'comfortable',
+      showMenuCounts: true,
+      defaultStartupView: 'all',
+      defaultLayoutMode: 'list',
+      defaultPriority: 'normal',
+      priorityColors: defaultColors,
+      completedTaskBehavior: 'bottom',
+    }).catch(onError);
+  };
+
+  const resetLanguageRegion = (): void => {
+    base.patchState({
+      weekStartsOn: 'monday',
+      timeFormat: '24h',
+    });
+    void persistSettings({
+      weekStartsOn: 'monday',
+      timeFormat: '24h',
     }).catch(onError);
   };
 
@@ -342,11 +512,6 @@ export function createPreferencesStore(
     void persistSettings({ zoomPercent: clamped }).catch((err) => {
       if (!options?.silentError) onError(err);
     });
-  };
-
-  const setFontScale = (scale: FontScalePreset): void => {
-    base.patchState({ fontScale: scale });
-    void persistSettings({ fontScale: scale }).catch(onError);
   };
 
   const setHighContrast = (enabled: boolean): void => {
@@ -359,16 +524,6 @@ export function createPreferencesStore(
     void persistSettings({ reducedMotion: enabled }).catch(onError);
   };
 
-  const setReadableSpacing = (enabled: boolean): void => {
-    base.patchState({ readableSpacing: enabled });
-    void persistSettings({ readableSpacing: enabled }).catch(onError);
-  };
-
-  const setColorBlindShapes = (enabled: boolean): void => {
-    base.patchState({ colorBlindShapes: enabled });
-    void persistSettings({ colorBlindShapes: enabled }).catch(onError);
-  };
-
   const setStrongFocusRing = (enabled: boolean): void => {
     base.patchState({ strongFocusRing: enabled });
     void persistSettings({ strongFocusRing: enabled }).catch(onError);
@@ -377,20 +532,14 @@ export function createPreferencesStore(
   const resetAccessibility = (): void => {
     base.patchState({
       zoomPercent: 100,
-      fontScale: 'normal',
       highContrast: false,
       reducedMotion: false,
-      readableSpacing: false,
-      colorBlindShapes: false,
       strongFocusRing: false,
     });
     void persistSettings({
       zoomPercent: 100,
-      fontScale: 'normal',
       highContrast: false,
       reducedMotion: false,
-      readableSpacing: false,
-      colorBlindShapes: false,
       strongFocusRing: false,
     }).catch(onError);
   };
@@ -458,14 +607,43 @@ export function createPreferencesStore(
     void persistSettings({ defaultPriority: prio }).catch(onError);
   };
 
+  const setPriorityColor = (priority: Priority, rawHex: string): void => {
+    const norm = normalizeHexColor(rawHex);
+    if (!norm) return;
+    const prev = base.getState().priorityColors;
+    if (prev[priority] === norm) return;
+    const next: PriorityColors = { ...prev, [priority]: norm };
+    base.patchState({ priorityColors: next });
+    try {
+      localStorage.setItem('agendamea-priority-colors', JSON.stringify(next));
+    } catch {
+      // Ignore storage errors
+    }
+    if (priorityColorsSaveTimer !== null) clearTimeout(priorityColorsSaveTimer);
+    priorityColorsSaveTimer = setTimeout(() => {
+      priorityColorsSaveTimer = null;
+      void persistSettings({ priorityColors: next }).catch(onError);
+    }, 180);
+  };
+
+  const resetPriorityColors = (): void => {
+    if (priorityColorsSaveTimer !== null) {
+      clearTimeout(priorityColorsSaveTimer);
+      priorityColorsSaveTimer = null;
+    }
+    const defaultColors: PriorityColors = { ...DEFAULT_PRIORITY_COLORS };
+    base.patchState({ priorityColors: defaultColors });
+    try {
+      localStorage.setItem('agendamea-priority-colors', JSON.stringify(defaultColors));
+    } catch {
+      // Ignore storage errors
+    }
+    void persistSettings({ priorityColors: defaultColors }).catch(onError);
+  };
+
   const setCompletedTaskBehavior = (behavior: CompletedTaskBehavior): void => {
     base.patchState({ completedTaskBehavior: behavior });
     void persistSettings({ completedTaskBehavior: behavior }).catch(onError);
-  };
-
-  const setCompletionSound = (sound: CompletionSoundPreset): void => {
-    base.patchState({ completionSound: sound });
-    void persistSettings({ completionSound: sound }).catch(onError);
   };
 
   const setConfirmBeforeDelete = (enabled: boolean): void => {
@@ -479,6 +657,11 @@ export function createPreferencesStore(
   };
 
   const resetGeneral = (): void => {
+    if (priorityColorsSaveTimer !== null) {
+      clearTimeout(priorityColorsSaveTimer);
+      priorityColorsSaveTimer = null;
+    }
+    const defaultColors: PriorityColors = { ...DEFAULT_PRIORITY_COLORS };
     base.patchState({
       closeBehavior: 'ask',
       launchAtStartup: false,
@@ -488,21 +671,25 @@ export function createPreferencesStore(
       defaultStartupView: 'all',
       defaultLayoutMode: 'list',
       defaultPriority: 'normal',
+      priorityColors: defaultColors,
       completedTaskBehavior: 'bottom',
-      completionSound: 'none',
       confirmBeforeDelete: false,
       trashAutoPurgeDays: 0,
-      dragLocked: false,
     });
+    try {
+      localStorage.setItem('agendamea-priority-colors', JSON.stringify(defaultColors));
+    } catch {
+      // Ignore storage errors
+    }
     void getBridge()
       ?.setCloseBehavior?.('ask')
       ?.catch(() => {
-        /* ignore */
+        /* ignore bridge IPC error */
       });
     void getBridge()
       ?.setLaunchAtStartup?.(false, false)
       ?.catch(() => {
-        /* ignore */
+        /* ignore bridge IPC error */
       });
     void persistSettings({
       closeBehavior: 'ask',
@@ -513,20 +700,11 @@ export function createPreferencesStore(
       defaultStartupView: 'all',
       defaultLayoutMode: 'list',
       defaultPriority: 'normal',
+      priorityColors: defaultColors,
       completedTaskBehavior: 'bottom',
-      completionSound: 'none',
       confirmBeforeDelete: false,
       trashAutoPurgeDays: 0,
-      dragLocked: false,
     }).catch(onError);
-  };
-
-  const setDragLocked = (locked: boolean, onRollback?: () => void): void => {
-    base.patchState({ dragLocked: locked });
-    void persistSettings({ dragLocked: locked }).catch((err) => {
-      onError(err);
-      onRollback?.();
-    });
   };
 
   const setLanguage = (nextLang: LanguageCode): void => {
@@ -537,7 +715,7 @@ export function createPreferencesStore(
       localStorage.setItem('agendamea-language-customized', 'true');
       localStorage.removeItem('agendamea-app-title');
     } catch {
-      // Ignore storage write errors
+      // Ignore storage errors
     }
     void persistSettings({ language: nextLang }).catch(onError);
   };
@@ -553,7 +731,7 @@ export function createPreferencesStore(
       localStorage.setItem('agendamea-language-customized', 'true');
       localStorage.removeItem('agendamea-app-title');
     } catch {
-      // Ignore storage write errors
+      // Ignore storage errors
     }
     try {
       await persistSettings({ language: nextLang });
@@ -572,7 +750,7 @@ export function createPreferencesStore(
       // Ignore storage errors
     }
     void persistSettings({ sidebarCollapsed: next }).catch(() => {
-      /* ignore */
+      /* ignore transient sidebar persist error */
     });
   };
 
@@ -586,7 +764,7 @@ export function createPreferencesStore(
       // Ignore storage errors
     }
     void persistSettings({ sidebarCollapsed: false }).catch(() => {
-      /* ignore */
+      /* ignore transient sidebar persist error */
     });
     return true;
   };
@@ -596,29 +774,35 @@ export function createPreferencesStore(
     options?: { fromExternalSse?: boolean },
   ): Promise<void> => {
     const fromExternalSse = Boolean(options?.fromExternalSse);
-    const patch: Partial<PreferencesStoreState> = {
-      dragLocked: Boolean(settings.dragLocked),
-    };
+    const patch: Partial<PreferencesStoreState> = {};
 
     if (settings.customThemeColor) {
       const norm = normalizeHexColor(settings.customThemeColor);
       if (norm) patch.customThemeColor = norm;
     }
-    if (settings.appIconId && isValidAppIconId(settings.appIconId)) {
-      patch.appIconId = settings.appIconId;
+    if (settings.themeGradient) {
+      patch.themeGradient = sanitizeGradientSpec(settings.themeGradient);
+    }
+    if (settings.appIconMode && isValidAppIconMode(settings.appIconMode)) {
+      patch.appIconMode = settings.appIconMode;
+    }
+    if (settings.appIconPresetId && isValidColorPresetId(settings.appIconPresetId)) {
+      patch.appIconPresetId = settings.appIconPresetId;
     }
     if (settings.customIconColor) {
       const norm = normalizeHexColor(settings.customIconColor);
       if (norm) patch.customIconColor = norm;
     }
+    if (settings.appIconGradient) {
+      patch.appIconGradient = sanitizeGradientSpec(settings.appIconGradient);
+    }
     if (typeof settings.zoomPercent === 'number') {
       patch.zoomPercent = clampZoomPercent(settings.zoomPercent);
     }
-    if (typeof settings.highContrast === 'boolean') {
-      patch.highContrast = settings.highContrast;
-    }
-    if (typeof settings.reducedMotion === 'boolean') {
-      patch.reducedMotion = settings.reducedMotion;
+    if (typeof settings.highContrast === 'boolean') patch.highContrast = settings.highContrast;
+    if (typeof settings.reducedMotion === 'boolean') patch.reducedMotion = settings.reducedMotion;
+    if (typeof settings.strongFocusRing === 'boolean') {
+      patch.strongFocusRing = settings.strongFocusRing;
     }
     if (
       settings.closeBehavior === 'ask' ||
@@ -632,36 +816,35 @@ export function createPreferencesStore(
       void getBridge()
         ?.setLaunchAtStartup?.(settings.launchAtStartup, Boolean(settings.launchMinimizedToTray))
         ?.catch(() => {
-          /* ignore */
+          /* ignore bridge IPC error */
         });
     }
     if (typeof settings.launchMinimizedToTray === 'boolean') {
       patch.launchMinimizedToTray = settings.launchMinimizedToTray;
     }
     if (settings.listDensity) patch.listDensity = settings.listDensity;
-    if (settings.fontFamily) patch.fontFamily = settings.fontFamily;
-    if (settings.fontScale) patch.fontScale = settings.fontScale;
-    if (typeof settings.readableSpacing === 'boolean') {
-      patch.readableSpacing = settings.readableSpacing;
-    }
-    if (Array.isArray(settings.recentCustomColors)) {
-      patch.recentCustomColors = settings.recentCustomColors.slice(0, 6);
-    }
-    if (typeof settings.colorBlindShapes === 'boolean') {
-      patch.colorBlindShapes = settings.colorBlindShapes;
-    }
-    if (typeof settings.strongFocusRing === 'boolean') {
-      patch.strongFocusRing = settings.strongFocusRing;
+    if (typeof settings.showMenuCounts === 'boolean') {
+      patch.showMenuCounts = settings.showMenuCounts;
     }
     if (settings.weekStartsOn) patch.weekStartsOn = settings.weekStartsOn;
     if (settings.timeFormat) patch.timeFormat = settings.timeFormat;
     if (settings.defaultStartupView) patch.defaultStartupView = settings.defaultStartupView;
-    if (settings.defaultLayoutMode) patch.defaultLayoutMode = settings.defaultLayoutMode;
+    if (
+      settings.defaultLayoutMode === 'list' ||
+      settings.defaultLayoutMode === 'kanban' ||
+      settings.defaultLayoutMode === 'calendar'
+    ) {
+      patch.defaultLayoutMode = settings.defaultLayoutMode;
+    }
     if (settings.defaultPriority) patch.defaultPriority = settings.defaultPriority;
+    if (settings.priorityColors) {
+      patch.priorityColors = sanitizePriorityColors(settings.priorityColors);
+    } else if (fromExternalSse) {
+      patch.priorityColors = { ...DEFAULT_PRIORITY_COLORS };
+    }
     if (settings.completedTaskBehavior) {
       patch.completedTaskBehavior = settings.completedTaskBehavior;
     }
-    if (settings.completionSound) patch.completionSound = settings.completionSound;
     if (typeof settings.confirmBeforeDelete === 'boolean') {
       patch.confirmBeforeDelete = settings.confirmBeforeDelete;
     }
@@ -676,23 +859,19 @@ export function createPreferencesStore(
 
     if (fromExternalSse && settings.language && isValidLanguageCode(settings.language)) {
       const currentActive = base.getState().language;
-      if (settings.language !== currentActive) {
-        patch.pendingLanguage = settings.language;
-      } else {
-        patch.pendingLanguage = null;
-      }
+      patch.pendingLanguage = settings.language !== currentActive ? settings.language : null;
       try {
         localStorage.setItem('agendamea-language', settings.language);
         localStorage.setItem('agendamea-language-customized', 'true');
       } catch {
-        // Ignore storage write errors
+        // Ignore
       }
     } else if (!langDirty && settings.language && isValidLanguageCode(settings.language)) {
       let hasCustomLang = false;
       try {
         hasCustomLang = localStorage.getItem('agendamea-language-customized') === 'true';
       } catch {
-        // Ignore storage read errors
+        // Ignore
       }
       let nativeLocale: {
         installerLocale: string | null;
@@ -702,9 +881,8 @@ export function createPreferencesStore(
       try {
         nativeLocale = (await getBridge()?.getInitialLocale?.()) ?? null;
       } catch {
-        // Fall back to navigator language
+        // Ignore
       }
-
       if (nativeLocale?.installerLocale) {
         const setupLang = resolveSystemLanguage([nativeLocale.installerLocale], 'en');
         patch.language = setupLang;
@@ -713,11 +891,11 @@ export function createPreferencesStore(
           localStorage.setItem('agendamea-language', setupLang);
           localStorage.setItem('agendamea-language-customized', 'true');
         } catch {
-          // Ignore storage write errors
+          // Ignore
         }
         if (settings.language !== setupLang) {
           void persistSettings({ language: setupLang }).catch(() => {
-            /* ignore */
+            /* ignore initial locale persist error */
           });
         }
       } else if (!hasCustomLang) {
@@ -735,10 +913,10 @@ export function createPreferencesStore(
             localStorage.setItem('agendamea-language', resolvedInitial);
             localStorage.setItem('agendamea-language-customized', 'true');
           } catch {
-            // Ignore storage write errors
+            // Ignore
           }
           void persistSettings({ language: resolvedInitial }).catch(() => {
-            /* ignore */
+            /* ignore initial locale persist error */
           });
         } else {
           patch.language = settings.language;
@@ -755,14 +933,14 @@ export function createPreferencesStore(
       try {
         localStorage.setItem('agendamea-sidebar-collapsed', String(dbCollapsed));
       } catch {
-        // Ignore storage errors
+        // Ignore
       }
     }
 
     if (fromExternalSse) {
       themeDirty = false;
       patch.themeMode = settings.themeMode;
-      patch.themeId = settings.themeId;
+      patch.themeId = normalizeThemeId(settings.themeId);
     } else if (!themeDirty) {
       const storedTheme = readInitialTheme();
       if (!settings.themeCustomized && storedTheme.hasStoredPreference) {
@@ -772,11 +950,11 @@ export function createPreferencesStore(
           themeMode: storedTheme.mode,
           themeId: storedTheme.themeId,
         }).catch(() => {
-          /* ignore */
+          /* ignore initial theme sync error */
         });
       } else {
         patch.themeMode = settings.themeMode;
-        patch.themeId = settings.themeId;
+        patch.themeId = normalizeThemeId(settings.themeId);
       }
     }
 
@@ -784,6 +962,7 @@ export function createPreferencesStore(
   };
 
   const applyRestored = (settings: AppSettings): void => {
+    disposeTimers();
     themeDirty = false;
     sidebarDirty = false;
     langDirty = false;
@@ -791,97 +970,93 @@ export function createPreferencesStore(
     try {
       localStorage.setItem('agendamea-sidebar-collapsed', String(nextCollapsed));
     } catch {
-      // Ignore storage errors
+      // Ignore
     }
     const nextCloseBehavior: CloseBehavior =
       settings.closeBehavior === 'tray' || settings.closeBehavior === 'quit'
         ? settings.closeBehavior
         : 'ask';
     const nextLaunchAtStartup = Boolean(settings.launchAtStartup);
-    const nextLaunchMinimizedToTray = Boolean(settings.launchMinimizedToTray);
-    void getBridge()
-      ?.setCloseBehavior?.(nextCloseBehavior)
-      ?.catch(() => {
-        /* ignore */
-      });
-    void getBridge()
-      ?.setLaunchAtStartup?.(nextLaunchAtStartup, nextLaunchMinimizedToTray)
-      ?.catch(() => {
-        /* ignore */
-      });
+    const nextLaunchMinimized = Boolean(settings.launchMinimizedToTray);
+    const nextLang =
+      settings.language && isValidLanguageCode(settings.language) ? settings.language : 'tr';
+    try {
+      localStorage.setItem('agendamea-language', nextLang);
+    } catch {
+      // Ignore
+    }
 
     base.patchState({
-      themeMode: settings.themeMode,
-      themeId: settings.themeId,
-      customThemeColor:
-        (settings.customThemeColor && normalizeHexColor(settings.customThemeColor)) || '#2563eb',
-      recentCustomColors: Array.isArray(settings.recentCustomColors)
-        ? settings.recentCustomColors.slice(0, 6)
-        : [],
-      appIconId:
-        settings.appIconId && isValidAppIconId(settings.appIconId)
-          ? settings.appIconId
+      themeMode: settings.themeMode ?? 'system',
+      themeId: normalizeThemeId(settings.themeId ?? 'palette-black'),
+      customThemeColor: normalizeHexColor(settings.customThemeColor ?? '') ?? '#1d4ed8',
+      themeGradient: sanitizeGradientSpec(settings.themeGradient),
+      appIconMode:
+        settings.appIconMode && isValidAppIconMode(settings.appIconMode)
+          ? settings.appIconMode
           : 'match-theme',
-      customIconColor:
-        (settings.customIconColor && normalizeHexColor(settings.customIconColor)) || '#2563eb',
+      appIconPresetId:
+        settings.appIconPresetId && isValidColorPresetId(settings.appIconPresetId)
+          ? settings.appIconPresetId
+          : 'black',
+      customIconColor: normalizeHexColor(settings.customIconColor ?? '') ?? '#ad4040',
+      appIconGradient: sanitizeGradientSpec(settings.appIconGradient),
       listDensity: settings.listDensity ?? 'comfortable',
-      fontFamily: settings.fontFamily ?? 'system',
-      fontScale: settings.fontScale ?? 'normal',
-      zoomPercent:
-        typeof settings.zoomPercent === 'number' ? clampZoomPercent(settings.zoomPercent) : 100,
+      showMenuCounts: settings.showMenuCounts ?? true,
+      zoomPercent: clampZoomPercent(settings.zoomPercent ?? 100),
       highContrast: Boolean(settings.highContrast),
       reducedMotion: Boolean(settings.reducedMotion),
-      readableSpacing: Boolean(settings.readableSpacing),
-      colorBlindShapes: Boolean(settings.colorBlindShapes),
       strongFocusRing: Boolean(settings.strongFocusRing),
       closeBehavior: nextCloseBehavior,
       launchAtStartup: nextLaunchAtStartup,
-      launchMinimizedToTray: Boolean(settings.launchMinimizedToTray),
+      launchMinimizedToTray: nextLaunchMinimized,
       weekStartsOn: settings.weekStartsOn ?? 'monday',
       timeFormat: settings.timeFormat ?? '24h',
       defaultStartupView: settings.defaultStartupView ?? 'all',
-      defaultLayoutMode: settings.defaultLayoutMode ?? 'list',
+      defaultLayoutMode:
+        settings.defaultLayoutMode === 'kanban' || settings.defaultLayoutMode === 'calendar'
+          ? settings.defaultLayoutMode
+          : 'list',
       defaultPriority: settings.defaultPriority ?? 'normal',
+      priorityColors: sanitizePriorityColors(settings.priorityColors),
       completedTaskBehavior: settings.completedTaskBehavior ?? 'bottom',
-      completionSound: settings.completionSound ?? 'none',
       confirmBeforeDelete: Boolean(settings.confirmBeforeDelete),
       trashAutoPurgeDays: settings.trashAutoPurgeDays ?? 0,
-      dragLocked: Boolean(settings.dragLocked),
-      language:
-        settings.language && isValidLanguageCode(settings.language)
-          ? settings.language
-          : base.getState().language,
+      language: nextLang,
+      pendingLanguage: null,
       sidebarCollapsed: nextCollapsed,
     });
-  };
-
-  const reset = (): void => {
-    disposeTimers();
-    themeDirty = false;
-    iconDirty = false;
-    sidebarDirty = false;
-    langDirty = false;
-    base.reset();
+    void getBridge()
+      ?.setCloseBehavior?.(nextCloseBehavior)
+      ?.catch(() => {
+        /* ignore bridge IPC error */
+      });
+    void getBridge()
+      ?.setLaunchAtStartup?.(nextLaunchAtStartup, nextLaunchMinimized)
+      ?.catch(() => {
+        /* ignore bridge IPC error */
+      });
   };
 
   return {
     ...base,
-    reset,
-    consumeIconDirty,
     setThemeMode,
     setThemeId,
     setCustomThemeColor,
-    setAppIconId,
+    setThemeGradient,
+    setAppIconMode,
+    setAppIconPresetId,
     setCustomIconColor,
+    setAppIconGradient,
     setListDensity,
-    setFontFamily,
+    setShowMenuCounts,
     resetAppearance,
+    resetAppIcon,
+    resetWorkspaceDefaults,
+    resetLanguageRegion,
     setZoomPercent,
-    setFontScale,
     setHighContrast,
     setReducedMotion,
-    setReadableSpacing,
-    setColorBlindShapes,
     setStrongFocusRing,
     resetAccessibility,
     setCloseBehavior,
@@ -892,12 +1067,12 @@ export function createPreferencesStore(
     setDefaultStartupView,
     setDefaultLayoutMode,
     setDefaultPriority,
+    setPriorityColor,
+    resetPriorityColors,
     setCompletedTaskBehavior,
-    setCompletionSound,
     setConfirmBeforeDelete,
     setTrashAutoPurgeDays,
     resetGeneral,
-    setDragLocked,
     setLanguage,
     saveLanguageForNextLaunch,
     toggleSidebarCollapsed,

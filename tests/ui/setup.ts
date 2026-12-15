@@ -22,7 +22,7 @@ if (typeof window !== 'undefined') {
       writable: true,
       configurable: true,
       value: vi.fn().mockImplementation((query: string) => ({
-        matches: query.includes('1024px'),
+        matches: query.includes('min-width'),
         media: query,
         onchange: null,
         addListener: vi.fn(),

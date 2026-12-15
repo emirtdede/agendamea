@@ -60,35 +60,6 @@ export function findTodoBySelectorDao(db: Database.Database, selector: string): 
   return match ? getTodoByIdDao(db, match.id) : null;
 }
 
-export function resolveTodoByVoiceSelectorDao(
-  db: Database.Database,
-  selector: string,
-): Todo | null {
-  const clean = String(selector || '').trim();
-  if (!clean) return null;
-
-  const exactIdRow = sqliteCore
-    .prepareCached(db, 'SELECT id FROM todos WHERE LOWER(id) = LOWER(?) AND deleted_at IS NULL')
-    .get(clean) as { id: string } | undefined;
-  if (exactIdRow) return getTodoByIdDao(db, exactIdRow.id);
-
-  const rows = sqliteCore
-    .prepareCached(
-      db,
-      'SELECT id, title, notes, completed FROM todos WHERE deleted_at IS NULL ORDER BY pinned DESC, sort_order ASC, created_at DESC',
-    )
-    .all() as Array<{ id: string; title: string; notes: string; completed: number }>;
-  const matched = rows.filter(
-    (t) =>
-      textNormalize.matchesNormalized(t.title, clean) ||
-      textNormalize.matchesNormalized(t.notes, clean),
-  );
-  if (matched.length === 1 && matched[0]) return getTodoByIdDao(db, matched[0].id);
-  const activeMatched = matched.filter((t) => !t.completed);
-  const chosen = activeMatched[0] ?? matched[0] ?? null;
-  return chosen ? getTodoByIdDao(db, chosen.id) : null;
-}
-
 export function createTodoDao(
   db: Database.Database,
   input: {

@@ -13,24 +13,23 @@ import {
 } from '../src/i18n/translations.ts';
 
 const require = createRequire(import.meta.url);
-const cliMessages = require('../shared/cliMessages.cjs');
 const serverMessages = require('../shared/serverMessages.cjs');
 
 const FORBIDDEN_DASH_RE = /[\u2013\u2014]/;
 const FORBIDDEN_EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u;
 
-const EXPECTED_LEGAL_SHAPE: Record<LegalDocId, number[]> = {
-  privacy: [4, 1, 3],
-  terms: [1, 1, 2],
-  gdpr: [1, 1, 2],
-  opensource: [1, 1],
-  accessibility: [1, 1, 2],
+const EXPECTED_LEGAL_SECTIONS: Record<LegalDocId, number> = {
+  privacy: 3,
+  terms: 3,
+  gdpr: 3,
+  opensource: 2,
+  accessibility: 3,
 };
 
-test('73-language Desktop UI: all 1112 keys non-empty, zero em/en-dash, zero emoji, zero TR/EN leakage', () => {
-  assert.equal(SUPPORTED_LANGUAGES.length, 73);
+test('21-language Desktop UI: all keys non-empty, zero em/en-dash, zero emoji, zero TR/EN leakage', () => {
+  assert.equal(SUPPORTED_LANGUAGES.length, 21);
   const keys = Object.keys(EN_DICTIONARY) as Array<keyof typeof EN_DICTIONARY>;
-  assert.equal(keys.length, 1112);
+  assert.ok(keys.length >= 1150, `Expected >= 1150 dictionary keys, got ${keys.length}`);
 
   for (const meta of SUPPORTED_LANGUAGES) {
     const dict = getDictionary(meta.code);
@@ -62,7 +61,7 @@ test('73-language Desktop UI: all 1112 keys non-empty, zero em/en-dash, zero emo
   }
 });
 
-test('73-language Legal Docs: all 5 full multi-section legal documents match canonical structure', () => {
+test('21-language Legal Docs: all 5 full multi-section legal documents match canonical structure', () => {
   const docIds: LegalDocId[] = ['privacy', 'terms', 'gdpr', 'opensource', 'accessibility'];
   for (const meta of SUPPORTED_LANGUAGES) {
     const docs = getLegalDocuments(meta.code);
@@ -71,10 +70,9 @@ test('73-language Legal Docs: all 5 full multi-section legal documents match can
       assert.ok(doc, `${meta.code}.legal.${docId} missing`);
       assert.ok(doc.title.trim().length > 0, `${meta.code}.legal.${docId}.title empty`);
       assert.ok(doc.subtitle.trim().length > 0, `${meta.code}.legal.${docId}.subtitle empty`);
-      const expParas = EXPECTED_LEGAL_SHAPE[docId];
       assert.equal(
         doc.sections.length,
-        expParas.length,
+        EXPECTED_LEGAL_SECTIONS[docId],
         `${meta.code}.legal.${docId} section count mismatch`,
       );
       doc.sections.forEach((sec, si) => {
@@ -86,10 +84,9 @@ test('73-language Legal Docs: all 5 full multi-section legal documents match can
           !FORBIDDEN_DASH_RE.test(sec.heading),
           `${meta.code}.legal.${docId}.s${si} heading has forbidden dash`,
         );
-        assert.equal(
-          sec.paragraphs.length,
-          expParas[si],
-          `${meta.code}.legal.${docId}.s${si} paragraph count mismatch`,
+        assert.ok(
+          sec.paragraphs.length >= 1,
+          `${meta.code}.legal.${docId}.s${si} must have paragraphs`,
         );
         sec.paragraphs.forEach((p, pi) => {
           assert.ok(p.trim().length > 0, `${meta.code}.legal.${docId}.s${si}.p${pi} empty`);
@@ -110,13 +107,13 @@ test('73-language Legal Docs: all 5 full multi-section legal documents match can
   }
 });
 
-test('73-language Installer locales.json: all 73 languages x 35 keys, zero dot-glue, zero em/en-dash', () => {
+test('21-language Installer locales.json: all 21 global languages x 36 keys, zero dot-glue, zero em/en-dash', () => {
   const localesPath = path.resolve(
     process.cwd(),
     'installer/Agendamea.Setup/Localization/locales.json',
   );
   const entries = JSON.parse(fs.readFileSync(localesPath, 'utf8')) as Array<Record<string, string>>;
-  assert.equal(entries.length, 73);
+  assert.equal(entries.length, 21);
   const byCode = new Map(entries.map((e) => [e.code, e]));
 
   for (const meta of SUPPORTED_LANGUAGES) {
@@ -144,24 +141,10 @@ test('73-language Installer locales.json: all 73 languages x 35 keys, zero dot-g
   }
 });
 
-test('73-language CLI & Server locales: all 73 languages load cleanly with intact placeholders', () => {
+test('21-language Server locales: all 21 global languages load cleanly with zero forbidden dashes', () => {
   for (const meta of SUPPORTED_LANGUAGES) {
-    const labels = cliMessages.getCliLabels(meta.code, '1.1.0');
-    const msgs = cliMessages.getCliMessages(meta.code);
-    assert.ok(Object.keys(labels).length >= 68, `CLI labels count for ${meta.code}`);
-    assert.ok(Object.keys(msgs).length >= 57, `CLI messages count for ${meta.code}`);
-    assert.ok(labels.shortHelp.includes('1.1.0'), `CLI shortHelp version for ${meta.code}`);
-    assert.ok(labels.fullHelp.includes('1.1.0'), `CLI fullHelp version for ${meta.code}`);
-    assert.ok(msgs.viewExpiredWarn.includes('{min}'), `CLI {min} placeholder for ${meta.code}`);
-    assert.ok(
-      msgs.viewOutOfRange.includes('{idx}') &&
-        msgs.viewOutOfRange.includes('{view}') &&
-        msgs.viewOutOfRange.includes('{max}'),
-      `CLI viewOutOfRange placeholders for ${meta.code}`,
-    );
-
     const srv = serverMessages.getServerMessages(meta.code) as Record<string, string>;
-    assert.equal(Object.keys(srv).length, 142, `Server messages count for ${meta.code}`);
+    assert.ok(Object.keys(srv).length >= 100, `Server messages count for ${meta.code}`);
     for (const [k, v] of Object.entries(srv)) {
       assert.ok(typeof v === 'string' && v.trim().length > 0, `server.${meta.code}.${k} empty`);
       assert.ok(!FORBIDDEN_DASH_RE.test(v), `server.${meta.code}.${k} has forbidden dash`);

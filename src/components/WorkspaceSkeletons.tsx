@@ -91,32 +91,6 @@ export const WorkspaceSkeletons = React.memo(function WorkspaceSkeletons({
     );
   }
 
-  if (layoutMode === 'matrix') {
-    return (
-      <output
-        aria-busy="true"
-        aria-label="Agendamea"
-        className="grid grid-cols-1 md:grid-cols-2 gap-3"
-      >
-        {[0, 1, 2, 3].map((q) => (
-          <div
-            key={q}
-            className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 space-y-2.5 min-h-[230px]"
-          >
-            <div className="flex items-center justify-between">
-              <div className="h-3.5 w-36 rounded bg-[var(--surface-hover)] animate-pulse" />
-              <div className="h-4 w-6 rounded bg-[var(--surface-subtle)] animate-pulse" />
-            </div>
-            <div className="rounded-lg border border-[var(--border)] bg-[var(--canvas)] p-3 space-y-1.5">
-              <div className="h-3.5 w-2/3 rounded bg-[var(--surface-hover)] animate-pulse" />
-              <div className="h-3 w-1/3 rounded bg-[var(--surface-subtle)] animate-pulse" />
-            </div>
-          </div>
-        ))}
-      </output>
-    );
-  }
-
   return (
     <output
       aria-busy="true"

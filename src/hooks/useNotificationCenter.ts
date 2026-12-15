@@ -9,12 +9,12 @@ import {
 } from '../utils/notifications';
 import { isTodoScheduledForToday } from '../utils/todoLogic';
 
-const SENT_REMINDERS_STORAGE_KEY = 'agendamea-sent-reminders-v1';
+const SENT_REMINDERS_STORAGE_ID = 'agendamea-sent-reminders-v1';
 const MAX_PERSISTED_REMINDER_KEYS = 300;
 
 function loadPersistedSentReminderKeys(): Set<string> {
   try {
-    const raw = localStorage.getItem(SENT_REMINDERS_STORAGE_KEY);
+    const raw = localStorage.getItem(SENT_REMINDERS_STORAGE_ID);
     if (!raw) return new Set();
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
@@ -33,7 +33,7 @@ function loadPersistedSentReminderKeys(): Set<string> {
 function persistSentReminderKeys(keys: Set<string>): void {
   try {
     const trimmed = Array.from(keys).slice(-MAX_PERSISTED_REMINDER_KEYS);
-    localStorage.setItem(SENT_REMINDERS_STORAGE_KEY, JSON.stringify(trimmed));
+    localStorage.setItem(SENT_REMINDERS_STORAGE_ID, JSON.stringify(trimmed));
   } catch {
     // Ignore storage write failures
   }
@@ -82,6 +82,15 @@ export function useNotificationCenter({
         notifState.quietHoursStart,
         notifState.quietHoursEnd,
       );
+      if (delivery.inApp || (delivery.desktop && !quietNow)) {
+        notificationStore.pushInboxItem({
+          title: payload.title,
+          body: payload.body,
+          eventType,
+          todoId: payload.todoId,
+          variant: payload.variant ?? 'info',
+        });
+      }
       if (delivery.inApp) {
         const message = payload.body ? `${payload.title}: ${payload.body}` : payload.title;
         showInfoToast(message, payload.variant ?? 'info');
@@ -132,6 +141,13 @@ export function useNotificationCenter({
     const allSilenced = !anyDesktop && !anyInApp;
     const sendInApp = anyInApp || allSilenced;
     const sendDesktop = anyDesktop || allSilenced;
+
+    notificationStore.pushInboxItem({
+      title: dict.notificationsTestTitle,
+      body: dict.notificationsTestBody,
+      eventType: 'test',
+      variant: 'info',
+    });
 
     if (sendInApp) {
       showInfoToast(`${dict.notificationsTestTitle}: ${dict.notificationsTestBody}`, 'info');
@@ -273,7 +289,7 @@ export function useNotificationCenter({
   const clearPersistedSentReminders = useCallback(() => {
     sentKeysRef.current.clear();
     try {
-      localStorage.removeItem(SENT_REMINDERS_STORAGE_KEY);
+      localStorage.removeItem(SENT_REMINDERS_STORAGE_ID);
     } catch {
       // Ignore storage errors
     }

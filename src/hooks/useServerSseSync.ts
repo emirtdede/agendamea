@@ -1,39 +1,29 @@
 import { type RefObject, useEffect } from 'react';
 import { subscribeServerEvents } from '../api/eventStream';
-import type { UiDictionary } from '../i18n/translations';
 import { appLockStore } from '../store/appLockStore';
 import { workspaceUiStore } from '../store/workspaceUiStore';
 
 interface UseServerSseSyncOptions {
-  tRef: RefObject<UiDictionary>;
   quickAddRef: RefObject<HTMLInputElement | null>;
   launchViewOverriddenRef?: { current: boolean };
   isAppLocked?: boolean;
   scheduleFocus: (fn: () => void, delayMs: number) => void;
   focusTodoFromNotification: (todoId: string) => void;
-  dispatchVoiceNotification: (payload: {
-    title: string;
-    body?: string;
-    variant?: 'info' | 'error';
-  }) => void;
   loadData: (silent?: boolean, fromExternalSse?: boolean) => Promise<void>;
 }
 
 /**
- * Bridges Electron IPC window events, shared backend SSE streams (live sync + AI/TTS download
- * notifications), and PWA / Windows Jump List launch query parameters.
+ * Bridges Electron IPC window events, shared backend SSE change streams,
+ * and Windows Jump List launch query parameters.
  */
 export function useServerSseSync({
-  tRef,
   quickAddRef,
   launchViewOverriddenRef,
   isAppLocked = false,
   scheduleFocus,
   focusTodoFromNotification,
-  dispatchVoiceNotification,
   loadData,
 }: UseServerSseSyncOptions): void {
-  // Listen for Electron close / global quick-add / desktop notification click / Windows Jump List events
   useEffect(() => {
     const unsubClose = window.agendameaWindow?.onCloseRequested?.(() => {
       workspaceUiStore.setIsCloseModalOpen(true);
@@ -63,32 +53,11 @@ export function useServerSseSync({
     };
   }, [focusTodoFromNotification, launchViewOverriddenRef, quickAddRef, scheduleFocus]);
 
-  // Live refresh whenever external CLI, MCP server, or Incoming Webhook mutates tasks (shared SSE bus)
   useEffect(() => {
     if (isAppLocked) return;
     let refreshTimer: number | null = null;
     const unsub = subscribeServerEvents((parsed) => {
       if (appLockStore.getState().locked) return;
-      if (parsed?.type === 'ai.download.progress' && parsed.done === true && parsed.ok === true) {
-        const modelLabel = typeof parsed.modelId === 'string' ? parsed.modelId : '';
-        dispatchVoiceNotification({
-          title: tRef.current.notificationsEventVoice,
-          body: modelLabel
-            ? `${modelLabel} (${tRef.current.aiModelInstalledBadge})`
-            : tRef.current.aiModelInstalledBadge,
-        });
-        return;
-      }
-      if (parsed?.type === 'tts.download.progress' && parsed.done === true && parsed.ok === true) {
-        const voiceLabel = typeof parsed.voiceId === 'string' ? parsed.voiceId : '';
-        dispatchVoiceNotification({
-          title: tRef.current.notificationsEventVoice,
-          body: voiceLabel
-            ? `${voiceLabel} (${tRef.current.aiModelInstalledBadge})`
-            : tRef.current.aiModelInstalledBadge,
-        });
-        return;
-      }
       if (parsed?.type && parsed.type !== 'changed') {
         return;
       }
@@ -102,9 +71,8 @@ export function useServerSseSync({
       if (refreshTimer !== null) window.clearTimeout(refreshTimer);
       unsub();
     };
-  }, [dispatchVoiceNotification, isAppLocked, loadData, tRef]);
+  }, [isAppLocked, loadData]);
 
-  // Handle Windows Jump List / PWA shortcut launch query params (?view=... & ?action=new)
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);

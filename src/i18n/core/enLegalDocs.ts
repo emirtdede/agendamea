@@ -12,8 +12,7 @@ export const EN_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
         paragraphs: [
           'Agendamea is built by Vellium Teknoloji Anonim Şirketi (vellium.dev) with a strict local-first privacy architecture. All tasks, dates, subtasks, notes, categories, and preferences are stored exclusively on your device (%APPDATA%\\Agendamea\\agendamea.db SQLite WAL database).',
           'Zero task data is sent to Vellium servers, shared with third parties, or used for advertising or profiling. Local diagnostic logs (%APPDATA%\\Agendamea\\logs) redact secrets and credentials.',
-          'When optional Local AI & Voice Dictation (v1.1.0) is used, microphone audio passes through local RNNoise + Silero VAD v5 filtering and is transcribed strictly in device RAM via Whisper.cpp; zero audio is written to disk or uploaded. Read-Aloud (TTS) runs locally via Windows OneCore or optional offline Piper VITS ONNX voices; Ollama / LM Studio connect strictly over 127.0.0.1.',
-          'Reminders, Windows desktop notifications, Focus Mode profiles, and shortcuts run 100% locally. Optional outbound traffic occurs strictly on explicit user action: SHA-256 verified model or Piper voice downloads from Hugging Face, user-configured Outgoing Webhooks (cloud-metadata SSRF blocked, optional HMAC-SHA256), and local AI clients connected over stdio or 127.0.0.1 MCP/REST (Claude, Cursor, VS Code, Windsurf, Antigravity, ChatGPT Codex, OpenCode, Bionic - governed by their respective third-party policies).',
+          'Reminders, Windows desktop notifications, Focus Mode profiles, App Lock PIN protection, and customizable keyboard shortcuts run 100% locally on your device without external push servers.',
         ],
       },
       {
@@ -23,10 +22,10 @@ export const EN_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
         ],
       },
       {
-        heading: '3. Updates, Cloud Folders & Data Portability',
+        heading: '3. Updates, Folder Backups & Data Portability',
         paragraphs: [
           'Microsoft Store installations receive updates exclusively through Microsoft Store without querying external update endpoints (Microsoft Store Policy 10.2.7). Direct GitHub desktop builds perform privacy-safe HTTPS checks against GitHub Releases with SHA-512 verification.',
-          'Optional Cloud Folder Sync (OneDrive, Google Drive, iCloud Drive, Dropbox) collects zero credentials or OAuth tokens and only writes backups to your chosen local folder. You can export JSON, CSV, Markdown, iCalendar (.ics), or AES-256-GCM encrypted (.agenc) backups or erase all data at any time.',
+          'Optional Backup Folder Sync collects zero credentials or OAuth tokens and only writes atomic JSON snapshots to your chosen local folder. You can export or import JSON backups or erase all data at any time.',
           'Official Privacy Policy: https://vellium.dev/en/legal/privacy · Privacy Inquiries: privacy@vellium.dev',
         ],
       },
@@ -44,9 +43,9 @@ export const EN_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
         ],
       },
       {
-        heading: '2. Backups, Local AI Accuracy & Third-Party Integrations',
+        heading: '2. Backups & Local Data Responsibility',
         paragraphs: [
-          'Because records reside locally on your device, you are responsible for periodic backups via JSON, CSV, Markdown, iCalendar (.ics), AES-256-GCM encrypted (.agenc) export, or optional cloud folder sync in Settings > Data & Backup. Optional on-device voice dictation (Whisper) and local LLMs (Qwen3 / Ollama / LM Studio) may occasionally misinterpret speech; destructive commands require explicit confirmation, and you remain responsible for verifying scheduled tasks. External MCP clients and Webhook targets are subject to their respective third-party terms.',
+          'Because records reside locally on your device, you are responsible for periodic backups via JSON export or optional local Backup Folder Sync in Settings > Data & Backup.',
         ],
       },
       {
@@ -92,13 +91,13 @@ export const EN_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
       {
         heading: '1. Agendamea License (MIT) & Commercial-Safe Audit',
         paragraphs: [
-          '© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). Released under the MIT License. All runtime dependencies and optional model/voice packs are audited for permissive commercial-safe licenses (MIT, Apache 2.0, BSD, ISC, CC0, Public Domain; zero GPL/LGPL runtime dependencies).',
+          '© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). Released under the MIT License. All runtime dependencies are audited for permissive commercial-safe licenses (MIT, Apache 2.0, BSD, ISC, Public Domain; zero GPL/LGPL runtime dependencies).',
         ],
       },
       {
-        heading: '2. Third-Party Open Source Attributions & Models',
+        heading: '2. Third-Party Open Source Attributions',
         paragraphs: [
-          'Electron 45.4.1 (MIT) · Electron Updater 6.8.11 (MIT) · React & React DOM 19.3.1 (MIT) · Tailwind CSS & @tailwindcss/vite 4.3.5 (MIT) · Lucide React 0.546.0 (ISC) · Vite 8.3.8 & @vitejs/plugin-react 6.3.0 & Vite Plugin PWA 2.0.0 (MIT) · .NET 10 WPF (MIT) · Better-SQLite3 13.2.0 (MIT) · SQLite (Public Domain) · Express 4.22.3 (MIT) · Zod 4.6.7 (MIT) · Pino 10.4.0 (MIT) · esbuild 0.28.2 (MIT) · node-llama-cpp 3.22.3 (MIT) · @fugood/whisper.node 1.2.0-rc.2 (MIT) · ONNX Runtime Web 1.31.1 (MIT) · @ricky0123/vad-web / Silero VAD v5 0.0.31 (ISC/MIT) · @sapphi-red/web-noise-suppressor / RNNoise 0.4.2 (MIT/BSD-3-Clause) · @diffusionstudio/piper-wasm 1.0.0 (MIT) · Optional On-Device Models & Voices: Whisper.cpp (MIT), Qwen3 & Qwen3-Embedding (Apache-2.0), Multilingual-E5 (MIT), Piper Neural Voices: Ilkiz (MIT), Fahrettin / Fettah / Joe (CC0-1.0), Kristin (Public Domain).',
+          'Electron 45 (MIT) · Electron Updater 6 (MIT) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Better-SQLite3 13 (MIT) · SQLite (Public Domain) · Express 4 (MIT) · Zod 4 (MIT) · Pino 10 (MIT) · esbuild (MIT).',
         ],
       },
     ],
@@ -109,15 +108,15 @@ export const EN_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
     subtitle: EN_DICTIONARY.legalLastUpdated,
     sections: [
       {
-        heading: '1. Keyboard, Zoom, Voice & Screen Reader Accessibility',
+        heading: '1. Keyboard, Zoom & Screen Reader Accessibility',
         paragraphs: [
-          'Agendamea is engineered for WCAG 2.1 AA contrast compliance, High Contrast Mode, Reduced Motion, Strong Focus Ring, Colorblind Priority Shapes, 80%-150% Zoom (Ctrl + / - / 0), ARIA semantic controls, customizable global and in-app keyboard shortcuts, plus hands-free Voice Dictation and offline Read-Aloud (TTS).',
+          'Agendamea is engineered for WCAG 2.2 AA contrast compliance, High Contrast Mode, Reduced Motion, Strong Focus Ring, 80%-150% Zoom (Ctrl + / - / 0), ARIA semantic controls, customizable global and in-app keyboard shortcuts, and G-chord quick navigation.',
         ],
       },
       {
-        heading: '2. 73-Language & Right-to-Left (RTL) Support',
+        heading: '2. 21 Global Languages & Right-to-Left (RTL) Support',
         paragraphs: [
-          'The interface supports 73 world languages with automatic document direction switching for right-to-left (RTL) scripts including Arabic, Persian, Hebrew, and Urdu.',
+          'The interface supports 21 global languages spanning Europe, the Americas, Asia, Africa, and Oceania with automatic document direction switching for right-to-left (RTL) scripts including Arabic.',
         ],
       },
       {

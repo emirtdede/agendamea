@@ -21,11 +21,6 @@ contextBridge.exposeInMainWorld('agendameaWindow', {
     ipcRenderer.on('window:hidden-or-minimized', listener);
     return () => ipcRenderer.removeListener('window:hidden-or-minimized', listener);
   },
-  onVoiceActivity: (callback) => {
-    const listener = () => callback();
-    ipcRenderer.on('window:voice-activity', listener);
-    return () => ipcRenderer.removeListener('window:voice-activity', listener);
-  },
   onFocusQuickAdd: (callback) => {
     const listener = () => callback();
     ipcRenderer.on('app:focus-quick-add', listener);
@@ -55,20 +50,8 @@ contextBridge.exposeInMainWorld('agendameaWindow', {
   getDiagnostics: () => ipcRenderer.invoke('app:get-diagnostics'),
   openDataFolder: () => ipcRenderer.invoke('app:open-data-folder'),
   openLogsFolder: () => ipcRenderer.invoke('app:open-logs-folder'),
-  openModelsFolder: () => ipcRenderer.invoke('app:open-models-folder'),
-  openFileLocation: (targetPath) =>
-    ipcRenderer.invoke('app:open-file-location', String(targetPath || '')),
   openWindowsNotificationSettings: () => ipcRenderer.invoke('app:open-windows-notifications'),
   openMicrosoftStorePage: () => ipcRenderer.invoke('app:open-microsoft-store'),
-  runCliDry: (commandName) => ipcRenderer.invoke('app:run-cli-dry', String(commandName || '')),
-  installCliShims: () => ipcRenderer.invoke('cli:install-shims'),
-  openCliTerminal: () => ipcRenderer.invoke('cli:open-terminal'),
-  listMcpClients: () => ipcRenderer.invoke('mcp:list-clients'),
-  installMcpClient: (clientId) => ipcRenderer.invoke('mcp:install-client', String(clientId || '')),
-  installCustomMcpFile: () => ipcRenderer.invoke('mcp:install-custom-file'),
-  uninstallMcpClient: (clientId) =>
-    ipcRenderer.invoke('mcp:uninstall-client', String(clientId || '')),
-  testMcpServer: () => ipcRenderer.invoke('mcp:test-server'),
   updateTrayLabels: (labels) => ipcRenderer.invoke('tray:update-labels', labels),
   applyAppIcon: (payload) => ipcRenderer.invoke('icon:apply', payload),
   setZoomFactor: (factor) => ipcRenderer.invoke('window:set-zoom', factor),
@@ -95,22 +78,5 @@ contextBridge.exposeInMainWorld('agendameaWindow', {
     const listener = (_event, message) => callback(String(message || ''));
     ipcRenderer.on('updater:error', listener);
     return () => ipcRenderer.removeListener('updater:error', listener);
-  },
-  // v1.1.0 Taskbar Voice Dictation Overlay & Shortcut Controls
-  setVoiceShortcut: (shortcut) => ipcRenderer.invoke('voice:set-shortcut', String(shortcut || '')),
-  setVoiceShortcutEnabled: (enabled) =>
-    ipcRenderer.invoke('voice:set-shortcut-enabled', Boolean(enabled)),
-  toggleVoiceOverlay: () => ipcRenderer.invoke('voice:toggle-overlay'),
-  hideVoiceOverlay: () => ipcRenderer.invoke('voice:hide-overlay'),
-  setOverlayFocusable: (focusable) => ipcRenderer.invoke('voice:set-focusable', Boolean(focusable)),
-  notifyOverlayListening: (listening) =>
-    ipcRenderer.invoke('voice:set-listening', Boolean(listening)),
-  notifyOverlayReady: () => ipcRenderer.send('overlay:ready'),
-  getOverlayBounds: () => ipcRenderer.invoke('voice:get-overlay-bounds'),
-  openWindowsSpeechSettings: () => ipcRenderer.invoke('voice:open-speech-settings'),
-  onOverlayCommand: (callback) => {
-    const listener = (_event, payload) => callback(payload || {});
-    ipcRenderer.on('overlay:command', listener);
-    return () => ipcRenderer.removeListener('overlay:command', listener);
   },
 });

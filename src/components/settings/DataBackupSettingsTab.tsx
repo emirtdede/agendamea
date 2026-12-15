@@ -5,36 +5,25 @@ import {
   FolderOpen,
   HardDrive,
   History,
-  Lock,
   RefreshCw,
   RotateCcw,
   Upload,
   X,
 } from 'lucide-react';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { api } from '../../api/client';
 import { useI18n } from '../../i18n/I18nContext';
 import { localizeErrorMessage } from '../../i18n/translations';
 import type {
   BootstrapPayload,
   CloudBackupFileEntry,
-  DetectedCloudProvider,
   OneDriveStatus,
   SystemInfoPayload,
 } from '../../types';
-import {
-  decryptBackupPayload,
-  type EncryptedBackupEnvelope,
-  encryptBackupPayload,
-  isEncryptedBackupEnvelope,
-  parseCsvToBackupPayload,
-  parseIcsToBackupPayload,
-} from '../../utils/exportFormats';
 import { formatByteSize as formatBytes } from '../../utils/formatBytes';
-import { InfoTooltip } from '../InfoTooltip';
+import { ConfirmDialog } from '../ConfirmDialog';
 import { CloudSyncCard } from './data/CloudSyncCard';
 import { ResetDataSection } from './data/ResetDataSection';
-import { SettingsAdvancedSection } from './SettingsAdvancedSection';
 
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 
@@ -46,24 +35,22 @@ export interface PendingImportState {
 
 export interface DataBackupSettingsTabProps {
   totalTodoCount: number;
-  completedTodoCount?: number;
   oneDriveStatus: OneDriveStatus | null;
   onOneDriveStatusChange: (next: OneDriveStatus | null) => void;
   isImporting: boolean;
   onImportingChange: (busy: boolean) => void;
   pendingImport: PendingImportState | null;
   onPendingImportChange: (pending: PendingImportState | null) => void;
-  onClearAllCompleted?: () => Promise<void>;
   onImportBackup: (payload: unknown) => Promise<void>;
   onApplyRestoredBootstrap?: (restored: BootstrapPayload) => void;
   onResetAllData?: (resetSettings: boolean) => Promise<void>;
+  onResetSettingsOnly?: () => Promise<void>;
   onNotifyCloudSync?: (payload: {
     title: string;
     body?: string;
     variant?: 'info' | 'error';
   }) => void;
   formatTimestamp: (iso: string | null) => string;
-  revealSettingId?: string;
 }
 
 export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
@@ -77,9 +64,9 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
   onImportBackup,
   onApplyRestoredBootstrap,
   onResetAllData,
+  onResetSettingsOnly,
   onNotifyCloudSync,
   formatTimestamp,
-  revealSettingId,
 }: DataBackupSettingsTabProps) {
   const { lang, meta, t } = useI18n();
   const [isOneDriveBusy, setIsOneDriveBusy] = useState(false);
@@ -88,17 +75,12 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [resetIncludeSettings, setResetIncludeSettings] = useState(false);
   const [isResettingData, setIsResettingData] = useState(false);
+  const [confirmResetSettingsOpen, setConfirmResetSettingsOpen] = useState(false);
+  const [isResettingSettings, setIsResettingSettings] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [sysInfo, setSysInfo] = useState<SystemInfoPayload | null>(null);
   const [cloudSnapshots, setCloudSnapshots] = useState<CloudBackupFileEntry[]>([]);
   const [restoringFileName, setRestoringFileName] = useState<string | null>(null);
-  const [encryptOpen, setEncryptOpen] = useState(false);
-  const [encryptPassphrase, setEncryptPassphrase] = useState('');
-  const [pendingEncrypted, setPendingEncrypted] = useState<{
-    fileName: string;
-    envelope: EncryptedBackupEnvelope;
-  } | null>(null);
-  const [decryptPassphrase, setDecryptPassphrase] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isMountedRef = useRef(true);
@@ -161,19 +143,6 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
     };
   }, [syncVersionKey]);
 
-  const cloudProviders = useMemo<DetectedCloudProvider[]>(
-    () =>
-      oneDriveStatus?.detectedProviders && oneDriveStatus.detectedProviders.length > 0
-        ? oneDriveStatus.detectedProviders
-        : [
-            { id: 'onedrive', label: 'OneDrive', folderPath: '', detected: false },
-            { id: 'googledrive', label: 'Google Drive', folderPath: '', detected: false },
-            { id: 'icloud', label: 'iCloud Drive', folderPath: '', detected: false },
-            { id: 'dropbox', label: 'Dropbox', folderPath: '', detected: false },
-          ],
-    [oneDriveStatus?.detectedProviders],
-  );
-
   const triggerBlobDownload = (blob: Blob, fileName: string) => {
     if (revokeUrlTimerRef.current !== null) {
       window.clearTimeout(revokeUrlTimerRef.current);
@@ -183,7 +152,7 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
       try {
         URL.revokeObjectURL(activeObjectUrlRef.current);
       } catch {
-        // Ignore revoke error
+        // Ignore
       }
       activeObjectUrlRef.current = null;
     }
@@ -223,21 +192,12 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
     }
   };
 
-  const handleOneDriveConnectOrSync = async () => {
+  const handleOneDriveSyncNow = async () => {
     if (isOneDriveBusy) return;
-    if (!oneDriveStatus?.connected) {
-      const firstDetected = cloudProviders.find((p) => p.detected);
-      if (!firstDetected && window.agendameaWindow?.pickCloudSyncFolder) {
-        await handleOneDrivePickFolder();
-        return;
-      }
-    }
     setIsOneDriveBusy(true);
     setImportError(null);
     try {
-      const next = oneDriveStatus?.connected
-        ? await api.syncOneDrivePush()
-        : await api.connectOneDrive({ autoSync: true });
+      const next = await api.syncOneDrivePush();
       if (isMountedRef.current) onOneDriveStatusChange(next);
       await applyRestoredIfPresent(next.restoredBootstrap);
       onNotifyCloudSync?.({ title: t.onedriveSyncedToast });
@@ -259,31 +219,6 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
       setIsOneDriveBusy(true);
       const next = await api.connectOneDrive({
         folderPath: picked.folderPath,
-        autoSync: true,
-      });
-      if (isMountedRef.current) onOneDriveStatusChange(next);
-      await applyRestoredIfPresent(next.restoredBootstrap);
-      onNotifyCloudSync?.({ title: t.onedriveSyncedToast });
-    } catch (err) {
-      if (isMountedRef.current) {
-        setImportError(localizeErrorMessage(err, t.operationFailedToast, lang, t));
-      }
-    } finally {
-      if (isMountedRef.current) setIsOneDriveBusy(false);
-    }
-  };
-
-  const handleSelectCloudProvider = async (provider: DetectedCloudProvider) => {
-    if (isOneDriveBusy) return;
-    if (!provider.detected) {
-      await handleOneDrivePickFolder();
-      return;
-    }
-    setIsOneDriveBusy(true);
-    setImportError(null);
-    try {
-      const next = await api.connectOneDrive({
-        folderPath: provider.folderPath,
         autoSync: true,
       });
       if (isMountedRef.current) onOneDriveStatusChange(next);
@@ -367,44 +302,14 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
     }
   };
 
-  const handleDownloadExport = async (format: 'json' | 'csv' | 'md' | 'ics') => {
+  const handleDownloadJsonBackup = async () => {
     if (isExportingBackup) return;
     setIsExportingBackup(true);
     setImportError(null);
     try {
-      const { blob, fileName } = await api.exportBackupBlob(format, lang);
+      const { blob, fileName } = await api.exportBackupBlob(lang);
       if (!isMountedRef.current) return;
       triggerBlobDownload(blob, fileName);
-    } catch (err) {
-      if (isMountedRef.current) {
-        setImportError(localizeErrorMessage(err, t.operationFailedToast, lang, t));
-      }
-    } finally {
-      if (isMountedRef.current) setIsExportingBackup(false);
-    }
-  };
-
-  const handleDownloadEncryptedBackup = async () => {
-    if (isExportingBackup) return;
-    if (encryptPassphrase.length < 4) {
-      setImportError(t.dataEncryptPassphraseShortError);
-      return;
-    }
-    setIsExportingBackup(true);
-    setImportError(null);
-    try {
-      const jsonText = await api.exportBackupText('json', lang);
-      const parsed = JSON.parse(jsonText) as Record<string, unknown>;
-      const envelope = await encryptBackupPayload(parsed, encryptPassphrase);
-      const blob = new Blob([JSON.stringify(envelope, null, 2)], {
-        type: 'application/json;charset=utf-8',
-      });
-      triggerBlobDownload(
-        blob,
-        `agendamea-encrypted-${new Date().toISOString().slice(0, 10)}.agenc`,
-      );
-      setEncryptPassphrase('');
-      setEncryptOpen(false);
     } catch (err) {
       if (isMountedRef.current) {
         setImportError(localizeErrorMessage(err, t.operationFailedToast, lang, t));
@@ -440,7 +345,6 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
     if (!file) return;
 
     setImportError(null);
-    setPendingEncrypted(null);
     onPendingImportChange(null);
 
     if (file.size > MAX_IMPORT_BYTES) {
@@ -450,26 +354,7 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
 
     try {
       const text = await file.text();
-      const lowerName = file.name.toLowerCase();
-
-      if (lowerName.endsWith('.csv')) {
-        const csvPayload = parseCsvToBackupPayload(text);
-        prepareImportPreview(file.name, csvPayload as Record<string, unknown>);
-        return;
-      }
-
-      if (lowerName.endsWith('.ics') || text.includes('BEGIN:VCALENDAR')) {
-        const icsPayload = parseIcsToBackupPayload(text);
-        prepareImportPreview(file.name, icsPayload as Record<string, unknown>);
-        return;
-      }
-
       const parsed: unknown = JSON.parse(text);
-      if (isEncryptedBackupEnvelope(parsed)) {
-        setPendingEncrypted({ fileName: file.name, envelope: parsed });
-        setDecryptPassphrase('');
-        return;
-      }
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         setImportError(t.importInvalidBackupError);
         return;
@@ -493,19 +378,6 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
     }
   };
 
-  const handleDecryptEncryptedImport = async () => {
-    if (!pendingEncrypted) return;
-    setImportError(null);
-    try {
-      const decrypted = await decryptBackupPayload(pendingEncrypted.envelope, decryptPassphrase);
-      prepareImportPreview(pendingEncrypted.fileName, decrypted);
-      setPendingEncrypted(null);
-      setDecryptPassphrase('');
-    } catch {
-      setImportError(t.dataDecryptFailedError);
-    }
-  };
-
   const handleConfirmImport = async () => {
     if (!pendingImport || isImporting) return;
     setImportError(null);
@@ -522,22 +394,19 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
     }
   };
 
-  const forceAdvancedOpen =
-    revealSettingId === 'data-danger-zone' || revealSettingId === 'data-reset';
-
   return (
     <section aria-label={t.dataAndBackupTitle} className="space-y-5 pb-4 animate-tab-enter">
       {/* Local Storage Footprint Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)]/75 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-4 py-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-          <span className="inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)]">
-            <HardDrive className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+          <span className="inline-flex items-center gap-1.5 font-medium text-[var(--app-text)]">
+            <HardDrive className="h-3.5 w-3.5 text-[var(--app-text-muted)]" />
             <span>
               {totalTodoCount} {t.localRecordsBadge}
             </span>
           </span>
           {sysInfo && (
-            <span className="font-mono-tabular text-[11px] text-[var(--text-muted)]">
+            <span className="font-mono-tabular text-[11px] text-[var(--app-text-muted)]">
               SQLite · {formatBytes(sysInfo.dbSizeBytes)}
             </span>
           )}
@@ -547,9 +416,9 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
             type="button"
             data-testid="data-open-folder-btn"
             onClick={() => void window.agendameaWindow?.openDataFolder?.()}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] ag-hover-glow hover:text-[var(--text-primary)]"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--app-text-muted)] ag-hover-crisp"
           >
-            <FolderOpen className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+            <FolderOpen className="h-3.5 w-3.5" />
             <span>{t.aboutOpenDataFolderButton}</span>
           </button>
         )}
@@ -559,57 +428,17 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
         <div
           role="alert"
           data-testid="data-import-error-banner"
-          className="sticky top-2 z-20 flex items-start justify-between gap-2.5 border-s-2 border-red-500/70 bg-[var(--canvas)]/95 ps-3 pe-2 py-2 text-xs font-medium text-red-600 dark:text-red-400 animate-fade-in"
+          className="sticky top-2 z-20 flex items-start justify-between gap-2.5 border-s-2 border-red-500/70 bg-[var(--app-bg)] ps-3 pe-2 py-2 text-xs font-medium text-red-600 dark:text-red-400 animate-fade-in"
         >
           <span className="min-w-0 flex-1 break-words leading-snug">{importError}</span>
           <button
             type="button"
             onClick={() => setImportError(null)}
             aria-label={t.closeMenu}
-            className="shrink-0 p-0.5 text-red-600/80 ag-hover-danger-glow hover:text-red-600 dark:text-red-400/80 dark:hover:text-red-300 transition-colors"
+            className="shrink-0 p-0.5 text-red-600/80 ag-hover-danger-glow"
           >
             <X className="h-3.5 w-3.5" />
           </button>
-        </div>
-      )}
-
-      {/* Encrypted Backup Passphrase Prompt */}
-      {pendingEncrypted && (
-        <div
-          role="dialog"
-          aria-label={t.dataEncryptedBackupTitle}
-          className="border-s-2 border-[var(--text-primary)] ps-4 py-2 space-y-2.5 animate-fade-in"
-        >
-          <p className="text-xs font-semibold text-[var(--text-primary)]">
-            {t.dataDecryptPromptTitle}:{' '}
-            <span className="font-mono-tabular">{pendingEncrypted.fileName}</span>
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="password"
-              data-testid="data-decrypt-passphrase-input"
-              value={decryptPassphrase}
-              onChange={(e) => setDecryptPassphrase(e.target.value)}
-              placeholder={t.dataEncryptPassphrasePlaceholder}
-              className="min-w-[200px] flex-1 rounded-lg border border-[var(--border)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--text-secondary)]"
-            />
-            <button
-              type="button"
-              onClick={() => setPendingEncrypted(null)}
-              className="px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] ag-hover-glow"
-            >
-              {t.cancelButton}
-            </button>
-            <button
-              type="button"
-              data-testid="data-decrypt-confirm-btn"
-              onClick={() => void handleDecryptEncryptedImport()}
-              className="rounded-lg px-3 py-1.5 text-xs font-semibold ag-hover-accent-glow"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-            >
-              {t.dataDecryptUnlockButton}
-            </button>
-          </div>
         </div>
       )}
 
@@ -619,7 +448,7 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
           aria-label={t.backupRestoreTitle}
           className="border-s-2 border-amber-500/70 ps-4 py-2 space-y-2.5 animate-fade-in"
         >
-          <p className="text-xs leading-relaxed text-[var(--text-primary)] break-words">
+          <p className="text-xs leading-relaxed text-[var(--app-text)] break-words">
             <strong className="break-all">{pendingImport.fileName}</strong> ({pendingImport.summary}
             )
           </p>
@@ -628,7 +457,7 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
               type="button"
               disabled={isImporting}
               onClick={() => onPendingImportChange(null)}
-              className="text-xs font-medium text-[var(--text-secondary)] ag-hover-glow disabled:opacity-40"
+              className="text-xs font-medium text-[var(--app-text-muted)] ag-hover-crisp disabled:opacity-40"
             >
               {t.cancelButton}
             </button>
@@ -636,8 +465,8 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
               type="button"
               disabled={isImporting}
               onClick={() => void handleConfirmImport()}
-              className="rounded-lg px-3 py-1.5 text-xs font-medium transition-opacity ag-hover-accent-glow disabled:opacity-40"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+              className="app-accent-bg rounded-lg px-3 py-1.5 text-xs font-semibold transition-opacity hover:opacity-90 disabled:opacity-40"
+              style={{ backgroundColor: 'var(--app-accent)', color: 'var(--app-accent-fg)' }}
             >
               {isImporting ? t.restoringButton : t.overwriteAndRestore}
             </button>
@@ -645,26 +474,26 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
         </div>
       )}
 
-      {/* Card 1: Backup & Restore (Primary JSON Export + Universal Restore) */}
+      {/* Card 1: JSON Backup & Restore */}
       <section
         aria-label={t.backupRestoreTitle}
         data-setting-id="data-export-import"
-        className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/75 p-4 sm:p-5 space-y-4"
+        className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4 sm:p-5 space-y-4"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1 space-y-1">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--app-text-muted)]">
               {t.backupRestoreTitle}
             </h3>
-            <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-              {t.dataMultiFormatDesc}
+            <p className="text-xs leading-relaxed text-[var(--app-text-muted)]">
+              {t.backupRestoreDesc}
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <input
               ref={fileInputRef}
               type="file"
-              accept="application/json,.json,.agenc,.csv,.ics,text/csv,text/calendar"
+              accept="application/json,.json"
               onChange={(e) => void handleFileChange(e)}
               aria-label={t.restoreButton}
               className="hidden"
@@ -674,23 +503,22 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
               data-testid="data-universal-import-btn"
               disabled={isImporting}
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] ag-hover-card-glow disabled:opacity-40 transition whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-3 py-1.5 text-xs font-medium text-[var(--app-text)] ag-hover-card-glow disabled:opacity-40 transition whitespace-nowrap"
             >
-              <Upload className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+              <Upload className="h-3.5 w-3.5 text-[var(--app-text-muted)]" />
               <span>{isImporting ? t.restoringButton : t.restoreButton}</span>
             </button>
           </div>
         </div>
 
-        {/* Primary Export Button */}
         <div className="flex flex-wrap items-center gap-3 pt-0.5">
           <button
             type="button"
             disabled={isExportingBackup}
             data-testid="download-backup-link"
-            onClick={() => void handleDownloadExport('json')}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold ag-hover-accent-glow disabled:opacity-40 transition"
-            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+            onClick={() => void handleDownloadJsonBackup()}
+            className="app-accent-bg inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-opacity hover:opacity-90 disabled:opacity-40"
+            style={{ backgroundColor: 'var(--app-accent)', color: 'var(--app-accent-fg)' }}
           >
             {backupDownloaded ? (
               <Check className="h-3.5 w-3.5" />
@@ -704,27 +532,24 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
         </div>
       </section>
 
-      {/* Card 2: Multi-Cloud Sync & Snapshot History */}
+      {/* Card 2: User-Chosen Backup Folder Sync & 15-Day Snapshots */}
       <section
         aria-label={t.cloudSyncSectionTitle}
         data-setting-id="data-cloud"
-        className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/75 p-4 sm:p-5 space-y-5"
+        className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4 sm:p-5 space-y-5"
       >
         <CloudSyncCard
           oneDriveStatus={oneDriveStatus}
-          cloudProviders={cloudProviders}
           isOneDriveBusy={isOneDriveBusy}
           formatTimestamp={formatTimestamp}
-          onConnectOrSync={() => void handleOneDriveConnectOrSync()}
+          onConnectOrSync={() => void handleOneDriveSyncNow()}
           onRestore={() => void handleOneDriveRestore()}
           onPickFolder={() => void handleOneDrivePickFolder()}
           onOpenFolder={() => {
             setImportError(null);
             void api.openOneDriveFolder(oneDriveStatus?.folderPath).catch((err) => {
               const errMsg = localizeErrorMessage(err, t.operationFailedToast, lang, t);
-              if (isMountedRef.current) {
-                setImportError(errMsg);
-              }
+              if (isMountedRef.current) setImportError(errMsg);
               onNotifyCloudSync?.({
                 title: t.onedriveOpenFolderButton,
                 body: errMsg,
@@ -732,34 +557,32 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
               });
             });
           }}
-          onSelectProvider={(provider) => void handleSelectCloudProvider(provider)}
           onToggleAutoSync={() => void handleOneDriveToggleAutoSync()}
           onDisconnect={() => void handleOneDriveDisconnect()}
         />
 
-        {/* Rolling Cloud / Local Backup Snapshot History */}
         {cloudSnapshots.length > 0 && (
           <div
-            className="border-t border-[var(--border)]/70 pt-4 space-y-2.5"
+            className="border-t border-[var(--app-border)] pt-4 space-y-2.5"
             data-testid="data-snapshot-history"
           >
             <div className="flex items-center gap-2">
-              <History className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              <History className="h-3.5 w-3.5 text-[var(--app-text-muted)]" />
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--app-text-muted)]">
                 {t.dataSnapshotHistoryTitle} ({cloudSnapshots.length})
               </p>
             </div>
-            <div className="max-h-48 divide-y divide-[var(--border)]/60 overflow-y-auto border-y border-[var(--border)]/70">
+            <div className="max-h-48 divide-y divide-[var(--app-border)] overflow-y-auto border-y border-[var(--app-border)]">
               {cloudSnapshots.map((snap) => (
                 <div
                   key={snap.fileName}
                   className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
                 >
                   <div className="min-w-0">
-                    <p className="font-mono-tabular font-medium text-[var(--text-primary)] truncate">
+                    <p className="font-mono-tabular font-medium text-[var(--app-text)] truncate">
                       {snap.fileName}
                     </p>
-                    <p className="font-mono-tabular text-[10.5px] text-[var(--text-muted)]">
+                    <p className="font-mono-tabular text-[10.5px] text-[var(--app-text-muted)]">
                       {formatTimestamp(snap.mtimeIso)} · {snap.todoCount} {t.tasksTitle} ·{' '}
                       {formatBytes(snap.sizeBytes)}
                     </p>
@@ -768,7 +591,7 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
                     type="button"
                     disabled={restoringFileName !== null}
                     onClick={() => void handleRestoreSpecificSnapshot(snap.fileName)}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] ag-hover-glow hover:text-[var(--text-primary)] disabled:opacity-40"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[var(--app-text-muted)] ag-hover-crisp disabled:opacity-40"
                   >
                     <RotateCcw className="h-3 w-3" />
                     <span>
@@ -784,141 +607,129 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
         )}
       </section>
 
-      {/* Advanced Data Options: CSV/MD/ICS/AES-256 Encrypted Backup & Danger Zone */}
-      <SettingsAdvancedSection
-        forceOpen={forceAdvancedOpen}
-        testId="data-advanced-section"
-        toggleTestId="data-advanced-toggle"
-      >
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/75 p-4 sm:p-5 space-y-3">
-          <div className="flex items-center gap-1.5">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-              {t.dataExportMoreLabel}
+      {/* Card 3: Reset All Settings Only (Non-Destructive, Preserves All Tasks/Categories/Trash) */}
+      {onResetSettingsOnly && (
+        <section
+          aria-label={t.resetSettingsOnlyTitle}
+          data-setting-id="data-reset-settings"
+          data-testid="data-reset-settings-card"
+          className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4 sm:p-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex items-center gap-2">
+                <RotateCcw className="h-3.5 w-3.5 text-[var(--app-accent-text)] shrink-0" />
+                <h3 className="text-sm font-semibold text-[var(--app-text)]">
+                  {t.resetSettingsOnlyTitle}
+                </h3>
+              </div>
+              <p className="text-xs leading-relaxed text-[var(--app-text-muted)]">
+                {t.resetSettingsOnlyDesc}
+              </p>
+            </div>
+            <button
+              type="button"
+              data-testid="reset-settings-only-open-btn"
+              disabled={isResettingSettings || isResettingData || isImporting}
+              onClick={() => setConfirmResetSettingsOpen(true)}
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-3 text-xs font-medium text-[var(--app-text)] ag-hover-card-glow disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+            >
+              <RotateCcw className="h-3.5 w-3.5 text-[var(--app-text-muted)]" />
+              <span>{t.resetSettingsOnlyButton}</span>
+            </button>
+          </div>
+
+          <ConfirmDialog
+            open={confirmResetSettingsOpen}
+            title={t.resetSettingsOnlyTitle}
+            description={t.resetSettingsOnlyConfirmDesc}
+            confirmLabel={t.resetSettingsOnlyConfirmButton}
+            busy={isResettingSettings}
+            busyLabel={t.restoringButton}
+            tone="neutral"
+            icon="reset"
+            dialogTestId="reset-settings-only-confirm-dialog"
+            confirmTestId="reset-settings-only-confirm-btn"
+            onConfirm={async () => {
+              if (isResettingSettings) return;
+              setIsResettingSettings(true);
+              setImportError(null);
+              try {
+                await onResetSettingsOnly();
+                if (isMountedRef.current) {
+                  setConfirmResetSettingsOpen(false);
+                  const refreshed = await api.getOneDriveStatus().catch(() => null);
+                  if (isMountedRef.current && refreshed) {
+                    onOneDriveStatusChange(refreshed);
+                  }
+                }
+              } catch (err) {
+                if (isMountedRef.current) {
+                  setImportError(localizeErrorMessage(err, t.operationFailedToast, lang, t));
+                }
+              } finally {
+                if (isMountedRef.current) setIsResettingSettings(false);
+              }
+            }}
+            onCancel={() => setConfirmResetSettingsOpen(false)}
+          />
+        </section>
+      )}
+
+      {/* Card 4: Danger Zone (Directly Visible) */}
+      {onResetAllData && (
+        <section
+          aria-label={t.dataDangerZoneTitle}
+          data-setting-id="data-danger-zone"
+          data-testid="data-danger-zone-card"
+          className="rounded-xl border border-red-500/35 bg-[var(--app-surface)] p-4 sm:p-5 space-y-3"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-3.5 w-3.5 text-red-600 dark:text-red-400 shrink-0" />
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-red-600 dark:text-red-400">
+              {t.dataDangerZoneTitle}
             </h3>
-            <InfoTooltip text={t.dataEncryptedTooltip} testId="data-encrypted-info" />
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              data-testid="export-csv-btn"
-              disabled={isExportingBackup}
-              onClick={() => void handleDownloadExport('csv')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] ag-hover-card-glow"
-            >
-              <Download className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-              <span>CSV</span>
-            </button>
-            <button
-              type="button"
-              data-testid="export-md-btn"
-              disabled={isExportingBackup}
-              onClick={() => void handleDownloadExport('md')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] ag-hover-card-glow"
-            >
-              <Download className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-              <span>Markdown</span>
-            </button>
-            <button
-              type="button"
-              data-testid="export-ics-btn"
-              disabled={isExportingBackup}
-              onClick={() => void handleDownloadExport('ics')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] ag-hover-card-glow"
-            >
-              <Download className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-              <span>iCalendar (.ics)</span>
-            </button>
-            <button
-              type="button"
-              data-testid="export-encrypted-toggle-btn"
-              onClick={() => setEncryptOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] ag-hover-card-glow"
-            >
-              <Lock className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-              <span>{t.dataEncryptedBackupButton}</span>
-            </button>
-          </div>
-
-          {encryptOpen && (
-            <div className="animate-accordion flex flex-wrap items-center gap-2 border-t border-[var(--border)]/60 pt-3">
-              <input
-                type="password"
-                data-testid="data-encrypt-passphrase-input"
-                value={encryptPassphrase}
-                onChange={(e) => setEncryptPassphrase(e.target.value)}
-                placeholder={t.dataEncryptPassphrasePlaceholder}
-                className="min-w-[200px] flex-1 rounded-lg border border-[var(--border)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--text-secondary)]"
-              />
-              <button
-                type="button"
-                data-testid="data-encrypt-download-btn"
-                disabled={isExportingBackup}
-                onClick={() => void handleDownloadEncryptedBackup()}
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ag-hover-accent-glow"
-                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-              >
-                <Lock className="h-3 w-3" />
-                <span>{t.dataEncryptDownloadButton}</span>
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Section 3: Danger Zone Card */}
-        {onResetAllData && (
-          <section
-            aria-label={t.dataDangerZoneTitle}
-            data-setting-id="data-danger-zone"
-            data-testid="data-danger-zone-card"
-            className="rounded-xl border border-red-500/30 bg-[var(--surface)]/75 p-4 sm:p-5 space-y-3"
-          >
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="h-3.5 w-3.5 text-red-600 dark:text-red-400 shrink-0" />
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-red-600 dark:text-red-400">
-                {t.dataDangerZoneTitle}
-              </h3>
-            </div>
-            <div data-setting-id="data-reset">
-              <ResetDataSection
-                confirmResetOpen={confirmResetOpen}
-                resetIncludeSettings={resetIncludeSettings}
-                isResettingData={isResettingData}
-                isImporting={isImporting}
-                onOpenConfirm={() => setConfirmResetOpen(true)}
-                onCancelConfirm={() => {
-                  setConfirmResetOpen(false);
-                  setResetIncludeSettings(false);
-                }}
-                onToggleIncludeSettings={setResetIncludeSettings}
-                onConfirmReset={() => {
-                  void (async () => {
-                    if (isResettingData) return;
-                    setIsResettingData(true);
-                    setImportError(null);
-                    try {
-                      await onResetAllData(resetIncludeSettings);
-                      if (isMountedRef.current) {
-                        setConfirmResetOpen(false);
-                        setResetIncludeSettings(false);
-                        const refreshed = await api.getOneDriveStatus().catch(() => null);
-                        if (isMountedRef.current && refreshed) {
-                          onOneDriveStatusChange(refreshed);
-                        }
+          <div data-setting-id="data-reset">
+            <ResetDataSection
+              confirmResetOpen={confirmResetOpen}
+              resetIncludeSettings={resetIncludeSettings}
+              isResettingData={isResettingData}
+              isImporting={isImporting}
+              onOpenConfirm={() => setConfirmResetOpen(true)}
+              onCancelConfirm={() => {
+                setConfirmResetOpen(false);
+                setResetIncludeSettings(false);
+              }}
+              onToggleIncludeSettings={setResetIncludeSettings}
+              onConfirmReset={() => {
+                void (async () => {
+                  if (isResettingData) return;
+                  setIsResettingData(true);
+                  setImportError(null);
+                  try {
+                    await onResetAllData(resetIncludeSettings);
+                    if (isMountedRef.current) {
+                      setConfirmResetOpen(false);
+                      setResetIncludeSettings(false);
+                      const refreshed = await api.getOneDriveStatus().catch(() => null);
+                      if (isMountedRef.current && refreshed) {
+                        onOneDriveStatusChange(refreshed);
                       }
-                    } catch (err) {
-                      if (isMountedRef.current) {
-                        setImportError(localizeErrorMessage(err, t.operationFailedToast, lang, t));
-                      }
-                    } finally {
-                      if (isMountedRef.current) setIsResettingData(false);
                     }
-                  })();
-                }}
-              />
-            </div>
-          </section>
-        )}
-      </SettingsAdvancedSection>
+                  } catch (err) {
+                    if (isMountedRef.current) {
+                      setImportError(localizeErrorMessage(err, t.operationFailedToast, lang, t));
+                    }
+                  } finally {
+                    if (isMountedRef.current) setIsResettingData(false);
+                  }
+                })();
+              }}
+            />
+          </div>
+        </section>
+      )}
     </section>
   );
 });

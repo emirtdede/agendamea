@@ -304,13 +304,21 @@ export const TR_DICTIONARY: UiDictionary = {
   settingsBackToTasks: 'Görevlere Dön',
   settingsNavGroupPersonalization: 'Kişiselleştirme',
   settingsNavGroupWorkspace: 'Çalışma Alanı',
+  settingsNavGroupSecurityData: 'Güvenlik ve Veri',
   settingsNavGroupSystem: 'Sistem ve Hakkında',
-  settingsTabAppearance: 'Görünüm ve Tema',
-  settingsTabGeneral: 'Genel ve Dil',
+  settingsTabAppearance: 'Tema ve Renkler',
+  settingsTabAppIcon: 'Uygulama İkonu',
+  settingsTabGeneral: 'Görevler ve Görünüm',
+  settingsTabLanguage: 'Dil ve Bölge',
+  settingsTabSecurity: 'Güvenlik ve Kilit',
+  settingsTabSystem: 'Sistem ve Güncelleme',
   settingsTabDocs: 'CLI ve MCP',
   settingsTabWebhooks: 'Webhook',
   settingsTabLegal: 'Yasal Belgeler',
-  settingsTabAbout: 'Güncelleme ve Hakkında',
+  settingsTabAbout: 'Hakkında ve Yasal',
+  settingsTabWorkspaceDesc: 'Liste yoğunluğu, menü sayaçları ve yeni görev varsayılanları.',
+  settingsTabSecurityDesc: 'Uygulama kilidi ve silme güvenliği korumaları.',
+  settingsTabSystemDesc: 'Pencere davranışı, başlangıç seçenekleri ve yazılım güncellemeleri.',
   shortcutsSubtitle: 'Global ve uygulama içi tüm klavye kısayollarını tek ekrandan özelleştirin.',
   welcomeLanguageDesc: 'Uygulamayı kullanmak istediğiniz dili seçin.',
   welcomeBenefitOffline: 'İnternetsiz çalışır',
@@ -401,7 +409,7 @@ export const TR_DICTIONARY: UiDictionary = {
   resetDataConfirmWarning:
     'Tüm görevleriniz, kategorileriniz ve çöp kutusu öğeleriniz kalıcı olarak silinecek. Öncesinde JSON yedeği indirmeniz önerilir.',
   resetDataIncludeSettingsLabel:
-    'Uygulama ayarlarını da varsayılana döndür (tema, ikon, bulut, webhook)',
+    'Uygulama ayarlarını da varsayılana döndür (tema, ikon, bildirimler, yedekleme)',
   resetDataConfirmButton: 'Evet, Tümünü Sıfırla',
   resetDataDoneToast: 'Tüm veriler sıfırlandı. Temiz başlangıç hazır.',
   settingsTabAi: 'Yapay Zeka ve Dikte',
@@ -632,7 +640,7 @@ export const TR_DICTIONARY: UiDictionary = {
   aiHardwareMemoryWarningBadge: 'Yetersiz RAM/VRAM!',
 
   // v1.1.0 100/100 Settings, Docs & About Expansion
-  aboutBadgeLanguagesCount: '73 Dil',
+  aboutBadgeLanguagesCount: '21 Dil',
   aboutBadgeLocalFirst: '%100 Yerel Öncelikli',
   aboutBadgeMitLicense: 'MIT Açık Kaynak',
   aboutBadgeZeroTelemetry: 'Sıfır Telemetri',
@@ -904,7 +912,11 @@ export const TR_DICTIONARY: UiDictionary = {
     'Bir veya daha fazla genel kısayol başka bir Windows uygulaması tarafından kullanıldığı için kaydedilemedi.',
   shortcutsUnboundLabel: 'Atanmamış',
   trashRestoreAllButton: 'Tümünü Geri Yükle',
+  trashRestoreAllTodosButton: 'Tüm Görevleri Geri Yükle',
+  trashRestoreAllCategoriesButton: 'Tüm Kategorileri Geri Yükle',
   trashRestoredAllToast: 'Çöp Kutusundaki tüm öğeler geri yüklendi.',
+  trashRestoredAllTodosToast: 'Çöp Kutusundaki tüm görevler geri yüklendi.',
+  trashRestoredAllCategoriesToast: 'Çöp Kutusundaki tüm kategoriler geri yüklendi.',
   trashSelectAllLabel: 'Tümünü seç',
   updateNotCheckedYetLabel:
     'Henüz kontrol edilmedi. Doğrulamak için Güncellemeleri Denetle butonuna tıklayın.',
@@ -925,9 +937,9 @@ export const TR_DICTIONARY: UiDictionary = {
   changelogV110Item5:
     'Evrensel sağ tık menüleri, çoklu format dışa/içe aktarma (JSON, CSV, Markdown, iCalendar, AES-256-GCM şifreli yedek) ve yedek geçmişi.',
   changelogV110Item6:
-    '73 dil ve RTL destekli çerçevesiz 640x420 monokrom Windows Kurulum ve Kaldırıcı.',
+    '21 küresel dil ve RTL destekli çerçevesiz 640x420 monokrom Windows Kurulum ve Kaldırıcı.',
   changelogV100Item1:
-    'Sürükle-bırak destekli 4 çalışma görünümü: Liste, Kanban Panosu, Takvim Planlayıcı ve Eisenhower Matrisi.',
+    'Sürükle-bırak destekli 3 çalışma görünümü: Liste, Kanban Panosu ve Takvim Planlayıcı.',
   changelogV100Item2:
     'Başlıksız terminal CLI (ag / agenda / agendamea) ve Claude, Cursor, Windsurf, VS Code için 23 araçlı MCP 2025-11-25 sunucusu.',
   changelogV100Item3:
@@ -935,7 +947,7 @@ export const TR_DICTIONARY: UiDictionary = {
   changelogV100Item4:
     '15 günlük yedek geçmişli sıfır maliyetli çoklu bulut klasör eşitleme (OneDrive, Google Drive, iCloud Drive, Dropbox).',
   changelogV100Item5:
-    'Kendi kendini onaran SQLite WAL depolama, geri alınabilir Çöp Kutusu, 28+ tema, özel HEX oluşturucu, dinamik uygulama ikonları ve 73 dil.',
+    'Kendi kendini onaran SQLite WAL depolama, geri alınabilir Çöp Kutusu, 20 düz renk, 24 gradyan, özel HEX oluşturucu, dinamik uygulama ikonları ve 21 küresel dil.',
   colorHueLabel: 'Renk tonu',
   cloudCustomFolderLabel: 'Özel Klasör',
   docsCliEmptyOutput: '(boş çıktı)',
@@ -1136,7 +1148,7 @@ export const TR_DICTIONARY: UiDictionary = {
   aboutSpecDistribution: 'Dağıtım',
   aboutSpecCore: 'Çekirdek',
   aboutLocalPrivacyBanner:
-    'Tüm görevleriniz, sesli dikte ve yapay zeka asistanı tamamen cihazınızda çalışır; verileriniz bilgisayarınızdan asla çıkmaz.',
+    'Tüm görevleriniz, kategorileriniz, uygulama kilidiniz ve yedekleriniz tamamen cihazınızda çalışır; verileriniz bilgisayarınızdan asla çıkmaz.',
   aboutWelcomePrompt: "Agendamea'nın temel özelliklerini ve kurulum sihirbazını yeniden açın.",
   aboutOpenWelcomeButton: 'Tanıtımı Aç',
   aboutDeviceWorkspaceTitle: 'BU CİHAZDAKİ ÇALIŞMA ALANINIZ',
@@ -1186,8 +1198,7 @@ export const TR_DICTIONARY: UiDictionary = {
     'Belirlenen saatler arasında masaüstü bildirimleri sessize alınır; görevleriniz kaybolmaz.',
   notifChannelsTooltip:
     'Her olay türünün uygulama içi, masaüstü veya her iki kanalda mı gösterileceğini seçin.',
-  shortcutsGlobalTooltip:
-    'Başka bir uygulamadayken bile hızlı görev ekleme veya sesli dikteyi anında başlatır.',
+  shortcutsGlobalTooltip: 'Başka bir uygulamadayken bile hızlı görev eklemeyi anında başlatır.',
   dataEncryptedTooltip:
     'Yedek dosyanız cihaz içinde AES-256-GCM ile parola korumalı şifrelenir; parolanızı saklayın.',
   dataExportMoreLabel: 'Diğer Dışa Aktarma Biçimleri ve Şifreli Yedek',
@@ -1317,4 +1328,82 @@ export const TR_DICTIONARY: UiDictionary = {
   appLockCommandTitle: 'Uygulamayı Şimdi Kilitle',
   appLockShowSecret: 'Göster',
   appLockHideSecret: 'Gizle',
+  notificationsEmptyTitle: 'Henüz bildirim yok',
+  notificationsEmptyDesc: 'Hatırlatıcılar ve görev uyarıları burada görünür.',
+  confirmActionTitle: 'İşlemi Onayla',
+  confirmPermanentDeleteDesc: 'Bu işlem seçili öğeyi kalıcı olarak siler ve geri alınamaz.',
+  confirmResetSettingsDesc: 'Bu bölümdeki tüm ayarlar varsayılan değerlerine sıfırlansın mı?',
+  confirmClearLogsDesc: 'Kaydedilen tüm teslimat günlükleri kalıcı olarak temizlensin mi?',
+  confirmClearNotificationsDesc: 'Gelen kutusundaki tüm bildirimler temizlensin mi?',
+  confirmUninstallClientDesc: 'Agendamea bu istemci yapılandırmasından kaldırılsın mı?',
+  confirmDeleteModelDesc:
+    'İndirilen model dosyaları diskten silinsin mi? İstediğiniz zaman tekrar indirebilirsiniz.',
+  confirmMoveCompletedDesc:
+    'Tamamlanan tüm görevler Çöp Kutusuna taşınsın mı? İstediğiniz zaman geri yükleyebilirsiniz.',
+  bulkSelectedCount: '{n} seçildi',
+  bulkCopyTasks: 'Kopyala',
+  bulkCutTasks: 'Kes',
+  bulkPasteTasks: 'Yapıştır',
+  bulkClearSelection: 'Seçimi temizle',
+  bulkCopiedToast: '{n} görev kopyalandı.',
+  bulkCutToast: '{n} görev kesildi. Taşımak için Ctrl+V kullanın.',
+  bulkPastedToast: '{n} görev yapıştırıldı.',
+  bulkMovedToast: '{n} görev taşındı.',
+  bulkDeletedToast: '{n} görev Çöp Kutusuna taşındı.',
+  bulkSelectAll: 'Tümünü seç',
+  shortcutsPowerSelectionTitle: 'Çoklu Seçim ve Pano',
+  shortcutsPowerSelectionDesc:
+    'Çoklu seçim için Ctrl, aralık seçimi için Shift, kopyala/kes/yapıştır için Ctrl+C/X/V, çoğaltmak için Ctrl+D, geri almak için Ctrl+Z ve silmek için Delete tuşunu kullanın.',
+  appearanceMatchIcon: 'İkon ile Eşle',
+  appearanceGradientLabel: 'Gradyan',
+  appearanceThemeGradientTitle: 'Tema Gradyanı',
+  appearanceIconGradientTitle: 'Uygulama İkonu Gradyanı',
+  appearanceGradientHint: '2 ila 6 renk durağı ve açı ile özel gradyan oluşturun.',
+  appearanceGradientStart: 'Başlangıç',
+  appearanceGradientEnd: 'Bitiş',
+  appearanceGradientColorIndex: 'Renk {n}',
+  appearanceGradientAddColor: 'Renk Ekle',
+  appearanceGradientRemoveColor: 'Rengi Kaldır',
+  appearanceGradientSwap: 'Renkleri Değiştir',
+  appearanceGradientAngle: 'Açı',
+  topBarBackLabel: 'Geri',
+  topBarForwardLabel: 'İleri',
+  githubModalTitle: 'GitHub Deposu ve Açık Kaynak',
+  githubModalDesc:
+    "Agendamea'nın kaynak kodunu, sürüm notlarını ve yerel öncelikli güvenlik mimarisini resmi GitHub deposunda şeffaf biçimde inceleyebilirsiniz.",
+  githubModalItem1:
+    'Kaynak kodunu, yerel SQLite veritabanı yapısını ve gizlilik mimarisini doğrudan inceleyin.',
+  githubModalItem2:
+    'Hata bildirin, yeni çalışma alanı araçları önerin veya Windows masaüstü iyileştirmeleri talep edin.',
+  githubModalItem3: 'Sürüm geçmişini, değişiklik kayıtlarını ve topluluk katkılarını takip edin.',
+  githubModalOpenButton: 'GitHub Sayfasını Aç',
+  sponsorModalTitle: 'Projeye Sponsor Ol',
+  sponsorModalDesc:
+    'Agendamea tamamen ücretsiz, reklamsız ve telemetrisiz olarak geliştirilmektedir. Sponsorluk tamamen isteğe bağlıdır ve projenin bağımsız sürdürülebilirliğini destekler.',
+  sponsorModalItem1: 'Uygulamanın her zaman ücretsiz, reklamsız ve hesapsız kalmasına destek olur.',
+  sponsorModalItem2:
+    'Windows kod imzalama sertifikalarını ve Microsoft Store paketleme giderlerini karşılar.',
+  sponsorModalItem3:
+    'Yeni nesil Windows 11 güncellemelerini, 21 küresel dil desteğini ve sürekli bakımı destekler.',
+  sponsorModalOpenButton: 'Sponsor Sayfasına Git',
+  externalModalTargetAddressLabel: 'HEDEF ADRES',
+  externalModalBrowserHint:
+    'Devam ettiğinizde bağlantı varsayılan tarayıcınızda yeni sekmede açılır; öncesinde yukarıdaki hedef adresi doğrulayabilirsiniz.',
+  externalModalCloseButton: 'Kapat',
+  showMenuCountsTitle: 'Menülerdeki Görev Sayılarını Göster',
+  showMenuCountsDesc:
+    'Kenar çubuğu görünümleri, kategoriler ve ayar sekmelerinin yanındaki sayı rozetlerini gösterir.',
+  notifEventTypesBoxTitle: 'Bildirim Türleri',
+  notifChannelsBoxTitle: 'Bildirim Kanalları',
+  resetSettingsOnlyTitle: 'Ayarları Varsayılana Döndür',
+  resetSettingsOnlyDesc:
+    'Görevleriniz, kategorileriniz ve çöp kutunuz silinmeden tema, ikon, bildirim, kısayol ve görünüm ayarlarını varsayılana sıfırlayın.',
+  resetSettingsOnlyButton: 'Ayarları Sıfırla',
+  resetSettingsOnlyConfirmDesc:
+    'Tüm uygulama ayarları varsayılan değerlerine döndürülecek. Görevleriniz, kategorileriniz, çöp kutunuz ve uygulama kilidiniz korunur.',
+  resetSettingsOnlyConfirmButton: 'Evet, Ayarları Sıfırla',
+  resetSettingsOnlyDoneToast: 'Tüm ayarlar varsayılana döndürüldü. Verileriniz korundu.',
+  priorityColorsTitle: 'Öncelik Renkleri',
+  priorityColorsDesc:
+    'Yüksek, normal ve düşük öncelik etiketlerinin liste, Kanban ve detay panelindeki renklerini özelleştirin.',
 };

@@ -1,8 +1,11 @@
 import {
   Bell,
   BellOff,
+  Check,
   Clock,
   ExternalLink,
+  MessageSquare,
+  Monitor,
   Moon,
   Send,
   ShieldCheck,
@@ -23,7 +26,6 @@ import { NOTIFICATION_EVENT_KEYS, NOTIFICATION_LEAD_OPTIONS } from '../../utils/
 import { InfoTooltip } from '../InfoTooltip';
 import { SelectField } from '../SelectField';
 import { ToggleSwitch } from '../ToggleSwitch';
-import { SettingsAdvancedSection } from './SettingsAdvancedSection';
 import { SettingsTabHeader } from './SettingsTabHeader';
 
 function readBrowserPermission(
@@ -44,7 +46,6 @@ interface NotificationsSettingsTabProps {
   notificationSoundEnabled: boolean;
   dailyDigestEnabled: boolean;
   dailyDigestTime: string;
-  revealSettingId?: string;
   onApplyProfile: (profile: Exclude<NotificationProfileId, 'custom'>) => void;
   onChangeChannel: (eventType: NotificationEventType, mode: NotificationChannelMode) => void;
   onChangeLeadMinutes: (minutes: number) => void;
@@ -68,7 +69,6 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
   notificationSoundEnabled,
   dailyDigestEnabled,
   dailyDigestTime,
-  revealSettingId,
   onApplyProfile,
   onChangeChannel,
   onChangeLeadMinutes,
@@ -102,6 +102,9 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
   const [browserPermission, setBrowserPermission] = useState<
     'desktop' | 'unsupported' | NotificationPermission
   >(() => readBrowserPermission(isElectronDesktop));
+  const [selectedEvent, setSelectedEvent] = useState<NotificationEventType>(
+    NOTIFICATION_EVENT_KEYS[0] ?? 'taskUpcoming',
+  );
 
   useEffect(() => {
     setBrowserPermission(readBrowserPermission(isElectronDesktop));
@@ -123,7 +126,7 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
           status.onchange = syncPermission;
         })
         .catch(() => {
-          /* Permissions API unavailable in this environment */
+          /* ignore */
         });
     }
     return () => {
@@ -179,10 +182,6 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
       title: t.notificationsEventCompleted,
       desc: t.notificationsEventCompletedDesc,
     },
-    voiceAssistant: {
-      title: t.notificationsEventVoice,
-      desc: t.notificationsEventVoiceDesc,
-    },
     cloudSync: {
       title: t.notificationsEventCloud,
       desc: t.notificationsEventCloudDesc,
@@ -192,9 +191,6 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
       desc: t.notificationsEventUpdatesDesc,
     },
   };
-
-  const forceAdvancedOpen =
-    revealSettingId === 'notif-quiet-digest' || revealSettingId === 'notif-channels';
 
   return (
     <div className="space-y-5 pb-4 animate-tab-enter" data-testid="settings-notifications-section">
@@ -207,24 +203,24 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
             type="button"
             data-testid="notifications-test-btn"
             onClick={onSendTest}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] ag-hover-card-glow transition whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--app-text)] ag-hover-card-glow transition whitespace-nowrap"
           >
-            <Send className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+            <Send className="h-3.5 w-3.5 text-[var(--app-text-muted)]" />
             <span>{t.notificationsTestButton}</span>
           </button>
         }
       />
 
-      {/* Primary Notifications Card (Everyday Controls) */}
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/75 divide-y divide-[var(--border)]/70">
+      {/* Primary Notifications Card */}
+      <div className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] divide-y divide-[var(--app-border)]">
         {/* OS / Browser Permission Row */}
         <div className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="flex items-center gap-2 min-w-0">
-            <ShieldCheck className="h-4 w-4 text-[var(--text-muted)] shrink-0" />
-            <span className="text-xs font-medium text-[var(--text-primary)]">
+            <ShieldCheck className="h-4 w-4 text-[var(--app-text-muted)] shrink-0" />
+            <span className="text-xs font-medium text-[var(--app-text)]">
               {t.notifPermissionLabel}:
             </span>
-            <span className="text-xs text-[var(--text-secondary)]">
+            <span className="text-xs text-[var(--app-text-muted)]">
               {browserPermission === 'desktop'
                 ? t.notifPermissionDesktopNative
                 : browserPermission === 'granted'
@@ -239,9 +235,9 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
               type="button"
               data-testid="notif-open-windows-settings-btn"
               onClick={() => void window.agendameaWindow?.openWindowsNotificationSettings?.()}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] ag-hover-glow hover:text-[var(--text-primary)] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--app-text-muted)] ag-hover-crisp transition-colors"
             >
-              <ExternalLink className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+              <ExternalLink className="h-3.5 w-3.5" />
               <span>{t.notifOpenWindowsSettingsButton}</span>
             </button>
           )}
@@ -254,11 +250,11 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
           className="p-4 sm:p-5 space-y-3"
         >
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--app-text-muted)]">
               {t.notificationsProfilesTitle}
             </h3>
             {profile === 'custom' && (
-              <span className="text-[11px] font-medium text-[var(--text-secondary)]">
+              <span className="text-[11px] font-medium text-[var(--app-accent-text)]">
                 {t.notificationsProfileCustom}
               </span>
             )}
@@ -277,18 +273,18 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
                   onClick={() => onApplyProfile(card.id)}
                   className={`flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-start transition ${
                     active
-                      ? 'border-[var(--border-strong)] bg-[var(--surface-subtle)] text-[var(--text-primary)]'
-                      : 'border-[var(--border)]/70 bg-[var(--canvas)]/50 text-[var(--text-secondary)] ag-hover-card-glow hover:text-[var(--text-primary)]'
+                      ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
+                      : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)] ag-hover-card-glow'
                   }`}
                 >
                   <Icon
                     className={`h-4 w-4 mt-0.5 shrink-0 ${
-                      active ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
+                      active ? 'text-[var(--app-accent-text)]' : 'text-[var(--app-text-muted)]'
                     }`}
                   />
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[var(--text-primary)]">{card.title}</p>
-                    <p className="mt-0.5 text-[11px] leading-snug text-[var(--text-muted)]">
+                    <p className="text-xs font-semibold text-[var(--app-text)]">{card.title}</p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-[var(--app-text-muted)]">
                       {card.desc}
                     </p>
                   </div>
@@ -305,12 +301,12 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
           className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5"
         >
           <div className="flex items-start gap-2.5 min-w-0 flex-1">
-            <Clock className="h-4 w-4 text-[var(--text-muted)] mt-0.5 shrink-0" />
+            <Clock className="h-4 w-4 text-[var(--app-text-muted)] mt-0.5 shrink-0" />
             <div className="min-w-0">
-              <p className="text-sm font-medium text-[var(--text-primary)]">
+              <p className="text-sm font-medium text-[var(--app-text)]">
                 {t.notificationsLeadTimeTitle}
               </p>
-              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+              <p className="mt-0.5 text-xs text-[var(--app-text-muted)]">
                 {t.notificationsLeadTimeDesc}
               </p>
             </div>
@@ -332,10 +328,10 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
         {/* Notification Sound */}
         <div className="flex items-center justify-between gap-3 p-4 sm:px-5">
           <div className="flex items-start gap-2.5 min-w-0 flex-1">
-            <Volume2 className="h-4 w-4 text-[var(--text-muted)] mt-0.5 shrink-0" />
+            <Volume2 className="h-4 w-4 text-[var(--app-text-muted)] mt-0.5 shrink-0" />
             <div className="min-w-0">
-              <p className="text-sm font-medium text-[var(--text-primary)]">{t.notifSoundTitle}</p>
-              <p className="mt-0.5 text-xs text-[var(--text-muted)]">{t.notifSoundDesc}</p>
+              <p className="text-sm font-medium text-[var(--app-text)]">{t.notifSoundTitle}</p>
+              <p className="mt-0.5 text-xs text-[var(--app-text-muted)]">{t.notifSoundDesc}</p>
             </div>
           </div>
           <ToggleSwitch
@@ -347,148 +343,241 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
         </div>
       </div>
 
-      {/* Advanced Notifications: Quiet Hours, Daily Digest & Per-Event Channels */}
-      <SettingsAdvancedSection
-        forceOpen={forceAdvancedOpen}
-        testId="notif-advanced-section"
-        toggleTestId="notif-advanced-toggle"
+      {/* Quiet Hours & Daily Digest (Directly Visible) */}
+      <section
+        aria-label={t.notifQuietHoursTitle}
+        data-setting-id="notif-quiet-digest"
+        className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] divide-y divide-[var(--app-border)]"
       >
-        <section
-          aria-label={t.notifQuietHoursTitle}
-          data-setting-id="notif-quiet-digest"
-          className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/75 divide-y divide-[var(--border)]/70"
-        >
-          {/* Quiet Hours */}
-          <div className="p-4 sm:px-5 space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                <Moon className="h-4 w-4 text-[var(--text-muted)] mt-0.5 shrink-0" />
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <p className="text-sm font-medium text-[var(--text-primary)]">
-                      {t.notifQuietHoursTitle}
-                    </p>
-                    <InfoTooltip text={t.notifQuietHoursTooltip} testId="notif-quiet-info" />
-                  </div>
-                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">{t.notifQuietHoursDesc}</p>
+        <div className="p-4 sm:px-5 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5 min-w-0 flex-1">
+              <Moon className="h-4 w-4 text-[var(--app-text-muted)] mt-0.5 shrink-0" />
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <p className="text-sm font-medium text-[var(--app-text)]">
+                    {t.notifQuietHoursTitle}
+                  </p>
+                  <InfoTooltip text={t.notifQuietHoursTooltip} testId="notif-quiet-info" />
                 </div>
+                <p className="mt-0.5 text-xs text-[var(--app-text-muted)]">
+                  {t.notifQuietHoursDesc}
+                </p>
               </div>
-              <ToggleSwitch
-                checked={quietHoursEnabled}
-                onChange={onToggleQuietHours}
-                label={t.notifQuietHoursTitle}
-                testId="notif-quiet-hours-toggle"
-              />
             </div>
-
-            {quietHoursEnabled && (
-              <div className="flex flex-wrap items-center gap-3 ps-6 pt-1">
-                <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-                  <span>{t.notifQuietFromLabel}</span>
-                  <input
-                    type="time"
-                    data-testid="notif-quiet-start"
-                    value={quietHoursStart}
-                    onChange={(e) => onChangeQuietHoursStart(e.target.value)}
-                    className="font-mono-tabular rounded-lg border border-[var(--border)] bg-transparent px-2.5 py-1 text-xs text-[var(--text-primary)] focus:border-[var(--text-secondary)]"
-                  />
-                </label>
-                <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-                  <span>{t.notifQuietToLabel}</span>
-                  <input
-                    type="time"
-                    data-testid="notif-quiet-end"
-                    value={quietHoursEnd}
-                    onChange={(e) => onChangeQuietHoursEnd(e.target.value)}
-                    className="font-mono-tabular rounded-lg border border-[var(--border)] bg-transparent px-2.5 py-1 text-xs text-[var(--text-primary)] focus:border-[var(--text-secondary)]"
-                  />
-                </label>
-              </div>
-            )}
+            <ToggleSwitch
+              checked={quietHoursEnabled}
+              onChange={onToggleQuietHours}
+              label={t.notifQuietHoursTitle}
+              testId="notif-quiet-hours-toggle"
+            />
           </div>
 
-          {/* Daily Digest */}
-          <div className="p-4 sm:px-5 space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                <Sun className="h-4 w-4 text-[var(--text-muted)] mt-0.5 shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-[var(--text-primary)]">
-                    {t.notifDailyDigestLabel}
-                  </p>
-                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                    {t.notifDailyDigestDesc}
-                  </p>
-                </div>
-              </div>
-              <ToggleSwitch
-                checked={dailyDigestEnabled}
-                onChange={onToggleDailyDigest}
-                label={t.notifDailyDigestLabel}
-                testId="notif-daily-digest-toggle"
-              />
-            </div>
-            {dailyDigestEnabled && (
-              <div className="flex items-center gap-2 ps-6">
-                <span className="text-xs text-[var(--text-secondary)]">
-                  {t.notifDigestTimeLabel}:
-                </span>
+          {quietHoursEnabled && (
+            <div className="flex flex-wrap items-center gap-3 ps-6 pt-1">
+              <label className="flex items-center gap-2 text-xs text-[var(--app-text-muted)]">
+                <span>{t.notifQuietFromLabel}</span>
                 <input
                   type="time"
-                  data-testid="notif-daily-digest-time"
-                  value={dailyDigestTime}
-                  onChange={(e) => onChangeDailyDigestTime(e.target.value)}
-                  className="font-mono-tabular rounded-lg border border-[var(--border)] bg-transparent px-2.5 py-1 text-xs text-[var(--text-primary)] focus:border-[var(--text-secondary)]"
+                  data-testid="notif-quiet-start"
+                  value={quietHoursStart}
+                  onChange={(e) => onChangeQuietHoursStart(e.target.value)}
+                  className="font-mono-tabular rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-xs text-[var(--app-text)] focus:border-[var(--app-accent)]"
                 />
-              </div>
-            )}
-          </div>
-        </section>
+              </label>
+              <label className="flex items-center gap-2 text-xs text-[var(--app-text-muted)]">
+                <span>{t.notifQuietToLabel}</span>
+                <input
+                  type="time"
+                  data-testid="notif-quiet-end"
+                  value={quietHoursEnd}
+                  onChange={(e) => onChangeQuietHoursEnd(e.target.value)}
+                  className="font-mono-tabular rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-xs text-[var(--app-text)] focus:border-[var(--app-accent)]"
+                />
+              </label>
+            </div>
+          )}
+        </div>
 
-        {/* Per-Event Channel Matrix Card */}
-        <section
-          aria-label={t.notificationsChannelsTitle}
-          data-setting-id="notif-channels"
-          className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/75 p-4 sm:p-5 space-y-3"
-        >
-          <div className="flex items-center gap-1.5">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-              {t.notificationsChannelsTitle}
-            </h3>
-            <InfoTooltip text={t.notifChannelsTooltip} testId="notif-channels-info" />
+        <div className="p-4 sm:px-5 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5 min-w-0 flex-1">
+              <Sun className="h-4 w-4 text-[var(--app-text-muted)] mt-0.5 shrink-0" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-[var(--app-text)]">
+                  {t.notifDailyDigestLabel}
+                </p>
+                <p className="mt-0.5 text-xs text-[var(--app-text-muted)]">
+                  {t.notifDailyDigestDesc}
+                </p>
+              </div>
+            </div>
+            <ToggleSwitch
+              checked={dailyDigestEnabled}
+              onChange={onToggleDailyDigest}
+              label={t.notifDailyDigestLabel}
+              testId="notif-daily-digest-toggle"
+            />
           </div>
-          <div className="divide-y divide-[var(--border)]/70">
-            {NOTIFICATION_EVENT_KEYS.map((eventKey) => (
+          {dailyDigestEnabled && (
+            <div className="flex items-center gap-2 ps-6">
+              <span className="text-xs text-[var(--app-text-muted)]">
+                {t.notifDigestTimeLabel}:
+              </span>
+              <input
+                type="time"
+                data-testid="notif-daily-digest-time"
+                value={dailyDigestTime}
+                onChange={(e) => onChangeDailyDigestTime(e.target.value)}
+                className="font-mono-tabular rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-xs text-[var(--app-text)] focus:border-[var(--app-accent)]"
+              />
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Per-Event Types & Delivery Channels (Side-by-Side 2 Boxes, Zero Dropdowns) */}
+      <section
+        aria-label={t.notificationsChannelsTitle}
+        data-setting-id="notif-channels"
+        className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4 sm:p-5 space-y-3"
+      >
+        <div className="flex items-center gap-1.5">
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--app-text-muted)]">
+            {t.notificationsChannelsTitle}
+          </h3>
+          <InfoTooltip text={t.notifChannelsTooltip} testId="notif-channels-info" />
+        </div>
+
+        {(() => {
+          const channelOptions: Array<{
+            mode: NotificationChannelMode;
+            label: string;
+            Icon: React.ComponentType<{ className?: string }>;
+          }> = [
+            { mode: 'both', label: t.notificationsChannelBoth, Icon: Bell },
+            { mode: 'inApp', label: t.notificationsChannelInApp, Icon: MessageSquare },
+            { mode: 'desktop', label: t.notificationsChannelDesktop, Icon: Monitor },
+            { mode: 'off', label: t.notificationsChannelOff, Icon: BellOff },
+          ];
+          const channelLabelMap: Record<NotificationChannelMode, string> = {
+            both: t.notificationsChannelBoth,
+            inApp: t.notificationsChannelInApp,
+            desktop: t.notificationsChannelDesktop,
+            off: t.notificationsChannelOff,
+          };
+          const activeChannel = channels[selectedEvent];
+
+          return (
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {/* Left Box: Notification Event Types */}
               <div
-                key={eventKey}
-                className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-1 last:pb-0"
+                data-testid="notif-event-types-box"
+                className="flex flex-col rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] p-3 space-y-2"
               >
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium text-[var(--text-primary)]">
-                    {eventMeta[eventKey].title}
+                <p className="px-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--app-text-muted)]">
+                  {t.notifEventTypesBoxTitle}
+                </p>
+                <div
+                  role="listbox"
+                  aria-label={t.notifEventTypesBoxTitle}
+                  className="flex flex-col gap-1.5"
+                >
+                  {NOTIFICATION_EVENT_KEYS.map((eventKey) => {
+                    const isSelected = selectedEvent === eventKey;
+                    const mode = channels[eventKey];
+                    return (
+                      <button
+                        key={eventKey}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        data-testid={`notification-channel-${eventKey}`}
+                        onClick={() => setSelectedEvent(eventKey)}
+                        className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-start transition-colors ${
+                          isSelected
+                            ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
+                            : 'border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text)] ag-hover-card-glow'
+                        }`}
+                      >
+                        <span className="min-w-0 truncate text-xs font-medium">
+                          {eventMeta[eventKey].title}
+                        </span>
+                        <span
+                          className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10.5px] font-medium whitespace-nowrap ${
+                            mode === 'off'
+                              ? 'border-[var(--app-border)] bg-transparent text-[var(--app-text-muted)]'
+                              : isSelected
+                                ? 'border-[var(--app-accent)]/40 bg-[var(--app-bg)] text-[var(--app-accent-text)]'
+                                : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)]'
+                          }`}
+                        >
+                          {channelLabelMap[mode]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right Box: Direct Delivery Channels (Zero Dropdown Menu) */}
+              <div
+                data-testid="notif-channels-box"
+                className="flex flex-col justify-between rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] p-3 space-y-3"
+              >
+                <div className="space-y-1 px-1">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--app-text-muted)]">
+                    {t.notifChannelsBoxTitle}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                    {eventMeta[eventKey].desc}
+                  <p className="text-xs font-semibold text-[var(--app-text)]">
+                    {eventMeta[selectedEvent].title}
+                  </p>
+                  <p className="text-[11px] leading-snug text-[var(--app-text-muted)]">
+                    {eventMeta[selectedEvent].desc}
                   </p>
                 </div>
-                <SelectField
-                  data-testid={`notification-channel-${eventKey}`}
-                  value={channels[eventKey]}
-                  onChange={(e) =>
-                    onChangeChannel(eventKey, e.target.value as NotificationChannelMode)
-                  }
-                  wrapperClassName="w-40 shrink-0"
-                >
-                  <option value="both">{t.notificationsChannelBoth}</option>
-                  <option value="inApp">{t.notificationsChannelInApp}</option>
-                  <option value="desktop">{t.notificationsChannelDesktop}</option>
-                  <option value="off">{t.notificationsChannelOff}</option>
-                </SelectField>
+
+                <fieldset className="grid grid-cols-1 gap-1.5 border-0 p-0 m-0">
+                  <legend className="sr-only">
+                    {`${eventMeta[selectedEvent].title} - ${t.notifChannelsBoxTitle}`}
+                  </legend>
+                  {channelOptions.map(({ mode, label, Icon }) => {
+                    const checked = activeChannel === mode;
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        aria-pressed={checked}
+                        data-testid={`notification-channel-option-${mode}`}
+                        onClick={() => onChangeChannel(selectedEvent, mode)}
+                        className={`flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 text-xs font-medium transition-colors ${
+                          checked
+                            ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
+                            : 'border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text-muted)] ag-hover-card-glow'
+                        }`}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <Icon
+                            className={`h-3.5 w-3.5 shrink-0 ${
+                              checked
+                                ? 'text-[var(--app-accent-text)]'
+                                : 'text-[var(--app-text-muted)]'
+                            }`}
+                          />
+                          <span className="truncate">{label}</span>
+                        </span>
+                        {checked && (
+                          <Check className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </fieldset>
               </div>
-            ))}
-          </div>
-        </section>
-      </SettingsAdvancedSection>
+            </div>
+          );
+        })()}
+      </section>
     </div>
   );
 });

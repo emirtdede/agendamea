@@ -1,6 +1,8 @@
 import { Calendar, Clock, X } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
+import { usePreferencesSelector } from '../../store/preferencesStore';
 import type { Category, Priority, Todo, TodoPatch } from '../../types';
+import { ColorDot } from '../ColorDot';
 import { SelectField } from '../SelectField';
 
 interface TodoScheduleSectionProps {
@@ -19,6 +21,7 @@ export function TodoScheduleSection({
   onUpdate,
 }: TodoScheduleSectionProps) {
   const { t } = useI18n();
+  const priorityColors = usePreferencesSelector((s) => s.priorityColors);
   const priorities: Array<{ value: Priority; label: string }> = [
     { value: 'low', label: t.priorityLow },
     { value: 'normal', label: t.priorityNormal },
@@ -46,7 +49,12 @@ export function TodoScheduleSection({
             {t.uncategorized}
           </option>
           {categories.map((cat) => (
-            <option key={cat.id} value={cat.id} className="bg-[var(--surface)]">
+            <option
+              key={cat.id}
+              value={cat.id}
+              data-color={cat.color}
+              className="bg-[var(--surface)]"
+            >
               {cat.name}
             </option>
           ))}
@@ -64,15 +72,26 @@ export function TodoScheduleSection({
               <button
                 key={value}
                 type="button"
+                data-testid={`detail-priority-${value}`}
                 onClick={() => void onUpdate(todo.id, { priority: value })}
                 aria-pressed={active}
-                className={`rounded-md py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border py-1.5 px-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-[var(--surface)] text-[var(--text-primary)] border border-[var(--border)] shadow-xs'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'font-semibold shadow-xs'
+                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
+                style={
+                  active
+                    ? {
+                        borderColor: `var(--app-priority-${value}-border)`,
+                        backgroundColor: `var(--app-priority-${value}-soft)`,
+                        color: `var(--app-priority-${value}-text)`,
+                      }
+                    : undefined
+                }
               >
-                {label}
+                <ColorDot color={priorityColors[value]} size="xs" />
+                <span>{label}</span>
               </button>
             );
           })}

@@ -26,9 +26,25 @@ export interface DayContextMenuState {
   dateStr: string;
 }
 
+export interface WorkspaceClipboardState {
+  mode: 'copy' | 'cut';
+  todoIds: string[];
+  snapshots: Todo[];
+  copiedAt: number;
+}
+
+export interface NavHistoryEntry {
+  activeView: ActiveView;
+  layoutMode: LayoutMode;
+}
+
+export type ExternalLinkModalVariant = 'github' | 'sponsor' | null;
+
 export interface WorkspaceUiState {
   activeView: ActiveView;
   layoutMode: LayoutMode;
+  navHistory: NavHistoryEntry[];
+  navIndex: number;
   statusFilter: StatusFilter;
   tagFilter: string | null;
   sortBy: SortOption;
@@ -37,8 +53,13 @@ export interface WorkspaceUiState {
   searchDateTo: string;
   isDateFilterOpen: boolean;
   selectedTodoId: string | null;
+  selectedTodoIds: string[];
+  selectionAnchorId: string | null;
+  clipboard: WorkspaceClipboardState | null;
   isSettingsOpen: boolean;
   settingsInitialTab: SettingsTabId;
+  isNotificationsOpen: boolean;
+  externalLinkModal: ExternalLinkModalVariant;
   isCommandPaletteOpen: boolean;
   isWelcomeOpen: boolean;
   isCloseModalOpen: boolean;
@@ -50,6 +71,8 @@ export interface WorkspaceUiState {
 export interface WorkspaceUiStore extends SelectorStore<WorkspaceUiState> {
   setActiveView: (view: ActiveView | ((prev: ActiveView) => ActiveView)) => void;
   setLayoutMode: (mode: LayoutMode) => void;
+  goBack: () => boolean;
+  goForward: () => boolean;
   setStatusFilter: (filter: StatusFilter) => void;
   setTagFilter: (tag: string | null | ((prev: string | null) => string | null)) => void;
   setSortBy: (sort: SortOption | ((prev: SortOption) => SortOption)) => void;
@@ -58,10 +81,18 @@ export interface WorkspaceUiStore extends SelectorStore<WorkspaceUiState> {
   setSearchDateTo: (date: string) => void;
   setIsDateFilterOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
   setSelectedTodoId: (id: string | null | ((prev: string | null) => string | null)) => void;
+  setSelectedTodoIds: (ids: string[], anchorId?: string | null) => void;
+  toggleTodoInSelection: (id: string) => void;
+  selectTodoRange: (orderedIds: string[], targetId: string) => void;
+  clearMultiSelection: () => void;
+  setClipboard: (clip: WorkspaceClipboardState | null) => void;
+  clearClipboard: () => void;
   openSettings: (tab?: SettingsTabId) => void;
   closeSettings: () => void;
   setIsSettingsOpen: (open: boolean) => void;
   setSettingsInitialTab: (tab: SettingsTabId) => void;
+  setIsNotificationsOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
+  setExternalLinkModal: (variant: ExternalLinkModalVariant) => void;
   setIsCommandPaletteOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
   setIsWelcomeOpen: (open: boolean) => void;
   setIsCloseModalOpen: (open: boolean) => void;
@@ -74,10 +105,40 @@ export interface WorkspaceUiStore extends SelectorStore<WorkspaceUiState> {
   dismissModals: () => void;
 }
 
+const MAX_NAV_HISTORY = 40;
+
+function isSameView(a: ActiveView, b: ActiveView): boolean {
+  return a.type === b.type && a.id === b.id;
+}
+
+function pushNavEntry(
+  state: WorkspaceUiState,
+  nextView: ActiveView,
+  nextLayout: LayoutMode,
+): { navHistory: NavHistoryEntry[]; navIndex: number } {
+  const current = state.navHistory[state.navIndex];
+  if (current && isSameView(current.activeView, nextView) && current.layoutMode === nextLayout) {
+    return { navHistory: state.navHistory, navIndex: state.navIndex };
+  }
+  const truncated = state.navHistory.slice(0, state.navIndex + 1);
+  truncated.push({ activeView: nextView, layoutMode: nextLayout });
+  const capped =
+    truncated.length > MAX_NAV_HISTORY
+      ? truncated.slice(truncated.length - MAX_NAV_HISTORY)
+      : truncated;
+  return { navHistory: capped, navIndex: capped.length - 1 };
+}
+
 function getInitialWorkspaceUiState(): WorkspaceUiState {
-  return {
+  const initialEntry: NavHistoryEntry = {
     activeView: { type: 'smart', id: 'all' },
     layoutMode: 'list',
+  };
+  return {
+    activeView: initialEntry.activeView,
+    layoutMode: initialEntry.layoutMode,
+    navHistory: [initialEntry],
+    navIndex: 0,
     statusFilter: 'all',
     tagFilter: null,
     sortBy: 'manual',
@@ -86,8 +147,13 @@ function getInitialWorkspaceUiState(): WorkspaceUiState {
     searchDateTo: '',
     isDateFilterOpen: false,
     selectedTodoId: null,
+    selectedTodoIds: [],
+    selectionAnchorId: null,
+    clipboard: null,
     isSettingsOpen: false,
     settingsInitialTab: 'appearance',
+    isNotificationsOpen: false,
+    externalLinkModal: null,
     isCommandPaletteOpen: false,
     isWelcomeOpen: false,
     isCloseModalOpen: false,
@@ -101,15 +167,62 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
   const base = createSelectorStore<WorkspaceUiState>(getInitialWorkspaceUiState);
 
   const setActiveView = (view: ActiveView | ((prev: ActiveView) => ActiveView)) => {
-    const next = typeof view === 'function' ? view(base.getState().activeView) : view;
-    base.patchState({ activeView: next });
+    const cur = base.getState();
+    const next = typeof view === 'function' ? view(cur.activeView) : view;
+    const hist = pushNavEntry(cur, next, cur.layoutMode);
+    base.patchState({
+      activeView: next,
+      ...hist,
+      selectedTodoIds: [],
+      selectionAnchorId: null,
+    });
   };
 
-  const setLayoutMode = (layoutMode: LayoutMode) => base.patchState({ layoutMode });
-  const setStatusFilter = (statusFilter: StatusFilter) => base.patchState({ statusFilter });
+  const setLayoutMode = (layoutMode: LayoutMode) => {
+    const cur = base.getState();
+    const hist = pushNavEntry(cur, cur.activeView, layoutMode);
+    base.patchState({ layoutMode, ...hist });
+  };
+
+  const goBack = (): boolean => {
+    const cur = base.getState();
+    if (cur.navIndex <= 0) return false;
+    const targetIdx = cur.navIndex - 1;
+    const entry = cur.navHistory[targetIdx];
+    if (!entry) return false;
+    base.patchState({
+      activeView: entry.activeView,
+      layoutMode: entry.layoutMode,
+      navIndex: targetIdx,
+      isSettingsOpen: false,
+      selectedTodoIds: [],
+      selectionAnchorId: null,
+    });
+    return true;
+  };
+
+  const goForward = (): boolean => {
+    const cur = base.getState();
+    if (cur.navIndex >= cur.navHistory.length - 1) return false;
+    const targetIdx = cur.navIndex + 1;
+    const entry = cur.navHistory[targetIdx];
+    if (!entry) return false;
+    base.patchState({
+      activeView: entry.activeView,
+      layoutMode: entry.layoutMode,
+      navIndex: targetIdx,
+      isSettingsOpen: false,
+      selectedTodoIds: [],
+      selectionAnchorId: null,
+    });
+    return true;
+  };
+
+  const setStatusFilter = (statusFilter: StatusFilter) =>
+    base.patchState({ statusFilter, selectedTodoIds: [], selectionAnchorId: null });
   const setTagFilter = (tag: string | null | ((prev: string | null) => string | null)) => {
     const next = typeof tag === 'function' ? tag(base.getState().tagFilter) : tag;
-    base.patchState({ tagFilter: next });
+    base.patchState({ tagFilter: next, selectedTodoIds: [], selectionAnchorId: null });
   };
   const setSortBy = (sort: SortOption | ((prev: SortOption) => SortOption)) => {
     const next = typeof sort === 'function' ? sort(base.getState().sortBy) : sort;
@@ -126,24 +239,96 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
     const next = typeof id === 'function' ? id(base.getState().selectedTodoId) : id;
     base.patchState({ selectedTodoId: next });
   };
+
+  const setSelectedTodoIds = (ids: string[], anchorId?: string | null) => {
+    const unique = Array.from(new Set(ids));
+    base.patchState({
+      selectedTodoIds: unique,
+      selectionAnchorId: anchorId !== undefined ? anchorId : (unique[unique.length - 1] ?? null),
+      ...(unique.length > 1 ? { selectedTodoId: null } : {}),
+    });
+  };
+
+  const toggleTodoInSelection = (id: string) => {
+    const cur = base.getState();
+    const baseSet = new Set(cur.selectedTodoIds);
+    if (baseSet.size === 0 && cur.selectedTodoId && cur.selectedTodoId !== id) {
+      baseSet.add(cur.selectedTodoId);
+    }
+    if (baseSet.has(id)) {
+      baseSet.delete(id);
+    } else {
+      baseSet.add(id);
+    }
+    const nextList = Array.from(baseSet);
+    base.patchState({
+      selectedTodoIds: nextList,
+      selectionAnchorId: id,
+      selectedTodoId: null,
+    });
+  };
+
+  const selectTodoRange = (orderedIds: string[], targetId: string) => {
+    const cur = base.getState();
+    const anchor = cur.selectionAnchorId ?? cur.selectedTodoId ?? targetId;
+    const startIdx = orderedIds.indexOf(anchor);
+    const endIdx = orderedIds.indexOf(targetId);
+    if (startIdx === -1 || endIdx === -1) {
+      base.patchState({
+        selectedTodoIds: [targetId],
+        selectionAnchorId: targetId,
+        selectedTodoId: null,
+      });
+      return;
+    }
+    const lo = Math.min(startIdx, endIdx);
+    const hi = Math.max(startIdx, endIdx);
+    const slice = orderedIds.slice(lo, hi + 1);
+    base.patchState({
+      selectedTodoIds: slice,
+      selectionAnchorId: anchor,
+      selectedTodoId: null,
+    });
+  };
+
+  const clearMultiSelection = () => {
+    if (base.getState().selectedTodoIds.length === 0) return;
+    base.patchState({ selectedTodoIds: [], selectionAnchorId: null });
+  };
+
+  const setClipboard = (clipboard: WorkspaceClipboardState | null) =>
+    base.patchState({ clipboard });
+  const clearClipboard = () => {
+    if (base.getState().clipboard === null) return;
+    base.patchState({ clipboard: null });
+  };
+
   const openSettings = (tab: SettingsTabId = 'appearance') => {
     base.patchState({
       settingsInitialTab: tab,
-      selectedTodoId: null,
+      isNotificationsOpen: false,
+      externalLinkModal: null,
       isSettingsOpen: true,
     });
   };
   const closeSettings = () => {
     base.patchState({
-      activeView: { type: 'smart', id: 'all' },
-      statusFilter: 'all',
-      tagFilter: null,
       isSettingsOpen: false,
     });
   };
   const setIsSettingsOpen = (isSettingsOpen: boolean) => base.patchState({ isSettingsOpen });
   const setSettingsInitialTab = (settingsInitialTab: SettingsTabId) =>
     base.patchState({ settingsInitialTab });
+  const setIsNotificationsOpen = (open: boolean | ((prev: boolean) => boolean)) => {
+    const next = typeof open === 'function' ? open(base.getState().isNotificationsOpen) : open;
+    base.patchState({ isNotificationsOpen: next });
+  };
+  const setExternalLinkModal = (externalLinkModal: ExternalLinkModalVariant) => {
+    base.patchState({
+      externalLinkModal,
+      ...(externalLinkModal ? { isNotificationsOpen: false } : {}),
+    });
+  };
   const setIsCommandPaletteOpen = (open: boolean | ((prev: boolean) => boolean)) => {
     const next = typeof open === 'function' ? open(base.getState().isCommandPaletteOpen) : open;
     base.patchState({ isCommandPaletteOpen: next });
@@ -158,11 +343,16 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
     base.patchState({ dayContextMenu });
 
   const selectView = (view: ActiveView) => {
+    const cur = base.getState();
+    const hist = pushNavEntry(cur, view, cur.layoutMode);
     base.patchState({
       isSettingsOpen: false,
       activeView: view,
+      ...hist,
       statusFilter: 'all',
       tagFilter: null,
+      selectedTodoIds: [],
+      selectionAnchorId: null,
     });
   };
 
@@ -177,21 +367,33 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
   };
 
   const resetNavigationForRestore = () => {
+    const entry: NavHistoryEntry = {
+      activeView: { type: 'smart', id: 'all' },
+      layoutMode: 'list',
+    };
     base.patchState({
       selectedTodoId: null,
+      selectedTodoIds: [],
+      selectionAnchorId: null,
+      clipboard: null,
       tagFilter: null,
       searchQuery: '',
       searchDateFrom: '',
       searchDateTo: '',
       isDateFilterOpen: false,
       statusFilter: 'all',
-      activeView: { type: 'smart', id: 'all' },
+      activeView: entry.activeView,
+      layoutMode: entry.layoutMode,
+      navHistory: [entry],
+      navIndex: 0,
     });
   };
 
   const dismissModals = () => {
     base.patchState({
       isSettingsOpen: false,
+      isNotificationsOpen: false,
+      externalLinkModal: null,
       isCommandPaletteOpen: false,
       isWelcomeOpen: false,
       isCloseModalOpen: false,
@@ -202,6 +404,8 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
     ...base,
     setActiveView,
     setLayoutMode,
+    goBack,
+    goForward,
     setStatusFilter,
     setTagFilter,
     setSortBy,
@@ -210,10 +414,18 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
     setSearchDateTo,
     setIsDateFilterOpen,
     setSelectedTodoId,
+    setSelectedTodoIds,
+    toggleTodoInSelection,
+    selectTodoRange,
+    clearMultiSelection,
+    setClipboard,
+    clearClipboard,
     openSettings,
     closeSettings,
     setIsSettingsOpen,
     setSettingsInitialTab,
+    setIsNotificationsOpen,
+    setExternalLinkModal,
     setIsCommandPaletteOpen,
     setIsWelcomeOpen,
     setIsCloseModalOpen,

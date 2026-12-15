@@ -6,12 +6,9 @@ import test from 'node:test';
 import express from 'express';
 import { registerRequestLogger } from '../../server/middleware/requestLogger.ts';
 import { validateBody } from '../../server/middleware/validate.ts';
-import { createMcpInProcessStore } from '../../server/services/mcpInProcessStore.ts';
-import type { ServerContext } from '../../server/types.ts';
 import crashDiagnostics from '../../shared/crashDiagnostics.cjs';
 import loggerMod from '../../shared/logger.cjs';
 import schemas from '../../shared/schemas/index.cjs';
-import { TodoDatabase } from '../../src/db/database.ts';
 import { createWorkspaceUiStore } from '../../src/store/workspaceUiStore';
 
 test('ENTERPRISE-1: Pino logger emits redacted NDJSON and rotates files safely on Windows', () => {
@@ -29,7 +26,7 @@ test('ENTERPRISE-1: Pino logger emits redacted NDJSON and rotates files safely o
         authorization: 'Bearer eyJhbGciOiJIUzI1NiJ9.secret',
         note: 'Failed reading C:\\Users\\emir\\Documents\\secret.json with whsec_inlineSecret99',
       },
-      'Webhook failed for C:\\Users\\emir\\AppData\\Agendamea with Bearer tok_999999',
+      'Sync failed for C:\\Users\\emir\\AppData\\Agendamea with Bearer tok_999999',
     );
     flushSync();
     close();
@@ -82,7 +79,7 @@ test('ENTERPRISE-2: Local crashDiagnostics writes redacted JSON reports and enfo
         dataDir: tmpDir,
         source: 'unit-test',
         error: err,
-        context: { webhookSecret: `whsec_ctx_${i}`, step: i },
+        context: { apiSecret: `whsec_ctx_${i}`, step: i },
       });
       if (written.filePath) lastFilePath = written.filePath;
     }
@@ -104,7 +101,7 @@ test('ENTERPRISE-2: Local crashDiagnostics writes redacted JSON reports and enfo
   }
 });
 
-test('ENTERPRISE-3: Shared Zod v4 schemas validate payloads and generate clean MCP JSON Schemas', () => {
+test('ENTERPRISE-3: Shared Zod v4 schemas validate todo and crash report payloads cleanly', () => {
   const okTodo = schemas.CreateTodoBodySchema.safeParse({
     title: 'Ship enterprise release',
     priority: 'high',
@@ -127,22 +124,9 @@ test('ENTERPRISE-3: Shared Zod v4 schemas validate payloads and generate clean M
     message: 'Render failure',
   });
   assert.equal(okCrash.success, true);
-
-  const jsonSchema = schemas.toMcpJsonSchema(schemas.McpAddTaskArgsSchema) as Record<
-    string,
-    unknown
-  >;
-  assert.equal(jsonSchema.type, 'object');
-  assert.equal('$schema' in jsonSchema, false, 'MCP tool inputSchema should omit $schema meta');
-  assert.ok(
-    jsonSchema.properties &&
-      typeof jsonSchema.properties === 'object' &&
-      'title' in jsonSchema.properties,
-    'Generated JSON schema must expose title property',
-  );
 });
 
-test('ENTERPRISE-4: workspaceUiStore isolates instances and handles navigation/modal transitions', () => {
+test('ENTERPRISE-4: workspaceUiStore isolates instances, handles Back/Forward history, Settings popup, and GitHub/Sponsor modals', () => {
   const storeA = createWorkspaceUiStore();
   const storeB = createWorkspaceUiStore();
   let notifications = 0;
@@ -150,18 +134,38 @@ test('ENTERPRISE-4: workspaceUiStore isolates instances and handles navigation/m
     notifications += 1;
   });
 
-  storeA.openSettings('webhooks');
+  storeA.openSettings('notifications');
   assert.equal(storeA.getState().isSettingsOpen, true);
-  assert.equal(storeA.getState().settingsInitialTab, 'webhooks');
+  assert.equal(storeA.getState().settingsInitialTab, 'notifications');
   assert.equal(storeB.getState().isSettingsOpen, false, 'Store instances must remain isolated');
+
+  storeA.closeSettings();
+  assert.equal(storeA.getState().isSettingsOpen, false);
 
   const prevCount = notifications;
   storeA.setLayoutMode('list');
   assert.equal(notifications, prevCount, 'Unchanged field patch must bail out without notifying');
 
+  // Navigation history (Back / Forward)
+  assert.equal(storeA.getState().navIndex, 0);
   storeA.selectView({ type: 'smart', id: 'today' });
-  assert.equal(storeA.getState().isSettingsOpen, false);
   assert.deepEqual(storeA.getState().activeView, { type: 'smart', id: 'today' });
+  assert.equal(storeA.getState().navIndex, 1);
+
+  assert.equal(storeA.goBack(), true);
+  assert.deepEqual(storeA.getState().activeView, { type: 'smart', id: 'all' });
+  assert.equal(storeA.getState().navIndex, 0);
+
+  assert.equal(storeA.goForward(), true);
+  assert.deepEqual(storeA.getState().activeView, { type: 'smart', id: 'today' });
+
+  // External Link popup (GitHub & Sponsor)
+  storeA.setExternalLinkModal('github');
+  assert.equal(storeA.getState().externalLinkModal, 'github');
+  storeA.setExternalLinkModal('sponsor');
+  assert.equal(storeA.getState().externalLinkModal, 'sponsor');
+  storeA.setExternalLinkModal(null);
+  assert.equal(storeA.getState().externalLinkModal, null);
 
   storeA.setSearchQuery('audit');
   storeA.setTagFilter('qa');
@@ -174,8 +178,7 @@ test('ENTERPRISE-4: workspaceUiStore isolates instances and handles navigation/m
   assert.equal(storeA.getListenerCount(), 0);
 });
 
-test('ENTERPRISE-5: Express validateBody/requestLogger and in-process MCP store adapter work end-to-end', async () => {
-  // 1. Validate middleware + requestLogger via ephemeral loopback Express app
+test('ENTERPRISE-5: Express validateBody and requestLogger enforce validation and attach X-Request-Id', async () => {
   const app = express();
   app.use(express.json());
   registerRequestLogger(app);
@@ -223,152 +226,5 @@ test('ENTERPRISE-5: Express validateBody/requestLogger and in-process MCP store 
     assert.equal(nonApiRes.status, 200);
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
-  }
-
-  // 2. Full in-process MCP store adapter + admin ops against in-memory SQLite
-  const db = new TodoDatabase(':memory:');
-  const tmpBackupDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agendamea-mcp-inproc-'));
-  const dispatchedEvents: string[] = [];
-  const broadcasts: string[] = [];
-  try {
-    const stubCtx = {
-      app,
-      db,
-      appVersion: '1.1.0-test',
-      githubReleasesApi: 'http://127.0.0.1:1/unreachable',
-      githubReleasesHtml: 'https://github.com/example/agendamea/releases',
-      getActiveListenPort: () => port,
-      sseClients: new Set(),
-      maxSseClients: 32,
-      broadcastSseEvent: () => {
-        /* noop */
-      },
-      broadcastExternalChange: (reason: string) => broadcasts.push(reason),
-      cloudSync: {
-        resolveOneDriveStatus: () => ({
-          connected: false,
-          autoSync: false,
-          folderPath: tmpBackupDir,
-          hasBackup: false,
-          lastSyncAt: null,
-        }),
-        detectDefaultOneDriveRoot: () => tmpBackupDir,
-        writeOneDriveSyncSnapshot: () => ({
-          connected: true,
-          autoSync: true,
-          folderPath: tmpBackupDir,
-          hasBackup: true,
-          lastSyncAt: new Date().toISOString(),
-        }),
-        readValidOneDriveBackup: () => null,
-        triggerOneDriveAutoSync: () => {
-          /* noop */
-        },
-      },
-      webhooks: {
-        dispatchConfiguredWebhook: (event: string) => dispatchedEvents.push(event),
-        deliverWebhookRequest: async () => ({ ok: true, statusCode: 200, error: '' }),
-      },
-      aiRuntime: {
-        scheduleBackgroundRagSync: () => {
-          /* noop */
-        },
-        runHybridRagQuery: async (query: string) => ({ query, hits: [] }),
-        getAiStatusSnapshot: async () => ({ ready: true, provider: 'stub' }),
-        syncAiRuntimeFromSettings: () => ({ aiUseExternalOllama: false, aiOllamaModel: '' }),
-        getExternalBackendsCached: async () => [],
-        createVoiceStoreAdapter: () => ({}),
-        llmService: {},
-        voiceOrchestrator: {
-          handleUtterance: async () => ({ ok: true, mutated: true, reply: 'Done' }),
-        },
-      },
-    } as unknown as ServerContext;
-
-    const mcpStore = createMcpInProcessStore(stubCtx);
-    const cat = await mcpStore.createCategory({ name: 'Platform', color: '#2563eb' });
-    assert.ok(cat.id);
-    const cat2 = await mcpStore.createCategory({ name: 'Ops', color: '#16a34a' });
-    await mcpStore.updateCategory('Ops', { name: 'Operations', position: 1, pinned: true });
-    const cats = await mcpStore.listCategories();
-    assert.equal(cats.length, 2);
-
-    const today = mcpStore.getTodayStr();
-    const task = await mcpStore.addTask({
-      title: 'Harden CI gates',
-      category: 'Platform',
-      priority: 'high',
-      important: true,
-      dueDate: today,
-      tags: ['ci'],
-      subtasks: ['Add Biome', { title: 'Add Vitest', completed: false }],
-    });
-    const fetched = await mcpStore.getTask(task.id);
-    assert.equal(fetched.categoryName, 'Platform');
-    assert.equal(fetched.subtasks.length, 2);
-
-    await mcpStore.updateTask(task.id, { notes: 'All green', position: 1 });
-    await mcpStore.pinTask(task.id, true);
-    const sub = await mcpStore.addSubtask(task.id, 'Verify E2E');
-    await mcpStore.updateSubtask(task.id, sub.id, { title: 'Verify Electron E2E' });
-    await mcpStore.toggleSubtask(task.id, '1');
-    await mcpStore.deleteSubtask(task.id, sub.id);
-
-    const listed = await mcpStore.listTasks({ filter: 'today', category: 'Platform' });
-    assert.equal(listed.length, 1);
-    const matrix = await mcpStore.getMatrix();
-    assert.ok(matrix);
-    const agenda = await mcpStore.getCalendarAgenda({ dateFrom: today, dateTo: today });
-    assert.ok(agenda);
-    const board = await mcpStore.getKanbanBoard('priority');
-    assert.ok(board);
-
-    await mcpStore.completeTask(task.id, true);
-    const cleared = await mcpStore.clearCompleted('Platform');
-    assert.equal(cleared.clearedCount, 1);
-
-    const trash = await mcpStore.listTrash({ typeFilter: 'todos', sortBy: 'az', query: 'Harden' });
-    assert.equal(trash.todos.length, 1);
-    const restored = await mcpStore.restoreItem('1', 'todo');
-    assert.equal(restored.kind, 'todo');
-
-    await mcpStore.deleteTask(task.id);
-    await mcpStore.deleteCategory(cat2.id);
-    await mcpStore.permanentDeleteItem(task.id, 'todo');
-    await mcpStore.emptyTrash();
-
-    await mcpStore.updateSettings({ themeMode: 'dark' });
-    assert.equal((await mcpStore.getSettings()).themeMode, 'dark');
-
-    const backupFile = path.join(tmpBackupDir, 'backup.json');
-    const exp = await mcpStore.exportBackup(backupFile);
-    assert.equal('ok' in exp && exp.ok, true);
-    await mcpStore.importBackup(backupFile);
-
-    await mcpStore.connectCloud(tmpBackupDir, true);
-    await mcpStore.syncCloud();
-    await mcpStore.getCloudStatus();
-    await mcpStore.disconnectCloud();
-
-    assert.equal((await mcpStore.getWebhookLogs(10)).length, 0);
-    await mcpStore.clearWebhookLogs();
-    assert.equal((await mcpStore.getWebhookOutbox(10)).length, 0);
-    const headless = await mcpStore.startHeadlessServer();
-    assert.equal(headless.running, true);
-    assert.equal((await mcpStore.stopHeadlessServer()).ok, false);
-
-    const status = await mcpStore.getStatus();
-    assert.equal(status.mode, 'in-process');
-    await mcpStore.semanticSearchRag('ci');
-    await mcpStore.getAiStatus({ force: true });
-    const aiRes = await mcpStore.askAiAssistant('list tasks');
-    assert.equal(aiRes.ok, true);
-    await mcpStore.resetAllData({ resetSettings: false });
-
-    assert.ok(dispatchedEvents.includes('todo.created'));
-    assert.ok(broadcasts.length >= 10);
-  } finally {
-    db.close();
-    fs.rmSync(tmpBackupDir, { recursive: true, force: true, maxRetries: 4, retryDelay: 50 });
   }
 });

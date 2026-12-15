@@ -76,15 +76,19 @@ export function TodoSubtaskList({
               type="button"
               onClick={() => void onToggleSubtask(todoId, sub.id, !sub.completed)}
               aria-label={sub.title}
-              className="flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors"
+              className={`flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded border transition-colors ${
+                sub.completed
+                  ? 'app-accent-bg'
+                  : 'border-[var(--app-text-muted)]/60 hover:border-[var(--app-accent-text)]'
+              }`}
               style={
                 sub.completed
                   ? {
-                      backgroundColor: 'var(--accent)',
-                      borderColor: 'var(--accent)',
-                      color: 'var(--accent-fg)',
+                      backgroundColor: 'var(--app-accent)',
+                      borderColor: 'var(--app-accent)',
+                      color: 'var(--app-accent-fg)',
                     }
-                  : { borderColor: 'var(--border-strong)' }
+                  : undefined
               }
             >
               {sub.completed && <Check className="h-2.5 w-2.5 stroke-[3]" />}

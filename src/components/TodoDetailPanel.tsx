@@ -13,6 +13,7 @@ interface TodoDetailPanelProps {
   todo: Todo;
   categories: Category[];
   todayStr: string;
+  isClosing?: boolean;
   onClose: () => void;
   onUpdate: (id: string, patch: TodoPatch, options?: { keepalive?: boolean }) => Promise<boolean>;
   onToggleComplete?: (id: string, completed: boolean) => void;
@@ -46,6 +47,7 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
   todo,
   categories,
   todayStr,
+  isClosing = false,
   onClose,
   onUpdate,
   onToggleComplete,
@@ -278,7 +280,11 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
   return (
     <aside
       aria-label={todo.title}
-      className="animate-slide-in-right fixed inset-y-0 end-0 z-30 flex w-full max-w-[392px] flex-col border-s border-[var(--border)] bg-[var(--surface)] lg:relative lg:z-auto lg:w-[368px] xl:w-[392px] shrink-0"
+      data-testid="todo-detail-panel"
+      data-closing={isClosing ? 'true' : 'false'}
+      className={`${
+        isClosing ? 'animate-slide-out-right pointer-events-none' : 'animate-slide-in-right'
+      } fixed inset-y-0 end-0 z-30 flex w-full max-w-[392px] flex-col border-s border-[var(--border)] bg-[var(--surface)] lg:relative lg:z-auto lg:h-full lg:w-[368px] xl:w-[392px] shrink-0`}
     >
       <div
         aria-hidden="true"
@@ -298,15 +304,17 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
             className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] ag-hover-card-glow transition-colors whitespace-nowrap"
           >
             <span
-              className="flex h-4 w-4 items-center justify-center rounded-full border"
+              className={`flex h-4 w-4 items-center justify-center rounded-full border ${
+                todo.completed ? 'app-accent-bg' : 'border-[var(--app-text-muted)]/60'
+              }`}
               style={
                 todo.completed
                   ? {
-                      backgroundColor: 'var(--accent)',
-                      borderColor: 'var(--accent)',
-                      color: 'var(--accent-fg)',
+                      backgroundColor: 'var(--app-accent)',
+                      borderColor: 'var(--app-accent)',
+                      color: 'var(--app-accent-fg)',
                     }
-                  : { borderColor: 'var(--border-strong)' }
+                  : undefined
               }
             >
               {todo.completed && <Check className="h-2.5 w-2.5 stroke-[3]" />}
@@ -322,7 +330,7 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
             title={todo.pinned ? t.unpinLabel : t.pinLabel}
             className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
               todo.pinned
-                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]'
                 : 'border-[var(--border)] bg-[var(--canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >

@@ -236,7 +236,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
     <div data-testid="calendar-view" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
         <div className="flex items-center gap-2">
-          <CalendarIcon className="h-4 w-4 text-[var(--accent)] shrink-0" />
+          <CalendarIcon className="h-4 w-4 text-[var(--app-accent-text)] shrink-0" />
           <h2 className="font-display text-sm font-bold capitalize text-[var(--text-primary)]">
             {monthHeading}
           </h2>
@@ -319,7 +319,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                   className={`inline-flex max-w-[240px] cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition-colors ${
                     selected
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                      : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+                      : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] ag-hover-surface'
                   }`}
                 >
                   {cat && <ColorDot color={cat.color} size="xs" />}
@@ -337,7 +337,10 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
 
       <div className="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
         <div className="min-w-[640px]">
-          <div className="grid grid-cols-7 border-b border-[var(--border)] bg-[var(--surface-subtle)]">
+          <div
+            data-gradient-transparent="true"
+            className="grid grid-cols-7 border-b border-[var(--border)] bg-[var(--surface-subtle)]"
+          >
             {weekdayLabels.map((lbl) => (
               <div
                 key={`weekday-${lbl}`}
@@ -380,15 +383,15 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                     isOver
                       ? 'bg-[var(--accent-soft)]/45'
                       : !cell.inCurrentMonth
-                        ? 'bg-[var(--surface-subtle)]/35'
-                        : 'bg-[var(--surface)]'
+                        ? 'bg-black/[0.04] dark:bg-black/20'
+                        : 'bg-transparent'
                   }`}
                 >
                   <div className="mb-1 flex items-center justify-between">
                     <span
                       className={`inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 font-mono-tabular text-[11px] font-medium ${
                         cell.isToday
-                          ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-bold'
+                          ? 'app-accent-bg bg-[var(--app-accent)] text-[var(--app-accent-fg)] font-bold'
                           : cell.inCurrentMonth
                             ? 'text-[var(--text-primary)]'
                             : 'text-[var(--text-muted)]/60'
@@ -417,7 +420,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                           className={`group flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] transition-colors ${
                             selected
                               ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                              : 'border-[var(--border)] bg-[var(--canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+                              : 'border-[var(--border)] bg-[var(--canvas)] text-[var(--text-primary)] ag-hover-surface'
                           }`}
                         >
                           <button
@@ -427,25 +430,27 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                               onToggleComplete(todo.id, !todo.completed);
                             }}
                             aria-label={todo.title}
-                            className="h-2.5 w-2.5 shrink-0 rounded-full border"
+                            className={`h-2.5 w-2.5 shrink-0 cursor-pointer rounded-full border ${
+                              todo.completed ? 'app-accent-bg' : ''
+                            }`}
                             style={
                               todo.completed
                                 ? {
-                                    backgroundColor: 'var(--accent)',
-                                    borderColor: 'var(--accent)',
+                                    backgroundColor: 'var(--app-accent)',
+                                    borderColor: 'var(--app-accent)',
                                   }
                                 : {
-                                    borderColor: cat ? cat.color : 'var(--border-strong)',
+                                    borderColor: cat ? cat.color : 'var(--app-text-muted)',
                                   }
                             }
                           />
                           <button
                             type="button"
-                            onClick={() => onSelectTodo(todo.id)}
+                            onClick={(e) => onSelectTodo(todo.id, e)}
                             className="flex min-w-0 flex-1 items-center gap-1 text-start focus:outline-none"
                           >
                             {todo.dueTime && (
-                              <span className="shrink-0 font-mono-tabular text-[10px] text-[var(--accent)]">
+                              <span className="shrink-0 font-mono-tabular text-[10px] font-medium text-[var(--app-accent-text)]">
                                 {formatDueTimeDisplay(todo.dueTime, timeFormat) ?? todo.dueTime}
                               </span>
                             )}
@@ -465,7 +470,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                         type="button"
                         onClick={() => toggleExpandDate(cell.dateStr)}
                         aria-expanded={isDayExpanded}
-                        className="w-full rounded px-1 py-0.5 text-start font-mono-tabular text-[10px] font-medium text-[var(--accent)] ag-hover-glow transition-colors"
+                        className="w-full cursor-pointer rounded px-1 py-0.5 text-start font-mono-tabular text-[10px] font-medium text-[var(--app-accent-text)] ag-hover-glow transition-colors"
                       >
                         {isDayExpanded ? '-' : `+${dayTodos.length - 4}`}
                       </button>

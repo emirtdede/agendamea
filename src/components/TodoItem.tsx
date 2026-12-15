@@ -11,10 +11,12 @@ interface TodoItemProps {
   category?: Category;
   todayStr: string;
   isSelected: boolean;
+  isMultiSelected?: boolean;
+  isCut?: boolean;
   canDrag: boolean;
   isDragging: boolean;
   dropIndicator: 'before' | 'after' | null;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, event?: React.MouseEvent) => void;
   onToggleComplete: (id: string, next: boolean) => void;
   onToggleImportant: (id: string, next: boolean) => void;
   onTogglePin: (id: string, next: boolean) => void;
@@ -30,7 +32,6 @@ interface TodoItemProps {
 
 interface TodoItemViewProps extends TodoItemProps {
   timeFormat: TimeFormatPreference;
-  colorBlindShapes: boolean;
 }
 
 export const TodoItemView = React.memo(function TodoItemView({
@@ -38,8 +39,9 @@ export const TodoItemView = React.memo(function TodoItemView({
   category,
   todayStr,
   timeFormat,
-  colorBlindShapes,
   isSelected,
+  isMultiSelected = false,
+  isCut = false,
   canDrag,
   isDragging,
   dropIndicator,
@@ -114,7 +116,7 @@ export const TodoItemView = React.memo(function TodoItemView({
             overdue
               ? 'text-red-600 dark:text-red-400 font-medium'
               : dueInfo.isToday && !todo.completed
-                ? 'text-[var(--accent)] font-medium'
+                ? 'text-[var(--app-accent-text)] font-medium'
                 : ''
           }
         >
@@ -127,19 +129,26 @@ export const TodoItemView = React.memo(function TodoItemView({
 
   if (todo.priority !== 'normal') {
     const prioText = todo.priority === 'high' ? t.priorityHigh : t.priorityLow;
-    const shapeGlyph = colorBlindShapes ? (todo.priority === 'high' ? '▲ ' : '▼ ') : '';
     metadataParts.push({
       key: 'priority',
       content: (
         <span
-          className={
-            todo.priority === 'high' && !todo.completed
-              ? 'text-red-600 dark:text-red-400 font-medium'
-              : ''
+          data-testid={`todo-priority-badge-${todo.priority}`}
+          className={`inline-flex items-center gap-1.5 ${!todo.completed ? 'font-medium' : ''}`}
+          style={
+            !todo.completed ? { color: `var(--app-priority-${todo.priority}-text)` } : undefined
           }
         >
-          {shapeGlyph}
-          {prioText} {t.prioritySuffix}
+          {!todo.completed && (
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 shrink-0 rounded-full"
+              style={{ backgroundColor: `var(--app-priority-${todo.priority})` }}
+            />
+          )}
+          <span>
+            {prioText} {t.prioritySuffix}
+          </span>
         </span>
       ),
     });
@@ -171,7 +180,7 @@ export const TodoItemView = React.memo(function TodoItemView({
                   e.stopPropagation();
                   onTagClick(tg);
                 }}
-                className="inline-flex items-center rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+                className="inline-flex items-center rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--app-accent-text)] transition-colors"
               >
                 #{tg}
               </button>
@@ -197,6 +206,8 @@ export const TodoItemView = React.memo(function TodoItemView({
       data-testid="todo-item"
       data-todo-id={todo.id}
       data-pinned={todo.pinned ? 'true' : 'false'}
+      data-multi-selected={isMultiSelected ? 'true' : undefined}
+      data-cut={isCut ? 'true' : undefined}
       draggable={canDrag}
       onDragStart={(e) => {
         if (!canDrag) return;
@@ -222,9 +233,19 @@ export const TodoItemView = React.memo(function TodoItemView({
         onContextMenu(e, todo);
       }}
       className={`ag-todo-row group relative flex items-start gap-3 px-4 py-3 border-b border-[var(--border)] last:border-b-0 transition-colors duration-150 ${
-        isSelected ? 'bg-[var(--accent-soft)]' : 'ag-row-luminous'
-      } ${isDragging ? 'opacity-45' : ''}`}
+        isMultiSelected
+          ? 'bg-[var(--accent-soft)] ring-1 ring-inset ring-[var(--accent)]/40'
+          : isSelected
+            ? 'bg-[var(--accent-soft)]'
+            : 'ag-row-luminous'
+      } ${isDragging ? 'opacity-45' : ''} ${isCut ? 'opacity-50 outline-1 outline-dashed outline-[var(--border-strong)] -outline-offset-2' : ''}`}
     >
+      {isMultiSelected && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-1.5 start-0.5 w-0.5 rounded-full bg-[var(--accent)]"
+        />
+      )}
       {/* Subtle insertion indicator during drag-over (no static icons) */}
       {dropIndicator === 'before' && (
         <span
@@ -249,18 +270,19 @@ export const TodoItemView = React.memo(function TodoItemView({
             : `${t.markComplete}: ${todo.title}`
         }
         aria-pressed={todo.completed}
-        className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors duration-150"
+        className={`mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors duration-150 ${
+          todo.completed
+            ? 'app-accent-bg'
+            : 'border-[var(--app-text-muted)]/60 hover:border-[var(--app-accent-text)]'
+        }`}
         style={
           todo.completed
             ? {
-                backgroundColor: 'var(--accent)',
-                borderColor: 'var(--accent)',
-                color: 'var(--accent-fg)',
+                backgroundColor: 'var(--app-accent)',
+                borderColor: 'var(--app-accent)',
+                color: 'var(--app-accent-fg)',
               }
-            : {
-                borderColor: 'var(--border-strong)',
-                backgroundColor: 'transparent',
-              }
+            : { backgroundColor: 'transparent' }
         }
       >
         {todo.completed && <Check className="h-3 w-3 stroke-[3] animate-check-pop" />}
@@ -269,7 +291,7 @@ export const TodoItemView = React.memo(function TodoItemView({
       {/* Main Clickable Task Area */}
       <button
         type="button"
-        onClick={() => onSelect(todo.id)}
+        onClick={(e) => onSelect(todo.id, e)}
         aria-label={todo.title}
         className="flex-1 min-w-0 text-start focus:outline-none"
       >
@@ -311,7 +333,7 @@ export const TodoItemView = React.memo(function TodoItemView({
           title={todo.pinned ? t.unpinLabel : t.pinLabel}
           className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
             todo.pinned
-              ? 'text-[var(--accent)] ag-hover-glow'
+              ? 'text-[var(--app-accent-text)] ag-hover-glow'
               : 'text-[var(--text-muted)] opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 ag-hover-glow hover:text-[var(--text-primary)]'
           }`}
         >
@@ -349,6 +371,5 @@ export const TodoItemView = React.memo(function TodoItemView({
 
 export const TodoItem = React.memo(function TodoItem(props: TodoItemProps) {
   const timeFormat = usePreferencesSelector((s) => s.timeFormat, Object.is);
-  const colorBlindShapes = usePreferencesSelector((s) => s.colorBlindShapes, Object.is);
-  return <TodoItemView {...props} timeFormat={timeFormat} colorBlindShapes={colorBlindShapes} />;
+  return <TodoItemView {...props} timeFormat={timeFormat} />;
 });

@@ -211,21 +211,41 @@ function resetAllDataTx(db, options = {}) {
     typeof options.currentLang === 'string' && options.currentLang ? options.currentLang : 'tr';
 
   const tx = db.transaction(() => {
-    db.prepare('DELETE FROM todo_embedding_chunks').run();
-    db.prepare('DELETE FROM webhook_reminder_dispatches').run();
-    db.prepare('DELETE FROM webhook_outbox').run();
     db.prepare('DELETE FROM subtasks').run();
     db.prepare('DELETE FROM todos').run();
     db.prepare('DELETE FROM categories').run();
     db.exec("INSERT INTO todos_fts(todos_fts) VALUES('rebuild')");
 
     if (resetSettings) {
-      db.prepare('DELETE FROM webhook_logs').run();
       db.prepare('DELETE FROM settings').run();
       sqliteCore.seedDefaultSettings(db);
       const stmt = db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)');
       stmt.run('language', currentLang);
       stmt.run('onboardingCompleted', '1');
+    }
+  });
+  tx();
+}
+
+function resetSettingsOnlyTx(db, options = {}) {
+  const currentLang =
+    typeof options.currentLang === 'string' && options.currentLang ? options.currentLang : 'tr';
+
+  const tx = db.transaction(() => {
+    const preservedLockRows = db
+      .prepare("SELECT key, value FROM settings WHERE key LIKE 'appLock%'")
+      .all();
+
+    db.prepare('DELETE FROM settings').run();
+    sqliteCore.seedDefaultSettings(db, currentLang);
+
+    const stmt = db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)');
+    stmt.run('language', currentLang);
+    stmt.run('onboardingCompleted', '1');
+    for (const row of preservedLockRows) {
+      if (row && typeof row.key === 'string' && typeof row.value === 'string') {
+        stmt.run(row.key, row.value);
+      }
     }
   });
   tx();
@@ -247,4 +267,5 @@ module.exports = {
   getBootstrapSnapshot,
   emptyTrashTx,
   resetAllDataTx,
+  resetSettingsOnlyTx,
 };

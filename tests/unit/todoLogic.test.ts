@@ -3,9 +3,13 @@ import test from 'node:test';
 import type { Category, Todo } from '../../src/types';
 import {
   CATEGORY_COLORS,
-  COLOR_THEMES,
+  COLOR_THEME_PRESETS,
+  computeContrastRatio,
+  GRADIENT_PRESETS,
   isValidThemeId,
   normalizeHexColor,
+  resolveAppIcon,
+  resolveTheme,
 } from '../../src/utils/themes';
 import {
   addDaysToDateString,
@@ -162,29 +166,78 @@ test('formatDueDateLabel handles invalid dates safely without throwing RangeErro
   assert.equal(formatDueDateLabel('invalid', '2026-11-19'), null);
 });
 
-test('COLOR_THEMES covers all requested colors with complete Light and Dark tokens', () => {
-  const required = [
-    'obsidian',
-    'slate',
-    'navy',
-    'blue',
-    'cyan',
-    'purple',
-    'red',
-    'yellow',
-    'emerald',
-    'grass',
-    'lime',
-    'pink',
-  ];
-  for (const id of required) {
-    assert.equal(isValidThemeId(id), true, `Missing required theme: ${id}`);
+test('20 solid color presets + 24 gradient presets enforce WCAG 2.2 AA contrast and match-icon/match-theme cycle guard', () => {
+  assert.equal(COLOR_THEME_PRESETS.length, 20, 'Must expose all 20 solid color presets');
+  assert.equal(GRADIENT_PRESETS.length, 24, 'Must expose all 24 gradient presets');
+
+  for (const preset of COLOR_THEME_PRESETS) {
+    assert.equal(
+      isValidThemeId(`palette-${preset.id}`),
+      true,
+      `Missing theme palette-${preset.id}`,
+    );
+    for (const mode of ['light', 'dark'] as const) {
+      const resolved = resolveTheme({
+        themeMode: mode,
+        themeId: `palette-${preset.id}`,
+      });
+      assert.ok(resolved.bg.startsWith('#') && resolved.accent.startsWith('#'));
+      assert.ok(
+        computeContrastRatio(resolved.text, resolved.bg) >= 4.5,
+        `Text contrast below 4.5 for palette-${preset.id} (${mode})`,
+      );
+      assert.ok(
+        computeContrastRatio(resolved.accentFg, resolved.accent) >= 4.5,
+        `Accent button contrast below 4.5 for palette-${preset.id} (${mode})`,
+      );
+    }
   }
-  assert.ok(COLOR_THEMES.length >= 14);
-  for (const theme of COLOR_THEMES) {
-    assert.ok(theme.light.canvas && theme.light.accent && theme.light.accentFg);
-    assert.ok(theme.dark.canvas && theme.dark.accent && theme.dark.accentFg);
+
+  for (const grad of GRADIENT_PRESETS) {
+    assert.equal(isValidThemeId('gradient'), true);
+    for (const mode of ['light', 'dark'] as const) {
+      const resolved = resolveTheme({
+        themeMode: mode,
+        themeId: 'gradient',
+        themeGradient: { from: grad.from, to: grad.to, stops: grad.stops, angle: grad.angle },
+      });
+      assert.equal(resolved.isGradient, true);
+      assert.ok(resolved.bgGradient.includes('linear-gradient'));
+      assert.ok(computeContrastRatio(resolved.text, resolved.bg) >= 4.5);
+      assert.ok(
+        computeContrastRatio(resolved.accentFg, resolved.accent) >= 4.5,
+        `Gradient CTA contrast below 4.5 for ${grad.id} (${mode})`,
+      );
+      if (grad.id === 'ocean') {
+        assert.equal(
+          resolved.accentFg,
+          '#ffffff',
+          `Ocean theme buttons must use pure white foreground (${mode})`,
+        );
+      }
+    }
   }
+
+  // Cycle guard: match-icon <-> match-theme never infinite-loops and resolves cleanly
+  const cycleIcon = {
+    mode: 'match-theme' as const,
+    presetId: 'black' as const,
+    customHex: '#3b82f6',
+    gradient: {
+      from: '#3b82f6',
+      to: '#14b8a6',
+      stops: ['#3b82f6', '#14b8a6'],
+      angle: 135 as const,
+    },
+  };
+  const safeTheme = resolveTheme({
+    themeMode: 'dark',
+    themeId: 'match-icon',
+    appIcon: cycleIcon,
+  });
+  assert.ok(safeTheme.bg.startsWith('#'));
+  const safeIcon = resolveAppIcon(cycleIcon, safeTheme);
+  assert.ok(safeIcon.bg.startsWith('#'));
 });
 
 test('CATEGORY_COLORS has 8 primary/secondary colors including white, and normalizeHexColor validates HEX codes', () => {

@@ -2,10 +2,10 @@ import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import { AppLockRequiredError, api } from '../api/client';
 import type { UiDictionary } from '../i18n/translations';
 import { appLockStore } from '../store/appLockStore';
+import { confirmDialogStore } from '../store/confirmDialogStore';
 import { preferencesStore } from '../store/preferencesStore';
 import { shortcutStore } from '../store/shortcutStore';
 import { updaterStore } from '../store/updaterStore';
-import { webhookStore } from '../store/webhookStore';
 import { workspaceUiStore } from '../store/workspaceUiStore';
 import type {
   BootstrapPayload,
@@ -23,9 +23,14 @@ interface UseTodoWorkspaceDataOptions {
   launchViewOverriddenRef?: RefObject<boolean>;
   formatUiError: (err: unknown, fallback?: string) => string;
   showInfoToast: (message: string, variant?: 'info' | 'error') => void;
-  showUndoToast: (kind: 'todo' | 'category', id: string, message: string) => void;
+  showUndoToast: (
+    kind: 'todo' | 'todos' | 'category',
+    id: string,
+    message: string,
+    ids?: string[],
+  ) => void;
   clearUndoToast: () => void;
-  undoToast: { kind: 'todo' | 'category'; id: string } | null;
+  undoToast: { kind: 'todo' | 'todos' | 'category'; id: string; ids?: string[] } | null;
   hydrateNotificationSettings: (settings: BootstrapPayload['settings']) => void;
   clearPersistedSentReminders: () => void;
   dispatchCloudSyncNotification: (payload: {
@@ -94,7 +99,6 @@ export function useTodoWorkspaceData({
         settings.autoUpdateCheck === undefined ? true : Boolean(settings.autoUpdateCheck),
       );
       appLockStore.hydrateFromSettings(settings);
-      webhookStore.hydrate(settings);
       shortcutStore.hydrate(settings, {
         fallbackDefaults: options?.fallbackShortcuts,
         syncElectron: options?.syncElectron,
@@ -133,12 +137,7 @@ export function useTodoWorkspaceData({
             workspaceUiStore.setActiveView({ type: 'smart', id: startView });
           }
           const startLayout = data.settings.defaultLayoutMode;
-          if (
-            startLayout === 'list' ||
-            startLayout === 'kanban' ||
-            startLayout === 'calendar' ||
-            startLayout === 'matrix'
-          ) {
+          if (startLayout === 'list' || startLayout === 'kanban' || startLayout === 'calendar') {
             workspaceUiStore.setLayoutMode(startLayout);
           }
         }
@@ -267,12 +266,17 @@ export function useTodoWorkspaceData({
     async (payload: {
       id?: string;
       title: string;
+      notes?: string;
+      completed?: boolean;
       priority: Priority;
       startDate?: string | null;
       dueDate: string | null;
       dueTime?: string | null;
+      tags?: string[];
       categoryId: string | null;
       important: boolean;
+      pinned?: boolean;
+      subtasks?: Array<{ title: string; completed?: boolean }>;
     }) => {
       try {
         const created = await api.createTodo(payload);
@@ -324,19 +328,9 @@ export function useTodoWorkspaceData({
     [showInfoToast, loadData, formatUiError],
   );
 
-  const handleDeleteTodo = useCallback(
-    (id: string) => {
-      const target = todosRef.current.find((tItem) => tItem.id === id);
-      if (!target) return;
-      if (
-        preferencesStore.getState().confirmBeforeDelete &&
-        typeof window !== 'undefined' &&
-        typeof window.confirm === 'function'
-      ) {
-        const confirmed = window.confirm(`${tRef.current.deleteToTrashButton}: "${target.title}"?`);
-        if (!confirmed) return;
-      }
-
+  const performSoftDeleteTodo = useCallback(
+    (target: Todo, suppressToast = false): Promise<boolean> => {
+      const id = target.id;
       todoUpdateSeqRef.current.set(id, ++mutationSeqCounterRef.current);
       const deletedAt = new Date().toISOString();
       setTodos((prev) => prev.filter((tItem) => tItem.id !== id));
@@ -346,7 +340,9 @@ export function useTodoWorkspaceData({
       ]);
       workspaceUiStore.setSelectedTodoId((prev) => (prev === id ? null : prev));
 
-      showUndoToast('todo', id, tRef.current.todoMovedToTrashToast);
+      if (!suppressToast) {
+        showUndoToast('todo', id, tRef.current.todoMovedToTrashToast);
+      }
 
       const deletePromise = api
         .deleteTodo(id)
@@ -355,7 +351,7 @@ export function useTodoWorkspaceData({
           return true;
         })
         .catch((err) => {
-          clearUndoToast();
+          if (!suppressToast) clearUndoToast();
           showInfoToast(formatUiError(err), 'error');
           void loadData(true);
           return false;
@@ -365,8 +361,78 @@ export function useTodoWorkspaceData({
         });
 
       pendingDeletesRef.current.set(id, deletePromise);
+      return deletePromise;
     },
     [showUndoToast, clearUndoToast, showInfoToast, loadData, formatUiError, tRef],
+  );
+
+  const handleDeleteTodo = useCallback(
+    (id: string) => {
+      const target = todosRef.current.find((tItem) => tItem.id === id);
+      if (!target) return;
+      if (preferencesStore.getState().confirmBeforeDelete) {
+        void confirmDialogStore
+          .confirm({
+            title: tRef.current.deleteToTrashButton,
+            description: target.title,
+            confirmLabel: tRef.current.deleteToTrashButton,
+            tone: 'danger',
+            icon: 'trash',
+          })
+          .then((confirmed) => {
+            if (!confirmed) return;
+            const latest = todosRef.current.find((tItem) => tItem.id === id);
+            if (latest) void performSoftDeleteTodo(latest);
+          });
+        return;
+      }
+
+      void performSoftDeleteTodo(target);
+    },
+    [performSoftDeleteTodo, tRef],
+  );
+
+  const handleDeleteTodosBulk = useCallback(
+    async (ids: string[]) => {
+      const uniqueIds = Array.from(new Set(ids));
+      const targets = uniqueIds
+        .map((id) => todosRef.current.find((tItem) => tItem.id === id))
+        .filter((item): item is Todo => Boolean(item));
+      if (targets.length === 0) return;
+
+      if (targets.length > 1 || preferencesStore.getState().confirmBeforeDelete) {
+        const previewTitles = targets
+          .slice(0, 3)
+          .map((item) => item.title)
+          .join(', ');
+        const description =
+          targets.length > 3 ? `${previewTitles} (+${targets.length - 3})` : previewTitles;
+        const confirmed = await confirmDialogStore.confirm({
+          title: `${tRef.current.deleteToTrashButton} (${targets.length})`,
+          description,
+          confirmLabel: tRef.current.deleteToTrashButton,
+          tone: 'danger',
+          icon: 'trash',
+        });
+        if (!confirmed) return;
+      }
+
+      workspaceUiStore.clearMultiSelection();
+      const targetIds = targets.map((item) => item.id);
+      if (targetIds.length === 1 && targets[0]) {
+        void performSoftDeleteTodo(targets[0], false);
+        return;
+      }
+
+      showUndoToast(
+        'todos',
+        targetIds[0] ?? '',
+        tRef.current.bulkDeletedToast.replace('{n}', String(targetIds.length)),
+        targetIds,
+      );
+      await Promise.allSettled(targets.map((item) => performSoftDeleteTodo(item, true)));
+    },
+    [performSoftDeleteTodo, showUndoToast, tRef],
   );
 
   const handleRestoreTodo = useCallback(
@@ -419,8 +485,12 @@ export function useTodoWorkspaceData({
 
   const handleUndoSoftDelete = useCallback(async () => {
     if (!undoToast) return;
-    const { kind, id } = undoToast;
+    const { kind, id, ids } = undoToast;
     clearUndoToast();
+    if (kind === 'todos' && Array.isArray(ids) && ids.length > 0) {
+      await Promise.allSettled(ids.map((tid) => handleRestoreTodo(tid)));
+      return;
+    }
     if (kind === 'todo') {
       await handleRestoreTodo(id);
     } else {
@@ -535,7 +605,12 @@ export function useTodoWorkspaceData({
         try {
           localStorage.removeItem('agendamea-theme-mode');
           localStorage.removeItem('agendamea-theme-id');
+          localStorage.removeItem('agendamea-theme-gradient');
+          localStorage.removeItem('agendamea-theme-gradient-active');
+          localStorage.removeItem('agendamea-theme-tokens');
+          localStorage.removeItem('agendamea-app-icon-tokens');
           localStorage.removeItem('agendamea-custom-theme-color');
+          localStorage.removeItem('agendamea-priority-colors');
           localStorage.removeItem('agendamea-zoom-percent');
           localStorage.removeItem('agendamea-high-contrast');
           localStorage.removeItem('agendamea-reduced-motion');
@@ -549,6 +624,28 @@ export function useTodoWorkspaceData({
     },
     [clearUndoToast, clearPersistedSentReminders, hydrateDomainStores, showInfoToast, tRef],
   );
+
+  const handleResetSettingsOnly = useCallback(async () => {
+    const fresh = await api.resetSettingsOnly();
+    try {
+      localStorage.removeItem('agendamea-theme-mode');
+      localStorage.removeItem('agendamea-theme-id');
+      localStorage.removeItem('agendamea-theme-gradient');
+      localStorage.removeItem('agendamea-theme-gradient-active');
+      localStorage.removeItem('agendamea-theme-tokens');
+      localStorage.removeItem('agendamea-app-icon-tokens');
+      localStorage.removeItem('agendamea-custom-theme-color');
+      localStorage.removeItem('agendamea-priority-colors');
+      localStorage.removeItem('agendamea-zoom-percent');
+      localStorage.removeItem('agendamea-high-contrast');
+      localStorage.removeItem('agendamea-reduced-motion');
+    } catch {
+      // Ignore storage errors
+    }
+    preferencesStore.applyRestored(fresh.settings);
+    hydrateDomainStores(fresh.settings, { fallbackShortcuts: true, syncElectron: true });
+    showInfoToast(tRef.current.resetSettingsOnlyDoneToast, 'info');
+  }, [hydrateDomainStores, showInfoToast, tRef]);
 
   const handleRestoreOneDriveFromBanner = useCallback(async () => {
     if (isRestoringOneDrivePrompt) return;
@@ -593,21 +690,40 @@ export function useTodoWorkspaceData({
     }
   }, []);
 
-  const handleRestoreAllTrash = useCallback(async () => {
-    try {
-      const res = await api.restoreAllTrash();
-      if (res.bootstrap) {
-        setCategories(sortCategoriesWithPin(res.bootstrap.categories));
-        setTodos(res.bootstrap.todos);
-        setTrashedCategories(res.bootstrap.trashedCategories);
-        setTrashedTodos(res.bootstrap.trashedTodos);
+  const handleRestoreAllTrash = useCallback(
+    async (scope: 'all' | 'todos' | 'categories' = 'all') => {
+      try {
+        const res = await api.restoreAllTrash(scope);
+        if (res.bootstrap) {
+          setCategories(sortCategoriesWithPin(res.bootstrap.categories));
+          setTodos(res.bootstrap.todos);
+          setTrashedCategories(res.bootstrap.trashedCategories);
+          setTrashedTodos(res.bootstrap.trashedTodos);
+        }
+        const toastMsg =
+          scope === 'todos'
+            ? tRef.current.trashRestoredAllTodosToast
+            : scope === 'categories'
+              ? tRef.current.trashRestoredAllCategoriesToast
+              : tRef.current.trashRestoredAllToast;
+        showInfoToast(toastMsg, 'info');
+      } catch (err) {
+        showInfoToast(formatUiError(err), 'error');
+        void loadData(true);
       }
-      showInfoToast(tRef.current.trashRestoredAllToast, 'info');
-    } catch (err) {
-      showInfoToast(formatUiError(err), 'error');
-      void loadData(true);
-    }
-  }, [formatUiError, loadData, showInfoToast, tRef]);
+    },
+    [formatUiError, loadData, showInfoToast, tRef],
+  );
+
+  const handleRestoreAllTrashedTodos = useCallback(
+    () => handleRestoreAllTrash('todos'),
+    [handleRestoreAllTrash],
+  );
+
+  const handleRestoreAllTrashedCategories = useCallback(
+    () => handleRestoreAllTrash('categories'),
+    [handleRestoreAllTrash],
+  );
 
   const handleOpenOneDriveFolderFromBanner = useCallback(() => {
     void api.openOneDriveFolder(oneDrivePrompt?.folderPath).catch(() => {
@@ -649,15 +765,19 @@ export function useTodoWorkspaceData({
     handleAddTodo,
     handleUpdateTodo,
     handleDeleteTodo,
+    handleDeleteTodosBulk,
     handleRestoreTodo,
     handlePermanentDeleteTodo,
     handleUndoSoftDelete,
     handleClearCompleted,
     handleEmptyTrash,
     handleRestoreAllTrash,
+    handleRestoreAllTrashedTodos,
+    handleRestoreAllTrashedCategories,
     handleApplyRestoredBootstrap,
     handleImportBackup,
     handleResetAllData,
+    handleResetSettingsOnly,
     handleAddSubtask,
     handleToggleSubtask,
     handleRenameSubtask,

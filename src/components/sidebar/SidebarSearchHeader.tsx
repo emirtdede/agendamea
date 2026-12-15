@@ -1,18 +1,9 @@
-import {
-  CheckCircle2,
-  Inbox,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Search,
-  Star,
-  Sun,
-  X,
-} from 'lucide-react';
+import { CheckCircle2, Inbox, Search, Star, Sun, X } from 'lucide-react';
 import type React from 'react';
 import { useMemo } from 'react';
 import { useI18n } from '../../i18n/I18nContext';
+import { usePreferencesSelector } from '../../store/preferencesStore';
 import type { ActiveView, SmartView } from '../../types';
-import { BrandMark } from '../BrandMark';
 
 interface SidebarSearchHeaderProps {
   compact: boolean;
@@ -21,8 +12,6 @@ interface SidebarSearchHeaderProps {
   smartCounts: Record<SmartView, number>;
   searchQuery: string;
   searchInputRef: React.RefObject<HTMLInputElement | null>;
-  onToggleCollapse: () => void;
-  onCloseMobile: () => void;
   onSearchChange: (value: string) => void;
   onOpenCommandPalette: () => void;
   onSelectView: (view: ActiveView) => void;
@@ -33,140 +22,80 @@ export function SidebarBrandAndSearch({
   compact,
   searchQuery,
   searchInputRef,
-  onToggleCollapse,
-  onCloseMobile,
   onSearchChange,
   onOpenCommandPalette,
 }: Pick<
   SidebarSearchHeaderProps,
-  | 'compact'
-  | 'searchQuery'
-  | 'searchInputRef'
-  | 'onToggleCollapse'
-  | 'onCloseMobile'
-  | 'onSearchChange'
-  | 'onOpenCommandPalette'
+  'compact' | 'searchQuery' | 'searchInputRef' | 'onSearchChange' | 'onOpenCommandPalette'
 >) {
   const { t } = useI18n();
 
   return (
-    <>
+    <div className={compact ? 'px-2 pt-3 pb-1' : 'px-3 pt-3 pb-1'}>
       {compact ? (
-        <div className="app-drag-region flex h-14 shrink-0 items-center justify-center border-b border-[var(--border)]">
-          <button
-            type="button"
-            data-testid="sidebar-minimal-logo-toggle"
-            onClick={onToggleCollapse}
-            aria-label={t.expandSidebar}
-            title={`Agendamea - ${t.expandSidebar}`}
-            className="app-no-drag group relative flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-primary)] ag-hover-glow"
-          >
-            <span className="flex items-center justify-center transition-all duration-180 group-hover:opacity-0 group-hover:scale-75 group-focus-visible:opacity-0 group-focus-visible:scale-75">
-              <BrandMark className="h-6 w-6" />
-            </span>
-            <PanelLeftOpen
-              aria-hidden="true"
-              className="pointer-events-none absolute h-[18px] w-[18px] text-[var(--text-primary)] opacity-0 scale-75 transition-all duration-180 group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:scale-100"
-            />
-          </button>
-        </div>
+        <button
+          type="button"
+          data-testid="sidebar-search-trigger"
+          onClick={onOpenCommandPalette}
+          aria-label={t.cmdPaletteTriggerLabel}
+          title={`${t.cmdPaletteTriggerLabel} (Ctrl+K)`}
+          className={`mx-auto flex h-9 w-9 cursor-pointer items-center justify-center ag-hover-crisp ${
+            searchQuery ? 'ag-minimal-active' : 'text-[var(--app-text-muted)]'
+          }`}
+        >
+          <Search className="h-4 w-4" />
+        </button>
       ) : (
-        <div className="app-drag-region flex h-14 shrink-0 items-center justify-between border-b border-[var(--border)] px-4">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <BrandMark className="h-6 w-6" />
-            <span className="font-display text-[16px] font-bold tracking-tight text-[var(--text-primary)] whitespace-nowrap">
-              Agendamea
-            </span>
-          </div>
-          <div className="app-no-drag flex items-center gap-1">
-            <button
-              type="button"
-              data-testid="sidebar-collapse-btn"
-              onClick={onToggleCollapse}
-              aria-label={t.collapseSidebar}
-              title={t.collapseSidebar}
-              className="hidden md:flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] ag-hover-glow"
-            >
-              <PanelLeftClose className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={onCloseMobile}
-              aria-label={t.closeMenu}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-secondary)] ag-hover-glow md:hidden"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      <div className={compact ? 'px-2 pt-3 pb-1' : 'px-3 pt-3 pb-1'}>
-        {compact ? (
+        <div className="relative flex items-center">
           <button
             type="button"
             data-testid="sidebar-search-trigger"
             onClick={onOpenCommandPalette}
             aria-label={t.cmdPaletteTriggerLabel}
             title={`${t.cmdPaletteTriggerLabel} (Ctrl+K)`}
-            className={`mx-auto flex h-9 w-9 items-center justify-center rounded-lg ag-hover-glow ${
-              searchQuery ? 'ag-minimal-active' : 'text-[var(--text-muted)]'
-            }`}
+            className="absolute start-1.5 flex h-6 w-6 cursor-pointer items-center justify-center text-[var(--app-text-muted)] ag-hover-crisp"
           >
-            <Search className="h-4 w-4" />
+            <Search className="h-3.5 w-3.5" />
           </button>
-        ) : (
-          <div className="relative flex items-center">
+          <input
+            ref={searchInputRef}
+            type="text"
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && searchQuery) {
+                e.preventDefault();
+                onSearchChange('');
+              }
+            }}
+            aria-label={t.searchPlaceholder}
+            placeholder={t.searchPlaceholder}
+            className="h-8 w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] ps-8 pe-14 text-[13px] text-[var(--app-text)] placeholder:text-[var(--app-text-muted)] transition-colors focus:border-[var(--app-border-strong)] focus:outline-none"
+          />
+          {searchQuery ? (
             <button
               type="button"
-              data-testid="sidebar-search-trigger"
-              onClick={onOpenCommandPalette}
-              aria-label={t.cmdPaletteTriggerLabel}
-              title={`${t.cmdPaletteTriggerLabel} (Ctrl+K)`}
-              className="absolute start-1.5 flex h-6 w-6 items-center justify-center rounded text-[var(--text-muted)] ag-hover-glow"
+              onClick={() => onSearchChange('')}
+              aria-label={t.clearSearch}
+              className="absolute end-1.5 flex h-5 w-5 cursor-pointer items-center justify-center text-[var(--app-text-muted)] ag-hover-crisp"
             >
-              <Search className="h-3.5 w-3.5" />
+              <X className="h-3.5 w-3.5" />
             </button>
-            <input
-              ref={searchInputRef}
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape' && searchQuery) {
-                  e.preventDefault();
-                  onSearchChange('');
-                }
-              }}
-              aria-label={t.searchPlaceholder}
-              placeholder={t.searchPlaceholder}
-              className="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--canvas)] ps-8 pe-14 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--border-strong)] focus:outline-none"
-            />
-            {searchQuery ? (
-              <button
-                type="button"
-                onClick={() => onSearchChange('')}
-                aria-label={t.clearSearch}
-                className="absolute end-1.5 flex h-5 w-5 items-center justify-center rounded text-[var(--text-muted)] ag-hover-glow"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                data-testid="sidebar-cmdk-badge"
-                onClick={onOpenCommandPalette}
-                aria-label={t.cmdPaletteAriaLabel}
-                title={`${t.cmdPaletteTriggerLabel} (Ctrl+K)`}
-                className="absolute end-1.5 rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono-tabular text-[10px] text-[var(--text-muted)] ag-hover-card-glow"
-              >
-                Ctrl+K
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-    </>
+          ) : (
+            <button
+              type="button"
+              data-testid="sidebar-cmdk-badge"
+              onClick={onOpenCommandPalette}
+              aria-label={t.cmdPaletteAriaLabel}
+              title={`${t.cmdPaletteTriggerLabel} (Ctrl+K)`}
+              className="absolute end-2 cursor-pointer px-0.5 font-mono-tabular text-[10.5px] text-[var(--app-text-muted)] ag-hover-crisp"
+            >
+              Ctrl+K
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -187,6 +116,7 @@ export function SidebarSmartViewsNav({
   | 'onSmartViewContextMenu'
 >) {
   const { t } = useI18n();
+  const showMenuCounts = usePreferencesSelector((s) => s.showMenuCounts);
   const smartItems: Array<{
     id: SmartView;
     label: string;
@@ -222,9 +152,9 @@ export function SidebarSmartViewsNav({
               }}
               aria-label={label}
               aria-current={isActive ? 'page' : undefined}
-              title={`${label} (${count})`}
-              className={`mx-auto flex h-9 w-9 items-center justify-center rounded-lg ag-hover-glow ${
-                isActive ? 'ag-minimal-active' : 'text-[var(--text-muted)]'
+              title={showMenuCounts ? `${label} (${count})` : label}
+              className={`mx-auto flex h-9 w-9 cursor-pointer items-center justify-center ag-hover-crisp ${
+                isActive ? 'text-[var(--app-accent-text)]' : 'text-[var(--app-text-muted)]'
               }`}
             >
               <Icon className="h-[18px] w-[18px] shrink-0" />
@@ -245,29 +175,34 @@ export function SidebarSmartViewsNav({
               onSmartViewContextMenu(e, id);
             }}
             aria-current={isActive ? 'page' : undefined}
-            className={`group flex w-full items-center justify-between rounded-lg px-3 py-2 text-[14px] font-medium transition-colors duration-150 ${
+            className={`group flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-1.5 text-[13.5px] font-medium transition-colors duration-120 ${
               isActive
-                ? 'bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                : 'text-[var(--text-secondary)] ag-hover-glow hover:text-[var(--text-primary)]'
+                ? 'bg-[var(--app-accent-soft)] text-[var(--app-text)]'
+                : 'ag-nav-item text-[var(--app-text-muted)]'
             }`}
           >
-            <span className="flex items-center gap-2.5 min-w-0">
+            <span className="flex min-w-0 items-center gap-2.5">
               <Icon
                 className={`h-4 w-4 shrink-0 ${
                   isActive
-                    ? 'text-[var(--accent)]'
-                    : 'text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]'
+                    ? 'text-[var(--app-accent-text)]'
+                    : 'text-[var(--app-text-muted)] group-hover:text-[var(--app-text)]'
                 }`}
               />
               <span className="truncate whitespace-nowrap">{label}</span>
             </span>
-            <span
-              className={`font-mono-tabular text-xs shrink-0 ${
-                isActive ? 'text-[var(--accent)] font-medium' : 'text-[var(--text-muted)]'
-              }`}
-            >
-              {count}
-            </span>
+            {showMenuCounts && (
+              <span
+                data-testid={`sidebar-smart-count-${id}`}
+                className={`shrink-0 font-mono-tabular text-xs transition-opacity duration-150 ${
+                  isActive
+                    ? 'font-semibold text-[var(--app-accent-text)]'
+                    : 'text-[var(--app-text-muted)]'
+                }`}
+              >
+                {count}
+              </span>
+            )}
           </button>
         );
       })}

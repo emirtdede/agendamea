@@ -1,5 +1,6 @@
 import { KeyRound, Lock, ShieldCheck, Unlock } from 'lucide-react';
 import React, { lazy, Suspense, useState } from 'react';
+import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
 import { useI18n } from '../../i18n/I18nContext';
 import { appLockStore, useAppLockSelector } from '../../store/appLockStore';
 import type { AppLockAutoLockMinutes, AppLockType } from '../../types';
@@ -29,6 +30,7 @@ export const AppLockSettingsCard = React.memo(function AppLockSettingsCard({
     lockOnMinimize: s.lockOnMinimize,
   }));
   const [modalMode, setModalMode] = useState<AppLockModalMode | null>(null);
+  const modalPresence = useAnimatedPresence(modalMode, 175);
 
   const formatTypeLabel = (lockType: AppLockType): string => {
     if (lockType === 'pin4') return t.appLockTypePin4;
@@ -43,7 +45,7 @@ export const AppLockSettingsCard = React.memo(function AppLockSettingsCard({
         aria-label={t.appLockTitle}
         data-setting-id="general-app-lock"
         data-testid="general-app-lock-card"
-        className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/75 divide-y divide-[var(--border)]/70"
+        className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] divide-y divide-[var(--app-border)]"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
           <div className="flex items-start gap-2.5 min-w-0 flex-1">
@@ -69,8 +71,8 @@ export const AppLockSettingsCard = React.memo(function AppLockSettingsCard({
               type="button"
               data-testid="app-lock-enable-btn"
               onClick={() => setModalMode('setup')}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-opacity hover:opacity-90 shrink-0"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+              className="app-accent-bg inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-opacity hover:opacity-90 shrink-0"
+              style={{ backgroundColor: 'var(--app-accent)', color: 'var(--app-accent-fg)' }}
             >
               <Lock className="h-3.5 w-3.5" />
               <span>{t.appLockEnableButton}</span>
@@ -123,7 +125,7 @@ export const AppLockSettingsCard = React.memo(function AppLockSettingsCard({
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-2 p-4 sm:px-5 bg-[var(--canvas)]/35">
+            <div className="flex flex-wrap items-center justify-end gap-2 p-4 sm:px-5 bg-[var(--app-surface-muted)]">
               {onLockNow && (
                 <button
                   type="button"
@@ -148,7 +150,7 @@ export const AppLockSettingsCard = React.memo(function AppLockSettingsCard({
                 type="button"
                 data-testid="app-lock-disable-btn"
                 onClick={() => setModalMode('disable')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-500 dark:text-red-400 hover:bg-red-500/15 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/35 bg-transparent px-3 py-1.5 text-xs font-medium text-red-500 dark:text-red-400 ag-hover-danger-glow transition-colors"
               >
                 <Unlock className="h-3.5 w-3.5" />
                 <span>{t.appLockDisableButton}</span>
@@ -158,11 +160,12 @@ export const AppLockSettingsCard = React.memo(function AppLockSettingsCard({
         )}
       </section>
 
-      {modalMode && (
+      {modalPresence.shouldRender && modalPresence.retainedValue && (
         <Suspense fallback={null}>
           <AppLockModal
-            mode={modalMode}
+            mode={modalPresence.retainedValue}
             currentType={type}
+            isClosing={modalPresence.isClosing}
             onClose={() => setModalMode(null)}
             onSuccessToast={onNotifyInfo}
           />

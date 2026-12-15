@@ -1,10 +1,11 @@
-import { type RefObject, useEffect } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
 import { appLockStore } from '../store/appLockStore';
+import { confirmDialogStore } from '../store/confirmDialogStore';
 import { preferencesStore } from '../store/preferencesStore';
 import { shortcutStore } from '../store/shortcutStore';
 import { workspaceUiStore } from '../store/workspaceUiStore';
 import { matchesShortcutEvent } from '../utils/shortcuts';
-import { getNextZoomPreset, getPrevZoomPreset } from '../utils/themes';
+import { getNextZoomPreset, getPrevZoomPreset, resolveEffectiveThemeMode } from '../utils/themes';
 
 interface UseGlobalHotkeysOptions {
   quickAddRef: RefObject<HTMLInputElement | null>;
@@ -14,8 +15,8 @@ interface UseGlobalHotkeysOptions {
 }
 
 /**
- * Registers global keyboard shortcuts for zoom, command palette, search, escape cascade,
- * layout switching, task creation, and Alt+Arrow task reordering.
+ * Registers global keyboard shortcuts, G-chord navigation, history Back/Forward,
+ * zoom, theme mode toggle, command palette, layout switching, and Escape cascade.
  */
 export function useGlobalHotkeys({
   quickAddRef,
@@ -23,10 +24,22 @@ export function useGlobalHotkeys({
   openCommandPalette,
   keyboardReorderRef,
 }: UseGlobalHotkeysOptions): void {
+  const chordArmedRef = useRef(false);
+  const chordTimerRef = useRef<number | null>(null);
+
   useEffect(() => {
+    const clearChord = () => {
+      chordArmedRef.current = false;
+      if (chordTimerRef.current !== null) {
+        window.clearTimeout(chordTimerRef.current);
+        chordTimerRef.current = null;
+      }
+    };
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (appLockStore.getState().locked) return;
+      if (appLockStore.getState().locked || confirmDialogStore.isOpen()) return;
       const ui = workspaceUiStore.getState();
+      const scState = shortcutStore.getState();
       const target = e.target as HTMLElement | null;
       const isTypingField = Boolean(
         target &&
@@ -36,46 +49,31 @@ export function useGlobalHotkeys({
             target.isContentEditable),
       );
 
-      // Global accessibility zoom shortcuts (Ctrl/Cmd + / - / 0)
-      if ((e.ctrlKey || e.metaKey) && !e.altKey) {
-        if (e.key === '=' || e.key === '+') {
-          e.preventDefault();
-          const next = getNextZoomPreset(preferencesStore.getState().zoomPercent);
-          preferencesStore.setZoomPercent(next, { silentError: true });
-          return;
-        }
-        if (e.key === '-') {
-          e.preventDefault();
-          const next = getPrevZoomPreset(preferencesStore.getState().zoomPercent);
-          preferencesStore.setZoomPercent(next, { silentError: true });
-          return;
-        }
-        if (e.key === '0') {
-          e.preventDefault();
-          preferencesStore.setZoomPercent(100, { silentError: true });
-          return;
-        }
-      }
-
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        if (ui.isWelcomeOpen || ui.isCloseModalOpen) {
-          return;
-        }
-        e.preventDefault();
-        openCommandPalette();
-        return;
-      }
-
-      if (ui.isCommandPaletteOpen) {
-        return;
-      }
-
+      // Escape cascade (always active regardless of global shortcut toggle)
       if (e.key === 'Escape') {
-        if (ui.isSettingsOpen || ui.isWelcomeOpen || ui.isCloseModalOpen) {
+        clearChord();
+        if (ui.externalLinkModal) {
+          workspaceUiStore.setExternalLinkModal(null);
+          return;
+        }
+        if (ui.isNotificationsOpen) {
+          workspaceUiStore.setIsNotificationsOpen(false);
+          return;
+        }
+        if (
+          ui.isSettingsOpen ||
+          ui.isWelcomeOpen ||
+          ui.isCloseModalOpen ||
+          ui.isCommandPaletteOpen
+        ) {
           return;
         }
         if (ui.isMobileSidebarOpen) {
           workspaceUiStore.setIsMobileSidebarOpen(false);
+        } else if (ui.selectedTodoIds.length > 0) {
+          workspaceUiStore.clearMultiSelection();
+        } else if (ui.clipboard?.mode === 'cut') {
+          workspaceUiStore.clearClipboard();
         } else if (ui.selectedTodoId) {
           workspaceUiStore.setSelectedTodoId(null);
         } else if (ui.searchQuery || ui.searchDateFrom || ui.searchDateTo) {
@@ -91,12 +89,127 @@ export function useGlobalHotkeys({
         return;
       }
 
+      if (!scState.globalShortcutsEnabled) return;
+      const sc = scState.customShortcuts;
+
+      // Global accessibility zoom shortcuts
+      if (matchesShortcutEvent(e, sc.zoomIn)) {
+        e.preventDefault();
+        const next = getNextZoomPreset(preferencesStore.getState().zoomPercent);
+        preferencesStore.setZoomPercent(next, { silentError: true });
+        return;
+      }
+      if (matchesShortcutEvent(e, sc.zoomOut)) {
+        e.preventDefault();
+        const next = getPrevZoomPreset(preferencesStore.getState().zoomPercent);
+        preferencesStore.setZoomPercent(next, { silentError: true });
+        return;
+      }
+      if (matchesShortcutEvent(e, sc.zoomReset)) {
+        e.preventDefault();
+        preferencesStore.setZoomPercent(100, { silentError: true });
+        return;
+      }
+
+      if (matchesShortcutEvent(e, sc.commandPalette)) {
+        if (ui.isWelcomeOpen || ui.isCloseModalOpen) return;
+        e.preventDefault();
+        openCommandPalette();
+        return;
+      }
+
+      if (ui.isCommandPaletteOpen || ui.externalLinkModal) {
+        return;
+      }
+
       if (isTypingField || ui.isSettingsOpen || ui.isWelcomeOpen || ui.isCloseModalOpen) return;
 
-      const sc = shortcutStore.getState().customShortcuts;
+      // G-Chord Navigation (G followed by A / T / I / C / S / K / B / R within 900ms)
+      if (scState.chordNavigationEnabled && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const keyLower = e.key.toLowerCase();
+        if (chordArmedRef.current) {
+          clearChord();
+          if (keyLower === 'a') {
+            e.preventDefault();
+            workspaceUiStore.selectView({ type: 'smart', id: 'all' });
+            return;
+          }
+          if (keyLower === 't') {
+            e.preventDefault();
+            workspaceUiStore.selectView({ type: 'smart', id: 'today' });
+            return;
+          }
+          if (keyLower === 'i') {
+            e.preventDefault();
+            workspaceUiStore.selectView({ type: 'smart', id: 'important' });
+            return;
+          }
+          if (keyLower === 'c') {
+            e.preventDefault();
+            workspaceUiStore.selectView({ type: 'smart', id: 'completed' });
+            return;
+          }
+          if (keyLower === 's') {
+            e.preventDefault();
+            workspaceUiStore.openSettings('appearance');
+            return;
+          }
+          if (keyLower === 'k') {
+            e.preventDefault();
+            workspaceUiStore.openSettings('shortcuts');
+            return;
+          }
+          if (keyLower === 'b') {
+            e.preventDefault();
+            workspaceUiStore.openSettings('data');
+            return;
+          }
+          if (keyLower === 'r') {
+            e.preventDefault();
+            workspaceUiStore.openSettings('trash');
+            return;
+          }
+        } else if (keyLower === 'g' && !e.shiftKey) {
+          chordArmedRef.current = true;
+          chordTimerRef.current = window.setTimeout(clearChord, 900);
+          return;
+        }
+      }
+
       if (matchesShortcutEvent(e, sc.openSettings)) {
         e.preventDefault();
         workspaceUiStore.openSettings('appearance');
+        return;
+      }
+      if (matchesShortcutEvent(e, sc.openNotifications)) {
+        e.preventDefault();
+        workspaceUiStore.setIsNotificationsOpen((prev) => !prev);
+        return;
+      }
+      if (matchesShortcutEvent(e, sc.toggleSidebar)) {
+        e.preventDefault();
+        preferencesStore.toggleSidebarCollapsed();
+        return;
+      }
+      if (matchesShortcutEvent(e, sc.navBack)) {
+        e.preventDefault();
+        workspaceUiStore.goBack();
+        return;
+      }
+      if (matchesShortcutEvent(e, sc.navForward)) {
+        e.preventDefault();
+        workspaceUiStore.goForward();
+        return;
+      }
+      if (matchesShortcutEvent(e, sc.toggleThemeMode)) {
+        e.preventDefault();
+        const curMode = resolveEffectiveThemeMode(preferencesStore.getState().themeMode);
+        preferencesStore.setThemeMode(curMode === 'dark' ? 'light' : 'dark');
+        return;
+      }
+      if (matchesShortcutEvent(e, sc.toggleHighContrast)) {
+        e.preventDefault();
+        preferencesStore.setHighContrast(!preferencesStore.getState().highContrast);
         return;
       }
       if (matchesShortcutEvent(e, sc.reorderUp)) {
@@ -124,11 +237,6 @@ export function useGlobalHotkeys({
         workspaceUiStore.setLayoutMode('calendar');
         return;
       }
-      if (matchesShortcutEvent(e, sc.viewMatrix)) {
-        e.preventDefault();
-        workspaceUiStore.setLayoutMode('matrix');
-        return;
-      }
       if (matchesShortcutEvent(e, sc.search)) {
         e.preventDefault();
         focusSidebarSearch();
@@ -139,6 +247,9 @@ export function useGlobalHotkeys({
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      clearChord();
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [focusSidebarSearch, keyboardReorderRef, openCommandPalette, quickAddRef]);
 }

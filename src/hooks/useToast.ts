@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface UndoToastState {
-  kind: 'todo' | 'category';
+  kind: 'todo' | 'todos' | 'category';
   id: string;
+  ids?: string[];
   label: string;
 }
 
@@ -54,16 +55,19 @@ export function useToast() {
     displayNextInfoToast(queued);
   }, [displayNextInfoToast]);
 
-  const showUndoToast = useCallback((kind: 'todo' | 'category', id: string, label: string) => {
-    if (undoTimerRef.current !== null) {
-      window.clearTimeout(undoTimerRef.current);
-    }
-    setUndoToast({ kind, id, label });
-    undoTimerRef.current = window.setTimeout(() => {
-      undoTimerRef.current = null;
-      setUndoToast(null);
-    }, 12000);
-  }, []);
+  const showUndoToast = useCallback(
+    (kind: 'todo' | 'todos' | 'category', id: string, label: string, ids?: string[]) => {
+      if (undoTimerRef.current !== null) {
+        window.clearTimeout(undoTimerRef.current);
+      }
+      setUndoToast({ kind, id, ids, label });
+      undoTimerRef.current = window.setTimeout(() => {
+        undoTimerRef.current = null;
+        setUndoToast(null);
+      }, 12000);
+    },
+    [],
+  );
 
   const pauseUndoToast = useCallback(() => {
     if (undoTimerRef.current !== null) {

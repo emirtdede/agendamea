@@ -1,19 +1,7 @@
-import {
-  Calendar,
-  CalendarRange,
-  Check,
-  ChevronDown,
-  Clock,
-  Flag,
-  Folder,
-  Loader2,
-  Mic,
-  Plus,
-  Square,
-  X,
-} from 'lucide-react';
+import { Calendar, Check, ChevronDown, Clock, Flag, Folder, Plus, Search, X } from 'lucide-react';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { api } from '../api/client';
+import { createPortal } from 'react-dom';
+import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { useI18n } from '../i18n/I18nContext';
 import { usePreferencesSelector } from '../store/preferencesStore';
 import type { Category, Priority } from '../types';
@@ -23,7 +11,6 @@ import {
   formatTodoDateSchedule,
   normalizeDateRange,
 } from '../utils/todoLogic';
-import { VoiceAudioCapture } from '../voice/audioCapture';
 import { ColorDot } from './ColorDot';
 
 interface QuickAddBarProps {
@@ -43,8 +30,6 @@ interface QuickAddBarProps {
     categoryId: string | null;
     important: boolean;
   }) => Promise<unknown>;
-  onOpenAiSetup?: () => void;
-  onNotifyInfo?: (message: string, variant?: 'info' | 'error') => void;
 }
 
 const PRIORITY_CYCLE: Priority[] = ['normal', 'high', 'low'];
@@ -57,55 +42,45 @@ export const QuickAddBar = React.memo(function QuickAddBar({
   defaultImportant,
   defaultDueDate,
   onAdd,
-  onOpenAiSetup,
-  onNotifyInfo,
 }: QuickAddBarProps) {
   const { t, meta } = useI18n();
   const defaultPriority = usePreferencesSelector((s) => s.defaultPriority, Object.is);
   const timeFormat = usePreferencesSelector((s) => s.timeFormat, Object.is);
   const [title, setTitle] = useState('');
-  const [dictationState, setDictationState] = useState<
-    'idle' | 'preparing' | 'listening' | 'transcribing'
-  >('idle');
-  const [liveAudioLevel, setLiveAudioLevel] = useState(0);
-  const [dictationReviewActive, setDictationReviewActive] = useState(false);
-  const [dictationCountdown, setDictationCountdown] = useState<number | null>(null);
-  const [importantOverride, setImportantOverride] = useState<boolean | undefined>(undefined);
-  const voiceCaptureRef = useRef<VoiceAudioCapture | null>(null);
-  const submitCurrentTaskRef = useRef<(() => Promise<void>) | null>(null);
   const [priority, setPriority] = useState<Priority>(defaultPriority);
 
   useEffect(() => {
     setPriority(defaultPriority);
   }, [defaultPriority]);
+
   const [startDate, setStartDate] = useState<string | null>(null);
   const [dueDateOverride, setDueDateOverride] = useState<string | null | undefined>(undefined);
   const [dueTime, setDueTime] = useState<string | null>(null);
   const [categoryOverride, setCategoryOverride] = useState<string | null | undefined>(undefined);
   const [isCatMenuOpen, setIsCatMenuOpen] = useState(false);
   const [isDatePopoverOpen, setIsDatePopoverOpen] = useState(false);
-  const [dateAlignEnd, setDateAlignEnd] = useState(false);
-  const [catAlignEnd, setCatAlignEnd] = useState(false);
+  const [catSearchQuery, setCatSearchQuery] = useState('');
+  const [catHighlightedIdx, setCatHighlightedIdx] = useState(-1);
+  const [datePopoverPos, setDatePopoverPos] = useState<{
+    left: number;
+    top: number;
+    origin: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  }>({ left: 0, top: 0, origin: 'top-left' });
+  const [catMenuPos, setCatMenuPos] = useState<{
+    left: number;
+    top: number;
+    origin: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  }>({ left: 0, top: 0, origin: 'top-left' });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const catMenuRef = useRef<HTMLDivElement>(null);
+  const catPortalRef = useRef<HTMLDivElement>(null);
+  const catListRef = useRef<HTMLDivElement>(null);
+  const catSearchRef = useRef<HTMLInputElement>(null);
+  const catTriggerRef = useRef<HTMLButtonElement>(null);
+  const wasCatMenuOpenRef = useRef(false);
   const datePopoverRef = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    if (!isDatePopoverOpen || !datePopoverRef.current) return;
-    const rect = datePopoverRef.current.getBoundingClientRect();
-    const isRtl = document.documentElement.dir === 'rtl';
-    const overflows = isRtl ? rect.right - 264 < 12 : rect.left + 264 > window.innerWidth - 12;
-    setDateAlignEnd(overflows);
-  }, [isDatePopoverOpen]);
-
-  useLayoutEffect(() => {
-    if (!isCatMenuOpen || !catMenuRef.current) return;
-    const rect = catMenuRef.current.getBoundingClientRect();
-    const isRtl = document.documentElement.dir === 'rtl';
-    const overflows = isRtl ? rect.right - 260 < 12 : rect.left + 260 > window.innerWidth - 12;
-    setCatAlignEnd(overflows);
-  }, [isCatMenuOpen]);
+  const datePortalRef = useRef<HTMLDivElement>(null);
   const isSubmittingRef = useRef(false);
   const pendingTodoIdRef = useRef<string | null>(null);
   const isMountedRef = useRef(true);
@@ -114,178 +89,118 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
-      if (voiceCaptureRef.current) {
-        void voiceCaptureRef.current.stop();
-        voiceCaptureRef.current = null;
-      }
     };
   }, []);
 
-  const finishQuickDictation = useCallback(
-    async (pcm: Float32Array) => {
-      if (!isMountedRef.current) return;
-      setLiveAudioLevel(0);
-      if (!pcm || pcm.length < 4000) {
-        setDictationState('idle');
-        onNotifyInfo?.(t.overlayNoSpeechHint, 'info');
-        return;
+  const effectiveCategoryId = categoryOverride !== undefined ? categoryOverride : defaultCategoryId;
+  const effectiveDueDate = dueDateOverride !== undefined ? dueDateOverride : defaultDueDate;
+
+  const showCatSearch = categories.length > 8;
+  const filteredCatEntries = useMemo(() => {
+    const base: Array<{ id: string | null; name: string; color?: string }> = [
+      { id: null, name: t.uncategorized },
+      ...categories.map((cat) => ({ id: cat.id, name: cat.name, color: cat.color })),
+    ];
+    const q = catSearchQuery.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter((entry) => entry.name.toLowerCase().includes(q));
+  }, [categories, catSearchQuery, t.uncategorized]);
+
+  const computePortalPos = useCallback(
+    (
+      anchorEl: HTMLElement | null,
+      portalEl: HTMLElement | null,
+      fallbackW: number,
+      fallbackH: number,
+    ) => {
+      if (!anchorEl) return null;
+      const rect = anchorEl.getBoundingClientRect();
+      const pad = 8;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const panelW = portalEl?.offsetWidth || fallbackW;
+      const panelH = portalEl?.offsetHeight || fallbackH;
+      const isRtl = document.documentElement.dir === 'rtl';
+
+      let left = isRtl ? rect.right - panelW : rect.left;
+      const alignEnd = isRtl || left + panelW > vw - pad;
+      if (!isRtl && left + panelW > vw - pad) {
+        left = rect.right - panelW;
       }
-      setDictationState('transcribing');
-      try {
-        const res = await api.transcribeAudio(pcm, undefined, { cleanup: true });
-        if (!isMountedRef.current) return;
-        if (res.ok && res.text?.trim()) {
-          const parsed = res.parsed;
-          const spoken = (parsed?.title || res.text).trim();
-          setTitle((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken));
-          if (parsed?.dueDate) setDueDateOverride(parsed.dueDate);
-          if (parsed?.dueTime) setDueTime(parsed.dueTime);
-          if (parsed?.priority && parsed.priority !== 'normal') setPriority(parsed.priority);
-          if (parsed?.important) setImportantOverride(true);
-          if (parsed?.category) {
-            const wanted = parsed.category.trim().toLocaleLowerCase('tr-TR');
-            const matchedCat = categories.find(
-              (c) => c.name.trim().toLocaleLowerCase('tr-TR') === wanted,
-            );
-            if (matchedCat) setCategoryOverride(matchedCat.id);
-          }
-          setDictationReviewActive(true);
-          setDictationCountdown(3);
-          inputRef.current?.focus();
-        } else if (res.code === 'STT_MODEL_MISSING') {
-          onNotifyInfo?.(t.aiQuickSetupNeededToast, 'error');
-          onOpenAiSetup?.();
-        } else if (res.code === 'STT_UNAVAILABLE') {
-          onNotifyInfo?.(t.sttErrorUnavailable, 'error');
-        } else if (res.code === 'TOO_SHORT') {
-          onNotifyInfo?.(t.sttErrorTooShort, 'info');
-        } else if (res.code === 'INVALID_AUDIO') {
-          onNotifyInfo?.(t.sttErrorInvalidAudio, 'error');
-        } else if (res.code === 'SILENCE' || res.code === 'HALLUCINATION_FILTERED') {
-          onNotifyInfo?.(t.overlayNoSpeechHint, 'info');
-        } else {
-          onNotifyInfo?.(t.sttErrorFailed, 'error');
-        }
-      } catch {
-        if (isMountedRef.current) onNotifyInfo?.(t.sttErrorFailed, 'error');
-      } finally {
-        if (isMountedRef.current) setDictationState('idle');
-      }
+      left = Math.min(Math.max(pad, left), Math.max(pad, vw - panelW - pad));
+
+      const spaceBelow = vh - rect.bottom - pad - 6;
+      const spaceAbove = rect.top - pad - 6;
+      const openUpward = spaceBelow < panelH && spaceAbove > spaceBelow;
+      const top = openUpward
+        ? Math.max(pad, rect.top - panelH - 6)
+        : Math.min(Math.max(pad, vh - panelH - pad), rect.bottom + 6);
+
+      const origin: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' =
+        openUpward && alignEnd
+          ? 'bottom-right'
+          : openUpward
+            ? 'bottom-left'
+            : alignEnd
+              ? 'top-right'
+              : 'top-left';
+
+      return { left, top, origin };
     },
-    [categories, inputRef, onNotifyInfo, onOpenAiSetup, t],
+    [],
   );
 
-  const handleToggleQuickDictation = useCallback(async () => {
-    if (dictationState === 'transcribing') return;
-    if (dictationState === 'preparing') {
-      const cap = voiceCaptureRef.current;
-      voiceCaptureRef.current = null;
-      cap?.stop();
-      setLiveAudioLevel(0);
-      setDictationState('idle');
-      return;
-    }
-    if (dictationState === 'listening') {
-      const cap = voiceCaptureRef.current;
-      voiceCaptureRef.current = null;
-      const pcm = cap ? cap.stop() : new Float32Array(0);
-      await finishQuickDictation(pcm);
-      return;
-    }
-    setDictationReviewActive(false);
-    setDictationCountdown(null);
-    setDictationState('preparing');
-    try {
-      const status = await api.getAiStatus(false);
-      if (!isMountedRef.current) return;
-      const hasStt = Boolean(
-        status.readiness?.dictationReady ??
-          status.models.some((m) => m.role === 'stt' && m.present),
-      );
-      if (!hasStt) {
-        setDictationState('idle');
-        onNotifyInfo?.(t.aiQuickSetupNeededToast, 'error');
-        onOpenAiSetup?.();
-        return;
-      }
-      setLiveAudioLevel(0);
-      const capture = new VoiceAudioCapture();
-      voiceCaptureRef.current = capture;
-      const started = await capture.start({
-        autoStopMs: status.settings.voiceAutoStopMs || 1800,
-        deviceId: status.settings.voiceMicDeviceId || undefined,
-        noiseSuppression: status.settings.voiceNoiseSuppression !== false,
-        sensitivity: status.settings.voiceSensitivity || 'auto',
-        chimePreset: status.settings.voiceChimePreset || 'soft',
-        onReady: () => {
-          if (isMountedRef.current) setDictationState('listening');
-        },
-        onLevel: (lvl: number) => {
-          if (isMountedRef.current) {
-            setDictationState('listening');
-            setLiveAudioLevel(Math.min(1, lvl * 9));
-          }
-        },
-        onAutoStop: (pcm: Float32Array, reason) => {
-          voiceCaptureRef.current = null;
-          setLiveAudioLevel(0);
-          if (reason === 'no_speech') {
-            if (isMountedRef.current) {
-              setDictationState('idle');
-              onNotifyInfo?.(t.overlayNoSpeechHint, 'info');
-            }
-            return;
-          }
-          void finishQuickDictation(pcm);
-        },
-        onError: (code: string) => {
-          voiceCaptureRef.current = null;
-          if (isMountedRef.current) {
-            setLiveAudioLevel(0);
-            setDictationState('idle');
-            onNotifyInfo?.(
-              code === 'MIC_DENIED' || code === 'MIC_NOT_FOUND' || code === 'MIC_ERROR'
-                ? t.overlayNoSpeechHint
-                : t.sttErrorUnavailable,
-              'error',
-            );
-          }
-        },
-      });
-      if (started && isMountedRef.current) {
-        setDictationState((prev) => (prev === 'preparing' ? 'listening' : prev));
-      } else if (!started && isMountedRef.current) {
-        voiceCaptureRef.current = null;
-        setLiveAudioLevel(0);
-        setDictationState('idle');
-      }
-    } catch {
-      voiceCaptureRef.current = null;
-      if (isMountedRef.current) {
-        setLiveAudioLevel(0);
-        setDictationState('idle');
-        onNotifyInfo?.(t.overlayNoSpeechHint, 'error');
-      }
-    }
-  }, [dictationState, finishQuickDictation, onNotifyInfo, onOpenAiSetup, t]);
+  const updateDatePopoverPos = useCallback(() => {
+    const next = computePortalPos(datePopoverRef.current, datePortalRef.current, 256, 300);
+    if (next) setDatePopoverPos(next);
+  }, [computePortalPos]);
 
-  // Hands-free auto-add countdown after dictation finishes (paused immediately if user edits)
+  const updateCatMenuPos = useCallback(() => {
+    const next = computePortalPos(catMenuRef.current, catPortalRef.current, 210, 240);
+    if (next) setCatMenuPos(next);
+  }, [computePortalPos]);
+
+  useLayoutEffect(() => {
+    if (!isDatePopoverOpen) return;
+    updateDatePopoverPos();
+    const raf = window.requestAnimationFrame(updateDatePopoverPos);
+    return () => window.cancelAnimationFrame(raf);
+  }, [isDatePopoverOpen, updateDatePopoverPos]);
+
+  const filteredCatCount = filteredCatEntries.length;
+  useLayoutEffect(() => {
+    if (!isCatMenuOpen) return;
+    void filteredCatCount;
+    updateCatMenuPos();
+    const raf = window.requestAnimationFrame(updateCatMenuPos);
+    return () => window.cancelAnimationFrame(raf);
+  }, [isCatMenuOpen, filteredCatCount, updateCatMenuPos]);
+
   useEffect(() => {
-    if (!dictationReviewActive || dictationCountdown === null) return;
-    if (dictationCountdown <= 0) {
-      setDictationCountdown(null);
-      void submitCurrentTaskRef.current?.();
+    if (!isCatMenuOpen) {
+      wasCatMenuOpenRef.current = false;
+      setCatSearchQuery('');
+      setCatHighlightedIdx(-1);
       return;
     }
-    const timer = window.setTimeout(() => {
-      if (isMountedRef.current) {
-        setDictationCountdown((prev) => (prev !== null ? prev - 1 : null));
+    if (!wasCatMenuOpenRef.current) {
+      wasCatMenuOpenRef.current = true;
+      const selIdx = filteredCatEntries.findIndex((entry) => entry.id === effectiveCategoryId);
+      setCatHighlightedIdx(Math.max(selIdx, 0));
+      if (showCatSearch) {
+        window.requestAnimationFrame(() => catSearchRef.current?.focus());
       }
-    }, 1000);
-    return () => window.clearTimeout(timer);
-  }, [dictationCountdown, dictationReviewActive]);
+    }
+  }, [isCatMenuOpen, showCatSearch, filteredCatEntries, effectiveCategoryId]);
 
-  // Reset manual overrides when switching views so defaults match the newly opened list
+  useEffect(() => {
+    if (!isCatMenuOpen || catHighlightedIdx < 0) return;
+    const itemEl = catListRef.current?.querySelector<HTMLElement>(
+      `[data-cat-idx="${catHighlightedIdx}"]`,
+    );
+    itemEl?.scrollIntoView?.({ block: 'nearest' });
+  }, [isCatMenuOpen, catHighlightedIdx]);
+
   useEffect(() => {
     void defaultCategoryId;
     setCategoryOverride(undefined);
@@ -298,9 +213,6 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     setDueTime(null);
   }, [defaultDueDate]);
 
-  const effectiveCategoryId = categoryOverride !== undefined ? categoryOverride : defaultCategoryId;
-  const effectiveDueDate = dueDateOverride !== undefined ? dueDateOverride : defaultDueDate;
-
   const selectedCategory = useMemo(
     () => categories.find((c) => c.id === effectiveCategoryId) ?? null,
     [categories, effectiveCategoryId],
@@ -309,46 +221,101 @@ export const QuickAddBar = React.memo(function QuickAddBar({
   useEffect(() => {
     if (!isCatMenuOpen && !isDatePopoverOpen) return;
     const handleOutside = (e: MouseEvent) => {
-      if (isCatMenuOpen && catMenuRef.current && !catMenuRef.current.contains(e.target as Node)) {
+      const target = e.target as Node | null;
+      if (
+        isCatMenuOpen &&
+        target &&
+        !catMenuRef.current?.contains(target) &&
+        !catPortalRef.current?.contains(target)
+      ) {
         setIsCatMenuOpen(false);
       }
       if (
         isDatePopoverOpen &&
-        datePopoverRef.current &&
-        !datePopoverRef.current.contains(e.target as Node)
+        target &&
+        !datePopoverRef.current?.contains(target) &&
+        !datePortalRef.current?.contains(target)
       ) {
         setIsDatePopoverOpen(false);
       }
     };
-    const handleEsc = (e: KeyboardEvent) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         e.stopPropagation();
-        setIsCatMenuOpen(false);
-        setIsDatePopoverOpen(false);
+        if (isCatMenuOpen) {
+          setIsCatMenuOpen(false);
+          window.requestAnimationFrame(() => catTriggerRef.current?.focus());
+        }
+        if (isDatePopoverOpen) {
+          setIsDatePopoverOpen(false);
+        }
+        return;
+      }
+      if (!isCatMenuOpen || filteredCatEntries.length === 0) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setCatHighlightedIdx((prev) => (prev + 1) % filteredCatEntries.length);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setCatHighlightedIdx(
+          (prev) => (prev - 1 + filteredCatEntries.length) % filteredCatEntries.length,
+        );
+      } else if (e.key === 'Home' && document.activeElement !== catSearchRef.current) {
+        e.preventDefault();
+        setCatHighlightedIdx(0);
+      } else if (e.key === 'End' && document.activeElement !== catSearchRef.current) {
+        e.preventDefault();
+        setCatHighlightedIdx(filteredCatEntries.length - 1);
+      } else if (e.key === 'Enter' && catHighlightedIdx >= 0) {
+        const picked = filteredCatEntries[catHighlightedIdx];
+        if (picked) {
+          e.preventDefault();
+          setCategoryOverride(picked.id);
+          setIsCatMenuOpen(false);
+          window.requestAnimationFrame(() => catTriggerRef.current?.focus());
+        }
       }
     };
-    document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleEsc);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleEsc);
+    const handleViewportChange = (e?: Event) => {
+      if (
+        e?.target instanceof Node &&
+        (catPortalRef.current?.contains(e.target) || datePortalRef.current?.contains(e.target))
+      ) {
+        return;
+      }
+      if (isDatePopoverOpen) updateDatePopoverPos();
+      if (isCatMenuOpen) updateCatMenuPos();
     };
-  }, [isCatMenuOpen, isDatePopoverOpen]);
+    document.addEventListener('mousedown', handleOutside, true);
+    document.addEventListener('keydown', handleKeyDown, true);
+    window.addEventListener('resize', handleViewportChange);
+    window.addEventListener('scroll', handleViewportChange, true);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside, true);
+      document.removeEventListener('keydown', handleKeyDown, true);
+      window.removeEventListener('resize', handleViewportChange);
+      window.removeEventListener('scroll', handleViewportChange, true);
+    };
+  }, [
+    isCatMenuOpen,
+    isDatePopoverOpen,
+    filteredCatEntries,
+    catHighlightedIdx,
+    updateCatMenuPos,
+    updateDatePopoverPos,
+  ]);
 
-  const submitCurrentTask = useCallback(async () => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (isSubmittingRef.current) return;
-
     const trimmed = title.trim();
     if (!trimmed) return;
 
-    const wasDictated = dictationReviewActive;
-    setDictationReviewActive(false);
-    setDictationCountdown(null);
     isSubmittingRef.current = true;
     setIsSubmitting(true);
     const id = pendingTodoIdRef.current ?? createClientId('todo');
     pendingTodoIdRef.current = id;
-
     const normalizedDates = normalizeDateRange(startDate, effectiveDueDate);
 
     try {
@@ -360,7 +327,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
         dueDate: normalizedDates.dueDate,
         dueTime,
         categoryId: effectiveCategoryId,
-        important: importantOverride ?? defaultImportant,
+        important: defaultImportant,
       });
       if (!isMountedRef.current) return;
       setTitle('');
@@ -369,57 +336,16 @@ export const QuickAddBar = React.memo(function QuickAddBar({
       setDueDateOverride(undefined);
       setDueTime(null);
       setCategoryOverride(undefined);
-      setImportantOverride(undefined);
       setIsDatePopoverOpen(false);
       pendingTodoIdRef.current = null;
-      if (wasDictated) {
-        onNotifyInfo?.(`${t.aiLiveTestTaskAdded}: ${trimmed}`, 'info');
-      }
     } catch {
-      // Keep title and pendingTodoIdRef for safe idempotent retry
+      // Retain draft for safe idempotent retry
     } finally {
       isSubmittingRef.current = false;
       if (isMountedRef.current) {
         setIsSubmitting(false);
       }
     }
-  }, [
-    defaultImportant,
-    defaultPriority,
-    dictationReviewActive,
-    dueTime,
-    effectiveCategoryId,
-    effectiveDueDate,
-    importantOverride,
-    onAdd,
-    onNotifyInfo,
-    priority,
-    startDate,
-    t.aiLiveTestTaskAdded,
-    title,
-  ]);
-
-  submitCurrentTaskRef.current = submitCurrentTask;
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await submitCurrentTask();
-  };
-
-  const handleCancelDictatedDraft = () => {
-    setDictationReviewActive(false);
-    setDictationCountdown(null);
-    setTitle('');
-    setDueDateOverride(undefined);
-    setDueTime(null);
-    setImportantOverride(undefined);
-    setPriority(defaultPriority);
-    setCategoryOverride(undefined);
-  };
-
-  const handleRetryDictatedDraft = () => {
-    handleCancelDictatedDraft();
-    void handleToggleQuickDictation();
   };
 
   const cyclePriority = () => {
@@ -471,155 +397,51 @@ export const QuickAddBar = React.memo(function QuickAddBar({
 
   const dateLabel = scheduleInfo ? scheduleInfo.label : t.dateButton;
   const hasAnyDate = Boolean(startDate || effectiveDueDate);
-
   const priorityText =
     priority === 'high' ? t.priorityHigh : priority === 'low' ? t.priorityLow : t.priorityNormal;
+  const datePopoverPresence = useAnimatedPresence(isDatePopoverOpen, 140);
+  const catMenuPresence = useAnimatedPresence(isCatMenuOpen, 140);
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-xl border border-[var(--border)] bg-[var(--surface)] transition-colors duration-150 focus-within:border-[var(--border-strong)]"
+      className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] transition-colors duration-150 focus-within:border-[var(--app-border-strong)]"
     >
       <div className="flex items-center gap-3 px-4 py-3">
-        <Plus className="h-5 w-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+        <Plus className="h-5 w-5 shrink-0 text-[var(--app-accent-text)]" aria-hidden="true" />
         <input
           ref={inputRef}
           type="text"
           value={title}
-          onChange={(e) => {
-            setTitle(e.target.value);
-            if (dictationCountdown !== null) setDictationCountdown(null);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape' && dictationReviewActive) {
-              e.preventDefault();
-              handleCancelDictatedDraft();
-            }
-          }}
+          onChange={(e) => setTitle(e.target.value)}
           maxLength={300}
-          placeholder={
-            dictationState === 'preparing'
-              ? t.overlayPreparingLabel
-              : dictationState === 'listening'
-                ? t.overlayListeningLabel
-                : dictationState === 'transcribing'
-                  ? t.overlayProcessingLabel
-                  : t.addTaskPlaceholder
-          }
+          placeholder={t.addTaskPlaceholder}
           aria-label={t.addTaskPlaceholder}
-          className="flex-1 min-w-0 bg-transparent text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--app-text)] placeholder:text-[var(--app-text-muted)] focus:outline-none"
         />
-        <button
-          type="button"
-          data-testid="quick-add-mic-btn"
-          onClick={() => void handleToggleQuickDictation()}
-          disabled={dictationState === 'transcribing'}
-          aria-pressed={dictationState === 'listening' || dictationState === 'preparing'}
-          aria-label={
-            dictationState === 'listening' ? t.aiLiveTestStopDictation : t.cmdPaletteActionDictate
-          }
-          title={
-            dictationState === 'listening' ? t.aiLiveTestStopDictation : t.cmdPaletteActionDictate
-          }
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
-            dictationState === 'listening'
-              ? 'text-red-500 ag-hover-danger-glow animate-pulse'
-              : 'text-[var(--text-muted)] ag-hover-glow'
-          }`}
-        >
-          {dictationState === 'transcribing' || dictationState === 'preparing' ? (
-            <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" />
-          ) : dictationState === 'listening' ? (
-            <Square className="h-3.5 w-3.5 fill-current" />
-          ) : (
-            <Mic className="h-4 w-4" />
-          )}
-        </button>
         <button
           type="submit"
           disabled={!title.trim() || isSubmitting}
-          className="rounded-lg px-4 py-1.5 text-sm font-medium ag-hover-accent-glow disabled:opacity-35 whitespace-nowrap shrink-0"
-          style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+          className="app-accent-bg shrink-0 cursor-pointer rounded-lg px-4 py-1.5 text-sm font-medium whitespace-nowrap ag-hover-accent-glow disabled:cursor-not-allowed disabled:opacity-50"
+          style={{ backgroundColor: 'var(--app-accent)', color: 'var(--app-accent-fg)' }}
         >
           {t.addButton}
         </button>
       </div>
 
-      {dictationState === 'listening' && (
-        <div
-          data-testid="quick-add-live-level"
-          className="h-[2px] w-full overflow-hidden bg-[var(--surface-subtle)]"
-        >
-          <div
-            className="h-full bg-red-500 transition-[width] duration-75"
-            style={{ width: `${Math.max(8, Math.round(liveAudioLevel * 100))}%` }}
-          />
-        </div>
-      )}
-
-      {dictationReviewActive && title.trim() && (
-        <div
-          data-testid="quick-add-dictation-confirm-bar"
-          className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] px-4 py-2 text-xs animate-fade-in"
-        >
-          <div className="flex items-center gap-2 text-[var(--text-secondary)]">
-            <Mic className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
-            <span>{t.aiLiveTestAddAsTask}</span>
-            {dictationCountdown !== null && (
-              <span
-                data-testid="quick-add-dictation-countdown"
-                className="font-mono-tabular text-[11px] text-[var(--text-muted)]"
-              >
-                · {dictationCountdown}s
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              data-testid="quick-add-dictation-retry-btn"
-              onClick={handleRetryDictatedDraft}
-              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[var(--text-muted)] ag-hover-glow hover:text-[var(--text-primary)]"
-            >
-              <Mic className="h-3 w-3" />
-              <span>{t.overlayTryAgainLabel}</span>
-            </button>
-            <button
-              type="button"
-              data-testid="quick-add-dictation-cancel-btn"
-              onClick={handleCancelDictatedDraft}
-              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[var(--text-muted)] ag-hover-glow hover:text-[var(--text-primary)]"
-            >
-              <X className="h-3 w-3" />
-              <span>{t.overlayCancelButton}</span>
-            </button>
-            <button
-              type="button"
-              data-testid="quick-add-dictation-confirm-btn"
-              disabled={isSubmitting}
-              onClick={() => void submitCurrentTask()}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold ag-hover-accent-glow disabled:opacity-40"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-            >
-              <Check className="h-3.5 w-3.5" />
-              <span>{t.overlayConfirmButton}</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Subtle compact quick options bar */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border)] bg-[var(--surface-subtle)]/60 px-4 py-2 text-xs rounded-b-xl">
-        {/* Quick Date Cycle + Optional Start/End Date Popover */}
+      <div
+        data-gradient-transparent="true"
+        className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-b-xl border-t border-[var(--app-border)] bg-[var(--app-surface-muted)]/60 px-4 py-2 text-xs"
+      >
         <div ref={datePopoverRef} className="relative inline-flex items-center gap-1">
           <button
             type="button"
             onClick={cycleQuickDate}
             aria-label={`${t.dateButton}: ${dateLabel}`}
-            className={`inline-flex items-center gap-1.5 py-0.5 font-medium transition-colors whitespace-nowrap ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 py-0.5 font-medium whitespace-nowrap transition-colors ${
               hasAnyDate
-                ? 'text-[var(--accent)]'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                ? 'text-[var(--app-accent-text)]'
+                : 'text-[var(--app-text-muted)] ag-hover-surface'
             }`}
           >
             <Calendar className="h-3.5 w-3.5 shrink-0" />
@@ -632,250 +454,316 @@ export const QuickAddBar = React.memo(function QuickAddBar({
             aria-expanded={isDatePopoverOpen}
             aria-label={`${t.startDateLabel} - ${t.dueDateLabel}`}
             title={`${t.startDateLabel} / ${t.dueDateLabel}`}
-            className={`inline-flex h-5 w-5 items-center justify-center rounded transition-colors ${
+            className={`inline-flex h-5 w-5 cursor-pointer items-center justify-center transition-colors ${
               isDatePopoverOpen || (startDate && effectiveDueDate)
-                ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                : 'text-[var(--text-muted)] ag-hover-glow hover:text-[var(--text-primary)]'
+                ? 'text-[var(--app-accent-text)]'
+                : 'text-[var(--app-text-muted)] ag-hover-crisp'
             }`}
           >
-            <CalendarRange className="h-3.5 w-3.5" />
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform duration-180 ${
+                isDatePopoverOpen ? 'rotate-180' : ''
+              }`}
+            />
           </button>
 
-          {isDatePopoverOpen && (
-            <div
-              role="dialog"
-              aria-label={`${t.startDateLabel} - ${t.dueDateLabel}`}
-              className={`animate-context-menu absolute ${dateAlignEnd ? 'end-0' : 'start-0'} top-7 z-30 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-3 shadow-lg space-y-2.5`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-display text-xs font-semibold text-[var(--text-primary)]">
-                  {t.dateButton}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setIsDatePopoverOpen(false)}
-                  aria-label={t.closeMenu}
-                  className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
+          {datePopoverPresence.shouldRender &&
+            typeof document !== 'undefined' &&
+            createPortal(
+              <div
+                ref={datePortalRef}
+                role="dialog"
+                aria-label={`${t.startDateLabel} - ${t.dueDateLabel}`}
+                data-testid="quickadd-date-popover"
+                data-menu-origin={datePopoverPos.origin}
+                style={{
+                  position: 'fixed',
+                  left: `${datePopoverPos.left}px`,
+                  top: `${datePopoverPos.top}px`,
+                  zIndex: 110,
+                }}
+                className={`app-menu-surface ag-menu-panel max-h-[calc(100vh-16px)] w-64 max-w-[calc(100vw-16px)] space-y-2.5 overflow-y-auto p-3 ${
+                  datePopoverPresence.isClosing
+                    ? 'animate-context-menu-out pointer-events-none'
+                    : 'animate-context-menu'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-display text-xs font-semibold text-[var(--app-text)]">
+                    {t.dateButton}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsDatePopoverOpen(false)}
+                    aria-label={t.closeMenu}
+                    className="cursor-pointer text-[var(--app-text-muted)] ag-hover-crisp"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
 
-              <div className="flex flex-wrap items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStartDate(null);
-                    setDueDateOverride(todayStr);
-                  }}
-                  className={`rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
-                    !startDate && effectiveDueDate === todayStr
-                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                      : 'border-[var(--border)] bg-[var(--canvas)] text-[var(--text-secondary)] ag-hover-card-glow'
-                  }`}
-                >
-                  {t.today}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStartDate(null);
-                    setDueDateOverride(tomorrowStr);
-                  }}
-                  className={`rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
-                    !startDate && effectiveDueDate === tomorrowStr
-                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                      : 'border-[var(--border)] bg-[var(--canvas)] text-[var(--text-secondary)] ag-hover-card-glow'
-                  }`}
-                >
-                  {t.tomorrow}
-                </button>
-                {hasAnyDate && (
+                <div className="flex flex-wrap items-center gap-1">
                   <button
                     type="button"
                     onClick={() => {
                       setStartDate(null);
-                      setDueDateOverride(null);
-                      setDueTime(null);
+                      setDueDateOverride(todayStr);
                     }}
-                    className="ms-auto rounded-md px-2 py-1 text-[11px] font-medium text-[var(--text-muted)] ag-hover-glow hover:text-[var(--text-primary)]"
+                    className={`cursor-pointer rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
+                      !startDate && effectiveDueDate === todayStr
+                        ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
+                        : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)] ag-hover-card-glow'
+                    }`}
                   >
-                    {t.clearDate}
+                    {t.today}
                   </button>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <div>
-                  <label
-                    htmlFor="quick-add-start-date"
-                    className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStartDate(null);
+                      setDueDateOverride(tomorrowStr);
+                    }}
+                    className={`cursor-pointer rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
+                      !startDate && effectiveDueDate === tomorrowStr
+                        ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
+                        : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)] ag-hover-card-glow'
+                    }`}
                   >
-                    {t.startDateLabel}
-                  </label>
-                  <input
-                    id="quick-add-start-date"
-                    type="date"
-                    value={startDate ?? ''}
-                    onChange={(e) => setStartDate(e.target.value || null)}
-                    aria-label={t.startDateLabel}
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--canvas)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--border-strong)] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="quick-add-due-date"
-                    className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]"
-                  >
-                    {t.dueDateLabel}
-                  </label>
-                  <input
-                    id="quick-add-due-date"
-                    type="date"
-                    value={effectiveDueDate ?? ''}
-                    onChange={(e) => {
-                      const val = e.target.value || null;
-                      setDueDateOverride(val);
-                      if (!val && !startDate) {
+                    {t.tomorrow}
+                  </button>
+                  {hasAnyDate && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStartDate(null);
+                        setDueDateOverride(null);
                         setDueTime(null);
-                      }
-                    }}
-                    aria-label={t.dueDateLabel}
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--canvas)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--border-strong)] focus:outline-none"
-                  />
+                      }}
+                      className="ms-auto cursor-pointer px-2 py-1 text-[11px] font-medium text-[var(--app-text-muted)] ag-hover-glow"
+                    >
+                      {t.clearDate}
+                    </button>
+                  )}
                 </div>
-                <div>
-                  <label
-                    htmlFor="quick-add-due-time"
-                    className="mb-1 flex items-center gap-1 text-[11px] font-medium text-[var(--text-muted)]"
-                  >
-                    <Clock className="h-3 w-3 shrink-0" />
-                    <span>{t.dueTimeLabel}</span>
-                  </label>
-                  <input
-                    id="quick-add-due-time"
-                    type="time"
-                    value={dueTime ?? ''}
-                    onChange={(e) => {
-                      const val = e.target.value || null;
-                      setDueTime(val);
-                      if (val && !effectiveDueDate && !startDate) {
-                        setDueDateOverride(todayStr);
-                      }
-                    }}
-                    aria-label={t.dueTimeLabel}
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--canvas)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--border-strong)] focus:outline-none"
-                  />
-                </div>
-              </div>
 
-              <p className="text-[11px] leading-snug text-[var(--text-muted)]">
-                {t.optionalDateHint}
-              </p>
-            </div>
-          )}
+                <div className="space-y-2">
+                  <div>
+                    <label
+                      htmlFor="quick-add-start-date"
+                      className="mb-1 block text-[11px] font-medium text-[var(--app-text-muted)]"
+                    >
+                      {t.startDateLabel}
+                    </label>
+                    <input
+                      id="quick-add-start-date"
+                      type="date"
+                      value={startDate ?? ''}
+                      onChange={(e) => setStartDate(e.target.value || null)}
+                      aria-label={t.startDateLabel}
+                      className="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1.5 text-xs text-[var(--app-text)] focus:border-[var(--app-border-strong)]"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="quick-add-due-date"
+                      className="mb-1 block text-[11px] font-medium text-[var(--app-text-muted)]"
+                    >
+                      {t.dueDateLabel}
+                    </label>
+                    <input
+                      id="quick-add-due-date"
+                      type="date"
+                      value={effectiveDueDate ?? ''}
+                      onChange={(e) => {
+                        const val = e.target.value || null;
+                        setDueDateOverride(val);
+                        if (!val && !startDate) setDueTime(null);
+                      }}
+                      aria-label={t.dueDateLabel}
+                      className="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1.5 text-xs text-[var(--app-text)] focus:border-[var(--app-border-strong)]"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="quick-add-due-time"
+                      className="mb-1 flex items-center gap-1 text-[11px] font-medium text-[var(--app-text-muted)]"
+                    >
+                      <Clock className="h-3 w-3 shrink-0" />
+                      <span>{t.dueTimeLabel}</span>
+                    </label>
+                    <input
+                      id="quick-add-due-time"
+                      type="time"
+                      value={dueTime ?? ''}
+                      onChange={(e) => {
+                        const val = e.target.value || null;
+                        setDueTime(val);
+                        if (val && !effectiveDueDate && !startDate) {
+                          setDueDateOverride(todayStr);
+                        }
+                      }}
+                      aria-label={t.dueTimeLabel}
+                      className="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1.5 text-xs text-[var(--app-text)] focus:border-[var(--app-border-strong)]"
+                    />
+                  </div>
+                </div>
+
+                <p className="text-[11px] leading-snug text-[var(--app-text-muted)]">
+                  {t.optionalDateHint}
+                </p>
+              </div>,
+              document.body,
+            )}
         </div>
 
-        {/* Quick Priority */}
         <button
           type="button"
           onClick={cyclePriority}
+          data-testid="quick-add-priority-btn"
           aria-label={`${t.priorityLabel}: ${priorityText}`}
-          className={`inline-flex items-center gap-1.5 py-0.5 font-medium transition-colors whitespace-nowrap ${
-            priority === 'high'
-              ? 'text-red-600 dark:text-red-400'
-              : priority === 'low'
-                ? 'text-[var(--text-muted)]'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-          }`}
+          className="inline-flex cursor-pointer items-center gap-1.5 py-0.5 font-medium whitespace-nowrap transition-colors ag-hover-surface"
+          style={{ color: `var(--app-priority-${priority}-text)` }}
         >
-          <Flag className="h-3.5 w-3.5 shrink-0" />
+          <Flag
+            className="h-3.5 w-3.5 shrink-0"
+            style={{ color: `var(--app-priority-${priority})` }}
+          />
           <span>
             {t.priorityLabel}: {priorityText}
           </span>
         </button>
 
-        {/* Clean Custom Category Dropdown */}
         {categories.length > 0 && (
           <div ref={catMenuRef} className="relative">
             <button
+              ref={catTriggerRef}
               type="button"
               onClick={() => setIsCatMenuOpen((prev) => !prev)}
               aria-expanded={isCatMenuOpen}
               aria-haspopup="listbox"
               aria-label={`${t.categories}: ${selectedCategory?.name ?? t.uncategorized}`}
-              className="inline-flex items-center gap-1.5 py-0.5 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors whitespace-nowrap"
+              className="inline-flex cursor-pointer items-center gap-1.5 py-0.5 font-medium whitespace-nowrap text-[var(--app-text-muted)] ag-hover-surface"
             >
               {selectedCategory ? (
                 <ColorDot color={selectedCategory.color} size="xs" />
               ) : (
-                <Folder className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
+                <Folder className="h-3.5 w-3.5 shrink-0" />
               )}
               <span className="max-w-[120px] truncate">
                 {selectedCategory?.name ?? t.uncategorized}
               </span>
-              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
+              <ChevronDown
+                className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${
+                  isCatMenuOpen ? 'rotate-180 text-[var(--app-text)]' : ''
+                }`}
+              />
             </button>
 
-            {isCatMenuOpen && (
-              <div
-                role="listbox"
-                aria-label={t.categories}
-                className={`animate-modal-pop absolute ${catAlignEnd ? 'end-0' : 'start-0'} top-7 z-30 min-w-[176px] max-w-[min(260px,calc(100vw-2rem))] max-h-60 overflow-y-auto rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-1 shadow-lg`}
-              >
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={effectiveCategoryId === null}
-                  onClick={() => {
-                    setCategoryOverride(null);
-                    setIsCatMenuOpen(false);
+            {catMenuPresence.shouldRender &&
+              typeof document !== 'undefined' &&
+              createPortal(
+                <div
+                  ref={catPortalRef}
+                  role="listbox"
+                  aria-label={t.categories}
+                  data-testid="quickadd-category-menu"
+                  data-menu-origin={catMenuPos.origin}
+                  style={{
+                    position: 'fixed',
+                    left: `${catMenuPos.left}px`,
+                    top: `${catMenuPos.top}px`,
+                    zIndex: 110,
                   }}
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs font-medium transition-colors ${
-                    effectiveCategoryId === null
-                      ? 'bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                      : 'text-[var(--text-secondary)] ag-hover-glow hover:text-[var(--text-primary)]'
+                  className={`app-menu-surface ag-menu-panel min-w-[200px] max-w-[min(280px,calc(100vw-16px))] ${
+                    catMenuPresence.isClosing
+                      ? 'animate-context-menu-out pointer-events-none'
+                      : 'animate-context-menu'
                   }`}
                 >
-                  <span className="truncate">{t.uncategorized}</span>
-                  {effectiveCategoryId === null && (
-                    <Check className="h-3 w-3 shrink-0 text-[var(--accent)]" />
+                  {showCatSearch && (
+                    <div className="ag-menu-search">
+                      <Search className="h-3.5 w-3.5 shrink-0 text-[var(--app-text-muted)]" />
+                      <input
+                        ref={catSearchRef}
+                        type="text"
+                        value={catSearchQuery}
+                        onChange={(e) => {
+                          setCatSearchQuery(e.target.value);
+                          setCatHighlightedIdx(0);
+                        }}
+                        placeholder={t.searchPlaceholder || 'Search...'}
+                        aria-label={t.searchPlaceholder || 'Search...'}
+                        className="w-full min-w-0 bg-transparent text-xs text-[var(--app-text)] placeholder:text-[var(--app-text-muted)] outline-none"
+                      />
+                      {catSearchQuery && (
+                        <button
+                          type="button"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => {
+                            setCatSearchQuery('');
+                            setCatHighlightedIdx(0);
+                            catSearchRef.current?.focus();
+                          }}
+                          aria-label={t.clearSearch}
+                          className="shrink-0 cursor-pointer text-[var(--app-text-muted)] ag-hover-crisp"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
                   )}
-                </button>
-                {categories.map((cat) => {
-                  const selected = effectiveCategoryId === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      role="option"
-                      aria-selected={selected}
-                      onClick={() => {
-                        setCategoryOverride(cat.id);
-                        setIsCatMenuOpen(false);
-                      }}
-                      className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs font-medium transition-colors ${
-                        selected
-                          ? 'bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                          : 'text-[var(--text-secondary)] ag-hover-glow hover:text-[var(--text-primary)]'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2 min-w-0">
-                        <ColorDot color={cat.color} size="xs" />
-                        <span className="truncate" title={cat.name}>
-                          {cat.name}
-                        </span>
-                      </span>
-                      {selected && <Check className="h-3 w-3 shrink-0 text-[var(--accent)]" />}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+
+                  <div
+                    ref={catListRef}
+                    className="max-h-[min(15rem,calc(100vh-120px))] space-y-0.5 overflow-y-auto p-1.5"
+                  >
+                    {filteredCatEntries.length === 0 ? (
+                      <div className="px-3 py-3 text-center text-xs text-[var(--app-text-muted)]">
+                        {t.cmdPaletteNoResults}
+                      </div>
+                    ) : (
+                      filteredCatEntries.map((entry, idx) => {
+                        const selected = effectiveCategoryId === entry.id;
+                        const highlighted = idx === catHighlightedIdx;
+                        return (
+                          <button
+                            key={entry.id ?? '__uncategorized__'}
+                            type="button"
+                            role="option"
+                            aria-selected={selected}
+                            data-cat-idx={idx}
+                            data-selected={selected ? 'true' : undefined}
+                            data-highlighted={highlighted ? 'true' : undefined}
+                            onMouseEnter={() => setCatHighlightedIdx(idx)}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                              setCategoryOverride(entry.id);
+                              setIsCatMenuOpen(false);
+                              window.requestAnimationFrame(() => catTriggerRef.current?.focus());
+                            }}
+                            className="ag-menu-item font-medium"
+                          >
+                            <span className="flex min-w-0 items-center gap-2">
+                              {entry.color && <ColorDot color={entry.color} size="xs" />}
+                              <span className="truncate" title={entry.name}>
+                                {entry.name}
+                              </span>
+                            </span>
+                            {selected && (
+                              <Check className="ms-2 h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
+                            )}
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>,
+                document.body,
+              )}
           </div>
         )}
 
-        <span className="ms-auto hidden sm:inline text-[11px] text-[var(--text-muted)]">
+        <span className="ms-auto hidden text-[11px] text-[var(--app-text-muted)] sm:inline">
           {t.instantSaveBadge}
         </span>
       </div>

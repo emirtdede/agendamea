@@ -3,14 +3,15 @@ import {
   Check,
   ChevronDown,
   Columns3,
-  Grid2x2,
   Hash,
   List,
   SlidersHorizontal,
   Trash2,
   X,
 } from 'lucide-react';
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { useI18n } from '../i18n/I18nContext';
 import type { LayoutMode, SortOption, StatusFilter } from '../types';
 
@@ -65,35 +66,114 @@ export const WorkspaceToolbar = React.memo(function WorkspaceToolbar({
 }: WorkspaceToolbarProps) {
   const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [popoverStyle, setPopoverStyle] = useState<{
+    left: number;
+    top: number;
+    origin: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  }>({ left: 0, top: 0, origin: 'top-right' });
   const menuContainerRef = useRef<HTMLDivElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
   const triggerBtnRef = useRef<HTMLButtonElement>(null);
   const popoverId = useId();
+
+  const updatePopoverPosition = useCallback(() => {
+    const trigger = triggerBtnRef.current;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const pad = 8;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const panelW = popoverRef.current?.offsetWidth || 284;
+    const panelH = popoverRef.current?.offsetHeight || 220;
+    const isRtl = document.documentElement.dir === 'rtl';
+
+    let left = isRtl ? rect.left : rect.right - panelW;
+    const alignEnd = !isRtl;
+    left = Math.min(Math.max(pad, left), Math.max(pad, vw - panelW - pad));
+
+    const spaceBelow = vh - rect.bottom - pad - 6;
+    const spaceAbove = rect.top - pad - 6;
+    const openUpward = spaceBelow < panelH && spaceAbove > spaceBelow;
+    const top = openUpward
+      ? Math.max(pad, rect.top - panelH - 6)
+      : Math.min(Math.max(pad, vh - panelH - pad), rect.bottom + 6);
+
+    const origin =
+      openUpward && alignEnd
+        ? 'bottom-right'
+        : openUpward
+          ? 'bottom-left'
+          : alignEnd
+            ? 'top-right'
+            : 'top-left';
+
+    setPopoverStyle({ left, top, origin });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!menuOpen) return;
+    updatePopoverPosition();
+    const raf = window.requestAnimationFrame(updatePopoverPosition);
+    return () => window.cancelAnimationFrame(raf);
+  }, [menuOpen, updatePopoverPosition]);
 
   useEffect(() => {
     if (!menuOpen) return;
     const handlePointerDown = (event: MouseEvent) => {
+      const target = event.target instanceof Node ? event.target : null;
       if (
-        menuContainerRef.current &&
-        event.target instanceof Node &&
-        !menuContainerRef.current.contains(event.target)
+        target &&
+        !menuContainerRef.current?.contains(target) &&
+        !popoverRef.current?.contains(target)
       ) {
         setMenuOpen(false);
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         event.stopPropagation();
         setMenuOpen(false);
         triggerBtnRef.current?.focus();
+        return;
+      }
+      if (
+        event.key === 'ArrowDown' ||
+        event.key === 'ArrowUp' ||
+        event.key === 'Home' ||
+        event.key === 'End'
+      ) {
+        const items = Array.from(
+          popoverRef.current?.querySelectorAll<HTMLButtonElement>(
+            'button[role="menuitemradio"], button[role="menuitem"]',
+          ) ?? [],
+        );
+        if (items.length === 0) return;
+        event.preventDefault();
+        const currentIdx = items.indexOf(document.activeElement as HTMLButtonElement);
+        let nextIdx = 0;
+        if (event.key === 'ArrowDown') {
+          nextIdx = currentIdx < 0 ? 0 : (currentIdx + 1) % items.length;
+        } else if (event.key === 'ArrowUp') {
+          nextIdx = currentIdx <= 0 ? items.length - 1 : currentIdx - 1;
+        } else if (event.key === 'End') {
+          nextIdx = items.length - 1;
+        }
+        items[nextIdx]?.focus();
       }
     };
-    document.addEventListener('mousedown', handlePointerDown);
+    const handleViewportChange = () => updatePopoverPosition();
+    document.addEventListener('mousedown', handlePointerDown, true);
     document.addEventListener('keydown', handleKeyDown, true);
+    window.addEventListener('resize', handleViewportChange);
+    window.addEventListener('scroll', handleViewportChange, true);
     return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('mousedown', handlePointerDown, true);
       document.removeEventListener('keydown', handleKeyDown, true);
+      window.removeEventListener('resize', handleViewportChange);
+      window.removeEventListener('scroll', handleViewportChange, true);
     };
-  }, [menuOpen]);
+  }, [menuOpen, updatePopoverPosition]);
 
   const sortOptions: ReadonlyArray<{ id: SortOption; label: string }> = [
     { id: 'manual', label: t.sortCustom },
@@ -126,10 +206,16 @@ export const WorkspaceToolbar = React.memo(function WorkspaceToolbar({
         ? activeSortLabel
         : t.filterAll;
 
+  const menuPresence = useAnimatedPresence(menuOpen, 140);
+  const dateRangePresence = useAnimatedPresence(showDateRangeBar, 170);
+
   return (
     <>
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pt-0.5">
-        {/* Left: Boxless Hairline-Underline 4-Way Layout Switcher */}
+      <div
+        data-gradient-transparent="true"
+        className="flex items-center justify-between gap-2 border-b border-[var(--app-border)] pt-0.5"
+      >
+        {/* Left: Boxless Hairline-Underline 3-Way Layout Switcher */}
         <div
           role="tablist"
           aria-label={t.viewList}
@@ -141,7 +227,6 @@ export const WorkspaceToolbar = React.memo(function WorkspaceToolbar({
               { id: 'list', label: t.viewList, Icon: List },
               { id: 'kanban', label: t.viewKanban, Icon: Columns3 },
               { id: 'calendar', label: t.viewCalendar, Icon: CalendarIcon },
-              { id: 'matrix', label: t.viewMatrix, Icon: Grid2x2 },
             ] as const
           ).map(({ id, label, Icon }) => {
             const active = layoutMode === id;
@@ -154,11 +239,12 @@ export const WorkspaceToolbar = React.memo(function WorkspaceToolbar({
                 aria-label={label}
                 data-testid={`layout-tab-${id}`}
                 aria-selected={active}
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => onChangeLayoutMode(id)}
-                className={`relative inline-flex items-center gap-1.5 pb-2.5 pt-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`ag-subtab-btn relative inline-flex items-center gap-1.5 pb-2.5 pt-1 text-xs font-medium whitespace-nowrap ${
                   active
                     ? 'text-[var(--text-primary)] font-semibold'
-                    : 'text-[var(--text-muted)] ag-hover-glow hover:text-[var(--text-primary)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -183,7 +269,7 @@ export const WorkspaceToolbar = React.memo(function WorkspaceToolbar({
               title={`#${tagFilter}`}
               className="inline-flex h-7 max-w-[116px] items-center gap-1 rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] px-2 text-xs font-medium text-[var(--text-primary)] transition-colors"
             >
-              <Hash className="h-3 w-3 shrink-0 text-[var(--accent)]" />
+              <Hash className="h-3 w-3 shrink-0 text-[var(--app-accent-text)]" />
               <span className="truncate">{tagFilter}</span>
               <X className="h-3 w-3 shrink-0 text-[var(--text-muted)]" />
             </button>
@@ -196,10 +282,10 @@ export const WorkspaceToolbar = React.memo(function WorkspaceToolbar({
             aria-label={t.taskDateRangeFilterButton}
             onClick={onToggleDateFilter}
             title={t.taskDateRangeFilterButton}
-            className={`relative inline-flex h-7 w-7 items-center justify-center rounded-lg border transition-colors ${
+            className={`relative inline-flex h-7 w-7 cursor-pointer items-center justify-center transition-colors ${
               hasDateRangeFilter || isDateFilterOpen
-                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                : 'border-transparent text-[var(--text-muted)] hover:border-[var(--border)] hover:bg-[var(--surface)] hover:text-[var(--text-primary)]'
+                ? 'text-[var(--app-accent-text)]'
+                : 'text-[var(--app-text-muted)] ag-hover-crisp'
             }`}
           >
             <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
@@ -224,7 +310,7 @@ export const WorkspaceToolbar = React.memo(function WorkspaceToolbar({
               className={`inline-flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 menuOpen || hasCustomFilterOrSort
                   ? 'border-[var(--border-strong)] bg-[var(--surface-subtle)] text-[var(--text-primary)]'
-                  : 'border-[var(--border)] bg-[var(--surface)]/75 text-[var(--text-secondary)] ag-hover-card-glow hover:text-[var(--text-primary)]'
+                  : 'border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text-muted)] ag-hover-card-glow hover:text-[var(--app-text)]'
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
@@ -243,107 +329,129 @@ export const WorkspaceToolbar = React.memo(function WorkspaceToolbar({
               />
             </button>
 
-            {menuOpen && (
-              <div
-                id={popoverId}
-                role="menu"
-                data-testid="workspace-display-popover"
-                className="animate-tab-enter absolute end-0 top-full z-40 mt-1.5 w-60 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-2.5 shadow-2xl space-y-2.5"
-              >
-                {!isCompletedView && (
-                  <div
-                    role="tablist"
-                    aria-label={t.filterAll}
-                    className="grid grid-cols-3 gap-1 rounded-lg border border-[var(--border)] bg-[var(--canvas)] p-0.5"
-                  >
-                    {statusOptions.map((tab) => {
-                      const active = statusFilter === tab.id;
+            {menuPresence.shouldRender &&
+              typeof document !== 'undefined' &&
+              createPortal(
+                <div
+                  ref={popoverRef}
+                  id={popoverId}
+                  role="menu"
+                  data-testid="workspace-display-popover"
+                  data-menu-origin={popoverStyle.origin}
+                  style={{
+                    position: 'fixed',
+                    left: `${popoverStyle.left}px`,
+                    top: `${popoverStyle.top}px`,
+                    zIndex: 110,
+                  }}
+                  className={`app-menu-surface ag-menu-panel min-w-[276px] w-max max-w-[min(344px,calc(100vw-16px))] max-h-[calc(100vh-16px)] overflow-y-auto p-1.5 space-y-1.5 ${
+                    menuPresence.isClosing
+                      ? 'animate-context-menu-out pointer-events-none'
+                      : 'animate-context-menu'
+                  }`}
+                >
+                  {!isCompletedView && (
+                    <fieldset
+                      aria-label={t.filterAll}
+                      className="flex items-center justify-between gap-1 border-0 border-b border-[var(--border)]/80 px-1 pb-1"
+                    >
+                      {statusOptions.map((tab) => {
+                        const active = statusFilter === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            role="menuitemradio"
+                            data-testid={`status-filter-${tab.id}`}
+                            aria-checked={active}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => onChangeStatusFilter(tab.id)}
+                            className={`relative flex-1 cursor-pointer rounded-md px-2.5 py-1.5 text-center text-[11.5px] font-medium whitespace-nowrap transition-colors ${
+                              active
+                                ? 'text-[var(--app-text)] font-semibold'
+                                : 'text-[var(--app-text-muted)] ag-hover-surface'
+                            }`}
+                          >
+                            <span>{tab.label}</span>
+                            {active && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute inset-x-2.5 -bottom-[5px] h-[1.5px] bg-[var(--text-primary)]"
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </fieldset>
+                  )}
+
+                  <div className="space-y-0.5">
+                    {sortOptions.map((opt) => {
+                      const selected = sortBy === opt.id;
                       return (
                         <button
-                          key={tab.id}
+                          key={opt.id}
                           type="button"
-                          role="tab"
-                          data-testid={`status-filter-${tab.id}`}
-                          aria-selected={active}
-                          onClick={() => onChangeStatusFilter(tab.id)}
-                          className={`rounded-md px-1.5 py-1 text-[11.5px] font-medium transition-colors truncate ${
-                            active
-                              ? 'bg-[var(--surface-subtle)] text-[var(--text-primary)] font-semibold shadow-xs'
-                              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                          }`}
+                          role="menuitemradio"
+                          aria-checked={selected}
+                          data-selected={selected ? 'true' : undefined}
+                          data-testid={`sort-option-${opt.id}`}
+                          onClick={() => {
+                            onChangeSortBy(opt.id);
+                            setMenuOpen(false);
+                          }}
+                          className="ag-menu-item"
                         >
-                          {tab.label}
+                          <span className="truncate">{opt.label}</span>
+                          {selected && (
+                            <Check className="ms-2 h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
+                          )}
                         </button>
                       );
                     })}
                   </div>
-                )}
 
-                <div
-                  className={`space-y-0.5 ${!isCompletedView ? 'border-t border-[var(--border)]/70 pt-2' : ''}`}
-                >
-                  {sortOptions.map((opt) => {
-                    const selected = sortBy === opt.id;
-                    return (
+                  {completedCountInView > 0 && (
+                    <div className="border-t border-[var(--border)]/70 pt-1.5">
                       <button
-                        key={opt.id}
                         type="button"
-                        role="menuitemradio"
-                        aria-checked={selected}
-                        data-testid={`sort-option-${opt.id}`}
+                        role="menuitem"
+                        data-testid="toolbar-clear-completed-btn"
                         onClick={() => {
-                          onChangeSortBy(opt.id);
                           setMenuOpen(false);
+                          onClearCompleted();
                         }}
-                        className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs transition-colors ${
-                          selected
-                            ? 'bg-[var(--surface-subtle)] font-medium text-[var(--text-primary)]'
-                            : 'text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--text-primary)]'
-                        }`}
+                        className="ag-menu-item ag-menu-item-danger font-medium"
                       >
-                        <span className="truncate">{opt.label}</span>
-                        {selected && (
-                          <Check className="h-3.5 w-3.5 shrink-0 text-[var(--text-primary)]" />
-                        )}
+                        <span className="flex min-w-0 items-center gap-2">
+                          <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">
+                            {t.clearCompleted} ({completedCountInView})
+                          </span>
+                        </span>
                       </button>
-                    );
-                  })}
-                </div>
-
-                {completedCountInView > 0 && (
-                  <div className="border-t border-[var(--border)]/70 pt-2">
-                    <button
-                      type="button"
-                      role="menuitem"
-                      data-testid="toolbar-clear-completed-btn"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        onClearCompleted();
-                      }}
-                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors"
-                    >
-                      <Trash2 className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate">
-                        {t.clearCompleted} ({completedCountInView})
-                      </span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
+                    </div>
+                  )}
+                </div>,
+                document.body,
+              )}
           </div>
         </div>
       </div>
 
       {/* Search / All-Tasks Date Range Filter Bar */}
-      {showDateRangeBar && (
+      {dateRangePresence.shouldRender && (
         <div
           data-testid="tasks-date-range-bar"
-          className="animate-tab-enter flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5"
+          className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-3.5 py-2.5 ${
+            dateRangePresence.isClosing
+              ? 'animate-fade-out pointer-events-none'
+              : 'animate-tab-enter'
+          }`}
         >
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]">
-              <CalendarIcon className="h-3.5 w-3.5 text-[var(--accent)]" />
+              <CalendarIcon className="h-3.5 w-3.5 text-[var(--app-accent-text)]" />
               <span>{t.taskDateRangeFilterButton}</span>
             </span>
             <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">

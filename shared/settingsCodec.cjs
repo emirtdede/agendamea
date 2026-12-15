@@ -2,26 +2,11 @@
 
 /**
  * Single source of truth for reading/decoding and validating/writing all AppSettings keys.
- * Consumed by BOTH `src/db/database.ts` (Express server) and `shared/localStore.cjs`
- * (offline CLI & MCP engine) to prevent any settings schema or validation drift.
- *
- * Heavy modules (`aiCatalog`, `webhookEngine`) are lazy-required on demand so CLI cold start stays <150ms.
+ * Supports the 20-color + 24-gradient Appearance/Icon spec with seamless migration
+ * from legacy Agendamea v1.0 theme IDs so existing user databases never break.
  */
 
 const sharedConstants = require('./constants.cjs');
-
-let _aiCatalog = null;
-let _webhookEngine = null;
-
-function getAiCatalog() {
-  if (!_aiCatalog) _aiCatalog = require('./aiCatalog.cjs');
-  return _aiCatalog;
-}
-
-function getWebhookEngine() {
-  if (!_webhookEngine) _webhookEngine = require('./webhookEngine.cjs');
-  return _webhookEngine;
-}
 
 function normalizeHexColor(value) {
   if (typeof value !== 'string') return null;
@@ -34,6 +19,73 @@ function normalizeHexColor(value) {
   }
   return null;
 }
+
+const VALID_GRADIENT_ANGLES = new Set([45, 90, 135, 180]);
+
+const DEFAULT_PRIORITY_COLORS = Object.freeze({
+  high: '#dc2626',
+  normal: '#2563eb',
+  low: '#71717a',
+});
+
+function sanitizePriorityColors(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ...DEFAULT_PRIORITY_COLORS };
+  }
+  return {
+    high: normalizeHexColor(raw.high) || DEFAULT_PRIORITY_COLORS.high,
+    normal: normalizeHexColor(raw.normal) || DEFAULT_PRIORITY_COLORS.normal,
+    low: normalizeHexColor(raw.low) || DEFAULT_PRIORITY_COLORS.low,
+  };
+}
+
+function sanitizeGradientSpec(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const rawStops = Array.isArray(raw.stops)
+    ? raw.stops.map((s) => normalizeHexColor(s)).filter(Boolean)
+    : [];
+  const from = normalizeHexColor(raw.from) || rawStops[0] || '#3b82f6';
+  const to = normalizeHexColor(raw.to) || rawStops[rawStops.length - 1] || '#14b8a6';
+  const stops = rawStops.length >= 2 ? rawStops.slice(0, 6) : [from, to];
+  const angleNum = Number(raw.angle);
+  const angle = VALID_GRADIENT_ANGLES.has(angleNum) ? angleNum : 135;
+  return { from: stops[0], to: stops[stops.length - 1], stops, angle };
+}
+
+const LEGACY_THEME_MAP = Object.freeze({
+  obsidian: 'palette-black',
+  slate: 'palette-gray',
+  navy: 'palette-navy',
+  blue: 'palette-blue',
+  cyan: 'palette-turquoise',
+  indigo: 'palette-navy',
+  purple: 'palette-purple',
+  pink: 'palette-pink',
+  red: 'palette-red',
+  orange: 'palette-orange',
+  yellow: 'palette-yellow',
+  emerald: 'palette-green',
+  grass: 'palette-green',
+  lime: 'palette-khaki',
+});
+
+const LEGACY_ICON_PRESET_MAP = Object.freeze({
+  obsidian: 'black',
+  'obsidian-light': 'white',
+  slate: 'gray',
+  navy: 'navy',
+  blue: 'blue',
+  cyan: 'turquoise',
+  indigo: 'navy',
+  purple: 'purple',
+  pink: 'pink',
+  red: 'red',
+  orange: 'orange',
+  yellow: 'yellow',
+  emerald: 'green',
+  grass: 'green',
+  lime: 'khaki',
+});
 
 function defaultClampZoom(value) {
   const num = Number(value);
@@ -48,52 +100,18 @@ function defaultClampLeadMinutes(value) {
 }
 
 const VALID_NOTIFICATION_PROFILES = new Set(['balanced', 'all', 'focus', 'silent_inapp', 'custom']);
-const VALID_WEBHOOK_FORMATS = new Set(['auto', 'generic', 'discord', 'slack']);
-const VALID_AI_TIERS = new Set([
-  'tier-light',
-  'tier-medium',
-  'tier-strong',
-  'cpu-light',
-  'cpu-balanced',
-  'gpu-very-weak',
-  'gpu-weak',
-  'gpu-balanced',
-  'gpu-strong',
-  'gpu-ultra',
-  'custom',
-  'external-ollama',
-  'external-lmstudio',
-]);
-const VALID_TTS_STYLES = new Set(['natural', 'crisp', 'calm', 'bright', 'studio']);
-const VALID_CHIME_PRESETS = new Set(['soft', 'crystal', 'studio', 'minimal', 'none']);
-const VALID_VOICE_SENSITIVITIES = new Set(['auto', 'low', 'medium', 'high']);
 const VALID_LIST_DENSITIES = new Set(['compact', 'comfortable', 'spacious']);
-const VALID_FONT_FAMILIES = new Set(['system', 'sans', 'mono', 'dyslexic']);
-const VALID_FONT_SCALES = new Set(['small', 'normal', 'large', 'xlarge']);
 const VALID_WEEK_STARTS = new Set(['monday', 'sunday', 'saturday']);
 const VALID_TIME_FORMATS = new Set(['24h', '12h']);
 const VALID_STARTUP_VIEWS = new Set(['all', 'today', 'important']);
-const VALID_LAYOUT_MODES = new Set(['list', 'kanban', 'calendar', 'matrix']);
+const VALID_LAYOUT_MODES = new Set(['list', 'kanban', 'calendar']);
 const VALID_PRIORITIES = new Set(['low', 'normal', 'high']);
 const VALID_COMPLETED_BEHAVIORS = new Set(['show', 'bottom', 'hide']);
-const VALID_COMPLETION_SOUNDS = new Set(['none', 'pop', 'chime', 'soft']);
 const VALID_TRASH_PURGE_DAYS = new Set([0, 7, 30, 90]);
+const VALID_APP_ICON_MODES = new Set(['match-theme', 'preset', 'gradient', 'custom']);
 const VALID_APP_LOCK_TYPES = new Set(['pin4', 'pin6', 'pin8', 'password']);
 const VALID_APP_LOCK_MINUTES = new Set([0, 1, 5, 15, 30, 60]);
 const HH_MM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
-
-function sanitizeExternalBaseUrl(raw) {
-  if (typeof raw !== 'string') return '';
-  const trimmed = raw.trim().slice(0, 240);
-  if (!trimmed) return '';
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
-    return trimmed.replace(/\/+$/, '');
-  } catch {
-    return '';
-  }
-}
 
 function defaultIsValidNotifProfile(v) {
   return typeof v === 'string' && VALID_NOTIFICATION_PROFILES.has(v);
@@ -101,14 +119,9 @@ function defaultIsValidNotifProfile(v) {
 
 const SETTINGS_SELECT_SQL = `SELECT key, value FROM settings WHERE key IN (${sharedConstants.SETTING_KEYS.map(() => '?').join(', ')})`;
 
-/**
- * Decode a `settings` key/value SQLite table into canonical `AppSettings` object.
- * Optional properties remain omitted when unset/default so fresh-DB bootstrap shape stays clean.
- */
 function readSettingsFromDb(db, options = {}) {
   const keys = sharedConstants.SETTING_KEYS;
   const rows = db.prepare(SETTINGS_SELECT_SQL).all(...keys);
-
   const map = new Map(rows.map((r) => [r.key, r.value]));
   return decodeSettingsMap(map, options);
 }
@@ -117,10 +130,6 @@ function decodeSettingsMap(map, options = {}) {
   const isValidThemeId =
     typeof options.isValidThemeId === 'function'
       ? options.isValidThemeId
-      : (v) => typeof v === 'string' && v.trim().length > 0;
-  const isValidAppIconId =
-    typeof options.isValidAppIconId === 'function'
-      ? options.isValidAppIconId
       : (v) => typeof v === 'string' && v.trim().length > 0;
   const isValidLanguageCode =
     typeof options.isValidLanguageCode === 'function'
@@ -146,17 +155,25 @@ function decodeSettingsMap(map, options = {}) {
       : (obj) => obj;
 
   const rawMode = map.get('themeMode');
-  const rawThemeId = map.get('themeId') ?? 'obsidian';
+  const rawThemeIdRaw = map.get('themeId') ?? 'palette-black';
+  const mappedThemeId = LEGACY_THEME_MAP[rawThemeIdRaw] ?? rawThemeIdRaw;
   const rawCustomThemeColor = map.get('customThemeColor');
+  const rawThemeGradient = map.get('themeGradient');
+  const rawAppIconMode = map.get('appIconMode');
+  const rawAppIconPresetId = map.get('appIconPresetId');
   const rawAppIconId = map.get('appIconId');
   const rawCustomIconColor = map.get('customIconColor');
+  const rawAppIconGradient = map.get('appIconGradient');
   const rawZoomPercent = map.get('zoomPercent');
   const rawHighContrast = map.get('highContrast');
   const rawReducedMotion = map.get('reducedMotion');
+  const rawStrongFocusRing = map.get('strongFocusRing');
   const rawCloseBehavior = map.get('closeBehavior');
   const rawLaunchAtStartup = map.get('launchAtStartup');
+  const rawLaunchMinimized = map.get('launchMinimizedToTray');
   const rawGlobalQuickAdd = map.get('globalQuickAddShortcut');
-  const rawDragLocked = map.get('dragLocked');
+  const rawGlobalShortcutsEnabled = map.get('globalShortcutsEnabled');
+  const rawChordNavEnabled = map.get('chordNavigationEnabled');
   const rawSidebarCollapsed = map.get('sidebarCollapsed');
   const rawThemeCustomized = map.get('themeCustomized');
   const rawLanguage = map.get('language');
@@ -164,15 +181,10 @@ function decodeSettingsMap(map, options = {}) {
   const rawOnedriveAutoSync = map.get('onedriveAutoSync');
   const rawOnedrivePath = map.get('onedriveCustomPath') ?? '';
   const rawOnboardingCompleted = map.get('onboardingCompleted');
-  const rawWebhookEnabled = map.get('webhookEnabled');
-  const rawWebhookUrl = map.get('webhookUrl') ?? '';
-  const rawWebhookSecret = map.get('webhookSecret') ?? '';
-  const rawWebhookEvents = map.get('webhookEvents') ?? '';
 
   const settings = {
-    themeMode: rawMode === 'dark' ? 'dark' : rawMode === 'system' ? 'system' : 'light',
-    themeId: isValidThemeId(rawThemeId) ? rawThemeId : 'obsidian',
-    dragLocked: rawDragLocked === '1' || rawDragLocked === 'true',
+    themeMode: rawMode === 'dark' ? 'dark' : rawMode === 'light' ? 'light' : 'system',
+    themeId: isValidThemeId(mappedThemeId) ? mappedThemeId : 'palette-black',
     sidebarCollapsed: rawSidebarCollapsed === '1' || rawSidebarCollapsed === 'true',
     themeCustomized: rawThemeCustomized === '1' || rawThemeCustomized === 'true',
     language: isValidLanguageCode(rawLanguage) ? rawLanguage : 'tr',
@@ -183,11 +195,41 @@ function decodeSettingsMap(map, options = {}) {
   const normCustomTheme = rawCustomThemeColor ? normalizeHexColor(rawCustomThemeColor) : null;
   if (normCustomTheme) settings.customThemeColor = normCustomTheme;
 
-  if (isValidAppIconId(rawAppIconId) && rawAppIconId !== 'match-theme') {
-    settings.appIconId = rawAppIconId;
+  if (rawThemeGradient) {
+    try {
+      const parsed = sanitizeGradientSpec(JSON.parse(rawThemeGradient));
+      if (parsed) settings.themeGradient = parsed;
+    } catch {
+      // Ignore malformed gradient JSON
+    }
+  }
+
+  if (rawAppIconMode && VALID_APP_ICON_MODES.has(rawAppIconMode)) {
+    settings.appIconMode = rawAppIconMode;
+  } else if (rawAppIconId && rawAppIconId !== 'match-theme') {
+    if (rawAppIconId === 'custom') {
+      settings.appIconMode = 'custom';
+    } else if (rawAppIconId === 'gradient') {
+      settings.appIconMode = 'gradient';
+    } else {
+      settings.appIconMode = 'preset';
+      settings.appIconPresetId = LEGACY_ICON_PRESET_MAP[rawAppIconId] ?? rawAppIconId;
+    }
+  }
+  if (rawAppIconPresetId) {
+    settings.appIconPresetId = LEGACY_ICON_PRESET_MAP[rawAppIconPresetId] ?? rawAppIconPresetId;
   }
   const normCustomIcon = rawCustomIconColor ? normalizeHexColor(rawCustomIconColor) : null;
   if (normCustomIcon) settings.customIconColor = normCustomIcon;
+
+  if (rawAppIconGradient) {
+    try {
+      const parsed = sanitizeGradientSpec(JSON.parse(rawAppIconGradient));
+      if (parsed) settings.appIconGradient = parsed;
+    } catch {
+      // Ignore malformed icon gradient JSON
+    }
+  }
 
   if (rawZoomPercent !== undefined) {
     const parsedZoom = clampZoomPercent(rawZoomPercent);
@@ -195,115 +237,32 @@ function decodeSettingsMap(map, options = {}) {
   }
   if (rawHighContrast === '1' || rawHighContrast === 'true') settings.highContrast = true;
   if (rawReducedMotion === '1' || rawReducedMotion === 'true') settings.reducedMotion = true;
+  if (rawStrongFocusRing === '1' || rawStrongFocusRing === 'true') settings.strongFocusRing = true;
   if (rawCloseBehavior === 'tray' || rawCloseBehavior === 'quit') {
     settings.closeBehavior = rawCloseBehavior;
   }
   if (rawLaunchAtStartup === '1' || rawLaunchAtStartup === 'true') settings.launchAtStartup = true;
+  if (rawLaunchMinimized === '1' || rawLaunchMinimized === 'true') {
+    settings.launchMinimizedToTray = true;
+  }
   if (rawGlobalQuickAdd !== undefined) {
     settings.globalQuickAddShortcut = rawGlobalQuickAdd === '1' || rawGlobalQuickAdd === 'true';
   }
-  if (rawOnedriveAutoSync === '1' || rawOnedriveAutoSync === 'true')
+  if (rawGlobalShortcutsEnabled !== undefined) {
+    settings.globalShortcutsEnabled =
+      rawGlobalShortcutsEnabled === '1' || rawGlobalShortcutsEnabled === 'true';
+  }
+  if (rawChordNavEnabled !== undefined) {
+    settings.chordNavigationEnabled = rawChordNavEnabled === '1' || rawChordNavEnabled === 'true';
+  }
+  if (rawOnedriveAutoSync === '1' || rawOnedriveAutoSync === 'true') {
     settings.onedriveAutoSync = true;
+  }
   if (rawOnedrivePath.length > 0) settings.onedriveCustomPath = rawOnedrivePath;
   if (rawOnboardingCompleted === '1' || rawOnboardingCompleted === 'true') {
     settings.onboardingCompleted = true;
   }
-  if (rawWebhookEnabled === '1' || rawWebhookEnabled === 'true') settings.webhookEnabled = true;
-  if (rawWebhookUrl.length > 0) settings.webhookUrl = rawWebhookUrl;
-  if (rawWebhookSecret.length > 0) settings.webhookSecret = rawWebhookSecret;
-  if (rawWebhookEvents.length > 0) settings.webhookEvents = rawWebhookEvents;
 
-  const rawWebhookFormat = map.get('webhookFormat');
-  if (rawWebhookFormat && VALID_WEBHOOK_FORMATS.has(rawWebhookFormat)) {
-    settings.webhookFormat = rawWebhookFormat;
-  }
-  const rawWebhookIncomingEnabled = map.get('webhookIncomingEnabled');
-  if (rawWebhookIncomingEnabled === '1' || rawWebhookIncomingEnabled === 'true') {
-    settings.webhookIncomingEnabled = true;
-  } else if (rawWebhookIncomingEnabled === '0' || rawWebhookIncomingEnabled === 'false') {
-    settings.webhookIncomingEnabled = false;
-  }
-  const rawWebhookIncomingSecret = map.get('webhookIncomingSecret') ?? '';
-  if (rawWebhookIncomingSecret.length > 0) {
-    settings.webhookIncomingSecret = rawWebhookIncomingSecret;
-  }
-  const rawWebhookAllowLocal = map.get('webhookAllowLocalNetwork');
-  if (rawWebhookAllowLocal === '0' || rawWebhookAllowLocal === 'false') {
-    settings.webhookAllowLocalNetwork = false;
-  } else if (rawWebhookAllowLocal === '1' || rawWebhookAllowLocal === 'true') {
-    settings.webhookAllowLocalNetwork = true;
-  }
-  const rawEndpointOverrides = map.get('webhookEndpointOverrides');
-  if (rawEndpointOverrides) {
-    try {
-      const parsed = JSON.parse(rawEndpointOverrides);
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        settings.webhookEndpointOverrides = parsed;
-      }
-    } catch {
-      // Ignore malformed overrides JSON
-    }
-  }
-
-  const rawAiEnabled = map.get('aiEnabled');
-  if (rawAiEnabled === '1' || rawAiEnabled === 'true') settings.aiEnabled = true;
-  else if (rawAiEnabled === '0' || rawAiEnabled === 'false') settings.aiEnabled = false;
-
-  const rawAiTier = map.get('aiTier');
-  if (rawAiTier && VALID_AI_TIERS.has(rawAiTier)) settings.aiTier = rawAiTier;
-
-  const rawAiLlm = map.get('aiLlmModelId');
-  if (rawAiLlm) settings.aiLlmModelId = rawAiLlm;
-  const rawAiStt = map.get('aiSttModelId');
-  if (rawAiStt) settings.aiSttModelId = rawAiStt;
-  const rawAiEmbed = map.get('aiEmbedModelId');
-  if (rawAiEmbed) settings.aiEmbedModelId = rawAiEmbed;
-
-  const rawUseOllama = map.get('aiUseExternalOllama');
-  if (rawUseOllama === '1' || rawUseOllama === 'true') settings.aiUseExternalOllama = true;
-  else if (rawUseOllama === '0' || rawUseOllama === 'false') settings.aiUseExternalOllama = false;
-
-  const rawOllamaModel = map.get('aiOllamaModel');
-  if (rawOllamaModel) settings.aiOllamaModel = rawOllamaModel;
-  const rawVoiceShortcut = map.get('voiceShortcut');
-  if (rawVoiceShortcut) settings.voiceShortcut = rawVoiceShortcut;
-
-  const rawVoiceAutoStop = map.get('voiceAutoStopMs');
-  if (rawVoiceAutoStop !== undefined) {
-    const ms = Number(rawVoiceAutoStop);
-    if (Number.isFinite(ms) && ms >= 600 && ms <= 5000) {
-      settings.voiceAutoStopMs = Math.round(ms);
-    }
-  }
-  const rawVoiceTtsEnabled = map.get('voiceTtsEnabled');
-  if (rawVoiceTtsEnabled === '1' || rawVoiceTtsEnabled === 'true') settings.voiceTtsEnabled = true;
-  else if (rawVoiceTtsEnabled === '0' || rawVoiceTtsEnabled === 'false') {
-    settings.voiceTtsEnabled = false;
-  }
-
-  const rawVoiceTtsVoice = map.get('voiceTtsVoice');
-  if (rawVoiceTtsVoice) settings.voiceTtsVoice = rawVoiceTtsVoice;
-  const rawVoiceTtsStyle = map.get('voiceTtsStyle');
-  if (rawVoiceTtsStyle && VALID_TTS_STYLES.has(rawVoiceTtsStyle)) {
-    settings.voiceTtsStyle = rawVoiceTtsStyle;
-  }
-  const rawVoiceChimePreset = map.get('voiceChimePreset');
-  if (rawVoiceChimePreset && VALID_CHIME_PRESETS.has(rawVoiceChimePreset)) {
-    settings.voiceChimePreset = rawVoiceChimePreset;
-  }
-  const rawVoiceMicDeviceId = map.get('voiceMicDeviceId');
-  if (rawVoiceMicDeviceId) settings.voiceMicDeviceId = rawVoiceMicDeviceId;
-
-  const rawVoiceNoiseSuppression = map.get('voiceNoiseSuppression');
-  if (rawVoiceNoiseSuppression === '1' || rawVoiceNoiseSuppression === 'true') {
-    settings.voiceNoiseSuppression = true;
-  } else if (rawVoiceNoiseSuppression === '0' || rawVoiceNoiseSuppression === 'false') {
-    settings.voiceNoiseSuppression = false;
-  }
-  const rawVoiceSensitivity = map.get('voiceSensitivity');
-  if (rawVoiceSensitivity && VALID_VOICE_SENSITIVITIES.has(rawVoiceSensitivity)) {
-    settings.voiceSensitivity = rawVoiceSensitivity;
-  }
   const rawGlobalQuickAddKey = map.get('globalQuickAddShortcutKey');
   if (rawGlobalQuickAddKey) settings.globalQuickAddShortcutKey = rawGlobalQuickAddKey;
 
@@ -342,41 +301,17 @@ function decodeSettingsMap(map, options = {}) {
   if (rawListDensity && VALID_LIST_DENSITIES.has(rawListDensity)) {
     settings.listDensity = rawListDensity;
   }
-  const rawFontFamily = map.get('fontFamily');
-  if (rawFontFamily && VALID_FONT_FAMILIES.has(rawFontFamily)) {
-    settings.fontFamily = rawFontFamily;
+
+  const rawShowMenuCounts = map.get('showMenuCounts');
+  if (rawShowMenuCounts === '0' || rawShowMenuCounts === 'false') {
+    settings.showMenuCounts = false;
+  } else if (rawShowMenuCounts === '1' || rawShowMenuCounts === 'true') {
+    settings.showMenuCounts = true;
   }
-  const rawFontScale = map.get('fontScale');
-  if (rawFontScale && VALID_FONT_SCALES.has(rawFontScale)) {
-    settings.fontScale = rawFontScale;
-  }
-  if (map.get('readableSpacing') === '1' || map.get('readableSpacing') === 'true') {
-    settings.readableSpacing = true;
-  }
-  const rawRecentColors = map.get('recentCustomColors');
-  if (rawRecentColors) {
-    try {
-      const parsed = JSON.parse(rawRecentColors);
-      if (Array.isArray(parsed)) {
-        const cleanColors = parsed
-          .map((c) => normalizeHexColor(c))
-          .filter(Boolean)
-          .slice(0, 6);
-        if (cleanColors.length > 0) settings.recentCustomColors = cleanColors;
-      }
-    } catch {
-      // Ignore malformed colors JSON
-    }
-  }
-  if (map.get('colorBlindShapes') === '1' || map.get('colorBlindShapes') === 'true') {
-    settings.colorBlindShapes = true;
-  }
-  if (map.get('strongFocusRing') === '1' || map.get('strongFocusRing') === 'true') {
-    settings.strongFocusRing = true;
-  }
-  const rawWeekStart = map.get('weekStartsOn');
-  if (rawWeekStart && VALID_WEEK_STARTS.has(rawWeekStart)) {
-    settings.weekStartsOn = rawWeekStart;
+
+  const rawWeekStartsOn = map.get('weekStartsOn');
+  if (rawWeekStartsOn && VALID_WEEK_STARTS.has(rawWeekStartsOn)) {
+    settings.weekStartsOn = rawWeekStartsOn;
   }
   const rawTimeFormat = map.get('timeFormat');
   if (rawTimeFormat && VALID_TIME_FORMATS.has(rawTimeFormat)) {
@@ -386,42 +321,44 @@ function decodeSettingsMap(map, options = {}) {
   if (rawStartupView && VALID_STARTUP_VIEWS.has(rawStartupView)) {
     settings.defaultStartupView = rawStartupView;
   }
-  const rawLayoutMode = map.get('defaultLayoutMode');
-  if (rawLayoutMode && VALID_LAYOUT_MODES.has(rawLayoutMode)) {
-    settings.defaultLayoutMode = rawLayoutMode;
+  const rawDefaultLayout = map.get('defaultLayoutMode');
+  if (rawDefaultLayout && VALID_LAYOUT_MODES.has(rawDefaultLayout)) {
+    settings.defaultLayoutMode = rawDefaultLayout;
   }
   const rawDefaultPriority = map.get('defaultPriority');
   if (rawDefaultPriority && VALID_PRIORITIES.has(rawDefaultPriority)) {
     settings.defaultPriority = rawDefaultPriority;
   }
+  const rawPriorityColors = map.get('priorityColors');
+  if (rawPriorityColors) {
+    try {
+      const parsed = JSON.parse(rawPriorityColors);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        settings.priorityColors = sanitizePriorityColors(parsed);
+      }
+    } catch {
+      // Ignore malformed priorityColors JSON
+    }
+  }
   const rawCompletedBehavior = map.get('completedTaskBehavior');
   if (rawCompletedBehavior && VALID_COMPLETED_BEHAVIORS.has(rawCompletedBehavior)) {
     settings.completedTaskBehavior = rawCompletedBehavior;
   }
-  const rawCompletionSound = map.get('completionSound');
-  if (rawCompletionSound && VALID_COMPLETION_SOUNDS.has(rawCompletionSound)) {
-    settings.completionSound = rawCompletionSound;
-  }
-  if (map.get('confirmBeforeDelete') === '1' || map.get('confirmBeforeDelete') === 'true') {
+  const rawConfirmDelete = map.get('confirmBeforeDelete');
+  if (rawConfirmDelete === '1' || rawConfirmDelete === 'true') {
     settings.confirmBeforeDelete = true;
-  }
-  if (map.get('launchMinimizedToTray') === '1' || map.get('launchMinimizedToTray') === 'true') {
-    settings.launchMinimizedToTray = true;
+  } else if (rawConfirmDelete === '0' || rawConfirmDelete === 'false') {
+    settings.confirmBeforeDelete = false;
   }
   const rawTrashPurgeDays = map.get('trashAutoPurgeDays');
   if (rawTrashPurgeDays !== undefined) {
-    const daysNum = Number(rawTrashPurgeDays);
-    if (VALID_TRASH_PURGE_DAYS.has(daysNum) && daysNum > 0) {
-      settings.trashAutoPurgeDays = daysNum;
+    const parsed = Number(rawTrashPurgeDays);
+    if (VALID_TRASH_PURGE_DAYS.has(parsed)) {
+      settings.trashAutoPurgeDays = parsed;
     }
   }
-  const rawVoiceShortcutEnabled = map.get('voiceShortcutEnabled');
-  if (rawVoiceShortcutEnabled === '0' || rawVoiceShortcutEnabled === 'false') {
-    settings.voiceShortcutEnabled = false;
-  } else if (rawVoiceShortcutEnabled === '1' || rawVoiceShortcutEnabled === 'true') {
-    settings.voiceShortcutEnabled = true;
-  }
-  if (map.get('quietHoursEnabled') === '1' || map.get('quietHoursEnabled') === 'true') {
+  const rawQuietHoursEnabled = map.get('quietHoursEnabled');
+  if (rawQuietHoursEnabled === '1' || rawQuietHoursEnabled === 'true') {
     settings.quietHoursEnabled = true;
   }
   const rawQuietStart = map.get('quietHoursStart');
@@ -434,21 +371,15 @@ function decodeSettingsMap(map, options = {}) {
   } else if (rawNotifSound === '1' || rawNotifSound === 'true') {
     settings.notificationSoundEnabled = true;
   }
-  if (map.get('dailyDigestEnabled') === '1' || map.get('dailyDigestEnabled') === 'true') {
-    settings.dailyDigestEnabled = true;
+  const rawDailyDigest = map.get('dailyDigestEnabled');
+  if (rawDailyDigest === '1' || rawDailyDigest === 'true') settings.dailyDigestEnabled = true;
+  const rawDailyDigestTime = map.get('dailyDigestTime');
+  if (rawDailyDigestTime && HH_MM_RE.test(rawDailyDigestTime)) {
+    settings.dailyDigestTime = rawDailyDigestTime;
   }
-  const rawDigestTime = map.get('dailyDigestTime');
-  if (rawDigestTime && HH_MM_RE.test(rawDigestTime)) settings.dailyDigestTime = rawDigestTime;
-  const rawVoiceDictLang = map.get('voiceDictationLanguage');
-  if (rawVoiceDictLang && (rawVoiceDictLang === 'auto' || isValidLanguageCode(rawVoiceDictLang))) {
-    settings.voiceDictationLanguage = rawVoiceDictLang;
-  }
-  const rawAiExternalBaseUrl = map.get('aiExternalBaseUrl');
-  if (rawAiExternalBaseUrl) {
-    const cleanUrl = sanitizeExternalBaseUrl(rawAiExternalBaseUrl);
-    if (cleanUrl) settings.aiExternalBaseUrl = cleanUrl;
-  }
-  if (map.get('appLockEnabled') === '1' || map.get('appLockEnabled') === 'true') {
+
+  const rawAppLockEnabled = map.get('appLockEnabled');
+  if (rawAppLockEnabled === '1' || rawAppLockEnabled === 'true') {
     settings.appLockEnabled = true;
   }
   const rawAppLockType = map.get('appLockType');
@@ -457,31 +388,24 @@ function decodeSettingsMap(map, options = {}) {
   }
   const rawAppLockMinutes = map.get('appLockAutoLockMinutes');
   if (rawAppLockMinutes !== undefined) {
-    const mins = Number(rawAppLockMinutes);
-    if (Number.isFinite(mins) && VALID_APP_LOCK_MINUTES.has(Math.trunc(mins))) {
-      settings.appLockAutoLockMinutes = Math.trunc(mins);
+    const parsedMin = Number(rawAppLockMinutes);
+    if (VALID_APP_LOCK_MINUTES.has(parsedMin)) {
+      settings.appLockAutoLockMinutes = parsedMin;
     }
   }
-  if (map.get('appLockOnMinimize') === '1' || map.get('appLockOnMinimize') === 'true') {
+  const rawAppLockOnMin = map.get('appLockOnMinimize');
+  if (rawAppLockOnMin === '1' || rawAppLockOnMin === 'true') {
     settings.appLockOnMinimize = true;
   }
 
   return settings;
 }
 
-/**
- * Apply a partial AppSettings patch to the `settings` SQLite table inside the caller's transaction.
- */
 function applySettingsPatchToDb(db, patch, options = {}) {
   if (!patch || typeof patch !== 'object') return;
-
   const isValidThemeId =
     typeof options.isValidThemeId === 'function'
       ? options.isValidThemeId
-      : (v) => typeof v === 'string' && v.trim().length > 0;
-  const isValidAppIconId =
-    typeof options.isValidAppIconId === 'function'
-      ? options.isValidAppIconId
       : (v) => typeof v === 'string' && v.trim().length > 0;
   const isValidLanguageCode =
     typeof options.isValidLanguageCode === 'function'
@@ -505,72 +429,79 @@ function applySettingsPatchToDb(db, patch, options = {}) {
     typeof options.sanitizeNotificationChannels === 'function'
       ? options.sanitizeNotificationChannels
       : (obj) => obj;
-  const validateSyncFolder =
-    typeof options.validateSyncFolder === 'function' ? options.validateSyncFolder : (p) => p;
-  const strictWebhookUrl = options.strictWebhookUrl !== false;
-  const createValidationError =
-    typeof options.createValidationError === 'function'
-      ? options.createValidationError
-      : (msg) => new Error(msg);
 
   const stmt = db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)');
 
+  let touchedTheme = false;
   if (patch.themeMode === 'light' || patch.themeMode === 'dark' || patch.themeMode === 'system') {
     stmt.run('themeMode', patch.themeMode);
-    stmt.run('themeCustomized', '1');
+    touchedTheme = true;
   }
-  if (typeof patch.themeId === 'string' && isValidThemeId(patch.themeId.trim())) {
-    stmt.run('themeId', patch.themeId.trim());
-    stmt.run('themeCustomized', '1');
+  if (typeof patch.themeId === 'string') {
+    const mapped = LEGACY_THEME_MAP[patch.themeId] ?? patch.themeId;
+    if (isValidThemeId(mapped)) {
+      stmt.run('themeId', mapped);
+      touchedTheme = true;
+    }
   }
   if (typeof patch.customThemeColor === 'string') {
     const norm = normalizeHexColor(patch.customThemeColor);
     if (norm) {
       stmt.run('customThemeColor', norm);
-      stmt.run('themeCustomized', '1');
+      touchedTheme = true;
     }
   }
-  if (patch.appIconId !== undefined && isValidAppIconId(patch.appIconId)) {
-    stmt.run('appIconId', String(patch.appIconId).trim());
+  if (patch.themeGradient && typeof patch.themeGradient === 'object') {
+    const grad = sanitizeGradientSpec(patch.themeGradient);
+    if (grad) {
+      stmt.run('themeGradient', JSON.stringify(grad));
+      touchedTheme = true;
+    }
+  }
+  if (touchedTheme && patch.themeCustomized === undefined) {
+    stmt.run('themeCustomized', '1');
+  }
+  if (typeof patch.appIconMode === 'string' && VALID_APP_ICON_MODES.has(patch.appIconMode)) {
+    stmt.run('appIconMode', patch.appIconMode);
+  }
+  if (typeof patch.appIconPresetId === 'string' && patch.appIconPresetId.trim().length > 0) {
+    stmt.run('appIconPresetId', patch.appIconPresetId.trim().slice(0, 64));
   }
   if (typeof patch.customIconColor === 'string') {
     const norm = normalizeHexColor(patch.customIconColor);
     if (norm) stmt.run('customIconColor', norm);
   }
+  if (patch.appIconGradient && typeof patch.appIconGradient === 'object') {
+    const grad = sanitizeGradientSpec(patch.appIconGradient);
+    if (grad) stmt.run('appIconGradient', JSON.stringify(grad));
+  }
   if (typeof patch.zoomPercent === 'number' && Number.isFinite(patch.zoomPercent)) {
     stmt.run('zoomPercent', String(clampZoomPercent(patch.zoomPercent)));
   }
 
-  const boolKeys = [
+  const boolFields = [
     'highContrast',
     'reducedMotion',
+    'strongFocusRing',
+    'showMenuCounts',
     'launchAtStartup',
+    'launchMinimizedToTray',
     'globalQuickAddShortcut',
-    'dragLocked',
+    'globalShortcutsEnabled',
+    'chordNavigationEnabled',
     'sidebarCollapsed',
+    'themeCustomized',
     'autoUpdateCheck',
     'onedriveAutoSync',
     'onboardingCompleted',
-    'webhookEnabled',
-    'webhookIncomingEnabled',
-    'webhookAllowLocalNetwork',
-    'aiEnabled',
-    'aiUseExternalOllama',
-    'voiceTtsEnabled',
-    'voiceNoiseSuppression',
-    'colorBlindShapes',
-    'strongFocusRing',
-    'readableSpacing',
     'confirmBeforeDelete',
-    'launchMinimizedToTray',
-    'voiceShortcutEnabled',
     'quietHoursEnabled',
     'notificationSoundEnabled',
     'dailyDigestEnabled',
   ];
-  for (const key of boolKeys) {
-    if (typeof patch[key] === 'boolean') {
-      stmt.run(key, patch[key] ? '1' : '0');
+  for (const field of boolFields) {
+    if (typeof patch[field] === 'boolean') {
+      stmt.run(field, patch[field] ? '1' : '0');
     }
   }
 
@@ -581,145 +512,11 @@ function applySettingsPatchToDb(db, patch, options = {}) {
   ) {
     stmt.run('closeBehavior', patch.closeBehavior);
   }
-  if (typeof patch.language === 'string' && isValidLanguageCode(patch.language.trim())) {
-    stmt.run('language', patch.language.trim());
+  if (typeof patch.language === 'string' && isValidLanguageCode(patch.language)) {
+    stmt.run('language', patch.language);
   }
   if (typeof patch.onedriveCustomPath === 'string') {
-    const trimmedPath = patch.onedriveCustomPath.trim().slice(0, 500);
-    stmt.run('onedriveCustomPath', trimmedPath === '' ? '' : validateSyncFolder(trimmedPath));
-  }
-
-  if (typeof patch.webhookUrl === 'string') {
-    const trimmedUrl = patch.webhookUrl.trim().slice(0, 4000);
-    if (trimmedUrl === '') {
-      stmt.run('webhookUrl', '');
-    } else {
-      const webhookEngine = getWebhookEngine();
-      const rawEntries = trimmedUrl
-        .split(/[\r\n,]+/)
-        .map((u) => u.trim())
-        .filter(Boolean);
-      const validUrls = rawEntries.filter(
-        (u) => webhookEngine.validateWebhookUrlSyntax(u, { allowLocalNetwork: true }).ok,
-      );
-      if (rawEntries.length > 0 && validUrls.length === 0) {
-        if (strictWebhookUrl) {
-          throw createValidationError('Geçersiz webhook URL adresi (http/https).');
-        }
-      } else if (validUrls.length > 0) {
-        stmt.run('webhookUrl', validUrls.join(','));
-      }
-    }
-  }
-  if (typeof patch.webhookSecret === 'string') {
-    stmt.run('webhookSecret', patch.webhookSecret.trim().slice(0, 256));
-  }
-  if (typeof patch.webhookEvents === 'string') {
-    const cleaned = patch.webhookEvents
-      .split(/[\s,]+/)
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .join(',')
-      .slice(0, 500);
-    stmt.run('webhookEvents', cleaned);
-  }
-  if (typeof patch.webhookFormat === 'string' && VALID_WEBHOOK_FORMATS.has(patch.webhookFormat)) {
-    stmt.run('webhookFormat', patch.webhookFormat);
-  }
-  if (typeof patch.webhookIncomingSecret === 'string') {
-    stmt.run('webhookIncomingSecret', patch.webhookIncomingSecret.trim().slice(0, 256));
-  }
-  if (
-    patch.webhookEndpointOverrides &&
-    typeof patch.webhookEndpointOverrides === 'object' &&
-    !Array.isArray(patch.webhookEndpointOverrides)
-  ) {
-    const sanitized = {};
-    let count = 0;
-    for (const [urlKey, cfg] of Object.entries(patch.webhookEndpointOverrides)) {
-      if (count >= 32) break;
-      const cleanUrl = String(urlKey || '')
-        .trim()
-        .slice(0, 1000);
-      if (!cleanUrl || !cfg || typeof cfg !== 'object' || Array.isArray(cfg)) continue;
-      const entry = {};
-      if (typeof cfg.secret === 'string' && cfg.secret.trim()) {
-        entry.secret = cfg.secret.trim().slice(0, 256);
-      }
-      if (typeof cfg.events === 'string' && cfg.events.trim()) {
-        entry.events = cfg.events
-          .split(/[\s,]+/)
-          .map((s) => s.trim())
-          .filter(Boolean)
-          .join(',')
-          .slice(0, 500);
-      }
-      if (typeof cfg.format === 'string' && VALID_WEBHOOK_FORMATS.has(cfg.format)) {
-        entry.format = cfg.format;
-      }
-      if (typeof cfg.enabled === 'boolean') entry.enabled = cfg.enabled;
-      if (Object.keys(entry).length > 0) {
-        sanitized[cleanUrl] = entry;
-        count += 1;
-      }
-    }
-    stmt.run(
-      'webhookEndpointOverrides',
-      Object.keys(sanitized).length > 0 ? JSON.stringify(sanitized) : '',
-    );
-  }
-
-  if (typeof patch.aiTier === 'string' && VALID_AI_TIERS.has(patch.aiTier)) {
-    stmt.run('aiTier', patch.aiTier);
-  }
-  if (typeof patch.aiLlmModelId === 'string') {
-    const id = patch.aiLlmModelId.trim().slice(0, 120);
-    if (id === '' || getAiCatalog().MODELS_BY_ID[id]?.role === 'llm') {
-      stmt.run('aiLlmModelId', id);
-    }
-  }
-  if (typeof patch.aiSttModelId === 'string') {
-    const id = patch.aiSttModelId.trim().slice(0, 120);
-    if (id === '' || getAiCatalog().MODELS_BY_ID[id]?.role === 'stt') {
-      stmt.run('aiSttModelId', id);
-    }
-  }
-  if (typeof patch.aiEmbedModelId === 'string') {
-    const id = patch.aiEmbedModelId.trim().slice(0, 120);
-    if (id === '' || getAiCatalog().MODELS_BY_ID[id]?.role === 'embed') {
-      stmt.run('aiEmbedModelId', id);
-    }
-  }
-  if (typeof patch.aiOllamaModel === 'string') {
-    stmt.run('aiOllamaModel', patch.aiOllamaModel.trim().slice(0, 160));
-  }
-  if (typeof patch.voiceShortcut === 'string' && patch.voiceShortcut.trim().length > 0) {
-    stmt.run('voiceShortcut', patch.voiceShortcut.trim().slice(0, 64));
-  }
-  if (typeof patch.voiceAutoStopMs === 'number' && Number.isFinite(patch.voiceAutoStopMs)) {
-    const clamped = Math.max(600, Math.min(5000, Math.round(patch.voiceAutoStopMs)));
-    stmt.run('voiceAutoStopMs', String(clamped));
-  }
-  if (typeof patch.voiceTtsVoice === 'string') {
-    stmt.run('voiceTtsVoice', patch.voiceTtsVoice.trim().slice(0, 160));
-  }
-  if (typeof patch.voiceTtsStyle === 'string' && VALID_TTS_STYLES.has(patch.voiceTtsStyle)) {
-    stmt.run('voiceTtsStyle', patch.voiceTtsStyle);
-  }
-  if (
-    typeof patch.voiceChimePreset === 'string' &&
-    VALID_CHIME_PRESETS.has(patch.voiceChimePreset)
-  ) {
-    stmt.run('voiceChimePreset', patch.voiceChimePreset);
-  }
-  if (typeof patch.voiceMicDeviceId === 'string') {
-    stmt.run('voiceMicDeviceId', patch.voiceMicDeviceId.trim().slice(0, 200));
-  }
-  if (
-    typeof patch.voiceSensitivity === 'string' &&
-    VALID_VOICE_SENSITIVITIES.has(patch.voiceSensitivity)
-  ) {
-    stmt.run('voiceSensitivity', patch.voiceSensitivity);
+    stmt.run('onedriveCustomPath', patch.onedriveCustomPath.trim().slice(0, 500));
   }
   if (
     typeof patch.globalQuickAddShortcutKey === 'string' &&
@@ -759,25 +556,6 @@ function applySettingsPatchToDb(db, patch, options = {}) {
   if (typeof patch.listDensity === 'string' && VALID_LIST_DENSITIES.has(patch.listDensity)) {
     stmt.run('listDensity', patch.listDensity);
   }
-  if (typeof patch.fontFamily === 'string' && VALID_FONT_FAMILIES.has(patch.fontFamily)) {
-    stmt.run('fontFamily', patch.fontFamily);
-  }
-  if (typeof patch.fontScale === 'string' && VALID_FONT_SCALES.has(patch.fontScale)) {
-    stmt.run('fontScale', patch.fontScale);
-  }
-  if (Array.isArray(patch.recentCustomColors)) {
-    const seen = new Set();
-    const cleaned = [];
-    for (const c of patch.recentCustomColors) {
-      const norm = normalizeHexColor(c);
-      if (norm && !seen.has(norm)) {
-        seen.add(norm);
-        cleaned.push(norm);
-      }
-      if (cleaned.length >= 6) break;
-    }
-    stmt.run('recentCustomColors', JSON.stringify(cleaned));
-  }
   if (typeof patch.weekStartsOn === 'string' && VALID_WEEK_STARTS.has(patch.weekStartsOn)) {
     stmt.run('weekStartsOn', patch.weekStartsOn);
   }
@@ -800,16 +578,17 @@ function applySettingsPatchToDb(db, patch, options = {}) {
     stmt.run('defaultPriority', patch.defaultPriority);
   }
   if (
+    patch.priorityColors &&
+    typeof patch.priorityColors === 'object' &&
+    !Array.isArray(patch.priorityColors)
+  ) {
+    stmt.run('priorityColors', JSON.stringify(sanitizePriorityColors(patch.priorityColors)));
+  }
+  if (
     typeof patch.completedTaskBehavior === 'string' &&
     VALID_COMPLETED_BEHAVIORS.has(patch.completedTaskBehavior)
   ) {
     stmt.run('completedTaskBehavior', patch.completedTaskBehavior);
-  }
-  if (
-    typeof patch.completionSound === 'string' &&
-    VALID_COMPLETION_SOUNDS.has(patch.completionSound)
-  ) {
-    stmt.run('completionSound', patch.completionSound);
   }
   if (
     typeof patch.trashAutoPurgeDays === 'number' &&
@@ -826,19 +605,13 @@ function applySettingsPatchToDb(db, patch, options = {}) {
   if (typeof patch.dailyDigestTime === 'string' && HH_MM_RE.test(patch.dailyDigestTime.trim())) {
     stmt.run('dailyDigestTime', patch.dailyDigestTime.trim());
   }
-  if (typeof patch.voiceDictationLanguage === 'string') {
-    const vLang = patch.voiceDictationLanguage.trim();
-    if (vLang === 'auto' || vLang === '' || isValidLanguageCode(vLang)) {
-      stmt.run('voiceDictationLanguage', vLang || 'auto');
-    }
-  }
-  if (typeof patch.aiExternalBaseUrl === 'string') {
-    stmt.run('aiExternalBaseUrl', sanitizeExternalBaseUrl(patch.aiExternalBaseUrl));
-  }
 }
 
 module.exports = {
   normalizeHexColor,
+  DEFAULT_PRIORITY_COLORS,
+  sanitizePriorityColors,
+  sanitizeGradientSpec,
   readSettingsFromDb,
   decodeSettingsMap,
   applySettingsPatchToDb,

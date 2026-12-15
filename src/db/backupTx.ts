@@ -203,8 +203,6 @@ export function importBackupDao(
   }
 
   const tx = db.transaction(() => {
-    db.prepare('DELETE FROM todo_embedding_chunks').run();
-    db.prepare('DELETE FROM webhook_reminder_dispatches').run();
     db.prepare('DELETE FROM subtasks').run();
     db.prepare('DELETE FROM todos').run();
     db.prepare('DELETE FROM categories').run();

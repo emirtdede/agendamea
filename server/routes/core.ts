@@ -1,14 +1,8 @@
-import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import crashDiagnostics from '../../shared/crashDiagnostics.cjs';
 import releaseUtils from '../../shared/releaseUtils.cjs';
 import schemas from '../../shared/schemas/index.cjs';
-import {
-  buildCsvExport,
-  buildIcsExport,
-  buildMarkdownExport,
-} from '../../src/utils/exportFormats.ts';
 import { getLocalDateString } from '../../src/utils/todoLogic.ts';
 import { isLoopbackAddress, sendRouteError } from '../middleware/security.ts';
 import { validateBody } from '../middleware/validate.ts';
@@ -19,7 +13,6 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
     app,
     db,
     dataDir,
-    webhooks,
     sseClients,
     maxSseClients,
     appVersion,
@@ -33,11 +26,9 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
       app: 'Agendamea',
       version: appVersion,
       pid: process.pid,
-      headless: process.env.AGENDAMEA_HEADLESS_DAEMON === '1',
     });
   });
 
-  // Periodic automatic Trash purge when trashAutoPurgeDays > 0
   const runTrashAutoPurgeIfEnabled = () => {
     try {
       const days = db.getSettings().trashAutoPurgeDays ?? 0;
@@ -76,7 +67,6 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
         appVersion,
         schemaVersion: db.getSchemaVersion(),
         dbSizeBytes,
-        modelsDiskBytes: ctx.aiRuntime.modelManager.getInstalledDiskUsageBytes(),
         activeTodos: counts.activeTodos,
         completedTodos: counts.completedTodos,
         trashedTodos: counts.trashedTodos,
@@ -87,10 +77,7 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
         crashReportCount: Array.isArray(reports) ? reports.length : 0,
         dataDir,
         logsDir: path.join(dataDir, 'logs'),
-        modelsDir: ctx.aiRuntime.aiModelsDir,
-        aiTier: counts.aiTier,
         cloudConnected: oneDriveStatus.connected,
-        cloudProvider: oneDriveStatus.activeProvider ?? null,
       });
     } catch (err) {
       sendRouteError(res, 'GET /api/system/info', err, 'Sistem bilgisi alınamadı.');
@@ -153,7 +140,6 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
           color: typeof color === 'string' ? color : undefined,
           pinned: typeof pinned === 'boolean' ? pinned : undefined,
         });
-        webhooks.dispatchConfiguredWebhook('category.created', created);
         res.status(201).json(created);
       } catch (err) {
         sendRouteError(res, 'POST /api/categories', err, 'Kategori oluşturulamadı.');
@@ -163,7 +149,7 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
 
   app.patch(
     '/api/categories/reorder',
-    validateBody(schemas.ReorderIdsBodySchema, 'Geçersiz kategori sıralama listesi.'),
+    validateBody(schemas.ReorderIdsBodySchema, 'Geçersiz sıralama listesi.'),
     (req, res) => {
       try {
         const { orderedIds } = req.body ?? {};
@@ -182,24 +168,27 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
     },
   );
 
-  app.patch('/api/categories/:id', (req, res) => {
-    try {
-      const body = req.body ?? {};
-      const updated = db.updateCategory(req.params.id, {
-        name: typeof body.name === 'string' ? body.name : undefined,
-        color: typeof body.color === 'string' ? body.color : undefined,
-        pinned: typeof body.pinned === 'boolean' ? body.pinned : undefined,
-      });
-      if (!updated) {
-        res.status(404).json({ error: 'Kategori bulunamadı.' });
-        return;
+  app.patch(
+    '/api/categories/:id',
+    validateBody(schemas.UpdateCategoryBodySchema, 'Geçersiz kategori verisi.'),
+    (req, res) => {
+      try {
+        const body = req.body ?? {};
+        const updated = db.updateCategory(String(req.params.id ?? ''), {
+          name: typeof body.name === 'string' ? body.name : undefined,
+          color: typeof body.color === 'string' ? body.color : undefined,
+          pinned: typeof body.pinned === 'boolean' ? body.pinned : undefined,
+        });
+        if (!updated) {
+          res.status(404).json({ error: 'Kategori bulunamadı.' });
+          return;
+        }
+        res.json(updated);
+      } catch (err) {
+        sendRouteError(res, 'PATCH /api/categories/:id', err, 'Kategori güncellenemedi.');
       }
-      webhooks.dispatchConfiguredWebhook('category.updated', updated);
-      res.json(updated);
-    } catch (err) {
-      sendRouteError(res, 'PATCH /api/categories/:id', err, 'Kategori güncellenemedi.');
-    }
-  });
+    },
+  );
 
   app.delete('/api/categories/:id', (req, res) => {
     try {
@@ -208,7 +197,6 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
         res.status(404).json({ error: 'Kategori bulunamadı.' });
         return;
       }
-      webhooks.dispatchConfiguredWebhook('category.deleted', trashed);
       res.json(trashed);
     } catch (err) {
       sendRouteError(res, 'DELETE /api/categories/:id', err, 'Kategori çöp kutusuna taşınamadı.');
@@ -222,7 +210,6 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
         res.status(404).json({ error: 'Kategori çöp kutusunda bulunamadı.' });
         return;
       }
-      webhooks.dispatchConfiguredWebhook('category.restored', restored);
       res.json(restored);
     } catch (err) {
       sendRouteError(res, 'POST /api/categories/:id/restore', err, 'Kategori geri yüklenemedi.');
@@ -277,7 +264,6 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
               : undefined,
           subtasks: Array.isArray(body.subtasks) ? body.subtasks : undefined,
         });
-        webhooks.dispatchConfiguredWebhook('todo.created', created);
         res.status(201).json(created);
       } catch (err) {
         sendRouteError(res, 'POST /api/todos', err, 'Görev eklenemedi.');
@@ -308,10 +294,6 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
           ? req.query.categoryId
           : null;
       const trashedTodos = db.clearCompleted(categoryId);
-      webhooks.dispatchConfiguredWebhook('todos.cleared_completed', {
-        clearedCount: trashedTodos.length,
-        categoryId,
-      });
       res.json({ ok: true, trashedTodos });
     } catch (err) {
       sendRouteError(
@@ -326,7 +308,6 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
   app.patch('/api/todos/:id', (req, res) => {
     try {
       const body = req.body ?? {};
-      const prevTodo = db.getTodoById(req.params.id);
       const updated = db.updateTodo(req.params.id, {
         title: typeof body.title === 'string' ? body.title : undefined,
         notes: typeof body.notes === 'string' ? body.notes : undefined,
@@ -352,10 +333,6 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
         res.status(404).json({ error: 'Görev bulunamadı.' });
         return;
       }
-      webhooks.dispatchConfiguredWebhook(
-        !prevTodo?.completed && updated.completed ? 'todo.completed' : 'todo.updated',
-        updated,
-      );
       res.json(updated);
     } catch (err) {
       sendRouteError(res, 'PATCH /api/todos/:id', err, 'Görev güncellenemedi.');
@@ -369,7 +346,6 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
         res.status(404).json({ error: 'Görev bulunamadı.' });
         return;
       }
-      webhooks.dispatchConfiguredWebhook('todo.deleted', trashed);
       res.json(trashed);
     } catch (err) {
       sendRouteError(res, 'DELETE /api/todos/:id', err, 'Görev çöp kutusuna taşınamadı.');
@@ -383,7 +359,6 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
         res.status(404).json({ error: 'Görev çöp kutusunda bulunamadı.' });
         return;
       }
-      webhooks.dispatchConfiguredWebhook('todo.restored', restored);
       res.json(restored);
     } catch (err) {
       sendRouteError(res, 'POST /api/todos/:id/restore', err, 'Görev geri yüklenemedi.');
@@ -408,9 +383,20 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
     }
   });
 
-  app.post('/api/trash/restore-all', (_req, res) => {
+  app.post('/api/trash/restore-all', (req, res) => {
     try {
-      const result = db.restoreAllTrash();
+      const rawScope = req.body && typeof req.body === 'object' ? req.body.scope : undefined;
+      if (
+        rawScope !== undefined &&
+        rawScope !== 'all' &&
+        rawScope !== 'todos' &&
+        rawScope !== 'categories'
+      ) {
+        res.status(400).json({ error: 'Geçersiz geri yükleme kapsamı.' });
+        return;
+      }
+      const scope: 'all' | 'todos' | 'categories' = rawScope ?? 'all';
+      const result = db.restoreAllTrash(scope);
       res.json({ ok: true, ...result, bootstrap: db.getBootstrap() });
     } catch (err) {
       sendRouteError(res, 'POST /api/trash/restore-all', err, 'Çöp kutusu geri yüklenemedi.');
@@ -420,7 +406,6 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
   app.delete('/api/trash', (_req, res) => {
     try {
       const result = db.emptyTrash();
-      webhooks.dispatchConfiguredWebhook('trash.emptied', result);
       res.json({ ok: true, ...result });
     } catch (err) {
       sendRouteError(res, 'DELETE /api/trash', err, 'Çöp kutusu boşaltılamadı.');
@@ -439,7 +424,6 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
           res.status(404).json({ error: 'Üst görev bulunamadı.' });
           return;
         }
-        webhooks.dispatchConfiguredWebhook('subtask.created', created);
         res.status(201).json(created);
       } catch (err) {
         sendRouteError(res, 'POST /api/todos/:id/subtasks', err, 'Alt görev eklenemedi.');
@@ -458,7 +442,6 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
         res.status(404).json({ error: 'Alt görev bulunamadı.' });
         return;
       }
-      webhooks.dispatchConfiguredWebhook('subtask.updated', updated);
       res.json(updated);
     } catch (err) {
       sendRouteError(res, 'PATCH /api/subtasks/:id', err, 'Alt görev güncellenemedi.');
@@ -472,7 +455,6 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
         res.status(404).json({ error: 'Alt görev bulunamadı.' });
         return;
       }
-      webhooks.dispatchConfiguredWebhook('subtask.deleted', { id: req.params.id });
       res.json({ ok: true });
     } catch (err) {
       sendRouteError(res, 'DELETE /api/subtasks/:id', err, 'Alt görev silinemedi.');
@@ -565,75 +547,11 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
     }
   });
 
-  let isMinimizing = false;
-  app.post('/api/window/minimize', (req, res) => {
-    const isWinStore = isWinStoreRuntime();
-    if (process.platform !== 'win32' || isWinStore) {
-      res.json({ ok: true, supported: false });
-      return;
-    }
-    if (!isLoopbackAddress(req.socket.remoteAddress)) {
-      res.status(403).json({ error: 'Yalnızca yerel erişime izin verilir.' });
-      return;
-    }
-    if (isMinimizing) {
-      res.json({ ok: true, supported: true });
-      return;
-    }
-    isMinimizing = true;
-    const psScript =
-      'Add-Type -TypeDefinition "using System; using System.Runtime.InteropServices; public class Win32Min { [DllImport(\\"user32.dll\\")] public static extern IntPtr GetForegroundWindow(); [DllImport(\\"user32.dll\\")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow); }"; $h = [Win32Min]::GetForegroundWindow(); if ($h -ne [IntPtr]::Zero) { [void][Win32Min]::ShowWindow($h, 6) }';
-    execFile(
-      'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', psScript],
-      { timeout: 3000 },
-      (err) => {
-        isMinimizing = false;
-        res.json({ ok: !err, supported: true });
-      },
-    );
-  });
-
-  app.get('/api/export', (req, res) => {
+  // Clean JSON Backup Export
+  app.get('/api/export', (_req, res) => {
     try {
       const snapshot = db.getBootstrap();
-      const format = String(req.query.format || 'json')
-        .trim()
-        .toLowerCase();
-      const fileSlug = 'backup';
       const dateStr = getLocalDateString();
-
-      if (format === 'csv') {
-        const csvText = buildCsvExport(snapshot.todos, snapshot.categories);
-        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-        res.setHeader(
-          'Content-Disposition',
-          `attachment; filename="agendamea-${fileSlug}-${dateStr}.csv"`,
-        );
-        res.send(csvText);
-        return;
-      }
-      if (format === 'md' || format === 'markdown') {
-        const mdText = buildMarkdownExport(snapshot.todos, snapshot.categories);
-        res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
-        res.setHeader(
-          'Content-Disposition',
-          `attachment; filename="agendamea-${fileSlug}-${dateStr}.md"`,
-        );
-        res.send(mdText);
-        return;
-      }
-      if (format === 'ics' || format === 'ical') {
-        const icsText = buildIcsExport(snapshot.todos, snapshot.categories);
-        res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
-        res.setHeader(
-          'Content-Disposition',
-          `attachment; filename="agendamea-${fileSlug}-${dateStr}.ics"`,
-        );
-        res.send(icsText);
-        return;
-      }
-
       const payload = {
         exportedAt: new Date().toISOString(),
         app: 'Agendamea',
@@ -642,7 +560,7 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.setHeader(
         'Content-Disposition',
-        `attachment; filename="agendamea-${fileSlug}-${dateStr}.json"`,
+        `attachment; filename="agendamea-backup-${dateStr}.json"`,
       );
       res.send(JSON.stringify(payload, null, 2));
     } catch (err) {
@@ -653,10 +571,6 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
   app.post('/api/import', (req, res) => {
     try {
       const restored = db.importBackup(req.body ?? {});
-      webhooks.dispatchConfiguredWebhook('backup.imported', {
-        todos: restored.todos.length,
-        categories: restored.categories.length,
-      });
       res.json(restored);
     } catch (err) {
       sendRouteError(res, 'POST /api/import', err, 'Yedek dosyası içe aktarılamadı.');
@@ -670,14 +584,21 @@ export function registerCoreRoutes(ctx: ServerContext): () => void {
       if (resetSettings) {
         ctx.appLock?.resetLockState();
       }
-      webhooks.dispatchConfiguredWebhook('data.reset', { resetSettings });
       res.json(freshBootstrap);
     } catch (err) {
       sendRouteError(res, 'POST /api/reset', err, 'Veriler sıfırlanamadı.');
     }
   });
 
-  // Local-only redacted crash diagnostics (zero telemetry)
+  app.post('/api/settings/reset', (_req, res) => {
+    try {
+      const freshBootstrap = db.resetSettingsOnly();
+      res.json(freshBootstrap);
+    } catch (err) {
+      sendRouteError(res, 'POST /api/settings/reset', err, 'Ayarlar sıfırlanamadı.');
+    }
+  });
+
   app.post(
     '/api/diagnostics/crash',
     validateBody(schemas.CrashReportBodySchema, 'Geçersiz hata raporu.'),

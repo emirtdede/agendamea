@@ -21,13 +21,13 @@ const REQUIRED_KEYS = [
   'installButton',
   'optionsButton',
   'optionsTitle',
+  'optionsTipText',
   'languageLabel',
   'installDirLabel',
   'browseButton',
   'desktopShortcutLabel',
   'startMenuShortcutLabel',
   'launchAtStartupLabel',
-  'installCliLabel',
   'diskRequiredLabel',
   'stepPreparing',
   'stepClosingApp',
@@ -48,6 +48,7 @@ const REQUIRED_KEYS = [
   'uninstalledSubtitle',
   'errorTitle',
   'retryButton',
+  'copyDetailsButton',
   'footerText',
   'closeOptionsTooltip',
 ];
@@ -64,14 +65,41 @@ const normalized = SUPPORTED_LANGUAGES.map((meta) => {
   if (!entry) {
     throw new Error(`Missing installer locale for ${meta.code} in ${outPath}`);
   }
+  const isTr = meta.code === 'tr';
   const out = {
     code: meta.code,
     nativeName: cleanDash(meta.nativeName),
     englishName: cleanDash(meta.englishName),
     dir: meta.dir,
   };
+
   for (const key of REQUIRED_KEYS) {
-    const val = cleanDash(entry[key]).trim();
+    let val = cleanDash(entry[key] ?? '').trim();
+
+    if (key === 'tagline') {
+      val = val
+        .replace(/\s+with on-device AI\.?/gi, '.')
+        .replace(/\s+mit On-Device-KI\.?/gi, '.')
+        .replace(/\s+avec IA locale\.?/gi, '.')
+        .replace(/\s+con IA local\.?/gi, '.')
+        .replace(/\.+$/g, '.');
+      if (!val) {
+        val = isTr
+          ? 'İnternetsiz çalışan, hızlı ve gizlilik odaklı günlük görev yöneticiniz.'
+          : 'Fast, offline-first daily task manager.';
+      }
+    } else if (key === 'optionsTipText' && !val) {
+      val = isTr
+        ? 'Bu tercihleri daha sonra uygulama içinden Ayarlar bölümünden değiştirebilirsiniz.'
+        : 'You can change these preferences later in Settings inside the app.';
+    } else if (key === 'copyDetailsButton' && !val) {
+      val = isTr ? 'Detayları kopyala' : 'Copy details';
+    } else if (key === 'footerText') {
+      val = isTr
+        ? '%100 yerel çalışma - Sıfır telemetri ve tam gizlilik.'
+        : '100% local - Zero telemetry and complete privacy.';
+    }
+
     if (!val) {
       throw new Error(`Empty installer locale key ${meta.code}.${key}`);
     }

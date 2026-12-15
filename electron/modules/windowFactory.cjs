@@ -22,20 +22,44 @@ function escapeHtml(value) {
 function isAllowedExternalUrl(targetUrl) {
   try {
     const parsed = new URL(targetUrl);
-    if (parsed.protocol === 'https:' && parsed.hostname === 'vellium.dev') return true;
-    if (
-      parsed.protocol === 'https:' &&
-      parsed.hostname === 'github.com' &&
-      (/^\/emirtdede(\/|$)/i.test(parsed.pathname) ||
-        /^\/sponsors\/emirtdede(\/|$)/i.test(parsed.pathname))
-    ) {
-      return true;
+    if (parsed.protocol === 'https:') {
+      const host = parsed.hostname.toLowerCase();
+      if (host === 'vellium.dev' || host === 'www.vellium.dev') return true;
+      if (
+        host === 'github.com' &&
+        (/^\/emirtdede(\/|$)/i.test(parsed.pathname) ||
+          /^\/sponsors\/emirtdede(\/|$)/i.test(parsed.pathname) ||
+          /^\/velliumhq(\/|$)/i.test(parsed.pathname))
+      ) {
+        return true;
+      }
+      if (host === 'www.linkedin.com' && /^\/company\/vellium(\/|$)/i.test(parsed.pathname)) {
+        return true;
+      }
+      if (host === 'x.com' && /^\/velliumdev(\/|$)/i.test(parsed.pathname)) {
+        return true;
+      }
+      if (host === 'www.producthunt.com' && /^\/@vellium(\/|$)/i.test(parsed.pathname)) {
+        return true;
+      }
+      if (host === 'www.instagram.com' && /^\/velliumdev(\/|$)/i.test(parsed.pathname)) {
+        return true;
+      }
+      if (host === 'www.threads.com' && /^\/@velliumdev(\/|$)/i.test(parsed.pathname)) {
+        return true;
+      }
+      if (host === 'www.reddit.com' && /^\/user\/velliumdev(\/|$)/i.test(parsed.pathname)) {
+        return true;
+      }
+      if (host === 'discord.gg' && /^\/ur9kbzbedj(\/|$)/i.test(parsed.pathname)) {
+        return true;
+      }
     }
     if (parsed.protocol === 'mailto:' && parsed.pathname.toLowerCase().endsWith('@vellium.dev')) {
       return true;
     }
     const lowerUrl = String(targetUrl).toLowerCase();
-    if (lowerUrl === 'ms-settings:speech' || lowerUrl === 'ms-settings:notifications') {
+    if (lowerUrl === 'ms-settings:notifications') {
       return true;
     }
     if (lowerUrl.startsWith('ms-windows-store://pdp/?productid=9mt5x1ngzjxz')) {

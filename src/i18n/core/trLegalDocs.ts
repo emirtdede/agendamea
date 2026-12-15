@@ -12,8 +12,7 @@ export const TR_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
         paragraphs: [
           'Agendamea, Vellium Teknoloji Anonim Şirketi (vellium.dev) tarafından gizlilik öncelikli olarak geliştirilmiştir. Oluşturduğunuz tüm görevler, tarihler, alt görevler, notlar, kategoriler ve tercihler yalnızca cihazınızda (%APPDATA%\\Agendamea\\agendamea.db SQLite WAL veritabanı) saklanır.',
           'Hiçbir görev verisi Vellium sunucularına aktarılmaz, üçüncü taraflarla paylaşılmaz veya reklam/profilleme amacıyla işlenmez. Yerel tanılama günlükleri (%APPDATA%\\Agendamea\\logs) gizli anahtar ve kimlik bilgilerini maskeler.',
-          'İsteğe bağlı Sesli Dikte ve Yerel Yapay Zeka (v1.1.0) kullanıldığında mikrofon sesi cihaz içi RNNoise + Silero VAD v5 filtresinden geçerek yalnızca RAM bellekte yerel Whisper.cpp ile yazıya çevrilir; ses kaydı diske veya harici sunucuya gönderilmez. Sesli okuma (TTS) Windows OneCore veya isteğe bağlı çevrimdışı Piper VITS ONNX sesleriyle yerel çalışır; Ollama / LM Studio yalnızca 127.0.0.1 üzerinden bağlanır.',
-          'Hatırlatmalar, Windows masaüstü bildirimleri, Odak Modu ve klavye kısayolları %100 cihaz içinde işlenir. Yalnızca kullanıcının açık işlemiyle oluşan isteğe bağlı bağlantılar: Hugging Face üzerinden SHA-256 doğrulamalı model/Piper ses indirmeleri, kullanıcının tanımladığı Giden Webhook hedefleri (SSRF korumalı, isteğe bağlı HMAC-SHA256) ve yerel MCP/REST API (127.0.0.1) üzerinden bağlanan AI istemcileridir (Claude, Cursor, VS Code, Windsurf, Antigravity, ChatGPT Codex, OpenCode, Bionic - kendi sağlayıcı politikalarına tabidir).',
+          'Hatırlatmalar, Windows masaüstü bildirimleri, Odak Modu profilleri, Uygulama Kilidi PIN koruması ve özelleştirilebilir klavye kısayolları harici sunucular olmadan %100 cihaz içinde çalışır.',
         ],
       },
       {
@@ -23,10 +22,10 @@ export const TR_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
         ],
       },
       {
-        heading: '3. Güncellemeler, Bulut Klasörleri ve Veri Taşınabilirliği',
+        heading: '3. Güncellemeler, Klasör Yedekleri ve Veri Taşınabilirliği',
         paragraphs: [
           'Microsoft Store sürümlerinde güncellemeler yalnızca Microsoft Store tarafından yönetilir ve harici güncelleme uç noktası sorgulanmaz (Microsoft Store Politikası 10.2.7). Doğrudan GitHub kurulumları kişisel veri içermeyen HTTPS isteğiyle GitHub Releases üzerinden SHA-512 doğrulamalı sürüm kontrolü yapar.',
-          'İsteğe bağlı Bulut Klasör Eşitleme (OneDrive, Google Drive, iCloud Drive, Dropbox) hiçbir hesap şifresi veya OAuth belirteci toplamaz; yalnızca seçtiğiniz yerel klasöre yedek yazar. Verilerinizi JSON, CSV, Markdown, iCalendar (.ics) veya AES-256-GCM şifreli (.agenc) olarak dışa aktarabilir ya da tek tıkla kalıcı silebilirsiniz.',
+          'İsteğe bağlı Yedek Klasörü Eşitleme hiçbir hesap şifresi veya OAuth belirteci toplamaz; yalnızca seçtiğiniz yerel klasöre atomik JSON anlık görüntüleri yazar. Verilerinizi dilediğiniz zaman JSON olarak dışa veya içe aktarabilir ya da tek tıkla kalıcı silebilirsiniz.',
           'Resmi Gizlilik Politikası: https://vellium.dev/tr/yasal/gizlilik-politikasi · Gizlilik İletişim: privacy@vellium.dev',
         ],
       },
@@ -44,9 +43,9 @@ export const TR_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
         ],
       },
       {
-        heading: '2. Yedekleme, Yerel Yapay Zeka ve Üçüncü Taraf Entegrasyonları',
+        heading: '2. Yedekleme ve Yerel Veri Sorumluluğu',
         paragraphs: [
-          'Veriler cihazınızda tutulduğundan düzenli JSON/CSV/Markdown/.ics veya AES-256-GCM şifreli (.agenc) yedek almak ya da yerel bulut klasörü eşitlemesi kullanmak kullanıcının sorumluluğundadır. İsteğe bağlı sesli dikte (Whisper) ve yerel dil modelleri (Qwen3 / Ollama / LM Studio) konuşmaları eksik yorumlayabilir; yıkıcı işlemler açık onay gerektirir ve görev doğruluğu kullanıcının kontrolündedir. Harici MCP istemcileri ve Webhook hedefleri ilgili üçüncü taraf koşullarına tabidir.',
+          'Veriler cihazınızda tutulduğundan Ayarlar > Veri ve Yedekleme bölümünden düzenli JSON yedeği almak veya isteğe bağlı yerel Yedek Klasörü Eşitleme kullanmak kullanıcının sorumluluğundadır.',
         ],
       },
       {
@@ -92,13 +91,13 @@ export const TR_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
       {
         heading: '1. Agendamea Lisansı (MIT) ve Ticari Uyumluluk',
         paragraphs: [
-          '© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). Bu yazılım MIT Lisansı ile lisanslanmıştır. Tüm çalışma zamanı bağımlılıkları ve isteğe bağlı model/ses paketleri yalnızca izinli açık kaynak lisanslarından (MIT, Apache 2.0, BSD, ISC, CC0, Kamu Malı; sıfır GPL/LGPL çalışma zamanı bağımlılığı) seçilmiştir.',
+          '© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). Bu yazılım MIT Lisansı ile lisanslanmıştır. Tüm çalışma zamanı bağımlılıkları yalnızca izinli açık kaynak lisanslarından (MIT, Apache 2.0, BSD, ISC, Kamu Malı; sıfır GPL/LGPL çalışma zamanı bağımlılığı) seçilmiştir.',
         ],
       },
       {
-        heading: '2. Üçüncü Taraf Açık Kaynak Bileşenleri ve Modeller',
+        heading: '2. Üçüncü Taraf Açık Kaynak Bileşenleri',
         paragraphs: [
-          'Electron 45.4.1 (MIT) · Electron Updater 6.8.11 (MIT) · React & React DOM 19.3.1 (MIT) · Tailwind CSS & @tailwindcss/vite 4.3.5 (MIT) · Lucide React 0.546.0 (ISC) · Vite 8.3.8 & @vitejs/plugin-react 6.3.0 & Vite Plugin PWA 2.0.0 (MIT) · .NET 10 WPF (MIT) · Better-SQLite3 13.2.0 (MIT) · SQLite (Kamu Malı) · Express 4.22.3 (MIT) · Zod 4.6.7 (MIT) · Pino 10.4.0 (MIT) · esbuild 0.28.2 (MIT) · node-llama-cpp 3.22.3 (MIT) · @fugood/whisper.node 1.2.0-rc.2 (MIT) · ONNX Runtime Web 1.31.1 (MIT) · @ricky0123/vad-web / Silero VAD v5 0.0.31 (ISC/MIT) · @sapphi-red/web-noise-suppressor / RNNoise 0.4.2 (MIT/BSD-3-Clause) · @diffusionstudio/piper-wasm 1.0.0 (MIT) · İsteğe Bağlı Yerel Modeller ve Sesler: Whisper.cpp (MIT), Qwen3 & Qwen3-Embedding (Apache-2.0), Multilingual-E5 (MIT), Piper Ses Paketleri: İlkiz (MIT), Fahrettin / Fettah / Joe (CC0-1.0), Kristin (Kamu Malı).',
+          'Electron 45 (MIT) · Electron Updater 6 (MIT) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Better-SQLite3 13 (MIT) · SQLite (Kamu Malı) · Express 4 (MIT) · Zod 4 (MIT) · Pino 10 (MIT) · esbuild (MIT).',
         ],
       },
     ],
@@ -109,15 +108,15 @@ export const TR_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
     subtitle: TR_DICTIONARY.legalLastUpdated,
     sections: [
       {
-        heading: '1. Klavye, Yakınlaştırma, Ses ve Ekran Okuyucu Erişilebilirliği',
+        heading: '1. Klavye, Yakınlaştırma ve Ekran Okuyucu Erişilebilirliği',
         paragraphs: [
-          'Agendamea, WCAG 2.1 AA kontrast hedefleri, Yüksek Kontrast Modu, Azaltılmış Hareket, Güçlü Odak Halkası, Renk Körlüğü Öncelik Şekilleri, %80-%150 Yakınlaştırma (Ctrl + / - / 0), ARIA semantik kontrolleri, tamamen özelleştirilebilir global ve uygulama içi klavye kısayolları ile eller serbest Sesli Dikte ve çevrimdışı sesli okuma (TTS) desteğiyle tasarlanmıştır.',
+          'Agendamea, WCAG 2.2 AA kontrast hedefleri, Yüksek Kontrast Modu, Azaltılmış Hareket, Güçlü Odak Halkası, %80-%150 Yakınlaştırma (Ctrl + / - / 0), ARIA semantik kontrolleri, özelleştirilebilir global ve uygulama içi klavye kısayolları ile G-akoru hızlı gezinti desteğiyle tasarlanmıştır.',
         ],
       },
       {
-        heading: '2. 73 Dil ve Sağdan Sola (RTL) Yazım Desteği',
+        heading: '2. 21 Küresel Dil ve Sağdan Sola (RTL) Yazım Desteği',
         paragraphs: [
-          'Arayüz 73 dünya dilini ve Arapça, Farsça, İbranice, Urduca gibi sağdan sola (RTL) diller için otomatik belge yönlendirmesini destekler.',
+          'Arayüz Avrupa, Amerika, Asya, Afrika ve Okyanusya genelinde 21 küresel dili ve Arapça gibi sağdan sola (RTL) diller için otomatik belge yönlendirmesini destekler.',
         ],
       },
       {

@@ -89,7 +89,7 @@ export const ShortcutRecorder = React.memo(function ShortcutRecorder({
               ? 'border-red-500/60 bg-red-500/10 text-red-700 dark:text-red-300'
               : hasConflict
                 ? 'border-amber-500/60 bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                : 'border-[var(--border)] bg-transparent text-[var(--text-primary)] hover:border-[var(--border-strong)] ag-hover-glow'
+                : 'border-[var(--border)] bg-transparent text-[var(--text-primary)] ag-hover-surface'
         }`}
       >
         <Keyboard className="h-3 w-3 shrink-0 opacity-75" />

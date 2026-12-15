@@ -12,10 +12,12 @@ interface VirtualizedTodoListProps {
   categoryMap: Map<string, Category>;
   todayStr: string;
   selectedTodoId: string | null;
+  selectedTodoIds?: ReadonlySet<string>;
+  cutTodoIds?: ReadonlySet<string>;
   canDrag: boolean;
   draggedTodoId: string | null;
   todoDropTarget: { id: string; position: 'before' | 'after' } | null;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, event?: React.MouseEvent) => void;
   onToggleComplete: (id: string, completed: boolean) => void;
   onToggleImportant: (id: string, important: boolean) => void;
   onTogglePin: (id: string, pinned: boolean) => void;
@@ -46,6 +48,8 @@ export const VirtualizedTodoList = React.memo(function VirtualizedTodoList({
   categoryMap,
   todayStr,
   selectedTodoId,
+  selectedTodoIds,
+  cutTodoIds,
   canDrag,
   draggedTodoId,
   todoDropTarget,
@@ -64,7 +68,6 @@ export const VirtualizedTodoList = React.memo(function VirtualizedTodoList({
 }: VirtualizedTodoListProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const timeFormat = usePreferencesSelector((s) => s.timeFormat, Object.is);
-  const colorBlindShapes = usePreferencesSelector((s) => s.colorBlindShapes, Object.is);
   const shouldVirtualize = todos.length >= TODO_VIRTUALIZATION_THRESHOLD;
   const [range, setRange] = useState<{ start: number; end: number }>({
     start: 0,
@@ -142,8 +145,9 @@ export const VirtualizedTodoList = React.memo(function VirtualizedTodoList({
           category={todo.categoryId ? categoryMap.get(todo.categoryId) : undefined}
           todayStr={todayStr}
           timeFormat={timeFormat}
-          colorBlindShapes={colorBlindShapes}
           isSelected={selectedTodoId === todo.id}
+          isMultiSelected={selectedTodoIds?.has(todo.id) ?? false}
+          isCut={cutTodoIds?.has(todo.id) ?? false}
           canDrag={canDrag}
           isDragging={draggedTodoId === todo.id}
           dropIndicator={

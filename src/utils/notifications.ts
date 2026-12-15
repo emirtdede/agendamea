@@ -8,7 +8,6 @@ export type NotificationEventType =
   | 'taskUpcoming'
   | 'taskDue'
   | 'taskCompleted'
-  | 'voiceAssistant'
   | 'cloudSync'
   | 'appUpdates';
 
@@ -18,7 +17,6 @@ export const NOTIFICATION_EVENT_KEYS: readonly NotificationEventType[] = [
   'taskUpcoming',
   'taskDue',
   'taskCompleted',
-  'voiceAssistant',
   'cloudSync',
   'appUpdates',
 ] as const;
@@ -33,7 +31,6 @@ export const NOTIFICATION_PROFILE_PRESETS: Record<
     taskUpcoming: 'both',
     taskDue: 'both',
     taskCompleted: 'inApp',
-    voiceAssistant: 'inApp',
     cloudSync: 'inApp',
     appUpdates: 'both',
   },
@@ -41,7 +38,6 @@ export const NOTIFICATION_PROFILE_PRESETS: Record<
     taskUpcoming: 'both',
     taskDue: 'both',
     taskCompleted: 'both',
-    voiceAssistant: 'both',
     cloudSync: 'both',
     appUpdates: 'both',
   },
@@ -49,7 +45,6 @@ export const NOTIFICATION_PROFILE_PRESETS: Record<
     taskUpcoming: 'off',
     taskDue: 'off',
     taskCompleted: 'off',
-    voiceAssistant: 'off',
     cloudSync: 'off',
     appUpdates: 'off',
   },
@@ -57,7 +52,6 @@ export const NOTIFICATION_PROFILE_PRESETS: Record<
     taskUpcoming: 'inApp',
     taskDue: 'inApp',
     taskCompleted: 'inApp',
-    voiceAssistant: 'inApp',
     cloudSync: 'inApp',
     appUpdates: 'inApp',
   },
@@ -103,7 +97,6 @@ export function isWithinQuietHours(
   if (start < end) {
     return cur >= start && cur < end;
   }
-  // Overnight wrap (e.g., 22:00 to 08:00)
   return cur >= start || cur < end;
 }
 
@@ -201,7 +194,6 @@ export function evaluateTaskReminders(
       if (Number.isNaN(dueDt.getTime())) continue;
 
       const diffMin = (dueDt.getTime() - nowMs) / 60_000;
-      // Approaching window: 0 < diffMin <= leadMinutes
       if (diffMin > 0 && diffMin <= lead) {
         results.push({
           todo,
@@ -210,7 +202,6 @@ export function evaluateTaskReminders(
           minutesRemaining: Math.max(1, Math.ceil(diffMin)),
         });
       } else if (diffMin <= 0 && diffMin >= -1440) {
-        // Due now or overdue within the last 24h
         results.push({
           todo,
           kind: 'due',
@@ -219,7 +210,6 @@ export function evaluateTaskReminders(
         });
       }
     } else if (targetDate < todayStr) {
-      // Untimed task whose dueDate is strictly before today -> overdue once per day
       results.push({
         todo,
         kind: 'due',

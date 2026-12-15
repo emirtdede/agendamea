@@ -1,68 +1,34 @@
-import React, { lazy, Suspense } from 'react';
+import React from 'react';
 import type { LegalDocId } from '../../i18n/translations';
 import { notificationStore, useNotificationSelector } from '../../store/notificationStore';
 import { preferencesStore, usePreferencesSelector } from '../../store/preferencesStore';
 import { shortcutStore, useShortcutSelector } from '../../store/shortcutStore';
-import { useWebhookSelector, webhookStore } from '../../store/webhookStore';
 import { useWorkspaceSnapshotSelector } from '../../store/workspaceSnapshotStore';
 import type { BootstrapPayload, OneDriveStatus, SettingsTabId } from '../../types';
-import type { DocsSubTabId } from '../DocsSettingsSection';
-import type { AboutSubTabId } from './AboutLegalSettingsTab';
-import type { AiSubTabId } from './AiVoiceSettingsTab';
+import type { ShortcutActionId } from '../../utils/shortcuts';
+import { AboutLegalSettingsTab } from './AboutLegalSettingsTab';
+import { AccessibilitySettingsTab } from './AccessibilitySettingsTab';
 import { AppearanceSettingsTab } from './AppearanceSettingsTab';
-import type { PendingImportState } from './DataBackupSettingsTab';
-
-// Code-split all non-default settings tabs so opening Settings loads only the active tab (~65-70% smaller initial chunk)
-const AccessibilitySettingsTab = lazy(() =>
-  import('./AccessibilitySettingsTab').then((m) => ({ default: m.AccessibilitySettingsTab })),
-);
-const GeneralSettingsTab = lazy(() =>
-  import('./GeneralSettingsTab').then((m) => ({ default: m.GeneralSettingsTab })),
-);
-const ShortcutsSettingsTab = lazy(() =>
-  import('./ShortcutsSettingsTab').then((m) => ({ default: m.ShortcutsSettingsTab })),
-);
-const NotificationsSettingsTab = lazy(() =>
-  import('./NotificationsSettingsTab').then((m) => ({ default: m.NotificationsSettingsTab })),
-);
-const AiVoiceSettingsTab = lazy(() =>
-  import('./AiVoiceSettingsTab').then((m) => ({ default: m.AiVoiceSettingsTab })),
-);
-const DataBackupSettingsTab = lazy(() =>
-  import('./DataBackupSettingsTab').then((m) => ({ default: m.DataBackupSettingsTab })),
-);
-const TrashSettingsTab = lazy(() =>
-  import('./TrashSettingsTab').then((m) => ({ default: m.TrashSettingsTab })),
-);
-const UserGuideSettingsTab = lazy(() =>
-  import('./UserGuideSettingsTab').then((m) => ({ default: m.UserGuideSettingsTab })),
-);
-const DocsSettingsSection = lazy(() =>
-  import('../DocsSettingsSection').then((m) => ({ default: m.DocsSettingsSection })),
-);
-const WebhooksSettingsTab = lazy(() =>
-  import('./WebhooksSettingsTab').then((m) => ({ default: m.WebhooksSettingsTab })),
-);
-const LegalSettingsTab = lazy(() =>
-  import('./LegalSettingsTab').then((m) => ({ default: m.LegalSettingsTab })),
-);
-const AboutLegalSettingsTab = lazy(() =>
-  import('./AboutLegalSettingsTab').then((m) => ({ default: m.AboutLegalSettingsTab })),
-);
+import { AppIconSettingsTab } from './AppIconSettingsTab';
+import { DataBackupSettingsTab, type PendingImportState } from './DataBackupSettingsTab';
+import { GeneralSettingsTab } from './GeneralSettingsTab';
+import { LanguageRegionSettingsTab } from './LanguageRegionSettingsTab';
+import { NotificationsSettingsTab } from './NotificationsSettingsTab';
+import { SecuritySettingsTab } from './SecuritySettingsTab';
+import { ShortcutsSettingsTab } from './ShortcutsSettingsTab';
+import { SystemUpdatesSettingsTab } from './SystemUpdatesSettingsTab';
+import { TrashSettingsTab } from './TrashSettingsTab';
 
 export interface SettingsNavigationSignal {
-  subTab?: string;
   expandSectionId?: string;
   revealSettingId?: string;
   seq: number;
 }
 
 export interface SettingsRuntimeActions {
-  onToggleDragLock: (locked: boolean) => void;
   onLockAppNow?: () => void;
   onNotifyInfo?: (message: string) => void;
   onSendTestNotification: () => void;
-  onNotifyVoice?: (payload: { title: string; body?: string; variant?: 'info' | 'error' }) => void;
   onNotifyCloudSync?: (payload: {
     title: string;
     body?: string;
@@ -76,162 +42,209 @@ export interface SettingsRuntimeActions {
   onImportBackup: (payload: unknown) => Promise<void>;
   onApplyRestoredBootstrap?: (restored: BootstrapPayload) => void;
   onResetAllData?: (resetSettings: boolean) => Promise<void>;
+  onResetSettingsOnly?: () => Promise<void>;
   onRestoreTodo: (id: string) => Promise<void>;
   onPermanentDeleteTodo: (id: string) => Promise<void>;
   onRestoreCategory: (id: string) => Promise<void>;
   onPermanentDeleteCategory: (id: string) => Promise<void>;
   onEmptyTrash: () => Promise<void>;
   onRestoreAllTrash?: () => Promise<void>;
+  onRestoreAllTrashedTodos?: () => Promise<void>;
+  onRestoreAllTrashedCategories?: () => Promise<void>;
+  onExecuteShortcutAction?: (actionId: ShortcutActionId | string) => void;
+  onOpenGithubModal?: () => void;
+  onOpenSponsorModal?: () => void;
 }
 
-const ConnectedAppearanceTab = React.memo(function ConnectedAppearanceTab({
-  revealSettingId,
-}: {
-  revealSettingId?: string;
-}) {
+const ConnectedAppearanceTab = React.memo(function ConnectedAppearanceTab() {
   const slice = usePreferencesSelector((s) => ({
     themeMode: s.themeMode,
     themeId: s.themeId,
     customThemeColor: s.customThemeColor,
-    recentCustomColors: s.recentCustomColors,
-    appIconId: s.appIconId,
+    themeGradient: s.themeGradient,
+    appIconMode: s.appIconMode,
+    appIconPresetId: s.appIconPresetId,
     customIconColor: s.customIconColor,
-    listDensity: s.listDensity,
-    fontFamily: s.fontFamily,
+    appIconGradient: s.appIconGradient,
   }));
   return (
     <AppearanceSettingsTab
       {...slice}
-      revealSettingId={revealSettingId}
-      onChangeMode={preferencesStore.setThemeMode}
-      onChangeTheme={preferencesStore.setThemeId}
+      onChangeThemeMode={preferencesStore.setThemeMode}
+      onChangeThemeId={preferencesStore.setThemeId}
       onChangeCustomThemeColor={preferencesStore.setCustomThemeColor}
-      onChangeAppIcon={preferencesStore.setAppIconId}
-      onChangeCustomIconColor={preferencesStore.setCustomIconColor}
-      onChangeListDensity={preferencesStore.setListDensity}
-      onChangeFontFamily={preferencesStore.setFontFamily}
+      onChangeThemeGradient={preferencesStore.setThemeGradient}
       onResetAppearance={preferencesStore.resetAppearance}
     />
   );
 });
 
-const ConnectedAccessibilityTab = React.memo(function ConnectedAccessibilityTab({
-  revealSettingId,
-}: {
-  revealSettingId?: string;
-}) {
+const ConnectedAppIconTab = React.memo(function ConnectedAppIconTab() {
+  const slice = usePreferencesSelector((s) => ({
+    themeMode: s.themeMode,
+    themeId: s.themeId,
+    customThemeColor: s.customThemeColor,
+    themeGradient: s.themeGradient,
+    appIconMode: s.appIconMode,
+    appIconPresetId: s.appIconPresetId,
+    customIconColor: s.customIconColor,
+    appIconGradient: s.appIconGradient,
+  }));
+  return (
+    <AppIconSettingsTab
+      {...slice}
+      onChangeAppIconMode={preferencesStore.setAppIconMode}
+      onChangeAppIconPresetId={preferencesStore.setAppIconPresetId}
+      onChangeCustomIconColor={preferencesStore.setCustomIconColor}
+      onChangeAppIconGradient={preferencesStore.setAppIconGradient}
+      onResetAppIcon={preferencesStore.resetAppIcon}
+    />
+  );
+});
+
+const ConnectedAccessibilityTab = React.memo(function ConnectedAccessibilityTab() {
   const slice = usePreferencesSelector((s) => ({
     zoomPercent: s.zoomPercent,
-    fontScale: s.fontScale,
     highContrast: s.highContrast,
     reducedMotion: s.reducedMotion,
-    readableSpacing: s.readableSpacing,
-    colorBlindShapes: s.colorBlindShapes,
     strongFocusRing: s.strongFocusRing,
   }));
   return (
     <AccessibilitySettingsTab
       {...slice}
-      revealSettingId={revealSettingId}
       onChangeZoomPercent={preferencesStore.setZoomPercent}
-      onChangeFontScale={preferencesStore.setFontScale}
       onToggleHighContrast={preferencesStore.setHighContrast}
       onToggleReducedMotion={preferencesStore.setReducedMotion}
-      onToggleReadableSpacing={preferencesStore.setReadableSpacing}
-      onToggleColorBlindShapes={preferencesStore.setColorBlindShapes}
       onToggleStrongFocusRing={preferencesStore.setStrongFocusRing}
       onResetAccessibility={preferencesStore.resetAccessibility}
     />
   );
 });
 
-const ConnectedGeneralTab = React.memo(function ConnectedGeneralTab({
-  onToggleDragLock,
-  onLockAppNow,
-  onNotifyInfo,
-  expandLanguageSeq,
-  revealSettingId,
-}: {
-  onToggleDragLock: (locked: boolean) => void;
-  onLockAppNow?: () => void;
-  onNotifyInfo?: (message: string) => void;
-  expandLanguageSeq?: number;
-  revealSettingId?: string;
-}) {
+const ConnectedGeneralTab = React.memo(function ConnectedGeneralTab() {
   const slice = usePreferencesSelector((s) => ({
-    closeBehavior: s.closeBehavior,
-    launchAtStartup: s.launchAtStartup,
-    launchMinimizedToTray: s.launchMinimizedToTray,
-    weekStartsOn: s.weekStartsOn,
-    timeFormat: s.timeFormat,
+    listDensity: s.listDensity,
+    showMenuCounts: s.showMenuCounts,
     defaultStartupView: s.defaultStartupView,
     defaultLayoutMode: s.defaultLayoutMode,
     defaultPriority: s.defaultPriority,
+    priorityColors: s.priorityColors,
     completedTaskBehavior: s.completedTaskBehavior,
-    completionSound: s.completionSound,
-    confirmBeforeDelete: s.confirmBeforeDelete,
-    dragLocked: s.dragLocked,
   }));
   return (
     <GeneralSettingsTab
       {...slice}
-      expandLanguageSeq={expandLanguageSeq}
-      revealSettingId={revealSettingId}
-      onChangeCloseBehavior={preferencesStore.setCloseBehavior}
-      onToggleLaunchAtStartup={preferencesStore.setLaunchAtStartup}
-      onToggleLaunchMinimizedToTray={preferencesStore.setLaunchMinimizedToTray}
-      onChangeWeekStartsOn={preferencesStore.setWeekStartsOn}
-      onChangeTimeFormat={preferencesStore.setTimeFormat}
+      onChangeListDensity={preferencesStore.setListDensity}
+      onToggleShowMenuCounts={preferencesStore.setShowMenuCounts}
       onChangeDefaultStartupView={preferencesStore.setDefaultStartupView}
       onChangeDefaultLayoutMode={preferencesStore.setDefaultLayoutMode}
       onChangeDefaultPriority={preferencesStore.setDefaultPriority}
+      onChangePriorityColor={preferencesStore.setPriorityColor}
+      onResetPriorityColors={preferencesStore.resetPriorityColors}
       onChangeCompletedTaskBehavior={preferencesStore.setCompletedTaskBehavior}
-      onChangeCompletionSound={preferencesStore.setCompletionSound}
+      onResetWorkspace={preferencesStore.resetWorkspaceDefaults}
+    />
+  );
+});
+
+const ConnectedLanguageTab = React.memo(function ConnectedLanguageTab({
+  expandLanguageSeq,
+}: {
+  expandLanguageSeq?: number;
+}) {
+  const slice = usePreferencesSelector((s) => ({
+    weekStartsOn: s.weekStartsOn,
+    timeFormat: s.timeFormat,
+  }));
+  return (
+    <LanguageRegionSettingsTab
+      {...slice}
+      expandLanguageSeq={expandLanguageSeq}
+      onChangeWeekStartsOn={preferencesStore.setWeekStartsOn}
+      onChangeTimeFormat={preferencesStore.setTimeFormat}
+      onResetLanguageRegion={preferencesStore.resetLanguageRegion}
+    />
+  );
+});
+
+const ConnectedSecurityTab = React.memo(function ConnectedSecurityTab({
+  onLockAppNow,
+  onNotifyInfo,
+}: {
+  onLockAppNow?: () => void;
+  onNotifyInfo?: (message: string) => void;
+}) {
+  const confirmBeforeDelete = usePreferencesSelector((s) => s.confirmBeforeDelete, Object.is);
+  return (
+    <SecuritySettingsTab
+      confirmBeforeDelete={confirmBeforeDelete}
       onToggleConfirmBeforeDelete={preferencesStore.setConfirmBeforeDelete}
-      onToggleDragLock={onToggleDragLock}
-      onResetGeneral={preferencesStore.resetGeneral}
       onLockAppNow={onLockAppNow}
       onNotifyInfo={onNotifyInfo}
     />
   );
 });
 
-const ConnectedShortcutsTab = React.memo(function ConnectedShortcutsTab({
-  revealSettingId,
+const ConnectedSystemUpdatesTab = React.memo(function ConnectedSystemUpdatesTab({
+  actions,
+  onOpenWelcomeGuide,
 }: {
-  revealSettingId?: string;
+  actions: SettingsRuntimeActions;
+  onOpenWelcomeGuide?: () => void;
+}) {
+  const slice = usePreferencesSelector((s) => ({
+    closeBehavior: s.closeBehavior,
+    launchAtStartup: s.launchAtStartup,
+    launchMinimizedToTray: s.launchMinimizedToTray,
+  }));
+  return (
+    <SystemUpdatesSettingsTab
+      {...slice}
+      onChangeCloseBehavior={preferencesStore.setCloseBehavior}
+      onToggleLaunchAtStartup={preferencesStore.setLaunchAtStartup}
+      onToggleLaunchMinimizedToTray={preferencesStore.setLaunchMinimizedToTray}
+      onCheckForUpdates={actions.onCheckForUpdates}
+      onDownloadAndInstall={actions.onDownloadAndInstall}
+      onCancelUpdateDownload={actions.onCancelUpdateDownload}
+      onQuitAndInstallUpdate={actions.onQuitAndInstallUpdate}
+      onOpenWelcomeGuide={onOpenWelcomeGuide}
+    />
+  );
+});
+
+const ConnectedShortcutsTab = React.memo(function ConnectedShortcutsTab({
+  onExecuteShortcutAction,
+}: {
+  onExecuteShortcutAction?: (actionId: ShortcutActionId | string) => void;
 }) {
   const slice = useShortcutSelector((s) => ({
     globalQuickAddShortcut: s.globalQuickAddShortcut,
     globalQuickAddShortcutKey: s.globalQuickAddShortcutKey,
     quickAddRegistered: s.quickAddRegistered,
-    voiceShortcutEnabled: s.voiceShortcutEnabled,
-    voiceShortcut: s.voiceShortcut,
-    voiceRegistered: s.voiceRegistered,
+    globalShortcutsEnabled: s.globalShortcutsEnabled,
+    chordNavigationEnabled: s.chordNavigationEnabled,
     customShortcuts: s.customShortcuts,
   }));
   return (
     <ShortcutsSettingsTab
       {...slice}
-      revealSettingId={revealSettingId}
       onToggleGlobalQuickAddShortcut={shortcutStore.setGlobalQuickAddEnabled}
       onChangeGlobalQuickAddShortcutKey={shortcutStore.setGlobalQuickAddKey}
-      onToggleVoiceShortcutEnabled={shortcutStore.setVoiceShortcutEnabled}
-      onVoiceShortcutChange={shortcutStore.setVoiceShortcut}
+      onToggleGlobalShortcutsEnabled={shortcutStore.setGlobalShortcutsEnabled}
+      onToggleChordNavigationEnabled={shortcutStore.setChordNavigationEnabled}
       onChangeCustomShortcut={shortcutStore.setCustomShortcut}
       onRefreshOsStatus={shortcutStore.refreshOsStatus}
       onAutoResolveOsShortcuts={shortcutStore.autoResolveOsConflicts}
       onResetAllShortcuts={shortcutStore.resetAll}
+      onExecuteShortcutAction={onExecuteShortcutAction}
     />
   );
 });
 
 const ConnectedNotificationsTab = React.memo(function ConnectedNotificationsTab({
   onSendTest,
-  revealSettingId,
 }: {
   onSendTest: () => void;
-  revealSettingId?: string;
 }) {
   const slice = useNotificationSelector((s) => ({
     profile: s.profile,
@@ -247,7 +260,6 @@ const ConnectedNotificationsTab = React.memo(function ConnectedNotificationsTab(
   return (
     <NotificationsSettingsTab
       {...slice}
-      revealSettingId={revealSettingId}
       onApplyProfile={notificationStore.applyProfile}
       onChangeChannel={notificationStore.updateChannel}
       onChangeLeadMinutes={notificationStore.updateLeadMinutes}
@@ -263,21 +275,6 @@ const ConnectedNotificationsTab = React.memo(function ConnectedNotificationsTab(
   );
 });
 
-const ConnectedWebhooksTab = React.memo(function ConnectedWebhooksTab() {
-  const slice = useWebhookSelector((s) => ({
-    webhookEnabled: s.webhookEnabled,
-    webhookUrl: s.webhookUrl,
-    webhookSecret: s.webhookSecret,
-    webhookEvents: s.webhookEvents,
-    webhookFormat: s.webhookFormat,
-    webhookIncomingEnabled: s.webhookIncomingEnabled,
-    webhookIncomingSecret: s.webhookIncomingSecret,
-    webhookAllowLocalNetwork: s.webhookAllowLocalNetwork,
-    webhookEndpointOverrides: s.webhookEndpointOverrides,
-  }));
-  return <WebhooksSettingsTab {...slice} onSaveWebhook={webhookStore.save} />;
-});
-
 const ConnectedDataTab = React.memo(function ConnectedDataTab({
   oneDriveStatus,
   onOneDriveStatusChange,
@@ -286,7 +283,6 @@ const ConnectedDataTab = React.memo(function ConnectedDataTab({
   pendingImport,
   onPendingImportChange,
   formatTimestamp,
-  revealSettingId,
   actions,
 }: {
   oneDriveStatus: OneDriveStatus | null;
@@ -296,7 +292,6 @@ const ConnectedDataTab = React.memo(function ConnectedDataTab({
   pendingImport: PendingImportState | null;
   onPendingImportChange: (pending: PendingImportState | null) => void;
   formatTimestamp: (iso: string | null) => string;
-  revealSettingId?: string;
   actions: SettingsRuntimeActions;
 }) {
   const totalTodoCount = useWorkspaceSnapshotSelector((s) => s.totalTodoCount, Object.is);
@@ -312,20 +307,18 @@ const ConnectedDataTab = React.memo(function ConnectedDataTab({
       onImportBackup={actions.onImportBackup}
       onApplyRestoredBootstrap={actions.onApplyRestoredBootstrap}
       onResetAllData={actions.onResetAllData}
+      onResetSettingsOnly={actions.onResetSettingsOnly}
       onNotifyCloudSync={actions.onNotifyCloudSync}
       formatTimestamp={formatTimestamp}
-      revealSettingId={revealSettingId}
     />
   );
 });
 
 const ConnectedTrashTab = React.memo(function ConnectedTrashTab({
   formatTimestamp,
-  revealSettingId,
   actions,
 }: {
   formatTimestamp: (iso: string | null) => string;
-  revealSettingId?: string;
   actions: SettingsRuntimeActions;
 }) {
   const trash = useWorkspaceSnapshotSelector((s) => ({
@@ -348,8 +341,9 @@ const ConnectedTrashTab = React.memo(function ConnectedTrashTab({
       onPermanentDeleteCategory={actions.onPermanentDeleteCategory}
       onEmptyTrash={actions.onEmptyTrash}
       onRestoreAllTrash={actions.onRestoreAllTrash}
+      onRestoreAllTrashedTodos={actions.onRestoreAllTrashedTodos}
+      onRestoreAllTrashedCategories={actions.onRestoreAllTrashedCategories}
       formatTimestamp={formatTimestamp}
-      revealSettingId={revealSettingId}
     />
   );
 });
@@ -365,7 +359,6 @@ interface SettingsTabOutletProps {
   onPendingImportChange: (pending: PendingImportState | null) => void;
   formatTimestamp: (iso: string | null) => string;
   onOpenLegalDoc: (doc: LegalDocId) => void;
-  onSelectTab?: (tab: SettingsTabId) => void;
   onOpenWelcomeGuide?: () => void;
   actions: SettingsRuntimeActions;
 }
@@ -381,50 +374,36 @@ export const SettingsTabOutlet = React.memo(function SettingsTabOutlet({
   onPendingImportChange,
   formatTimestamp,
   onOpenLegalDoc,
-  onSelectTab,
   onOpenWelcomeGuide,
   actions,
 }: SettingsTabOutletProps) {
-  const revealSettingId = navSignal?.revealSettingId;
-
   const renderActiveTab = () => {
     switch (activeTab) {
       case 'appearance':
-        return <ConnectedAppearanceTab revealSettingId={revealSettingId} />;
+        return <ConnectedAppearanceTab />;
+      case 'appIcon':
+        return <ConnectedAppIconTab />;
       case 'accessibility':
-        return <ConnectedAccessibilityTab revealSettingId={revealSettingId} />;
+        return <ConnectedAccessibilityTab />;
       case 'general':
+        return <ConnectedGeneralTab />;
+      case 'language':
         return (
-          <ConnectedGeneralTab
-            onToggleDragLock={actions.onToggleDragLock}
-            onLockAppNow={actions.onLockAppNow}
-            onNotifyInfo={actions.onNotifyInfo}
+          <ConnectedLanguageTab
             expandLanguageSeq={
               navSignal?.expandSectionId === 'general-language' ? navSignal.seq : undefined
             }
-            revealSettingId={revealSettingId}
           />
         );
       case 'shortcuts':
-        return <ConnectedShortcutsTab revealSettingId={revealSettingId} />;
+        return <ConnectedShortcutsTab onExecuteShortcutAction={actions.onExecuteShortcutAction} />;
       case 'notifications':
+        return <ConnectedNotificationsTab onSendTest={actions.onSendTestNotification} />;
+      case 'security':
         return (
-          <ConnectedNotificationsTab
-            onSendTest={actions.onSendTestNotification}
-            revealSettingId={revealSettingId}
-          />
-        );
-      case 'ai':
-        return (
-          <AiVoiceSettingsTab
-            onNotifyVoice={actions.onNotifyVoice}
-            requestedSubTab={
-              navSignal?.subTab === 'voice' || navSignal?.subTab === 'engine'
-                ? (navSignal.subTab as AiSubTabId)
-                : undefined
-            }
-            subTabSeq={navSignal?.seq}
-            revealSettingId={revealSettingId}
+          <ConnectedSecurityTab
+            onLockAppNow={actions.onLockAppNow}
+            onNotifyInfo={actions.onNotifyInfo}
           />
         );
       case 'data':
@@ -437,65 +416,26 @@ export const SettingsTabOutlet = React.memo(function SettingsTabOutlet({
             pendingImport={pendingImport}
             onPendingImportChange={onPendingImportChange}
             formatTimestamp={formatTimestamp}
-            revealSettingId={revealSettingId}
             actions={actions}
           />
         );
       case 'trash':
+        return <ConnectedTrashTab formatTimestamp={formatTimestamp} actions={actions} />;
+      case 'system':
         return (
-          <ConnectedTrashTab
-            formatTimestamp={formatTimestamp}
-            revealSettingId={revealSettingId}
-            actions={actions}
-          />
+          <ConnectedSystemUpdatesTab actions={actions} onOpenWelcomeGuide={onOpenWelcomeGuide} />
         );
-      case 'guide':
-        return (
-          <UserGuideSettingsTab
-            onOpenSettingsTab={onSelectTab}
-            onOpenWelcomeWizard={onOpenWelcomeGuide}
-          />
-        );
-      case 'docs':
-        return (
-          <DocsSettingsSection
-            webhookNode={<ConnectedWebhooksTab />}
-            requestedSubTab={
-              navSignal?.subTab === 'cli' ||
-              navSignal?.subTab === 'mcp' ||
-              navSignal?.subTab === 'api' ||
-              navSignal?.subTab === 'webhooks'
-                ? (navSignal.subTab as DocsSubTabId)
-                : undefined
-            }
-            subTabSeq={navSignal?.seq}
-          />
-        );
-      case 'webhooks':
-        return <ConnectedWebhooksTab />;
-      case 'legal':
-        return <LegalSettingsTab onOpenLegalDoc={onOpenLegalDoc} />;
       default:
         return (
           <AboutLegalSettingsTab
-            oneDriveStatus={oneDriveStatus}
-            onCheckForUpdates={actions.onCheckForUpdates}
-            onDownloadAndInstall={actions.onDownloadAndInstall}
-            onCancelUpdateDownload={actions.onCancelUpdateDownload}
-            onQuitAndInstallUpdate={actions.onQuitAndInstallUpdate}
             onOpenLegalDoc={onOpenLegalDoc}
             onOpenWelcomeGuide={onOpenWelcomeGuide}
-            requestedSubTab={
-              navSignal?.subTab === 'about' || navSignal?.subTab === 'guide'
-                ? (navSignal.subTab as AboutSubTabId)
-                : undefined
-            }
-            expandSectionId={navSignal?.expandSectionId}
-            subTabSeq={navSignal?.seq}
+            onOpenGithubModal={actions.onOpenGithubModal}
+            onOpenSponsorModal={actions.onOpenSponsorModal}
           />
         );
     }
   };
 
-  return <Suspense fallback={null}>{renderActiveTab()}</Suspense>;
+  return renderActiveTab();
 });

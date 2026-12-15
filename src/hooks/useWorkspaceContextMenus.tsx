@@ -2,11 +2,13 @@ import {
   Calendar as CalendarIcon,
   CalendarPlus,
   Check,
+  ClipboardPaste,
   Copy,
   CopyPlus,
   Eye,
   Flag,
   Pin,
+  Scissors,
   Star,
   Sun,
   Trash2,
@@ -32,6 +34,12 @@ interface UseWorkspaceContextMenusOptions {
   onToggleTodoImportant: (id: string, important: boolean) => void;
   onUpdateTodo: (id: string, patch: TodoPatch) => Promise<boolean>;
   onDeleteTodo: (id: string) => void;
+  onDeleteTodosBulk?: (ids: string[]) => Promise<void>;
+  onCopyTodos?: (todos: Todo[]) => void;
+  onCutTodos?: (todos: Todo[]) => void;
+  onPasteTodos?: () => Promise<void>;
+  hasClipboard?: boolean;
+  selectedTodosForContext?: Todo[];
   onAddTodo: (payload: {
     title: string;
     priority: Priority;
@@ -58,70 +66,110 @@ export function useWorkspaceContextMenus({
   onToggleTodoImportant,
   onUpdateTodo,
   onDeleteTodo,
+  onDeleteTodosBulk,
+  onCopyTodos,
+  onCutTodos,
+  onPasteTodos,
+  hasClipboard = false,
+  selectedTodosForContext = [],
   onAddTodo,
   onShowInfoToast,
 }: UseWorkspaceContextMenusOptions) {
   const todoContextMenuItems = useMemo(() => {
     if (!todoContextMenu) return [];
     const targetTodo = todoContextMenu.todo;
+    const isMultiTarget =
+      selectedTodosForContext.length > 1 &&
+      selectedTodosForContext.some((item) => item.id === targetTodo.id);
+    const activeBatch = isMultiTarget ? selectedTodosForContext : [targetTodo];
+    const batchSuffix = isMultiTarget ? ` (${activeBatch.length})` : '';
     return [
-      {
-        id: 'open-details',
-        label: t.ctxOpenDetails,
-        icon: <Eye className="h-3.5 w-3.5" />,
-        onSelect: () => onSelectTodoId(targetTodo.id),
-      },
+      ...(!isMultiTarget
+        ? [
+            {
+              id: 'open-details',
+              label: t.ctxOpenDetails,
+              icon: <Eye className="h-3.5 w-3.5" />,
+              onSelect: () => onSelectTodoId(targetTodo.id),
+            },
+          ]
+        : []),
       {
         id: 'toggle-complete',
-        label: targetTodo.completed ? t.markCompletedDone : t.markComplete,
+        label: `${targetTodo.completed ? t.markCompletedDone : t.markComplete}${batchSuffix}`,
         icon: <Check className="h-3.5 w-3.5" />,
-        onSelect: () => onToggleTodoComplete(targetTodo.id, !targetTodo.completed),
+        onSelect: () => {
+          const next = !targetTodo.completed;
+          for (const td of activeBatch) {
+            onToggleTodoComplete(td.id, next);
+          }
+        },
       },
       {
         id: 'toggle-pin',
-        label: targetTodo.pinned ? t.unpinLabel : t.pinLabel,
+        label: `${targetTodo.pinned ? t.unpinLabel : t.pinLabel}${batchSuffix}`,
         icon: <Pin className="h-3.5 w-3.5" />,
-        onSelect: () => onToggleTodoPin(targetTodo.id, !targetTodo.pinned),
+        onSelect: () => {
+          const next = !targetTodo.pinned;
+          for (const td of activeBatch) {
+            onToggleTodoPin(td.id, next);
+          }
+        },
       },
       {
         id: 'toggle-important',
-        label: targetTodo.important ? t.ctxRemoveImportant : t.ctxMarkImportant,
+        label: `${targetTodo.important ? t.ctxRemoveImportant : t.ctxMarkImportant}${batchSuffix}`,
         icon: <Star className="h-3.5 w-3.5" />,
-        onSelect: () => onToggleTodoImportant(targetTodo.id, !targetTodo.important),
+        onSelect: () => {
+          const next = !targetTodo.important;
+          for (const td of activeBatch) {
+            onToggleTodoImportant(td.id, next);
+          }
+        },
       },
       { id: 'div-schedule', divider: true },
       {
         id: 'schedule-today',
         label: t.ctxSetToday,
         icon: <Sun className="h-3.5 w-3.5" />,
-        onSelect: () =>
-          void onUpdateTodo(targetTodo.id, {
-            startDate: null,
-            dueDate: todayStr,
-          }),
+        onSelect: () => {
+          for (const td of activeBatch) {
+            void onUpdateTodo(td.id, {
+              startDate: null,
+              dueDate: todayStr,
+            });
+          }
+        },
       },
       {
         id: 'schedule-tomorrow',
         label: t.ctxSetTomorrow,
         icon: <CalendarIcon className="h-3.5 w-3.5" />,
-        onSelect: () =>
-          void onUpdateTodo(targetTodo.id, {
-            startDate: null,
-            dueDate: addDaysToDateString(todayStr, 1),
-          }),
+        onSelect: () => {
+          const tmrw = addDaysToDateString(todayStr, 1);
+          for (const td of activeBatch) {
+            void onUpdateTodo(td.id, {
+              startDate: null,
+              dueDate: tmrw,
+            });
+          }
+        },
       },
-      ...(targetTodo.dueDate || targetTodo.startDate
+      ...(activeBatch.some((td) => td.dueDate || td.startDate)
         ? [
             {
               id: 'schedule-clear',
               label: t.ctxClearSchedule,
               icon: <X className="h-3.5 w-3.5" />,
-              onSelect: () =>
-                void onUpdateTodo(targetTodo.id, {
-                  startDate: null,
-                  dueDate: null,
-                  dueTime: null,
-                }),
+              onSelect: () => {
+                for (const td of activeBatch) {
+                  void onUpdateTodo(td.id, {
+                    startDate: null,
+                    dueDate: null,
+                    dueTime: null,
+                  });
+                }
+              },
             },
           ]
         : []),
@@ -133,62 +181,118 @@ export function useWorkspaceContextMenus({
           { id: 'low' as Priority, label: t.priorityLow },
         ] as const
       )
-        .filter((p) => p.id !== targetTodo.priority)
+        .filter((p) => isMultiTarget || p.id !== targetTodo.priority)
         .map((p) => ({
           id: `priority-${p.id}`,
           label: `${t.ctxPriorityPrefix}: ${p.label}`,
           icon: <Flag className="h-3.5 w-3.5" />,
-          onSelect: () => void onUpdateTodo(targetTodo.id, { priority: p.id }),
+          onSelect: () => {
+            for (const td of activeBatch) {
+              void onUpdateTodo(td.id, { priority: p.id });
+            }
+          },
         })),
+      { id: 'div-clipboard', divider: true },
+      ...(onCutTodos
+        ? [
+            {
+              id: 'cut-todo',
+              label: `${t.bulkCutTasks}${batchSuffix}`,
+              icon: <Scissors className="h-3.5 w-3.5" />,
+              onSelect: () => onCutTodos(activeBatch),
+            },
+          ]
+        : []),
+      ...(onCopyTodos
+        ? [
+            {
+              id: 'copy-todo',
+              label: `${t.bulkCopyTasks}${batchSuffix}`,
+              icon: <Copy className="h-3.5 w-3.5" />,
+              onSelect: () => onCopyTodos(activeBatch),
+            },
+          ]
+        : []),
+      ...(hasClipboard && onPasteTodos
+        ? [
+            {
+              id: 'paste-todo',
+              label: t.bulkPasteTasks,
+              icon: <ClipboardPaste className="h-3.5 w-3.5" />,
+              onSelect: () => void onPasteTodos(),
+            },
+          ]
+        : []),
       { id: 'div-actions', divider: true },
       {
         id: 'duplicate-todo',
-        label: t.ctxDuplicateTask,
+        label: `${t.ctxDuplicateTask}${batchSuffix}`,
         icon: <CopyPlus className="h-3.5 w-3.5" />,
         onSelect: () => {
-          void onAddTodo({
-            title: targetTodo.title,
-            priority: targetTodo.priority,
-            startDate: targetTodo.startDate ?? null,
-            dueDate: targetTodo.dueDate,
-            dueTime: targetTodo.dueTime ?? null,
-            categoryId: targetTodo.categoryId,
-            important: targetTodo.important,
-          })
-            .then((created) => {
-              if (created) {
-                onSelectTodoId(created.id);
-                onShowInfoToast(tRef.current.ctxDuplicatedToast, 'info');
+          void (async () => {
+            let lastId: string | null = null;
+            for (const td of activeBatch) {
+              try {
+                const created = await onAddTodo({
+                  title: td.title,
+                  priority: td.priority,
+                  startDate: td.startDate ?? null,
+                  dueDate: td.dueDate,
+                  dueTime: td.dueTime ?? null,
+                  categoryId: td.categoryId,
+                  important: td.important,
+                });
+                if (created) lastId = created.id;
+              } catch {
+                // Error toast handled inside onAddTodo
               }
-            })
-            .catch(() => {
-              // Error toast handled inside onAddTodo
-            });
+            }
+            if (lastId) {
+              if (!isMultiTarget) onSelectTodoId(lastId);
+              onShowInfoToast(
+                isMultiTarget
+                  ? tRef.current.bulkPastedToast.replace('{n}', String(activeBatch.length))
+                  : tRef.current.ctxDuplicatedToast,
+                'info',
+              );
+            }
+          })();
         },
       },
-      {
-        id: 'copy-title',
-        label: t.ctxCopyTitle,
-        icon: <Copy className="h-3.5 w-3.5" />,
-        onSelect: () => {
-          void navigator.clipboard
-            ?.writeText?.(targetTodo.title)
-            .then(() => onShowInfoToast(tRef.current.ctxCopiedToast, 'info'))
-            .catch(() => {
-              /* ignore */
-            });
-        },
-      },
+      ...(!isMultiTarget
+        ? [
+            {
+              id: 'copy-title',
+              label: t.ctxCopyTitle,
+              icon: <Copy className="h-3.5 w-3.5" />,
+              onSelect: () => {
+                void navigator.clipboard
+                  ?.writeText?.(targetTodo.title)
+                  .then(() => onShowInfoToast(tRef.current.ctxCopiedToast, 'info'))
+                  .catch(() => {
+                    /* ignore */
+                  });
+              },
+            },
+          ]
+        : []),
       {
         id: 'delete-todo',
-        label: t.deleteToTrashButton,
+        label: `${t.deleteToTrashButton}${batchSuffix}`,
         icon: <Trash2 className="h-3.5 w-3.5" />,
         danger: true,
-        onSelect: () => onDeleteTodo(targetTodo.id),
+        onSelect: () => {
+          if (isMultiTarget && onDeleteTodosBulk) {
+            void onDeleteTodosBulk(activeBatch.map((td) => td.id));
+          } else {
+            onDeleteTodo(targetTodo.id);
+          }
+        },
       },
     ];
   }, [
     todoContextMenu,
+    selectedTodosForContext,
     t,
     todayStr,
     onSelectTodoId,
@@ -200,6 +304,11 @@ export function useWorkspaceContextMenus({
     onShowInfoToast,
     tRef,
     onDeleteTodo,
+    onDeleteTodosBulk,
+    onCopyTodos,
+    onCutTodos,
+    onPasteTodos,
+    hasClipboard,
   ]);
 
   const dayContextMenuItems = useMemo(() => {

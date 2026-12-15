@@ -40,7 +40,7 @@ export function TodoTagsSection({
               data-testid="detail-tag-chip"
               className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--canvas)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)]"
             >
-              <Hash className="h-3 w-3 text-[var(--accent)] shrink-0" />
+              <Hash className="h-3 w-3 text-[var(--app-accent-text)] shrink-0" />
               <span>{tag}</span>
               <button
                 type="button"

@@ -22,9 +22,8 @@ test('QA: Fresh SQLite database starts clean with zero dummy test data', () => {
     assert.equal(boot.trashedCategories.length, 0);
     assert.equal(boot.trashedTodos.length, 0);
     assert.deepEqual(boot.settings, {
-      themeMode: 'light',
-      themeId: 'obsidian',
-      dragLocked: false,
+      themeMode: 'system',
+      themeId: 'palette-black',
       sidebarCollapsed: false,
       themeCustomized: false,
       language: 'tr',
@@ -246,7 +245,7 @@ test('Performance: 1,000 todos + 50 categories + 500 subtasks stay fast under lo
   }
 });
 
-test('QA: moveIdRelative and SQLite category reordering + dragLocked setting persist cleanly', () => {
+test('QA: moveIdRelative and SQLite category reordering persist cleanly', () => {
   assert.deepEqual(moveIdRelative(['a', 'b', 'c', 'd'], 'a', 'c', 'after'), ['b', 'c', 'a', 'd']);
   assert.deepEqual(moveIdRelative(['a', 'b', 'c', 'd'], 'd', 'b', 'before'), ['a', 'd', 'b', 'c']);
   assert.deepEqual(moveIdRelative(['a', 'b', 'c'], 'b', 'b', 'before'), ['a', 'b', 'c']);
@@ -262,11 +261,6 @@ test('QA: moveIdRelative and SQLite category reordering + dragLocked setting per
       db.getCategories().map((c) => c.id),
       [c3.id, c1.id, c2.id],
     );
-
-    assert.equal(db.getSettings().dragLocked, false);
-    assert.equal(db.updateSettings({ dragLocked: true }).dragLocked, true);
-    assert.equal(db.getSettings().dragLocked, true);
-    assert.equal(db.updateSettings({ dragLocked: false }).dragLocked, false);
   } finally {
     db.close();
   }
@@ -332,13 +326,79 @@ test('QA: Pinning floats categories and todos to the top and persists across set
     assert.equal(db.getSettings().themeCustomized, false);
     const updatedSettings = db.updateSettings({
       themeMode: 'dark',
-      themeId: 'navy',
+      themeId: 'palette-navy',
       sidebarCollapsed: true,
     });
     assert.equal(updatedSettings.themeMode, 'dark');
-    assert.equal(updatedSettings.themeId, 'navy');
+    assert.equal(updatedSettings.themeId, 'palette-navy');
     assert.equal(updatedSettings.sidebarCollapsed, true);
     assert.equal(updatedSettings.themeCustomized, true);
+  } finally {
+    db.close();
+  }
+});
+
+test('QA: resetSettingsOnly restores default preferences without deleting tasks, categories, trash, language, or appLock', () => {
+  const db = new TodoDatabase(':memory:');
+  try {
+    const cat = db.createCategory({ name: 'Ürün', color: '#2563eb' });
+    const trashedCat = db.createCategory({ name: 'Arşiv', color: '#16a34a' });
+    const activeTodo = db.createTodo({ title: 'Aktif görev', categoryId: cat.id });
+    db.createSubtask(activeTodo.id, 'Alt görev 1');
+    const trashedTodo = db.createTodo({ title: 'Silinen görev' });
+    db.softDeleteCategory(trashedCat.id);
+    db.softDeleteTodo(trashedTodo.id);
+
+    db.updateSettings({
+      language: 'tr',
+      themeMode: 'dark',
+      themeId: 'gradient',
+      listDensity: 'compact',
+      showMenuCounts: false,
+      zoomPercent: 125,
+      highContrast: true,
+      priorityColors: { high: '#7c3aed', normal: '#0d9488', low: '#d97706' },
+    });
+    const savedBeforeReset = db.getSettings();
+    assert.deepEqual(savedBeforeReset.priorityColors, {
+      high: '#7c3aed',
+      normal: '#0d9488',
+      low: '#d97706',
+    });
+    // Simulate persisted appLock security rows
+    db.getRawDb()
+      .prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)')
+      .run('appLockEnabled', '1');
+    db.getRawDb()
+      .prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)')
+      .run('appLockType', 'pin4');
+
+    const fresh = db.resetSettingsOnly();
+
+    // All user data & trash must remain 100% intact
+    assert.equal(fresh.categories.length, 1);
+    assert.equal(fresh.categories[0]?.id, cat.id);
+    assert.equal(fresh.todos.length, 1);
+    assert.equal(fresh.todos[0]?.id, activeTodo.id);
+    assert.equal(fresh.todos[0]?.subtasks.length, 1);
+    assert.equal(fresh.trashedCategories.length, 1);
+    assert.equal(fresh.trashedTodos.length, 1);
+
+    // Preferences returned to defaults (optional sparse rows purged), language & appLock preserved
+    assert.equal(fresh.settings.themeMode, 'system');
+    assert.equal(fresh.settings.themeId, 'palette-black');
+    assert.equal(fresh.settings.listDensity, undefined);
+    assert.equal(fresh.settings.showMenuCounts, undefined);
+    assert.equal(fresh.settings.zoomPercent, undefined);
+    assert.equal(fresh.settings.highContrast, undefined);
+    assert.equal(fresh.settings.priorityColors, undefined);
+    assert.equal(fresh.settings.language, 'tr');
+    assert.equal(fresh.settings.onboardingCompleted, true);
+    const appLockRow = db
+      .getRawDb()
+      .prepare("SELECT value FROM settings WHERE key = 'appLockEnabled'")
+      .get() as { value?: string } | undefined;
+    assert.equal(appLockRow?.value, '1');
   } finally {
     db.close();
   }

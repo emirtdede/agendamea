@@ -2,7 +2,6 @@ import type {
   ActiveView,
   Category,
   CompletedTaskBehavior,
-  MatrixQuadrant,
   Priority,
   SmartView,
   SortOption,
@@ -229,7 +228,6 @@ export function formatTodoDateSchedule(
     };
   }
 
-  // Both startDate and dueDate present
   if (normStart === normDue) {
     const singleInfo = formatDueDateLabel(normDue, todayStr, locale, labels);
     return singleInfo
@@ -341,7 +339,6 @@ export function filterAndSortTodos(params: {
   const normalizedTagFilterStd = tagFilter ? tagFilter.trim().toLowerCase() : null;
 
   const filtered = todos.filter((todo) => {
-    // View scoping
     if (activeView.type === 'smart') {
       if (activeView.id === 'today') {
         if (!isTodoScheduledForToday(todo, todayStr)) return false;
@@ -354,14 +351,12 @@ export function filterAndSortTodos(params: {
       if (todo.categoryId !== activeView.id) return false;
     }
 
-    // Status filter (when not already in dedicated 'completed' smart view)
     if (!(activeView.type === 'smart' && activeView.id === 'completed')) {
       if (statusFilter === 'active' && todo.completed) return false;
       if (statusFilter === 'completed' && !todo.completed) return false;
       if (statusFilter === 'all' && completedBehavior === 'hide' && todo.completed) return false;
     }
 
-    // Active tag chip filter (supports both Turkish İ/ı and international I/i)
     if (normalizedTagFilterTr && normalizedTagFilterStd) {
       const hasTag = (todo.tags ?? []).some(
         (tg) =>
@@ -371,12 +366,10 @@ export function filterAndSortTodos(params: {
       if (!hasTag) return false;
     }
 
-    // Optional date range filter (startDate / dueDate overlap)
     if (dateFrom || dateTo) {
       if (!matchesTodoDateRange(todo, dateFrom, dateTo)) return false;
     }
 
-    // Search query matching title, notes, subtasks, or tags (supports both Turkish İ/ı and international I/i)
     if (q.length > 0) {
       const inTitle = matchesMultilingualSearch(todo.title, q, qStd);
       const inNotes = matchesMultilingualSearch(todo.notes, q, qStd);
@@ -391,12 +384,10 @@ export function filterAndSortTodos(params: {
   });
 
   return [...filtered].sort((a, b) => {
-    // Float active tasks above completed tasks when completedBehavior is 'bottom' (default)
     if (completedBehavior !== 'show' && a.completed !== b.completed) {
       return a.completed ? 1 : -1;
     }
 
-    // Keep pinned tasks at the top within their status group
     if (a.pinned !== b.pinned) {
       return a.pinned ? -1 : 1;
     }
@@ -425,24 +416,11 @@ export function filterAndSortTodos(params: {
       }
     }
 
-    // Default / tie-breaker: manual sortOrder ascending, then newest first
     if (a.sortOrder !== b.sortOrder) {
       return a.sortOrder - b.sortOrder;
     }
     return b.createdAt === a.createdAt ? 0 : b.createdAt < a.createdAt ? -1 : 1;
   });
-}
-
-export function classifyEisenhowerQuadrant(
-  todo: Pick<Todo, 'important' | 'priority' | 'startDate' | 'dueDate'>,
-  todayStr: string = getLocalDateString(),
-): MatrixQuadrant {
-  const isImportant = Boolean(todo.important || todo.priority === 'high');
-  const isUrgent = isTodoScheduledForToday(todo, todayStr);
-  if (isImportant && isUrgent) return 'q1';
-  if (isImportant && !isUrgent) return 'q2';
-  if (!isImportant && isUrgent) return 'q3';
-  return 'q4';
 }
 
 export function isTodoOnCalendarDate(
@@ -553,101 +531,4 @@ export function compareSemver(a: string, b: string): number {
   if (preA && !preB) return -1;
   if (preA && preB) return preA.localeCompare(preB);
   return 0;
-}
-
-export type TrashTypeFilter = 'all' | 'todos' | 'categories';
-export type TrashSortOption = 'newest' | 'oldest' | 'az' | 'za';
-
-export interface TrashFilterOptions {
-  query: string;
-  typeFilter: TrashTypeFilter;
-  sortBy: TrashSortOption;
-  dateFrom: string; // YYYY-MM-DD or ''
-  dateTo: string; // YYYY-MM-DD or ''
-  locale?: string;
-}
-
-function getDeletedDateKey(iso: string | null): string {
-  if (!iso) return '';
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return '';
-  const y = dt.getFullYear();
-  const m = String(dt.getMonth() + 1).padStart(2, '0');
-  const d = String(dt.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-function matchesDeletedDateRange(iso: string | null, dateFrom: string, dateTo: string): boolean {
-  const validFrom = dateFrom && isValidIsoDateString(dateFrom.trim()) ? dateFrom.trim() : '';
-  const validTo = dateTo && isValidIsoDateString(dateTo.trim()) ? dateTo.trim() : '';
-  if (!validFrom && !validTo) return true;
-  const minBound = validFrom && validTo && validFrom > validTo ? validTo : validFrom;
-  const maxBound = validFrom && validTo && validFrom > validTo ? validFrom : validTo;
-  const key = getDeletedDateKey(iso);
-  if (!key) return false;
-  if (minBound && key < minBound) return false;
-  if (maxBound && key > maxBound) return false;
-  return true;
-}
-
-export function filterAndSortTrash(
-  trashedCategories: Category[],
-  trashedTodos: Todo[],
-  options: TrashFilterOptions,
-): { categories: Category[]; todos: Todo[] } {
-  const locale = options.locale || 'tr';
-  const qTr = normalizeTurkish(options.query);
-  const qStd = options.query.toLowerCase().trim();
-  const { typeFilter, sortBy, dateFrom, dateTo } = options;
-
-  const sortDeleted = <T extends { deletedAt: string | null }>(
-    list: T[],
-    getLabel: (item: T) => string,
-  ): T[] => {
-    return [...list].sort((a, b) => {
-      if (sortBy === 'az') {
-        return getLabel(a).localeCompare(getLabel(b), locale);
-      }
-      if (sortBy === 'za') {
-        return getLabel(b).localeCompare(getLabel(a), locale);
-      }
-      const timeA = a.deletedAt ? Date.parse(a.deletedAt) || 0 : 0;
-      const timeB = b.deletedAt ? Date.parse(b.deletedAt) || 0 : 0;
-      if (sortBy === 'oldest') {
-        return timeA - timeB;
-      }
-      return timeB - timeA;
-    });
-  };
-
-  const categories =
-    typeFilter === 'todos'
-      ? []
-      : sortDeleted(
-          trashedCategories.filter((cat) => {
-            if (!matchesDeletedDateRange(cat.deletedAt, dateFrom, dateTo)) return false;
-            if (!qTr) return true;
-            return matchesMultilingualSearch(cat.name, qTr, qStd);
-          }),
-          (cat) => cat.name,
-        );
-
-  const todos =
-    typeFilter === 'categories'
-      ? []
-      : sortDeleted(
-          trashedTodos.filter((todo) => {
-            if (!matchesDeletedDateRange(todo.deletedAt, dateFrom, dateTo)) return false;
-            if (!qTr) return true;
-            return (
-              matchesMultilingualSearch(todo.title, qTr, qStd) ||
-              matchesMultilingualSearch(todo.notes, qTr, qStd) ||
-              todo.subtasks.some((s) => matchesMultilingualSearch(s.title, qTr, qStd)) ||
-              (todo.tags ?? []).some((tg) => matchesMultilingualSearch(tg, qTr, qStd))
-            );
-          }),
-          (todo) => todo.title,
-        );
-
-  return { categories, todos };
 }

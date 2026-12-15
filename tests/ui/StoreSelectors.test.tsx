@@ -12,7 +12,6 @@ import { createPreferencesStore } from '../../src/store/preferencesStore';
 import { createShortcutStore } from '../../src/store/shortcutStore';
 import { reportStoreError, setStoreErrorReporter } from '../../src/store/storeErrorBus';
 import { createUpdaterStore } from '../../src/store/updaterStore';
-import { createWebhookStore } from '../../src/store/webhookStore';
 import { createWorkspaceSnapshotStore } from '../../src/store/workspaceSnapshotStore';
 import { createWorkspaceUiStore } from '../../src/store/workspaceUiStore';
 import type { AppSettings } from '../../src/types';
@@ -20,34 +19,28 @@ import { DEFAULT_NOTIFICATION_CHANNELS } from '../../src/utils/notifications';
 
 const BASE_SETTINGS: AppSettings = {
   themeMode: 'dark',
-  themeId: 'obsidian',
+  themeId: 'palette-black',
   themeCustomized: true,
   customThemeColor: '#2563eb',
-  appIconId: 'match-theme',
+  appIconMode: 'match-theme',
+  appIconPresetId: 'black',
   customIconColor: '#2563eb',
   language: 'en',
   sidebarCollapsed: false,
-  dragLocked: false,
   onedriveAutoSync: false,
   onedriveCustomPath: '',
-  webhookEnabled: false,
-  webhookUrl: '',
-  webhookSecret: '',
-  webhookFormat: 'auto',
-  webhookEvents: '',
-  webhookAllowLocalNetwork: true,
-  webhookEndpointOverrides: {},
-  webhookIncomingEnabled: false,
-  webhookIncomingSecret: '',
   onboardingCompleted: true,
   closeBehavior: 'ask',
   launchAtStartup: false,
   globalQuickAddShortcut: true,
   globalQuickAddShortcutKey: 'CommandOrControl+Alt+N',
+  globalShortcutsEnabled: true,
+  chordNavigationEnabled: true,
   autoUpdateCheck: true,
   zoomPercent: 100,
   highContrast: false,
   reducedMotion: false,
+  strongFocusRing: false,
   customShortcuts: {},
   notificationProfile: 'balanced',
   notificationLeadMinutes: 15,
@@ -109,98 +102,40 @@ describe('Selector Store Isolation (React 19 useSyncExternalStore)', () => {
     expect(renderCount.beta).toBe(1);
   });
 
-  it('persists webhook patches with monotonic last-write-wins sequence protection', async () => {
-    let resolveFirst!: (val: Record<string, unknown>) => void;
-    const persist = vi
-      .fn()
-      .mockImplementationOnce(
-        () =>
-          new Promise((r) => {
-            resolveFirst = r;
-          }),
-      )
-      .mockResolvedValueOnce({
-        webhookEnabled: true,
-        webhookUrl: 'https://second.example.com/hook',
-        webhookSecret: 'sec2',
-      });
-
-    const wStore = createWebhookStore(persist as never, vi.fn());
-    const p1 = wStore.save({
-      webhookEnabled: true,
-      webhookUrl: 'https://first.example.com/hook',
-      webhookSecret: 'sec1',
-    });
-    const p2 = wStore.save({
-      webhookEnabled: true,
-      webhookUrl: 'https://second.example.com/hook',
-      webhookSecret: 'sec2',
-    });
-
-    await p2;
-    resolveFirst({
-      webhookEnabled: true,
-      webhookUrl: 'https://first.example.com/hook',
-      webhookSecret: 'sec1',
-    });
-    await p1;
-
-    expect(wStore.getState().webhookUrl).toBe('https://second.example.com/hook');
-  });
-
-  it('manages workspace UI, snapshot, error bus, notification, updater, shortcut, and preferences stores', async () => {
-    // 1. storeErrorBus
+  it('manages workspace UI, snapshot, error bus, notification, updater, shortcut, and preferences stores cleanly', async () => {
     const reported: unknown[] = [];
     setStoreErrorReporter((err) => reported.push(err));
     reportStoreError(new Error('disk full'), 'fallback');
     expect(reported).toHaveLength(1);
     setStoreErrorReporter(null);
 
-    // 2. workspaceUiStore
     const ui = createWorkspaceUiStore();
     ui.setActiveView({ type: 'smart', id: 'today' });
-    ui.setActiveView((prev) => prev);
     ui.setLayoutMode('kanban');
+    expect(ui.goBack()).toBe(true);
+    expect(ui.goForward()).toBe(true);
     ui.setStatusFilter('active');
     ui.setTagFilter('urgent');
-    ui.setTagFilter((prev) => prev);
     ui.setSortBy('priority');
-    ui.setSortBy((prev) => prev);
     ui.setSearchQuery('deploy');
-    ui.setSearchDateFrom('2026-11-01');
-    ui.setSearchDateTo('2026-11-30');
-    ui.setIsDateFilterOpen(true);
-    ui.setIsDateFilterOpen((prev) => !prev);
     ui.setSelectedTodoId('todo-1');
-    ui.setSelectedTodoId((prev) => prev);
-    ui.openSettings('webhooks');
+    ui.openSettings('notifications');
     expect(ui.getState().isSettingsOpen).toBe(true);
-    expect(ui.getState().selectedTodoId).toBeNull();
     ui.closeSettings();
     expect(ui.getState().isSettingsOpen).toBe(false);
-    ui.setIsSettingsOpen(true);
-    ui.setSettingsInitialTab('ai');
-    ui.setIsWelcomeOpen(true);
-    ui.setIsCloseModalOpen(true);
-    ui.setIsMobileSidebarOpen(true);
-    ui.setTodoContextMenu(null);
-    ui.setDayContextMenu({ x: 10, y: 20, dateStr: '2026-11-23' });
+    ui.setExternalLinkModal('github');
+    expect(ui.getState().externalLinkModal).toBe('github');
     ui.dismissModals();
-    expect(ui.getState().isWelcomeOpen).toBe(false);
-    expect(ui.getState().isCloseModalOpen).toBe(false);
-    ui.selectView({ type: 'smart', id: 'important' });
-    ui.clearSearchAndFilters();
+    expect(ui.getState().externalLinkModal).toBeNull();
     ui.resetNavigationForRestore();
     expect(ui.getState().activeView).toEqual({ type: 'smart', id: 'all' });
 
-    // 3. workspaceSnapshotStore
     const snap = createWorkspaceSnapshotStore();
     snap.syncCounts(12, 4);
     snap.syncTrash([], []);
     expect(snap.getState().totalTodoCount).toBe(12);
     expect(snap.getState().completedTodoCount).toBe(4);
 
-    // 4. notificationStore
     const persist = vi.fn().mockResolvedValue(BASE_SETTINGS);
     const notif = createNotificationStore(persist);
     notif.hydrate(BASE_SETTINGS);
@@ -211,7 +146,6 @@ describe('Selector Store Isolation (React 19 useSyncExternalStore)', () => {
     expect(notif.getState().leadMinutes).toBe(30);
     expect(persist).toHaveBeenCalled();
 
-    // 5. updaterStore
     const onErr = vi.fn();
     const updater = createUpdaterStore(persist, onErr);
     updater.hydrateAutoUpdateCheck(false);
@@ -223,40 +157,41 @@ describe('Selector Store Isolation (React 19 useSyncExternalStore)', () => {
       downloadPercent: null,
       errorMessage: null,
     });
-    updater.setUpdateState((prev) => prev);
     expect(updater.getState().updateState.status).toBe('checking');
 
-    // 6. shortcutStore
     const shortcuts = createShortcutStore(persist, onErr);
     shortcuts.hydrate(BASE_SETTINGS, { fallbackDefaults: true, syncElectron: true });
     shortcuts.setGlobalQuickAddEnabled(false);
     shortcuts.setGlobalQuickAddKey('CommandOrControl+Shift+A');
-    shortcuts.setVoiceShortcut('CommandOrControl+Shift+V');
+    shortcuts.setGlobalShortcutsEnabled(false);
+    shortcuts.setChordNavigationEnabled(false);
     shortcuts.setCustomShortcut('newTask', 'Ctrl+K');
-    expect(shortcuts.getState().voiceShortcut).toBe('CommandOrControl+Shift+V');
+    expect(shortcuts.getState().globalShortcutsEnabled).toBe(false);
+    expect(shortcuts.getState().chordNavigationEnabled).toBe(false);
     shortcuts.resetAll();
-    expect(shortcuts.getState().voiceShortcut).toBe('CommandOrControl+Alt+D');
+    expect(shortcuts.getState().globalShortcutsEnabled).toBe(true);
 
-    // 7. preferencesStore
     const prefs = createPreferencesStore(persist, onErr);
     prefs.setThemeMode('dark');
-    prefs.setThemeId('emerald');
+    prefs.setThemeId('palette-green');
     prefs.setCustomThemeColor('#ff5500');
-    prefs.setAppIconId('custom');
+    prefs.setThemeGradient({
+      from: '#3b82f6',
+      to: '#14b8a6',
+      stops: ['#3b82f6', '#14b8a6'],
+      angle: 90,
+    });
+    prefs.setAppIconMode('custom');
     prefs.setCustomIconColor('#00aa88');
-    expect(prefs.consumeIconDirty()).toBe(true);
-    expect(prefs.consumeIconDirty()).toBe(false);
+    expect(prefs.getState().appIconMode).toBe('custom');
+    expect(prefs.getState().customIconColor).toBe('#00aa88');
     prefs.setZoomPercent(110);
-    prefs.setFontScale('large');
-    prefs.setReadableSpacing(true);
     prefs.setHighContrast(true);
     prefs.setReducedMotion(true);
-    expect(prefs.getState().fontScale).toBe('large');
-    expect(prefs.getState().readableSpacing).toBe(true);
+    prefs.setStrongFocusRing(true);
     await prefs.setCloseBehavior('tray');
     await prefs.setCloseBehavior('quit', { persist: false });
     prefs.setLaunchAtStartup(true);
-    prefs.setDragLocked(true);
     prefs.setLanguage('tr');
     prefs.toggleSidebarCollapsed();
     expect(prefs.getState().sidebarCollapsed).toBe(true);

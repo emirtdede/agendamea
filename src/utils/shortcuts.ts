@@ -1,30 +1,85 @@
+export type ShortcutScope =
+  | 'global'
+  | 'navigation'
+  | 'tasks'
+  | 'view'
+  | 'accessibility'
+  | 'notifications'
+  | 'settings'
+  | 'contextual';
+
 export type ShortcutActionId =
+  | 'commandPalette'
   | 'newTask'
   | 'search'
+  | 'toggleSidebar'
+  | 'navBack'
+  | 'navForward'
   | 'openSettings'
-  | 'reorderUp'
-  | 'reorderDown'
+  | 'openNotifications'
+  | 'toggleThemeMode'
   | 'viewList'
   | 'viewKanban'
   | 'viewCalendar'
-  | 'viewMatrix';
+  | 'reorderUp'
+  | 'reorderDown'
+  | 'zoomIn'
+  | 'zoomOut'
+  | 'zoomReset'
+  | 'toggleHighContrast';
+
+export type ChordActionId =
+  | 'chordAll'
+  | 'chordToday'
+  | 'chordImportant'
+  | 'chordCompleted'
+  | 'chordSettings'
+  | 'chordShortcuts'
+  | 'chordData'
+  | 'chordTrash';
 
 export type CustomShortcutsMap = Record<ShortcutActionId, string>;
 
 export const DEFAULT_CUSTOM_SHORTCUTS: CustomShortcutsMap = {
+  commandPalette: 'Ctrl+K',
   newTask: 'N',
-  search: 'Ctrl+K',
+  search: 'Ctrl+F',
+  toggleSidebar: 'Ctrl+B',
+  navBack: 'Alt+ArrowLeft',
+  navForward: 'Alt+ArrowRight',
   openSettings: 'Ctrl+,',
-  reorderUp: 'Alt+ArrowUp',
-  reorderDown: 'Alt+ArrowDown',
+  openNotifications: 'Alt+N',
+  toggleThemeMode: 'Alt+T',
   viewList: 'Alt+1',
   viewKanban: 'Alt+2',
   viewCalendar: 'Alt+3',
-  viewMatrix: 'Alt+4',
+  reorderUp: 'Alt+ArrowUp',
+  reorderDown: 'Alt+ArrowDown',
+  zoomIn: 'Ctrl+=',
+  zoomOut: 'Ctrl+-',
+  zoomReset: 'Ctrl+0',
+  toggleHighContrast: 'Alt+H',
 };
 
+export interface ChordDefinition {
+  id: ChordActionId;
+  secondKey: string;
+  displayKeys: string[];
+  scope: ShortcutScope;
+}
+
+export const CHORD_SHORTCUTS: readonly ChordDefinition[] = [
+  { id: 'chordAll', secondKey: 'A', displayKeys: ['G', 'A'], scope: 'navigation' },
+  { id: 'chordToday', secondKey: 'T', displayKeys: ['G', 'T'], scope: 'navigation' },
+  { id: 'chordImportant', secondKey: 'I', displayKeys: ['G', 'I'], scope: 'navigation' },
+  { id: 'chordCompleted', secondKey: 'C', displayKeys: ['G', 'C'], scope: 'navigation' },
+  { id: 'chordSettings', secondKey: 'S', displayKeys: ['G', 'S'], scope: 'settings' },
+  { id: 'chordShortcuts', secondKey: 'K', displayKeys: ['G', 'K'], scope: 'settings' },
+  { id: 'chordData', secondKey: 'B', displayKeys: ['G', 'B'], scope: 'settings' },
+  { id: 'chordTrash', secondKey: 'R', displayKeys: ['G', 'R'], scope: 'settings' },
+] as const;
+
 export const DEFAULT_GLOBAL_QUICK_ADD_SHORTCUT = 'CommandOrControl+Alt+N';
-export const DEFAULT_VOICE_SHORTCUT = 'CommandOrControl+Alt+D';
 
 const MODIFIER_KEYS = new Set(['Control', 'Shift', 'Alt', 'Meta', 'OS']);
 
@@ -43,6 +98,7 @@ function normalizeKeyToken(rawKey: string): string {
   if (lower === 'tab') return 'Tab';
   if (lower === 'backspace') return 'Backspace';
   if (lower === 'delete' || lower === 'del') return 'Delete';
+  if (lower === 'plus' || k === '+') return '=';
   if (/^f([1-9]|1[0-2])$/i.test(k)) return k.toUpperCase();
   if (k.length === 1) return k.toUpperCase();
   return k;
@@ -112,9 +168,16 @@ export function formatShortcutDisplay(raw: string): string {
       if (token === 'ArrowDown') return '↓';
       if (token === 'ArrowLeft') return '←';
       if (token === 'ArrowRight') return '→';
+      if (token === '=') return '+';
       return token;
     })
     .join(' + ');
+}
+
+export function splitShortcutTokens(raw: string): string[] {
+  const display = formatShortcutDisplay(raw);
+  if (!display) return [];
+  return display.split(' + ').filter(Boolean);
 }
 
 export function eventToShortcutString(
@@ -127,7 +190,6 @@ export function eventToShortcutString(
   }
 
   let keyName = normalizeKeyToken(e.key);
-  // Handle Alt/Ctrl layouts where e.key produces a special char or dead key
   if ((!keyName || keyName === 'Dead' || keyName === 'Process') && e.code) {
     if (e.code.startsWith('Key') && e.code.length === 4) {
       keyName = e.code.slice(3).toUpperCase();
@@ -168,11 +230,20 @@ export function matchesShortcutEvent(
   const actualCtrl = e.ctrlKey || (e.metaKey && !needMeta);
   if (actualCtrl !== needCtrl) return false;
   if (e.altKey !== needAlt) return false;
-  if (e.shiftKey !== needShift) return false;
+  if (expectedKey !== '=' && e.shiftKey !== needShift) return false;
   if (needMeta && !e.metaKey) return false;
 
   const actualKey = normalizeKeyToken(e.key);
   if (actualKey === expectedKey) return true;
+  if (
+    expectedKey === '=' &&
+    (e.key === '+' || e.key === '=' || e.code === 'Equal' || e.code === 'NumpadAdd')
+  ) {
+    return true;
+  }
+  if (expectedKey === '-' && (e.key === '-' || e.code === 'Minus' || e.code === 'NumpadSubtract')) {
+    return true;
+  }
   if (e.code === `Key${expectedKey}` || e.code === `Digit${expectedKey}`) return true;
   if (expectedKey === 'Space' && e.code === 'Space') return true;
   return false;

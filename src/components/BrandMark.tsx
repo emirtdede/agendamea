@@ -1,35 +1,100 @@
+import { useId, useSyncExternalStore } from 'react';
+import type { GradientSpec } from '../types';
+import {
+  computeIconBorderColor,
+  getDocumentAppIcon,
+  getGradientStops,
+  gradientAngleToSvgCoords,
+  pickGradientFgColor,
+  subscribeDocumentAppIcon,
+} from '../utils/themes';
+
 interface BrandMarkProps {
   className?: string;
+  size?: number;
   bgColor?: string;
   fgColor?: string;
   borderColor?: string;
+  gradient?: GradientSpec | null;
+  /** Renders only the bare vector emblem with no rounded square box behind it. */
+  bare?: boolean;
 }
 
+/**
+ * Live-synced Agendamea vector brand emblem (64x64 viewBox).
+ * Intentionally carries ZERO hover animations or highlight boxes per user spec.
+ */
 export function BrandMark({
-  className = 'h-7 w-7',
+  className = '',
+  size,
   bgColor,
   fgColor,
   borderColor,
+  gradient,
+  bare = false,
 }: BrandMarkProps) {
+  const gradUid = useId().replace(/:/g, '');
+  const liveIcon = useSyncExternalStore(
+    subscribeDocumentAppIcon,
+    getDocumentAppIcon,
+    getDocumentAppIcon,
+  );
+
+  const hasExplicitVisual = Boolean(bgColor || gradient);
+  const activeGradient =
+    gradient !== undefined ? gradient : hasExplicitVisual ? null : liveIcon.gradient;
+  const stops = activeGradient ? getGradientStops(activeGradient) : null;
+  const coords = activeGradient ? gradientAngleToSvgCoords(activeGradient.angle ?? 135) : null;
+
+  const fillBg = bgColor ?? liveIcon.bg;
+  const strokeFg = bare
+    ? (fgColor ?? 'currentColor')
+    : (fgColor ?? (activeGradient ? pickGradientFgColor(activeGradient) : liveIcon.fg));
+  const border =
+    borderColor !== undefined
+      ? borderColor
+      : hasExplicitVisual
+        ? computeIconBorderColor(bgColor ?? stops?.[0] ?? '#000000')
+        : liveIcon.border;
+
+  const sizeStyle = size ? { width: `${size}px`, height: `${size}px` } : undefined;
+  const sizeClass = size ? '' : className || 'h-7 w-7';
+  const gradId = `ag-brand-grad-${gradUid}`;
+
   return (
-    <span
+    <svg
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-lg ${className}`}
-      style={{
-        backgroundColor: bgColor ?? 'var(--app-icon-bg, #111114)',
-        color: fgColor ?? 'var(--app-icon-fg, #fafafa)',
-        boxShadow: borderColor
-          ? `inset 0 0 0 1px ${borderColor}`
-          : 'inset 0 0 0 1px var(--app-icon-border, rgba(255,255,255,0.18))',
-      }}
+      viewBox="0 0 64 64"
+      style={sizeStyle}
+      className={`inline-block shrink-0 select-none ${sizeClass} ${size ? className : ''}`}
     >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 512 512"
-        className="h-[76%] w-[76%]"
+      {!bare && stops && coords && (
+        <defs>
+          <linearGradient id={gradId} x1={coords.x1} y1={coords.y1} x2={coords.x2} y2={coords.y2}>
+            {stops.map((color, idx) => {
+              const offset = stops.length === 1 ? 0 : Math.round((idx / (stops.length - 1)) * 100);
+              return <stop key={`${offset}-${color}`} offset={`${offset}%`} stopColor={color} />;
+            })}
+          </linearGradient>
+        </defs>
+      )}
+      {!bare && (
+        <rect
+          x="4"
+          y="4"
+          width="56"
+          height="56"
+          rx="14"
+          fill={stops ? `url(#${gradId})` : fillBg}
+          stroke={border && border !== 'transparent' ? border : undefined}
+          strokeWidth={border && border !== 'transparent' ? 2 : undefined}
+        />
+      )}
+      <g
+        transform={bare ? 'translate(-14.08 -14.08) scale(0.18)' : 'translate(8 8) scale(0.09375)'}
         fill="none"
-        stroke="currentColor"
-        strokeWidth="44"
+        stroke={strokeFg}
+        strokeWidth={bare ? '42' : '44'}
         strokeLinecap="round"
         strokeLinejoin="round"
       >
@@ -38,7 +103,7 @@ export function BrandMark({
           <path d="M 332 312 L 360 378" />
           <path d="M 202 288 L 252 336 L 376 198" />
         </g>
-      </svg>
-    </span>
+      </g>
+    </svg>
   );
 }

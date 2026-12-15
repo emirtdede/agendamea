@@ -1,4 +1,3 @@
-import { registerSW } from 'virtual:pwa-register';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import { api } from './api/client.ts';
@@ -8,28 +7,21 @@ import { loadLocaleBundle } from './i18n/localeLoader.ts';
 import './fonts.css';
 import './index.css';
 
-const isDesktopShell = typeof window !== 'undefined' && Boolean(window.agendameaWindow);
-
+// Clean up any legacy Service Worker from earlier versions so localhost assets never serve stale bundles
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-  if (!isDesktopShell) {
-    registerSW({ immediate: true });
-  } else {
-    // Ensure no stale Service Worker caches old chunk hashes on localhost desktop ports
-    void navigator.serviceWorker
-      .getRegistrations()
-      .then((registrations) => {
-        for (const reg of registrations) {
-          void reg.unregister();
-        }
-      })
-      .catch(() => {
-        // Ignore service worker unregistration errors
-      });
-  }
+  void navigator.serviceWorker
+    .getRegistrations()
+    .then((registrations) => {
+      for (const reg of registrations) {
+        void reg.unregister();
+      }
+    })
+    .catch(() => {
+      // Ignore service worker unregistration errors
+    });
 }
 
 async function bootstrapApp() {
-  // Start /api/bootstrap in parallel with active locale chunk loading to eliminate startup waterfall
   api.prefetchBootstrap();
   const initialLang = readInitialLanguage().code;
   await loadLocaleBundle(initialLang);

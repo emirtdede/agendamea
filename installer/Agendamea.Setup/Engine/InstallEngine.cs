@@ -103,11 +103,6 @@ public sealed class InstallEngine
 
                 ShellIntegration.SetLaunchAtStartup(options.LaunchAtStartup, appExePath);
 
-                if (options.InstallCliPath)
-                {
-                    ShellIntegration.InstallCliShims(installDir);
-                }
-
                 ShellIntegration.NotifyShellChanged();
             }
 
@@ -135,7 +130,6 @@ public sealed class InstallEngine
                 TryDeleteFile(ShellIntegration.GetDesktopShortcutPath());
                 TryDeleteFile(ShellIntegration.GetStartMenuShortcutPath());
                 ShellIntegration.SetLaunchAtStartup(false);
-                ShellIntegration.RemoveCliShims();
                 ShellIntegration.RemoveUninstallRegistry();
             }
 

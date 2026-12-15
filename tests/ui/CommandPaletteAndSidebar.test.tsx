@@ -12,7 +12,7 @@ const SAMPLE_CATEGORIES: Category[] = [
   {
     id: 'cat-work',
     name: 'Is ve Projeler',
-    color: '#3b82f6',
+    color: '#2563eb',
     pinned: false,
     sortOrder: 0,
     createdAt: '2026-11-20T10:00:00.000Z',
@@ -59,9 +59,8 @@ const SAMPLE_TODOS: Todo[] = [
 ];
 
 describe('Sidebar Minimal Mode & Spotlight Command Palette', () => {
-  it('renders single logo-to-expand toggle in minimal mode, zero active box, and opens Command Palette from search icon', async () => {
+  it('renders minimal rail without box-hover backgrounds and opens Command Palette from search icon', async () => {
     const user = userEvent.setup();
-    const onToggleCollapse = vi.fn();
     const onOpenCommandPalette = vi.fn();
     const searchRef = React.createRef<HTMLInputElement>();
 
@@ -75,14 +74,12 @@ describe('Sidebar Minimal Mode & Spotlight Command Palette', () => {
             smart: { all: 2, today: 1, important: 1, completed: 0 },
             categories: { 'cat-work': 1 },
           }}
-          dragLocked={false}
           isCollapsed={true}
-          onToggleCollapse={onToggleCollapse}
+          onToggleCollapse={vi.fn()}
           searchQuery=""
           onSearchChange={vi.fn()}
           searchInputRef={searchRef}
           onOpenCommandPalette={onOpenCommandPalette}
-          onOpenSettings={vi.fn()}
           onCreateCategory={vi.fn().mockResolvedValue(undefined)}
           onUpdateCategory={vi.fn().mockResolvedValue(undefined)}
           onTogglePinCategory={vi.fn().mockResolvedValue(undefined)}
@@ -94,22 +91,15 @@ describe('Sidebar Minimal Mode & Spotlight Command Palette', () => {
       </I18nProvider>,
     );
 
-    const logoToggle = screen.getByTestId('sidebar-minimal-logo-toggle');
-    expect(logoToggle).toBeInTheDocument();
-    await user.click(logoToggle);
-    expect(onToggleCollapse).toHaveBeenCalledTimes(1);
-
-    // Selected smart view in minimal mode uses luminous glow (no background box)
     const activeSmart = screen.getByTestId('sidebar-smart-all');
-    expect(activeSmart.className).toContain('ag-minimal-active');
-    expect(activeSmart.className).not.toContain('bg-[var(--accent-soft)]');
+    expect(activeSmart.className).toContain('ag-hover-crisp');
+    expect(activeSmart.className).not.toContain('hover:bg-');
 
-    // Minimal search trigger opens Command Palette directly
     await user.click(screen.getByTestId('sidebar-search-trigger'));
     expect(onOpenCommandPalette).toHaveBeenCalledTimes(1);
   });
 
-  it('filters Turkish tasks case/diacritic-insensitively, navigates cyclically with Arrow keys, executes on Enter, and closes on Esc', async () => {
+  it('filters Turkish tasks case/diacritic-insensitively, executes on Enter, and closes on Esc', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
     const onSelectTodo = vi.fn();
@@ -126,7 +116,6 @@ describe('Sidebar Minimal Mode & Spotlight Command Palette', () => {
             categories: { 'cat-work': 1 },
           }}
           onNewTask={vi.fn()}
-          onStartDictation={vi.fn()}
           onSelectView={vi.fn()}
           onSelectLayout={vi.fn()}
           onSelectTodo={onSelectTodo}
@@ -140,13 +129,11 @@ describe('Sidebar Minimal Mode & Spotlight Command Palette', () => {
     expect(dialog).toHaveAttribute('aria-modal', 'true');
 
     const input = screen.getByTestId('command-palette-input');
-    // ASCII "musteri sunum" matches Turkish "Q4 müşteri sunumunu hazırla"
     await user.type(input, 'musteri sunum');
     const matchedOpt = screen.getByTestId('cmd-option-todo-todo-1');
     expect(matchedOpt).toBeInTheDocument();
     expect(matchedOpt).toHaveAttribute('data-active', 'true');
 
-    // Enter executes selection and closes
     await user.keyboard('{Enter}');
     await waitFor(() => {
       expect(onSelectTodo).toHaveBeenCalledWith(SAMPLE_TODOS[0]);
@@ -168,7 +155,6 @@ describe('Sidebar Minimal Mode & Spotlight Command Palette', () => {
             categories: { 'cat-work': 1 },
           }}
           onNewTask={vi.fn()}
-          onStartDictation={vi.fn()}
           onSelectView={vi.fn()}
           onSelectLayout={vi.fn()}
           onSelectTodo={vi.fn()}
@@ -182,7 +168,7 @@ describe('Sidebar Minimal Mode & Spotlight Command Palette', () => {
     expect(screen.getByTestId('command-palette-empty')).toBeInTheDocument();
   });
 
-  it('keeps Command Palette icons strictly monochrome and renders searchable open-source licenses directory', async () => {
+  it('keeps Command Palette icons monochrome and renders searchable lean open-source licenses directory', async () => {
     const user = userEvent.setup();
     const { unmount } = render(
       <I18nProvider lang="tr" onChangeLanguage={vi.fn()}>
@@ -196,7 +182,6 @@ describe('Sidebar Minimal Mode & Spotlight Command Palette', () => {
             categories: { 'cat-work': 1 },
           }}
           onNewTask={vi.fn()}
-          onStartDictation={vi.fn()}
           onSelectView={vi.fn()}
           onSelectLayout={vi.fn()}
           onSelectTodo={vi.fn()}
@@ -222,10 +207,10 @@ describe('Sidebar Minimal Mode & Spotlight Command Palette', () => {
 
     expect(screen.getByTestId('legal-opensource-directory')).toBeInTheDocument();
     expect(screen.getByText('Electron')).toBeInTheDocument();
-    expect(screen.getByText('@fugood/whisper.node')).toBeInTheDocument();
+    expect(screen.getByText('Better-SQLite3')).toBeInTheDocument();
 
-    await user.type(screen.getByTestId('legal-opensource-search'), 'whisper');
-    expect(screen.getByText('@fugood/whisper.node')).toBeInTheDocument();
+    await user.type(screen.getByTestId('legal-opensource-search'), 'sqlite');
+    expect(screen.getByText('Better-SQLite3')).toBeInTheDocument();
     expect(screen.queryByText('Electron')).not.toBeInTheDocument();
   });
 });

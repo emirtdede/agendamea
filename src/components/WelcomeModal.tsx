@@ -3,8 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 import { preferencesStore, usePreferencesSelector } from '../store/preferencesStore';
 import { useShortcutSelector } from '../store/shortcutStore';
-import type { SettingsTabId, ThemeId } from '../types';
-import { COLOR_THEMES, resolveAppIconColors, resolveEffectiveThemeMode } from '../utils/themes';
+import type { SettingsTabId } from '../types';
+import { resolveEffectiveThemeMode } from '../utils/themes';
 import { BrandMark } from './BrandMark';
 import { WelcomeFeatureSteps } from './welcome/WelcomeFeatureSteps';
 import { WelcomeIconStep } from './welcome/WelcomeIconStep';
@@ -13,37 +13,24 @@ import { WelcomeThemeStep } from './welcome/WelcomeThemeStep';
 
 interface WelcomeModalProps {
   onComplete: (openSettingsTarget?: boolean | SettingsTabId) => void;
+  isClosing?: boolean;
 }
 
 const TOTAL_STEPS = 10;
 const STEP_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
-const FEATURED_THEME_IDS: readonly Exclude<ThemeId, 'custom'>[] = [
-  'obsidian',
-  'blue',
-  'emerald',
-  'cyan',
-  'indigo',
-  'purple',
-  'pink',
-  'red',
-  'orange',
-  'yellow',
-];
 
-export function WelcomeModal({ onComplete }: WelcomeModalProps) {
+export function WelcomeModal({ onComplete, isClosing = false }: WelcomeModalProps) {
   const { t, meta } = useI18n();
-  const { themeMode, themeId, customThemeColor, appIconId, customIconColor } =
+  const { themeMode, themeId, customThemeColor, appIconMode, appIconPresetId, customIconColor } =
     usePreferencesSelector((s) => ({
       themeMode: s.themeMode,
       themeId: s.themeId,
       customThemeColor: s.customThemeColor,
-      appIconId: s.appIconId,
+      appIconMode: s.appIconMode,
+      appIconPresetId: s.appIconPresetId,
       customIconColor: s.customIconColor,
     }));
-  const { customShortcuts, voiceShortcut } = useShortcutSelector((s) => ({
-    customShortcuts: s.customShortcuts,
-    voiceShortcut: s.voiceShortcut,
-  }));
+  const customShortcuts = useShortcutSelector((s) => s.customShortcuts);
   const [step, setStep] = useState(0);
 
   useEffect(() => {
@@ -77,22 +64,6 @@ export function WelcomeModal({ onComplete }: WelcomeModalProps) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onComplete, meta.dir]);
 
-  const featuredThemes = useMemo(
-    () =>
-      FEATURED_THEME_IDS.map((id) => COLOR_THEMES.find((item) => item.id === id)).filter(
-        (item): item is (typeof COLOR_THEMES)[number] => Boolean(item),
-      ),
-    [],
-  );
-
-  const activeIconColors = resolveAppIconColors(
-    appIconId,
-    themeId,
-    themeMode,
-    customThemeColor,
-    customIconColor,
-  );
-
   const slideCopy = useMemo(
     () =>
       [
@@ -103,8 +74,8 @@ export function WelcomeModal({ onComplete }: WelcomeModalProps) {
         { title: t.welcomeStep2Title, desc: t.welcomeStep2Desc, optional: false },
         { title: t.welcomeStep3Title, desc: t.welcomeStep3Desc, optional: false },
         { title: t.welcomeFocusTitle, desc: t.welcomeFocusDesc, optional: false },
-        { title: t.welcomeAiTitle, desc: t.welcomeAiDesc, optional: true },
-        { title: t.welcomePowerTitle, desc: t.welcomePowerDesc, optional: true },
+        { title: t.keyboardShortcutsTitle, desc: t.shortcutsSubtitle, optional: false },
+        { title: t.appLockTitle, desc: t.appLockDesc, optional: true },
         { title: t.welcomeStep4Title, desc: t.welcomeStep4Desc, optional: false },
       ][step] ?? { title: t.languageSectionTitle, desc: t.welcomeLanguageDesc, optional: false },
     [
@@ -123,10 +94,10 @@ export function WelcomeModal({ onComplete }: WelcomeModalProps) {
       t.welcomeStep3Desc,
       t.welcomeFocusTitle,
       t.welcomeFocusDesc,
-      t.welcomeAiTitle,
-      t.welcomeAiDesc,
-      t.welcomePowerTitle,
-      t.welcomePowerDesc,
+      t.keyboardShortcutsTitle,
+      t.shortcutsSubtitle,
+      t.appLockTitle,
+      t.appLockDesc,
       t.welcomeStep4Title,
       t.welcomeStep4Desc,
     ],
@@ -142,23 +113,35 @@ export function WelcomeModal({ onComplete }: WelcomeModalProps) {
       aria-modal="true"
       aria-labelledby="welcome-modal-title"
       data-testid="welcome-modal"
-      className="animate-fade-in fixed inset-0 z-[65] flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
+      className={`fixed inset-0 z-[65] flex items-center justify-center p-4 ${
+        isClosing ? 'pointer-events-none' : ''
+      }`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onComplete(false);
       }}
     >
-      <div className="animate-modal-pop relative flex h-[560px] max-h-[calc(100vh-20px)] w-full max-w-[700px] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl">
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label={t.closeMenu}
+        onClick={() => onComplete(false)}
+        className={`fixed inset-0 border-0 bg-black/55 backdrop-blur-[2px] cursor-default ${
+          isClosing ? 'animate-fade-out' : 'animate-fade-in'
+        }`}
+      />
+      <div
+        data-modal-surface="true"
+        className={`relative z-10 flex h-[560px] max-h-[calc(100vh-20px)] w-full max-w-[700px] flex-col overflow-hidden rounded-2xl border border-[var(--app-border-strong)] bg-[var(--app-surface)] shadow-2xl ${
+          isClosing ? 'animate-modal-out' : 'animate-modal-pop'
+        }`}
+      >
         <div className="flex h-12 shrink-0 items-center justify-between gap-3 px-6">
           <div className="flex items-center gap-2.5 min-w-0">
-            <BrandMark
-              className="h-6 w-6 rounded-md border border-[var(--border-strong)]"
-              bgColor={activeIconColors.bg}
-              fgColor={activeIconColors.fg}
-            />
-            <span className="font-display text-sm font-semibold tracking-tight text-[var(--text-primary)] truncate">
+            <BrandMark className="h-6 w-6" />
+            <span className="font-display text-sm font-semibold tracking-tight text-[var(--app-text)] truncate">
               Agendamea
             </span>
-            <span className="rounded-full border border-[var(--border)] bg-[var(--canvas)] px-2 py-0.5 font-mono-tabular text-[11px] font-medium text-[var(--text-muted)] tabular-nums shrink-0">
+            <span className="rounded-full border border-[var(--app-border)] bg-[var(--app-bg)] px-2 py-0.5 font-mono-tabular text-[11px] font-medium text-[var(--app-text-muted)] tabular-nums shrink-0">
               {step + 1} / {TOTAL_STEPS}
             </span>
           </div>
@@ -167,7 +150,7 @@ export function WelcomeModal({ onComplete }: WelcomeModalProps) {
             type="button"
             aria-label={t.closeMenu}
             onClick={() => onComplete(false)}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] ag-hover-glow hover:text-[var(--text-primary)] transition-colors shrink-0"
+            className="flex h-7 w-7 items-center justify-center text-[var(--app-text-muted)] ag-hover-crisp transition-colors shrink-0"
           >
             <X className="h-4 w-4" />
           </button>
@@ -191,7 +174,8 @@ export function WelcomeModal({ onComplete }: WelcomeModalProps) {
                 onClick={() => setStep(idx)}
                 className="h-1 w-full rounded-full transition-colors"
                 style={{
-                  backgroundColor: active || completed ? 'var(--accent)' : 'var(--border-strong)',
+                  backgroundColor:
+                    active || completed ? 'var(--app-accent)' : 'var(--app-border-strong)',
                   opacity: active ? 1 : completed ? 0.55 : 0.45,
                 }}
               />
@@ -211,32 +195,34 @@ export function WelcomeModal({ onComplete }: WelcomeModalProps) {
                 <div className="flex flex-wrap items-center gap-2">
                   <h2
                     id="welcome-modal-title"
-                    className="font-display text-xl font-semibold tracking-tight text-[var(--text-primary)]"
+                    className="font-display text-xl font-semibold tracking-tight text-[var(--app-text)]"
                   >
                     {slideCopy.title}
                   </h2>
                   {slideCopy.optional && (
                     <span
                       data-testid="welcome-optional-badge"
-                      className="rounded-full border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)] shrink-0"
+                      className="rounded-full border border-[var(--app-accent)]/35 bg-[var(--app-accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--app-accent-text)] shrink-0"
                     >
                       {t.welcomeOptionalBadge}
                     </span>
                   )}
                 </div>
-                <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--app-text-muted)]">
                   {slideCopy.desc}
                 </p>
               </div>
 
-              <div className="flex flex-1 flex-col min-h-0">
+              <div
+                key={`welcome-step-${step}`}
+                className="animate-tab-enter flex flex-1 flex-col min-h-0"
+              >
                 {step === 1 && (
                   <WelcomeThemeStep
                     themeMode={themeMode}
                     effectiveMode={effectiveMode}
                     themeId={themeId}
                     customThemeColor={customThemeColor}
-                    featuredThemes={featuredThemes}
                     onChangeMode={preferencesStore.setThemeMode}
                     onChangeTheme={preferencesStore.setThemeId}
                     onChangeCustomThemeColor={preferencesStore.setCustomThemeColor}
@@ -244,23 +230,18 @@ export function WelcomeModal({ onComplete }: WelcomeModalProps) {
                 )}
                 {step === 2 && (
                   <WelcomeIconStep
-                    appIconId={appIconId}
-                    themeId={themeId}
-                    themeMode={themeMode}
-                    customThemeColor={customThemeColor}
+                    appIconMode={appIconMode}
+                    appIconPresetId={appIconPresetId}
                     customIconColor={customIconColor}
-                    activeIconColors={activeIconColors}
-                    featuredThemes={featuredThemes}
-                    onChangeAppIcon={preferencesStore.setAppIconId}
+                    onChangeAppIconMode={preferencesStore.setAppIconMode}
+                    onChangeAppIconPresetId={preferencesStore.setAppIconPresetId}
                     onChangeCustomIconColor={preferencesStore.setCustomIconColor}
                   />
                 )}
                 {step >= 3 && (
                   <WelcomeFeatureSteps
                     step={step}
-                    activeIconColors={activeIconColors}
                     customShortcuts={customShortcuts}
-                    voiceShortcut={voiceShortcut}
                     onComplete={onComplete}
                   />
                 )}
@@ -269,14 +250,17 @@ export function WelcomeModal({ onComplete }: WelcomeModalProps) {
           )}
         </div>
 
-        <div className="flex h-[58px] shrink-0 items-center justify-between gap-3 border-t border-[var(--border)] bg-[var(--canvas)] px-6">
+        <div
+          data-gradient-transparent="true"
+          className="flex h-[58px] shrink-0 items-center justify-between gap-3 border-t border-[var(--app-border)] bg-[var(--app-bg)] px-6"
+        >
           <div className="flex items-center gap-2 shrink-0">
             {!isFirst && (
               <button
                 type="button"
                 data-testid="welcome-step-back"
                 onClick={() => setStep((prev) => Math.max(0, prev - 1))}
-                className="inline-flex h-9 select-none items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-medium text-[var(--text-primary)] ag-hover-card-glow transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex h-9 select-none items-center gap-1 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-3.5 text-xs font-medium text-[var(--app-text)] ag-hover-card-glow transition-colors whitespace-nowrap shrink-0"
               >
                 <ChevronLeft className="h-3.5 w-3.5 rtl:rotate-180 shrink-0" />
                 <span>{t.welcomeBackButton}</span>
@@ -287,7 +271,7 @@ export function WelcomeModal({ onComplete }: WelcomeModalProps) {
                 type="button"
                 data-testid="welcome-step-skip"
                 onClick={() => onComplete(false)}
-                className="rounded-md px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] ag-hover-glow hover:text-[var(--text-primary)] transition-colors whitespace-nowrap"
+                className="px-2.5 py-1.5 text-xs font-medium text-[var(--app-text-muted)] ag-hover-crisp transition-colors whitespace-nowrap"
               >
                 {t.welcomeSkipButton}
               </button>
@@ -300,25 +284,22 @@ export function WelcomeModal({ onComplete }: WelcomeModalProps) {
                 type="button"
                 data-testid="welcome-step-start"
                 onClick={() => onComplete(false)}
-                className="inline-flex h-9 select-none items-center gap-1.5 rounded-lg border border-transparent px-4 font-display text-xs font-semibold transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
-                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                className="app-accent-bg inline-flex h-9 select-none items-center gap-1.5 rounded-lg border border-transparent px-4 font-display text-xs font-semibold transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
+                style={{ backgroundColor: 'var(--app-accent)', color: 'var(--app-accent-fg)' }}
               >
-                <span style={{ color: 'var(--accent-fg)' }}>{t.welcomeStartButton}</span>
-                <Check className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-fg)' }} />
+                <span>{t.welcomeStartButton}</span>
+                <Check className="h-3.5 w-3.5 shrink-0" />
               </button>
             ) : (
               <button
                 type="button"
                 data-testid="welcome-step-next"
                 onClick={() => setStep((prev) => Math.min(TOTAL_STEPS - 1, prev + 1))}
-                className="inline-flex h-9 select-none items-center gap-1.5 rounded-lg border border-transparent px-4 font-display text-xs font-semibold transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
-                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                className="app-accent-bg inline-flex h-9 select-none items-center gap-1.5 rounded-lg border border-transparent px-4 font-display text-xs font-semibold transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
+                style={{ backgroundColor: 'var(--app-accent)', color: 'var(--app-accent-fg)' }}
               >
-                <span style={{ color: 'var(--accent-fg)' }}>{t.welcomeNextButton}</span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 rtl:rotate-180 shrink-0"
-                  style={{ color: 'var(--accent-fg)' }}
-                />
+                <span>{t.welcomeNextButton}</span>
+                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180 shrink-0" />
               </button>
             )}
           </div>
