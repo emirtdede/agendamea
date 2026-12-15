@@ -517,4 +517,62 @@ mod tests {
         let backups = sync2.list_backups().unwrap();
         assert!(!backups.is_empty());
     }
+
+    #[test]
+    fn corrupt_primary_falls_back_to_previous_and_blocks_traversal_and_unwritable_target() {
+        let dir = tempdir().unwrap();
+        let sync_dir = dir.path().join("SyncFallback");
+        let db = Arc::new(AppDatabase::open_in_memory().unwrap());
+        db.create_todo(CreateTodoInput {
+            id: None,
+            title: "Safe Previous Snapshot Task".to_string(),
+            notes: None,
+            completed: None,
+            important: None,
+            pinned: None,
+            priority: None,
+            start_date: None,
+            due_date: None,
+            due_time: None,
+            tags: None,
+            category_id: None,
+            subtasks: None,
+        })
+        .unwrap();
+
+        let sync = CloudSyncService::new(Arc::clone(&db), dir.path().to_path_buf());
+        sync.connect(Some(&sync_dir.to_string_lossy()), Some(true))
+            .unwrap();
+        // Second push creates agendamea-onedrive-previous.json
+        sync.sync_push().unwrap();
+
+        // Corrupt the primary file (simulating half-written / truncated external sync)
+        fs::write(sync_dir.join(PRIMARY_SYNC_FILE), b"{ \"truncated\": [").unwrap();
+
+        // Wipe local DB and verify sync_pull cleanly recovers from previous/daily valid backup
+        db.reset_all_data(false).unwrap();
+        assert_eq!(db.get_bootstrap().unwrap().todos.len(), 0);
+        let (_st, restored) = sync.sync_pull().unwrap();
+        assert_eq!(restored.todos.len(), 1);
+        assert_eq!(restored.todos[0].title, "Safe Previous Snapshot Task");
+
+        // Path traversal in restore_file must be strictly rejected
+        assert!(sync.restore_file("../secret.json").is_err());
+        assert!(
+            sync.restore_file("..\\agendamea-onedrive-sync.json")
+                .is_err()
+        );
+        assert!(sync.restore_file("arbitrary.json").is_err());
+
+        // Attempting to sync into a regular file path (non-directory/unwritable) must fail cleanly without corrupting local DB
+        let blocking_file = dir.path().join("not-a-directory.txt");
+        fs::write(&blocking_file, b"lock").unwrap();
+        let bad_sync = CloudSyncService::new(Arc::clone(&db), dir.path().to_path_buf());
+        assert!(
+            bad_sync
+                .connect(Some(&blocking_file.to_string_lossy()), Some(false))
+                .is_err()
+        );
+        assert_eq!(db.get_bootstrap().unwrap().todos.len(), 1);
+    }
 }

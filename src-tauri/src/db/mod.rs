@@ -939,4 +939,152 @@ mod tests {
             assert_eq!(db3.get_settings().unwrap().language, "ja");
         }
     }
+
+    #[test]
+    fn verifies_wal_synchronous_foreign_keys_and_busy_timeout_pragmas() {
+        let dir = tempdir().unwrap();
+        let db_path = dir.path().join("pragmas.db");
+        let db = AppDatabase::open(db_path, Some("tr"), None).unwrap();
+        let conn = db.lock_conn().unwrap();
+        let journal_mode: String = conn
+            .query_row("PRAGMA journal_mode", [], |r| r.get(0))
+            .unwrap();
+        let synchronous: i64 = conn
+            .query_row("PRAGMA synchronous", [], |r| r.get(0))
+            .unwrap();
+        let foreign_keys: i64 = conn
+            .query_row("PRAGMA foreign_keys", [], |r| r.get(0))
+            .unwrap();
+        let busy_timeout: i64 = conn
+            .query_row("PRAGMA busy_timeout", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(journal_mode.to_ascii_lowercase(), "wal");
+        assert_eq!(synchronous, 1); // NORMAL
+        assert_eq!(foreign_keys, 1); // ON
+        assert_eq!(busy_timeout, 5000);
+    }
+
+    #[test]
+    fn concurrency_stress_test_16_threads_no_busy_or_deadlock() {
+        use std::sync::Arc;
+        let dir = tempdir().unwrap();
+        let db_path = dir.path().join("concurrent.db");
+        let db = Arc::new(AppDatabase::open(db_path, Some("en"), None).unwrap());
+
+        let rt = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(8)
+            .enable_all()
+            .build()
+            .unwrap();
+
+        rt.block_on(async {
+            let mut handles = Vec::new();
+            for worker_idx in 0..16usize {
+                let db_clone = Arc::clone(&db);
+                handles.push(tokio::task::spawn_blocking(move || {
+                    for iter in 0..10usize {
+                        let todo = db_clone
+                            .create_todo(CreateTodoInput {
+                                id: None,
+                                title: format!("Worker {worker_idx} Task {iter}"),
+                                notes: Some("Concurrent stress".to_string()),
+                                completed: Some(false),
+                                important: Some(iter % 2 == 0),
+                                pinned: Some(false),
+                                priority: Some("normal".to_string()),
+                                start_date: None,
+                                due_date: Some("2026-12-20".to_string()),
+                                due_time: None,
+                                tags: Some(vec![format!("w{worker_idx}")]),
+                                category_id: None,
+                                subtasks: None,
+                            })
+                            .expect("concurrent create_todo must not hit SQLITE_BUSY");
+                        let _ = db_clone
+                            .create_subtask(&todo.id, "Concurrent sub")
+                            .expect("concurrent create_subtask must succeed");
+                        let _ = db_clone
+                            .update_todo(
+                                &todo.id,
+                                UpdateTodoInput {
+                                    completed: Some(iter % 3 == 0),
+                                    ..Default::default()
+                                },
+                            )
+                            .expect("concurrent update_todo must succeed");
+                        let _ = db_clone
+                            .get_bootstrap()
+                            .expect("concurrent read must succeed");
+                    }
+                }));
+            }
+            for h in handles {
+                h.await.expect("worker task must not panic or deadlock");
+            }
+        });
+
+        let snap = db.get_bootstrap().unwrap();
+        assert_eq!(snap.todos.len(), 160);
+        assert!(snap.todos.iter().all(|t| t.subtasks.len() == 1));
+    }
+
+    #[test]
+    fn turkish_diacritics_and_legacy_v5_read_write_roundtrip() {
+        let dir = tempdir().unwrap();
+        let db_path = dir.path().join("turkish.db");
+        let db = AppDatabase::open(db_path, Some("tr"), None).unwrap();
+
+        let titles = [
+            "İstanbul sunumunu hazırla",
+            "ıspanak yemeği tarifi",
+            "Şehir içi ulaşım kartı",
+            "Ğ harfi testi ve öğrenme",
+            "Üniversite kaydı tamamla",
+            "Ödeme planını güncelle",
+            "Çalışma masasını düzenle",
+        ];
+        for title in titles {
+            db.create_todo(CreateTodoInput {
+                id: None,
+                title: title.to_string(),
+                notes: Some(format!("Not: {title}")),
+                completed: None,
+                important: None,
+                pinned: None,
+                priority: None,
+                start_date: None,
+                due_date: None,
+                due_time: None,
+                tags: Some(vec!["türkçe".to_string()]),
+                category_id: None,
+                subtasks: None,
+            })
+            .unwrap();
+        }
+
+        let snap = db.get_bootstrap().unwrap();
+        assert_eq!(snap.todos.len(), titles.len());
+        for expected in titles {
+            assert!(snap.todos.iter().any(|t| t.title == expected));
+        }
+
+        // Verify FTS5 index matches Turkish diacritic tokens
+        let conn = db.lock_conn().unwrap();
+        let matched: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM todos_fts WHERE todos_fts MATCH 'İstanbul'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(matched, 1);
+        let matched_c: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM todos_fts WHERE todos_fts MATCH 'Çalışma'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(matched_c, 1);
+    }
 }

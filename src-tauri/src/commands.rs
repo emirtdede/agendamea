@@ -993,3 +993,84 @@ pub fn cmd_updater_quit_and_install(
     }
     Ok(json!({ "ok": false }))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::db::AppDatabase;
+    use crate::security::AppLockService;
+    use std::sync::Arc;
+
+    #[test]
+    fn ipc_command_serde_contracts_and_double_option_patch_semantics() {
+        // Explicit null clears dueDate/categoryId; omitted field leaves existing value untouched
+        let patch_clear: UpdateTodoInput = serde_json::from_value(json!({
+            "title": "Updated",
+            "dueDate": null,
+            "categoryId": null
+        }))
+        .unwrap();
+        assert_eq!(patch_clear.title.as_deref(), Some("Updated"));
+        assert_eq!(patch_clear.due_date, Some(None));
+        assert_eq!(patch_clear.category_id, Some(None));
+        assert_eq!(patch_clear.start_date, None);
+
+        // CreateTodoInput camelCase serde boundary
+        let create: CreateTodoInput = serde_json::from_value(json!({
+            "title": "Boundary Check",
+            "priority": "high",
+            "dueDate": "2026-12-31",
+            "dueTime": "23:59",
+            "tags": ["a", "b"],
+            "subtasks": [{ "title": "Sub 1", "completed": true }]
+        }))
+        .unwrap();
+        assert_eq!(create.title, "Boundary Check");
+        assert_eq!(create.due_time.as_deref(), Some("23:59"));
+        assert_eq!(create.subtasks.as_ref().map(Vec::len), Some(1));
+
+        // Invalid type rejected cleanly by serde
+        assert!(serde_json::from_value::<CreateTodoInput>(json!({ "title": 12345 })).is_err());
+    }
+
+    #[test]
+    fn ipc_external_url_command_blocks_disallowed_schemes_and_untrusted_domains() {
+        for blocked in [
+            "file:///C:/Windows/win.ini",
+            "javascript:alert(1)",
+            "https://evil.example.com/phish",
+            "http://vellium.dev",
+            "mailto:attacker@evil.com",
+            "https://github.com/other/repo",
+        ] {
+            let err = cmd_open_external_url(blocked.to_string()).unwrap_err();
+            let serialized = serde_json::to_value(&err).unwrap();
+            assert_eq!(
+                serialized["code"], "FORBIDDEN",
+                "Expected FORBIDDEN for {blocked}"
+            );
+        }
+    }
+
+    #[test]
+    fn ipc_app_lock_gate_returns_423_equivalent_app_locked_json_error() {
+        let db = Arc::new(AppDatabase::open_in_memory().unwrap());
+        let lock = AppLockService::new(Arc::clone(&db));
+        let setup = lock
+            .setup_lock("pin6", "246810", Some(5), Some(true))
+            .unwrap();
+        assert!(setup.ok);
+
+        lock.lock_now();
+        let err = lock.ensure_unlocked().unwrap_err();
+        let payload = serde_json::to_value(&err).unwrap();
+        assert_eq!(payload["code"], "APP_LOCKED");
+        assert_eq!(payload["lock"]["enabled"], true);
+        assert_eq!(payload["lock"]["locked"], true);
+        assert_eq!(payload["lock"]["type"], "pin6");
+
+        let unlock = lock.verify_and_unlock("246810");
+        assert!(unlock.ok);
+        assert!(lock.ensure_unlocked().is_ok());
+    }
+}
