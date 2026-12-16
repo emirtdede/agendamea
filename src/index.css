@@ -1053,48 +1053,48 @@ html[data-theme-backdrop-active="true"]:not(.high-contrast) [data-gradient-canva
   background-image: none !important;
 }
 
-/* Acrylic Dark: crisp ultra-light dark wash so real desktop blur shines through cleanly */
+/* Acrylic Dark: subtle theme-tinted smoked glass letting real Windows 11 Acrylic shine through */
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(.high-contrast)
   :is(header, main) {
-  background-color: rgba(10, 14, 22, 0.22);
-  background-image: none;
+  background-color: color-mix(in srgb, var(--app-bg) 28%, transparent);
+  background-image: none !important;
 }
 
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(.high-contrast)
   aside {
-  background-color: rgba(8, 12, 20, 0.34);
-  background-image: none;
+  background-color: color-mix(in srgb, var(--app-surface) 38%, transparent);
+  background-image: none !important;
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-/* Mica Dark: lighter tint so Windows 11 wallpaper luminance breathes through */
+/* Mica Dark: lighter theme-tinted wash so Windows 11 wallpaper luminance breathes through */
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast)
   :is(header, main) {
-  background-color: rgba(10, 14, 22, 0.14);
-  background-image: none;
+  background-color: color-mix(in srgb, var(--app-bg) 18%, transparent);
+  background-image: none !important;
 }
 
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast) aside {
-  background-color: rgba(8, 12, 20, 0.24);
-  background-image: none;
+  background-color: color-mix(in srgb, var(--app-surface) 28%, transparent);
+  background-image: none !important;
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-/* Acrylic & Mica Light: delicate milky frost preserving high-contrast dark text */
+/* Acrylic & Mica Light: delicate theme-tinted frost preserving high-contrast dark text */
 html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(
     .high-contrast
   )
   :is(header, main) {
-  background-color: rgba(255, 255, 255, 0.32);
-  background-image: none;
+  background-color: color-mix(in srgb, var(--app-bg) 42%, transparent);
+  background-image: none !important;
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(
     .high-contrast
   )
   aside {
-  background-color: rgba(255, 255, 255, 0.44);
-  background-image: none;
+  background-color: color-mix(in srgb, var(--app-surface) 52%, transparent);
+  background-image: none !important;
   border-color: rgba(15, 23, 42, 0.09);
 }
 
@@ -1102,16 +1102,16 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-back
     .high-contrast
   )
   :is(header, main) {
-  background-color: rgba(255, 255, 255, 0.22);
-  background-image: none;
+  background-color: color-mix(in srgb, var(--app-bg) 30%, transparent);
+  background-image: none !important;
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(
     .high-contrast
   )
   aside {
-  background-color: rgba(255, 255, 255, 0.34);
-  background-image: none;
+  background-color: color-mix(in srgb, var(--app-surface) 40%, transparent);
+  background-image: none !important;
   border-color: rgba(15, 23, 42, 0.09);
 }
 
@@ -1185,7 +1185,7 @@ html[data-theme-backdrop-active="true"]:not(.high-contrast) [data-gradient-trans
   background-image: none !important;
 }
 
-/* Elevated Frosted Glass Modals, Popups, Menus & Slide-Over Drawers (100% readable over workspace) */
+/* Elevated Frosted Glass Modals, Popups, Menus & Slide-Over Drawers (theme-tinted, zero background ghosting) */
 html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
   :is(
     [data-modal-surface="true"],
@@ -1194,7 +1194,8 @@ html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
     .app-menu-surface-up,
     [data-mobile-drawer="true"] aside
   ) {
-  background-color: rgba(16, 22, 32, 0.9) !important;
+  background-color: color-mix(in srgb, var(--app-surface) 95%, transparent) !important;
+  background-image: none !important;
   backdrop-filter: blur(28px) saturate(160%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
   border-color: rgba(255, 255, 255, 0.14);
@@ -1208,7 +1209,8 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contr
     .app-menu-surface-up,
     [data-mobile-drawer="true"] aside
   ) {
-  background-color: rgba(248, 251, 255, 0.93) !important;
+  background-color: color-mix(in srgb, var(--app-surface) 96%, transparent) !important;
+  background-image: none !important;
   backdrop-filter: blur(28px) saturate(160%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
   border-color: rgba(15, 23, 42, 0.14);
@@ -1218,7 +1220,8 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contr
 @media (max-width: 1023px) {
   html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
     [data-testid="todo-detail-panel"] {
-    background-color: rgba(16, 22, 32, 0.92) !important;
+    background-color: color-mix(in srgb, var(--app-surface) 95%, transparent) !important;
+    background-image: none !important;
     backdrop-filter: blur(28px) saturate(160%);
     -webkit-backdrop-filter: blur(28px) saturate(160%);
     border-color: rgba(255, 255, 255, 0.14);
@@ -1226,7 +1229,8 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contr
 
   html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
     [data-testid="todo-detail-panel"] {
-    background-color: rgba(248, 251, 255, 0.94) !important;
+    background-color: color-mix(in srgb, var(--app-surface) 96%, transparent) !important;
+    background-image: none !important;
     backdrop-filter: blur(28px) saturate(160%);
     -webkit-backdrop-filter: blur(28px) saturate(160%);
     border-color: rgba(15, 23, 42, 0.14);

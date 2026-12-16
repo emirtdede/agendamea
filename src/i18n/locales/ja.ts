@@ -1150,6 +1150,8 @@ export const dict: UiDictionary = {
   "shortcutsPowerSelectionDesc": "Ctrl キーを押しながら複数選択、Shift で範囲選択、Ctrl+C/X/V でコピー・切り取り・貼り付け、Ctrl+D で複製、Ctrl+Z で元に戻す、Delete で削除できます。",
   "appearanceMatchIcon": "アイコンに合わせる",
   "appearanceGradientLabel": "グラデーション",
+  "appearanceWindowSurfaceTitle": "ウィンドウ表面",
+  "appearanceBackdropOpaqueLabel": "不透明",
   "appearanceBackdropAcrylicLabel": "Windows ガラス (Acrylic)",
   "appearanceBackdropMicaLabel": "Windows Mica",
   "appearanceThemeGradientTitle": "テーマグラデーション",

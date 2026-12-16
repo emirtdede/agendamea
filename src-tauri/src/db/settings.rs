@@ -47,6 +47,7 @@ pub const VALID_NOTIFICATION_MODES: &[&str] = &["both", "inApp", "desktop", "off
 pub const SETTING_KEYS: &[&str] = &[
     "themeMode",
     "themeId",
+    "windowBackdrop",
     "customThemeColor",
     "themeGradient",
     "appIconId",
@@ -381,7 +382,23 @@ pub fn read_settings_from_db(conn: &Connection) -> AppResult<AppSettings> {
         .get("themeId")
         .map(String::as_str)
         .unwrap_or("palette-black");
-    let theme_id = normalize_theme_id(raw_theme_id);
+    let explicit_backdrop = map.get("windowBackdrop").and_then(|v| match v.as_str() {
+        "none" => Some("none".to_string()),
+        "acrylic" => Some("acrylic".to_string()),
+        "mica" => Some("mica".to_string()),
+        _ => None,
+    });
+    let (theme_id, window_backdrop) = match raw_theme_id.trim() {
+        "backdrop-acrylic" => (
+            "palette-black".to_string(),
+            Some(explicit_backdrop.unwrap_or_else(|| "acrylic".to_string())),
+        ),
+        "backdrop-mica" => (
+            "palette-black".to_string(),
+            Some(explicit_backdrop.unwrap_or_else(|| "mica".to_string())),
+        ),
+        other => (normalize_theme_id(other), explicit_backdrop),
+    };
 
     let language = map
         .get("language")
@@ -397,6 +414,7 @@ pub fn read_settings_from_db(conn: &Connection) -> AppResult<AppSettings> {
     let mut settings = AppSettings {
         theme_mode,
         theme_id,
+        window_backdrop,
         sidebar_collapsed: parse_bool(map.get("sidebarCollapsed")),
         theme_customized: parse_bool(map.get("themeCustomized")),
         language,
@@ -671,8 +689,30 @@ pub fn apply_settings_patch_to_db(conn: &Connection, patch: &Value) -> AppResult
     if let Some(theme_id) = obj.get("themeId").and_then(|v| v.as_str())
         && is_valid_theme_id(theme_id)
     {
-        let normalized = normalize_theme_id(theme_id);
-        stmt.execute(params!["themeId", normalized])?;
+        match theme_id.trim() {
+            "backdrop-acrylic" => {
+                stmt.execute(params!["themeId", "palette-black"])?;
+                if obj.get("windowBackdrop").is_none() {
+                    stmt.execute(params!["windowBackdrop", "acrylic"])?;
+                }
+            }
+            "backdrop-mica" => {
+                stmt.execute(params!["themeId", "palette-black"])?;
+                if obj.get("windowBackdrop").is_none() {
+                    stmt.execute(params!["windowBackdrop", "mica"])?;
+                }
+            }
+            other => {
+                let normalized = normalize_theme_id(other);
+                stmt.execute(params!["themeId", normalized])?;
+            }
+        }
+    }
+
+    if let Some(backdrop) = obj.get("windowBackdrop").and_then(|v| v.as_str())
+        && matches!(backdrop, "none" | "acrylic" | "mica")
+    {
+        stmt.execute(params!["windowBackdrop", backdrop])?;
     }
 
     if let Some(hex_raw) = obj.get("customThemeColor").and_then(|v| v.as_str())

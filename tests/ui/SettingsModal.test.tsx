@@ -45,7 +45,7 @@ describe('SettingsModal (Centered Overlay Popup, Responsive Tabs & Deep Search)'
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('mounts compact tablist when matchMedia reports narrow viewport (< 960px)', () => {
+  it('keeps the vertical left navigation sidebar visible even on compact viewports (< 960px)', () => {
     const originalMatchMedia = window.matchMedia;
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: false,
@@ -66,8 +66,9 @@ describe('SettingsModal (Centered Overlay Popup, Responsive Tabs & Deep Search)'
       );
 
       expect(screen.getAllByRole('tablist')).toHaveLength(1);
-      expect(screen.getByTestId('settings-compact-tab-appearance')).toBeInTheDocument();
-      expect(screen.queryByTestId('settings-tab-appearance')).not.toBeInTheDocument();
+      expect(screen.getByRole('tablist')).toHaveAttribute('aria-orientation', 'vertical');
+      expect(screen.getByTestId('settings-tab-appearance')).toBeInTheDocument();
+      expect(screen.getByTestId('settings-close-button')).toBeInTheDocument();
     } finally {
       window.matchMedia = originalMatchMedia;
     }

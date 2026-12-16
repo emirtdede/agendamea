@@ -7,6 +7,7 @@ import {
   Monitor,
   Moon,
   Palette,
+  Square,
   Sun,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
@@ -17,6 +18,7 @@ import type {
   GradientSpec,
   ThemeId,
   ThemeMode,
+  WindowBackdropKind,
 } from '../../types';
 import {
   COLOR_THEME_PRESETS,
@@ -33,6 +35,7 @@ import { SettingsTabHeader } from './SettingsTabHeader';
 interface AppearanceSettingsTabProps {
   themeMode: ThemeMode;
   themeId: ThemeId;
+  windowBackdrop: WindowBackdropKind;
   customThemeColor: string;
   themeGradient: GradientSpec;
   appIconMode: AppIconMode;
@@ -41,6 +44,7 @@ interface AppearanceSettingsTabProps {
   appIconGradient: GradientSpec;
   onChangeThemeMode: (mode: ThemeMode) => void;
   onChangeThemeId: (id: ThemeId) => void;
+  onChangeWindowBackdrop: (backdrop: WindowBackdropKind) => void;
   onChangeCustomThemeColor: (hex: string) => void;
   onChangeThemeGradient: (spec: GradientSpec, activate?: boolean) => void;
   onResetAppearance: () => void;
@@ -56,6 +60,7 @@ const STD_TILE_CLS =
 export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
   themeMode,
   themeId,
+  windowBackdrop,
   customThemeColor,
   themeGradient,
   appIconMode,
@@ -64,6 +69,7 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
   appIconGradient,
   onChangeThemeMode,
   onChangeThemeId,
+  onChangeWindowBackdrop,
   onChangeCustomThemeColor,
   onChangeThemeGradient,
   onResetAppearance,
@@ -89,18 +95,17 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
       resolveTheme({
         themeId,
         themeMode,
+        windowBackdrop,
         customThemeColor,
         themeGradient,
         appIcon: appIconConfig,
       }),
-    [themeId, themeMode, customThemeColor, themeGradient, appIconConfig],
+    [themeId, themeMode, windowBackdrop, customThemeColor, themeGradient, appIconConfig],
   );
 
   const isGradientTheme = themeId === 'gradient';
   const isCustomTheme = themeId === 'custom';
   const isMatchIconTheme = themeId === 'match-icon';
-  const isAcrylicTheme = themeId === 'backdrop-acrylic';
-  const isMicaTheme = themeId === 'backdrop-mica';
 
   const getColorLabel = (presetId: ColorThemePresetId): string => {
     const preset = getColorPreset(presetId);
@@ -164,7 +169,60 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
         </fieldset>
       </section>
 
-      {/* Card 2: Color Theme (Match Icon + Gradient Studio + 20 Solid Colors + Custom 2D HSV) */}
+      {/* Section 2: Window Surface Material (Opaque / Windows Acrylic / Windows Mica - works with EVERY color below!) */}
+      <section aria-label={t.appearanceWindowSurfaceTitle} data-setting-id="appearance-surface">
+        <h3 className="mb-2 text-xs font-medium text-[var(--app-text-muted)]">
+          {t.appearanceWindowSurfaceTitle}
+        </h3>
+        <fieldset
+          aria-label={t.appearanceWindowSurfaceTitle}
+          className="m-0 grid grid-cols-3 gap-1 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-1"
+        >
+          {(
+            [
+              {
+                id: 'none' as WindowBackdropKind,
+                label: t.appearanceBackdropOpaqueLabel,
+                Icon: Square,
+                testId: 'window-backdrop-none',
+              },
+              {
+                id: 'acrylic' as WindowBackdropKind,
+                label: t.appearanceBackdropAcrylicLabel,
+                Icon: Droplets,
+                testId: 'window-backdrop-acrylic',
+              },
+              {
+                id: 'mica' as WindowBackdropKind,
+                label: t.appearanceBackdropMicaLabel,
+                Icon: Layers,
+                testId: 'window-backdrop-mica',
+              },
+            ] as const
+          ).map(({ id, label, Icon, testId }) => {
+            const active = windowBackdrop === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={active}
+                data-testid={testId}
+                onClick={() => onChangeWindowBackdrop(id)}
+                className={`flex h-9 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-medium transition-colors ${
+                  active
+                    ? ACTIVE_BTN_CLS
+                    : 'border-transparent bg-transparent text-[var(--app-text-muted)] ag-hover-surface'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{label}</span>
+              </button>
+            );
+          })}
+        </fieldset>
+      </section>
+
+      {/* Card 3: Color Theme (Match Icon + Gradient Studio + 20 Solid Colors + Custom 2D HSV) */}
       <section
         aria-label={t.colorThemeTitle}
         data-setting-id="appearance-theme"
@@ -242,47 +300,6 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
                 }`}
               />
             </span>
-          </button>
-        </div>
-
-        {/* Native Windows 11 Transparency Materials (Acrylic Frosted Glass + Mica) */}
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <button
-            type="button"
-            data-testid="theme-backdrop-acrylic-btn"
-            aria-pressed={isAcrylicTheme}
-            onClick={() => {
-              onChangeThemeId('backdrop-acrylic');
-              setThemeGradientOpen(false);
-            }}
-            className={`${STD_TILE_CLS} ${isAcrylicTheme ? ACTIVE_BTN_CLS : PASSIVE_BTN_CLS}`}
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              <Droplets className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
-              <span className="truncate">{t.appearanceBackdropAcrylicLabel}</span>
-            </span>
-            {isAcrylicTheme && (
-              <Check className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            data-testid="theme-backdrop-mica-btn"
-            aria-pressed={isMicaTheme}
-            onClick={() => {
-              onChangeThemeId('backdrop-mica');
-              setThemeGradientOpen(false);
-            }}
-            className={`${STD_TILE_CLS} ${isMicaTheme ? ACTIVE_BTN_CLS : PASSIVE_BTN_CLS}`}
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              <Layers className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
-              <span className="truncate">{t.appearanceBackdropMicaLabel}</span>
-            </span>
-            {isMicaTheme && (
-              <Check className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
-            )}
           </button>
         </div>
 

@@ -1126,6 +1126,8 @@ export const dict: UiDictionary = {
   "appLockShowSecret": "Onyesha",
   "appLockHideSecret": "Ficha",
   "appearanceGradientLabel": "Mteremko wa Rangi",
+  "appearanceWindowSurfaceTitle": "Uso wa Dirisha",
+  "appearanceBackdropOpaqueLabel": "Isiyo wazi",
   "appearanceBackdropAcrylicLabel": "Kioo cha Windows (Acrylic)",
   "appearanceBackdropMicaLabel": "Windows Mica",
   "appearanceThemeGradientTitle": "Mteremko wa Mandhari",

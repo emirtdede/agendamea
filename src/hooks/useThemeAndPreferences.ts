@@ -58,7 +58,7 @@ export function useThemeAndPreferences() {
       const themeGradKey = JSON.stringify(s.themeGradient);
       const iconGradKey = JSON.stringify(s.appIconGradient);
 
-      const themeKey = `${s.themeId}|${s.themeMode}|${s.customThemeColor}|${themeGradKey}|hc:${s.highContrast ? '1' : '0'}|${
+      const themeKey = `${s.themeId}|${s.themeMode}|bd:${s.windowBackdrop}|${s.customThemeColor}|${themeGradKey}|hc:${s.highContrast ? '1' : '0'}|${
         s.themeId === 'match-icon'
           ? `${s.appIconMode}|${s.appIconPresetId}|${s.customIconColor}|${iconGradKey}`
           : ''
@@ -67,6 +67,7 @@ export function useThemeAndPreferences() {
       const resolvedTheme = resolveTheme({
         themeId: s.themeId,
         themeMode: s.themeMode,
+        windowBackdrop: s.windowBackdrop,
         customThemeColor: s.customThemeColor,
         themeGradient: s.themeGradient,
         appIcon: appIconConfig,

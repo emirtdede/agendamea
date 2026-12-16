@@ -59,7 +59,10 @@
           } else {
             root.setAttribute('data-theme-gradient', 'false');
           }
-          const savedBackdrop = localStorage.getItem('agendamea-theme-backdrop') || 'none';
+          const savedBackdrop =
+            localStorage.getItem('agendamea-window-backdrop') ||
+            localStorage.getItem('agendamea-theme-backdrop') ||
+            'none';
           const savedHighContrast = localStorage.getItem('agendamea-high-contrast') === 'true';
           root.setAttribute('data-theme-backdrop', savedBackdrop);
           if (

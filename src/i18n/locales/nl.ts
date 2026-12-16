@@ -1150,6 +1150,8 @@ export const dict: UiDictionary = {
   "shortcutsPowerSelectionDesc": "Houd Ctrl ingedrukt voor meervoudige selectie, Shift voor een bereik, Ctrl+C/X/V om te kopiëren, knippen of plakken, Ctrl+D om te dupliceren, Ctrl+Z voor ongedaan maken en Delete om te verwijderen.",
   "appearanceMatchIcon": "Match Icon",
   "appearanceGradientLabel": "Kleurverloop",
+  "appearanceWindowSurfaceTitle": "Vensteroppervlak",
+  "appearanceBackdropOpaqueLabel": "Dekkend",
   "appearanceBackdropAcrylicLabel": "Windows-glas (Acrylic)",
   "appearanceBackdropMicaLabel": "Windows Mica",
   "appearanceThemeGradientTitle": "Themakleurverloop",

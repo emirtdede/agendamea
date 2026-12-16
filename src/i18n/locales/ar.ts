@@ -1150,6 +1150,8 @@ export const dict: UiDictionary = {
   "shortcutsPowerSelectionDesc": "اضغط مطولا على Ctrl للتحديد المتعدد، وShift لتحديد نطاق، وCtrl+C/X/V للنسخ أو القص أو اللصق، وCtrl+D للتكرار، وCtrl+Z للتراجع، وDelete للحذف.",
   "appearanceMatchIcon": "مطابقة الأيقونة",
   "appearanceGradientLabel": "تدرج لوني",
+  "appearanceWindowSurfaceTitle": "سطح النافذة",
+  "appearanceBackdropOpaqueLabel": "معتم",
   "appearanceBackdropAcrylicLabel": "زجاج Windows (Acrylic)",
   "appearanceBackdropMicaLabel": "Windows Mica",
   "appearanceThemeGradientTitle": "تدرج السمة",

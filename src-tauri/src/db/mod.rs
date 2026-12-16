@@ -825,13 +825,27 @@ mod tests {
             Some("1")
         );
 
-        // Verify Windows Acrylic and Mica backdrop theme IDs persist cleanly through SQLite
-        db.update_settings(&json!({ "themeId": "backdrop-acrylic" }))
+        // Verify orthogonal windowBackdrop + custom color persistence AND legacy migration
+        db.update_settings(&json!({ "windowBackdrop": "acrylic", "themeId": "palette-purple" }))
             .unwrap();
-        assert_eq!(db.get_settings().unwrap().theme_id, "backdrop-acrylic");
+        let after_acrylic = db.get_settings().unwrap();
+        assert_eq!(after_acrylic.theme_id, "palette-purple");
+        assert_eq!(after_acrylic.window_backdrop.as_deref(), Some("acrylic"));
+
+        db.update_settings(&json!({ "windowBackdrop": "mica", "themeId": "palette-green" }))
+            .unwrap();
+        let after_mica = db.get_settings().unwrap();
+        assert_eq!(after_mica.theme_id, "palette-green");
+        assert_eq!(after_mica.window_backdrop.as_deref(), Some("mica"));
+
+        // Legacy themeId migration (backdrop-mica -> palette-black + windowBackdrop=mica)
+        db.update_settings(&json!({ "windowBackdrop": "none", "themeId": "palette-red" }))
+            .unwrap();
         db.update_settings(&json!({ "themeId": "backdrop-mica" }))
             .unwrap();
-        assert_eq!(db.get_settings().unwrap().theme_id, "backdrop-mica");
+        let migrated = db.get_settings().unwrap();
+        assert_eq!(migrated.theme_id, "palette-black");
+        assert_eq!(migrated.window_backdrop.as_deref(), Some("mica"));
     }
 
     #[test]

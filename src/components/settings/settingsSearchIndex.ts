@@ -21,18 +21,25 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
     keywords: 'dark light system mode tema mod karanlik aydinlik',
   },
   {
-    id: 'appearance-theme',
+    id: 'appearance-surface',
     tab: 'appearance',
-    settingId: 'appearance-theme',
-    labelKey: 'colorThemeTitle',
+    settingId: 'appearance-surface',
+    labelKey: 'appearanceWindowSurfaceTitle',
     descKeys: [
-      'customThemeButton',
-      'customThemeHexTitle',
+      'appearanceBackdropOpaqueLabel',
       'appearanceBackdropAcrylicLabel',
       'appearanceBackdropMicaLabel',
     ],
     keywords:
-      'color palette gradient hex custom accent renk tema gradyan okyanus ocean windows acrylic mica glass transparent cam seffaf saydam',
+      'window surface material backdrop acrylic mica glass transparent opaque pencere yuzey cam seffaf saydam opak',
+  },
+  {
+    id: 'appearance-theme',
+    tab: 'appearance',
+    settingId: 'appearance-theme',
+    labelKey: 'colorThemeTitle',
+    descKeys: ['customThemeButton', 'customThemeHexTitle'],
+    keywords: 'color palette gradient hex custom accent renk tema gradyan okyanus ocean',
   },
   {
     id: 'appearance-icon',

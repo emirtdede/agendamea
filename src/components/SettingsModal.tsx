@@ -101,23 +101,10 @@ export function SettingsModal({
   } | null>(() =>
     initialCanonical.scrollTarget ? { id: initialCanonical.scrollTarget, seq: 1 } : null,
   );
-  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
-    return window.matchMedia('(min-width: 960px)').matches;
-  });
 
   const contentScrollRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const tabButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mql = window.matchMedia('(min-width: 960px)');
-    setIsDesktopViewport(mql.matches);
-    const onChange = (e: MediaQueryListEvent) => setIsDesktopViewport(e.matches);
-    mql.addEventListener?.('change', onChange);
-    return () => mql.removeEventListener?.('change', onChange);
-  }, []);
 
   useEffect(() => {
     const resolved = resolveCanonicalSettingsTab(initialTab);
@@ -474,214 +461,128 @@ export function SettingsModal({
         aria-labelledby="settings-page-title"
         data-testid="settings-page"
         data-modal-surface="true"
-        className={`relative z-10 flex h-[min(820px,calc(100vh-28px))] w-full max-w-[1060px] flex-col lg:flex-row overflow-hidden rounded-2xl border border-[var(--app-border-strong)] bg-[var(--app-bg)] shadow-2xl ${
+        className={`relative z-10 flex h-[min(820px,calc(100vh-28px))] w-full max-w-[1060px] flex-row overflow-hidden rounded-2xl border border-[var(--app-border-strong)] bg-[var(--app-bg)] shadow-2xl ${
           isClosing ? 'animate-modal-out' : 'animate-modal-pop'
         }`}
       >
-        {isDesktopViewport ? (
-          /* Left Navigation Rail inside Popup (>= 960px) */
-          <aside
-            aria-label={t.settings}
-            data-gradient-feathered="left"
-            className="flex w-[236px] shrink-0 flex-col border-e border-[var(--app-border)] bg-[var(--app-surface)] select-none"
-          >
-            <div className="flex h-13 shrink-0 items-center gap-2.5 border-b border-[var(--app-border)] px-4">
-              <Settings className="h-4 w-4 shrink-0 text-[var(--app-accent-text)]" />
-              <h1
-                id="settings-page-title"
-                className="font-display text-[14.5px] font-bold tracking-tight text-[var(--app-text)] truncate"
-              >
-                {t.settings}
-              </h1>
-            </div>
+        {/* Left Navigation Rail (Always Visible across all desktop/compact widths) */}
+        <aside
+          aria-label={t.settings}
+          data-gradient-feathered="left"
+          className="flex w-[196px] sm:w-[216px] lg:w-[236px] shrink-0 flex-col border-e border-[var(--app-border)] bg-[var(--app-surface)] select-none"
+        >
+          <div className="flex h-13 shrink-0 items-center gap-2.5 border-b border-[var(--app-border)] px-4">
+            <Settings className="h-4 w-4 shrink-0 text-[var(--app-accent-text)]" />
+            <h1
+              id="settings-page-title"
+              className="font-display text-[14.5px] font-bold tracking-tight text-[var(--app-text)] truncate"
+            >
+              {t.settings}
+            </h1>
+          </div>
 
-            <div className="px-3 pt-3 pb-1">{renderSearchBox()}</div>
+          <div className="px-3 pt-3 pb-1">{renderSearchBox()}</div>
 
-            {settingsSearch.trim().length > 0 ? (
-              <div className="flex-1 overflow-y-auto px-3 py-2">{renderSearchResults()}</div>
-            ) : (
-              <nav aria-label={t.settings} className="flex-1 overflow-y-auto px-3 py-2.5">
-                <div
-                  role="tablist"
-                  aria-orientation="vertical"
-                  aria-label={t.settings}
-                  onKeyDown={handleTabListKeyDown}
-                  className="space-y-3.5"
-                >
-                  {navGroups.map((group, groupIdx) => (
-                    <div key={group.groupTitle} className="space-y-0.5">
-                      <p className="px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[var(--app-text-muted)]">
-                        {group.groupTitle}
-                      </p>
-                      {group.items.map(({ id, label, icon: Icon, badge, hasDot }) => {
-                        const active = activeTab === id && !activeLegalDoc;
-                        return (
-                          <button
-                            key={id}
-                            ref={(el) => {
-                              tabButtonRefs.current[id] = el;
-                            }}
-                            type="button"
-                            role="tab"
-                            id={`settings-tab-${id}`}
-                            aria-controls={`settings-tabpanel-${id}`}
-                            data-testid={`settings-tab-${id}`}
-                            aria-selected={active}
-                            tabIndex={active ? 0 : -1}
-                            onClick={() => handleSelectTab(id)}
-                            className={`group flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-[7px] text-start text-[13px] transition-colors ${
-                              active
-                                ? 'bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
-                                : 'font-medium text-[var(--app-text-muted)] ag-nav-item'
-                            }`}
-                          >
-                            <span className="flex items-center gap-2.5 min-w-0">
-                              <Icon
-                                className={`h-4 w-4 shrink-0 ${
-                                  active
-                                    ? 'text-[var(--app-accent-text)]'
-                                    : 'text-[var(--app-text-muted)] group-hover:text-[var(--app-text)]'
-                                }`}
-                              />
-                              <span className="truncate">{label}</span>
-                            </span>
-                            {badge !== undefined && (
-                              <span
-                                className={`rounded-md px-1.5 py-0.5 font-mono-tabular text-[11px] shrink-0 ${
-                                  active
-                                    ? 'bg-[var(--app-surface)] text-[var(--app-accent-text)] font-semibold'
-                                    : 'bg-[var(--app-surface-muted)] text-[var(--app-text-muted)]'
-                                }`}
-                              >
-                                {badge}
-                              </span>
-                            )}
-                            {hasDot && (
-                              <span
-                                aria-hidden="true"
-                                className="h-2 w-2 rounded-full shrink-0"
-                                style={{ backgroundColor: 'var(--app-accent)' }}
-                              />
-                            )}
-                          </button>
-                        );
-                      })}
-
-                      {groupIdx === navGroups.length - 1 && onOpenWelcomeGuide && (
-                        <button
-                          type="button"
-                          data-testid="settings-sidebar-welcome-guide"
-                          onClick={onOpenWelcomeGuide}
-                          className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-start text-[13px] font-medium text-[var(--app-text-muted)] ag-nav-item transition-colors"
-                        >
-                          <Sparkles className="h-4 w-4 shrink-0 text-[var(--app-text-muted)] group-hover:text-[var(--app-accent-text)] transition-colors" />
-                          <span className="truncate">{t.welcomeReplayButton}</span>
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </nav>
-            )}
-
-            <div className="border-t border-[var(--app-border)] px-3 py-2.5">
-              <button
-                type="button"
-                data-testid="settings-back-button"
-                disabled={isImporting}
-                onClick={safeClose}
-                className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-[13px] font-medium text-[var(--app-text-muted)] ag-hover-crisp disabled:opacity-40 transition-colors whitespace-nowrap"
-              >
-                <ArrowLeft className="h-4 w-4 shrink-0 rtl:rotate-180" />
-                <span className="truncate">{t.settingsBackToTasks}</span>
-              </button>
-            </div>
-          </aside>
-        ) : (
-          /* Compact Responsive Top Strip inside Popup (< 960px) */
-          <div
-            data-gradient-transparent="true"
-            className="shrink-0 border-b border-[var(--app-border)] bg-[var(--app-surface)] select-none"
-          >
-            <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <Settings className="h-4 w-4 shrink-0 text-[var(--app-accent-text)]" />
-                <h1
-                  id="settings-page-title"
-                  className="font-display text-sm font-bold tracking-tight text-[var(--app-text)] truncate"
-                >
-                  {t.settings}
-                </h1>
-              </div>
-              <button
-                type="button"
-                data-testid="settings-close-button-compact"
-                disabled={isImporting}
-                onClick={safeClose}
-                aria-label={t.closeMenu}
-                className="flex h-8 w-8 items-center justify-center text-[var(--app-text-muted)] ag-hover-crisp disabled:opacity-40 shrink-0"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="px-4 pb-2.5">{renderSearchBox()}</div>
-
-            {settingsSearch.trim().length > 0 ? (
-              <div className="px-4 pb-3">{renderSearchResults()}</div>
-            ) : (
+          {settingsSearch.trim().length > 0 ? (
+            <div className="flex-1 overflow-y-auto px-3 py-2">{renderSearchResults()}</div>
+          ) : (
+            <nav aria-label={t.settings} className="flex-1 overflow-y-auto px-3 py-2.5">
               <div
                 role="tablist"
-                aria-orientation="horizontal"
+                aria-orientation="vertical"
                 aria-label={t.settings}
                 onKeyDown={handleTabListKeyDown}
-                className="flex flex-nowrap items-center gap-1.5 overflow-x-auto px-4 pb-3"
+                className="space-y-3.5"
               >
-                {navItems.map(({ id, label, icon: Icon, badge, hasDot }) => {
-                  const active = activeTab === id && !activeLegalDoc;
-                  return (
-                    <button
-                      key={id}
-                      ref={(el) => {
-                        tabButtonRefs.current[id] = el;
-                      }}
-                      type="button"
-                      role="tab"
-                      id={`settings-tab-${id}`}
-                      aria-controls={`settings-tabpanel-${id}`}
-                      data-testid={`settings-compact-tab-${id}`}
-                      aria-selected={active}
-                      tabIndex={active ? 0 : -1}
-                      onClick={() => handleSelectTab(id)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                        active
-                          ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
-                          : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)] ag-hover-card-glow'
-                      }`}
-                    >
-                      <Icon
-                        className={`h-3.5 w-3.5 shrink-0 ${
-                          active ? 'text-[var(--app-accent-text)]' : 'text-[var(--app-text-muted)]'
-                        }`}
-                      />
-                      <span>{label}</span>
-                      {badge !== undefined && (
-                        <span className="font-mono-tabular text-[10.5px] opacity-80">{badge}</span>
-                      )}
-                      {hasDot && (
-                        <span
-                          aria-hidden="true"
-                          className="h-1.5 w-1.5 rounded-full shrink-0"
-                          style={{ backgroundColor: 'var(--app-accent)' }}
-                        />
-                      )}
-                    </button>
-                  );
-                })}
+                {navGroups.map((group, groupIdx) => (
+                  <div key={group.groupTitle} className="space-y-0.5">
+                    <p className="px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[var(--app-text-muted)]">
+                      {group.groupTitle}
+                    </p>
+                    {group.items.map(({ id, label, icon: Icon, badge, hasDot }) => {
+                      const active = activeTab === id && !activeLegalDoc;
+                      return (
+                        <button
+                          key={id}
+                          ref={(el) => {
+                            tabButtonRefs.current[id] = el;
+                          }}
+                          type="button"
+                          role="tab"
+                          id={`settings-tab-${id}`}
+                          aria-controls={`settings-tabpanel-${id}`}
+                          data-testid={`settings-tab-${id}`}
+                          aria-selected={active}
+                          tabIndex={active ? 0 : -1}
+                          onClick={() => handleSelectTab(id)}
+                          className={`group flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-[7px] text-start text-[13px] transition-colors ${
+                            active
+                              ? 'bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
+                              : 'font-medium text-[var(--app-text-muted)] ag-nav-item'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <Icon
+                              className={`h-4 w-4 shrink-0 ${
+                                active
+                                  ? 'text-[var(--app-accent-text)]'
+                                  : 'text-[var(--app-text-muted)] group-hover:text-[var(--app-text)]'
+                              }`}
+                            />
+                            <span className="truncate">{label}</span>
+                          </span>
+                          {badge !== undefined && (
+                            <span
+                              className={`rounded-md px-1.5 py-0.5 font-mono-tabular text-[11px] shrink-0 ${
+                                active
+                                  ? 'bg-[var(--app-surface)] text-[var(--app-accent-text)] font-semibold'
+                                  : 'bg-[var(--app-surface-muted)] text-[var(--app-text-muted)]'
+                              }`}
+                            >
+                              {badge}
+                            </span>
+                          )}
+                          {hasDot && (
+                            <span
+                              aria-hidden="true"
+                              className="h-2 w-2 rounded-full shrink-0"
+                              style={{ backgroundColor: 'var(--app-accent)' }}
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+
+                    {groupIdx === navGroups.length - 1 && onOpenWelcomeGuide && (
+                      <button
+                        type="button"
+                        data-testid="settings-sidebar-welcome-guide"
+                        onClick={onOpenWelcomeGuide}
+                        className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-start text-[13px] font-medium text-[var(--app-text-muted)] ag-nav-item transition-colors"
+                      >
+                        <Sparkles className="h-4 w-4 shrink-0 text-[var(--app-text-muted)] group-hover:text-[var(--app-accent-text)] transition-colors" />
+                        <span className="truncate">{t.welcomeReplayButton}</span>
+                      </button>
+                    )}
+                  </div>
+                ))}
               </div>
-            )}
+            </nav>
+          )}
+
+          <div className="border-t border-[var(--app-border)] px-3 py-2.5">
+            <button
+              type="button"
+              data-testid="settings-back-button"
+              disabled={isImporting}
+              onClick={safeClose}
+              className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-[13px] font-medium text-[var(--app-text-muted)] ag-hover-crisp disabled:opacity-40 transition-colors whitespace-nowrap"
+            >
+              <ArrowLeft className="h-4 w-4 shrink-0 rtl:rotate-180" />
+              <span className="truncate">{t.settingsBackToTasks}</span>
+            </button>
           </div>
-        )}
+        </aside>
 
         {/* Right Scrollable Content Pane */}
         <div
@@ -690,7 +591,7 @@ export function SettingsModal({
         >
           <header
             data-gradient-transparent="true"
-            className="hidden lg:flex h-13 shrink-0 items-center justify-between gap-3 border-b border-[var(--app-border)] px-6 select-none"
+            className="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-[var(--app-border)] px-4 sm:px-6 select-none"
           >
             <div className="flex items-center gap-2.5 min-w-0">
               {activeLegalDoc ? (

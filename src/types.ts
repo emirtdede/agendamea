@@ -165,6 +165,7 @@ export interface AppLockStatus {
 export interface AppSettings {
   themeMode: ThemeMode;
   themeId: ThemeId;
+  windowBackdrop?: WindowBackdropKind;
   customThemeColor?: string;
   themeGradient?: GradientSpec;
   appIconMode?: AppIconMode;

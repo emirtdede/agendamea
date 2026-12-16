@@ -1150,6 +1150,8 @@ export const dict: UiDictionary = {
   "shortcutsPowerSelectionDesc": "Удерживайте Ctrl для выбора нескольких задач, Shift для диапазона, Ctrl+C/X/V для копирования, вырезания или вставки, Ctrl+D для дублирования, Ctrl+Z для отмены и Delete для удаления.",
   "appearanceMatchIcon": "В тон значка",
   "appearanceGradientLabel": "Градиент",
+  "appearanceWindowSurfaceTitle": "Поверхность окна",
+  "appearanceBackdropOpaqueLabel": "Непрозрачная",
   "appearanceBackdropAcrylicLabel": "Стекло Windows (Acrylic)",
   "appearanceBackdropMicaLabel": "Windows Mica",
   "appearanceThemeGradientTitle": "Градиент темы",

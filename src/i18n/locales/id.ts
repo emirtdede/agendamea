@@ -1150,6 +1150,8 @@ export const dict: UiDictionary = {
   "shortcutsPowerSelectionDesc": "Tahan Ctrl untuk pilih beberapa tugas, Shift untuk rentang, Ctrl+C/X/V untuk salin, potong atau tempel, Ctrl+D untuk duplikat, Ctrl+Z untuk urungkan, dan Delete untuk hapus.",
   "appearanceMatchIcon": "Match Icon",
   "appearanceGradientLabel": "Gradien",
+  "appearanceWindowSurfaceTitle": "Permukaan Jendela",
+  "appearanceBackdropOpaqueLabel": "Buram Padat",
   "appearanceBackdropAcrylicLabel": "Kaca Windows (Acrylic)",
   "appearanceBackdropMicaLabel": "Windows Mica",
   "appearanceThemeGradientTitle": "Gradien Tema",

@@ -1150,6 +1150,8 @@ export const dict: UiDictionary = {
   "shortcutsPowerSelectionDesc": "Mantén Ctrl para selección múltiple, Mayús para rango, Ctrl+C/X/V para copiar, cortar o pegar, Ctrl+D para duplicar, Ctrl+Z para deshacer y Supr para eliminar.",
   "appearanceMatchIcon": "Coincidir con icono",
   "appearanceGradientLabel": "Degradado",
+  "appearanceWindowSurfaceTitle": "Superficie de ventana",
+  "appearanceBackdropOpaqueLabel": "Opaco",
   "appearanceBackdropAcrylicLabel": "Cristal de Windows (Acrylic)",
   "appearanceBackdropMicaLabel": "Windows Mica",
   "appearanceThemeGradientTitle": "Degradado del tema",

@@ -1337,6 +1337,8 @@ export const EN_DICTIONARY: UiDictionary = {
     'Hold Ctrl to multi-select tasks, Shift for range select, Ctrl+C/X/V to copy, cut or paste, Ctrl+D to duplicate, Ctrl+Z to undo, and Delete to remove.',
   appearanceMatchIcon: 'Match Icon',
   appearanceGradientLabel: 'Gradient',
+  appearanceWindowSurfaceTitle: 'Window Surface',
+  appearanceBackdropOpaqueLabel: 'Opaque',
   appearanceBackdropAcrylicLabel: 'Windows Glass (Acrylic)',
   appearanceBackdropMicaLabel: 'Windows Mica',
   appearanceThemeGradientTitle: 'Theme Gradient',

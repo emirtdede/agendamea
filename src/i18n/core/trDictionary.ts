@@ -1356,6 +1356,8 @@ export const TR_DICTIONARY: UiDictionary = {
     'Çoklu seçim için Ctrl, aralık seçimi için Shift, kopyala/kes/yapıştır için Ctrl+C/X/V, çoğaltmak için Ctrl+D, geri almak için Ctrl+Z ve silmek için Delete tuşunu kullanın.',
   appearanceMatchIcon: 'İkon ile Eşle',
   appearanceGradientLabel: 'Gradyan',
+  appearanceWindowSurfaceTitle: 'Pencere Yüzeyi',
+  appearanceBackdropOpaqueLabel: 'Opak',
   appearanceBackdropAcrylicLabel: 'Windows Cam (Acrylic)',
   appearanceBackdropMicaLabel: 'Windows Mica',
   appearanceThemeGradientTitle: 'Tema Gradyanı',

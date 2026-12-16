@@ -18,6 +18,7 @@ import type {
   TimeFormatPreference,
   TrashAutoPurgeDays,
   WeekStartDay,
+  WindowBackdropKind,
 } from '../types';
 import { safeRemoveLocalStorage, safeSetLocalStorage } from '../utils/storage';
 import {
@@ -31,6 +32,7 @@ import {
   normalizeThemeId,
   sanitizeGradientSpec,
   sanitizePriorityColors,
+  sanitizeWindowBackdrop,
 } from '../utils/themes';
 import {
   createSelectorStore,
@@ -45,6 +47,7 @@ export interface PreferencesStoreState {
   hydrated: boolean;
   themeMode: ThemeMode;
   themeId: ThemeId;
+  windowBackdrop: WindowBackdropKind;
   customThemeColor: string;
   themeGradient: GradientSpec;
   appIconMode: AppIconMode;
@@ -77,6 +80,7 @@ export interface PreferencesStoreState {
 export interface PreferencesStore extends SelectorStore<PreferencesStoreState> {
   setThemeMode: (mode: ThemeMode) => void;
   setThemeId: (id: ThemeId) => void;
+  setWindowBackdrop: (backdrop: WindowBackdropKind) => void;
   setCustomThemeColor: (rawHex: string) => void;
   setThemeGradient: (spec: GradientSpec, activate?: boolean) => void;
   setAppIconMode: (mode: AppIconMode) => void;
@@ -123,6 +127,7 @@ export interface PreferencesStore extends SelectorStore<PreferencesStoreState> {
 export function readInitialTheme(): {
   mode: ThemeMode;
   themeId: ThemeId;
+  windowBackdrop: WindowBackdropKind;
   customThemeColor: string;
   themeGradient: GradientSpec;
   hasStoredPreference: boolean;
@@ -130,6 +135,9 @@ export function readInitialTheme(): {
   try {
     const savedMode = localStorage.getItem('agendamea-theme-mode');
     const savedId = localStorage.getItem('agendamea-theme-id');
+    const savedBackdropRaw =
+      localStorage.getItem('agendamea-window-backdrop') ??
+      localStorage.getItem('agendamea-theme-backdrop');
     const savedCustom = normalizeHexColor(
       localStorage.getItem('agendamea-custom-theme-color') ?? '',
     );
@@ -139,17 +147,32 @@ export function readInitialTheme(): {
       : sanitizeGradientSpec(DEFAULT_GRADIENT);
     const hasMode = savedMode === 'light' || savedMode === 'dark' || savedMode === 'system';
     const hasId = Boolean(savedId);
+    const rawNormId = savedId ? normalizeThemeId(savedId) : 'palette-black';
+    const migratedBackdrop: WindowBackdropKind =
+      savedBackdropRaw === 'acrylic' || savedBackdropRaw === 'mica' || savedBackdropRaw === 'none'
+        ? savedBackdropRaw
+        : rawNormId === 'backdrop-acrylic'
+          ? 'acrylic'
+          : rawNormId === 'backdrop-mica'
+            ? 'mica'
+            : 'none';
+    const cleanThemeId: ThemeId =
+      rawNormId === 'backdrop-acrylic' || rawNormId === 'backdrop-mica'
+        ? 'palette-black'
+        : rawNormId;
     return {
       mode: savedMode === 'dark' ? 'dark' : savedMode === 'light' ? 'light' : 'system',
-      themeId: savedId ? normalizeThemeId(savedId) : 'palette-black',
+      themeId: cleanThemeId,
+      windowBackdrop: migratedBackdrop,
       customThemeColor: savedCustom ?? '#1d4ed8',
       themeGradient: savedGrad,
-      hasStoredPreference: hasMode || hasId,
+      hasStoredPreference: hasMode || hasId || migratedBackdrop !== 'none',
     };
   } catch {
     return {
       mode: 'system',
       themeId: 'palette-black',
+      windowBackdrop: 'none',
       customThemeColor: '#1d4ed8',
       themeGradient: sanitizeGradientSpec(DEFAULT_GRADIENT),
       hasStoredPreference: false,
@@ -205,6 +228,7 @@ function buildInitialPreferencesState(): PreferencesStoreState {
     hydrated: false,
     themeMode: initialTheme.mode,
     themeId: initialTheme.themeId,
+    windowBackdrop: initialTheme.windowBackdrop,
     customThemeColor: initialTheme.customThemeColor,
     themeGradient: initialTheme.themeGradient,
     appIconMode: 'match-theme',
@@ -277,8 +301,21 @@ export function createPreferencesStore(
     void persistSettings({ themeMode: nextMode, themeCustomized: true }).catch(onError);
   };
 
+  const setWindowBackdrop = (rawBackdrop: WindowBackdropKind): void => {
+    const nextBackdrop = sanitizeWindowBackdrop(rawBackdrop);
+    themeDirty = true;
+    base.patchState({ windowBackdrop: nextBackdrop });
+    safeSetLocalStorage('agendamea-window-backdrop', nextBackdrop);
+    void persistSettings({ windowBackdrop: nextBackdrop, themeCustomized: true }).catch(onError);
+  };
+
   const setThemeId = (rawId: ThemeId): void => {
-    const nextId = normalizeThemeId(rawId);
+    const normalized = normalizeThemeId(rawId);
+    if (normalized === 'backdrop-acrylic' || normalized === 'backdrop-mica') {
+      setWindowBackdrop(normalized === 'backdrop-acrylic' ? 'acrylic' : 'mica');
+      return;
+    }
+    const nextId = normalized;
     themeDirty = true;
     const prev = base.getState();
 
@@ -432,12 +469,15 @@ export function createPreferencesStore(
     base.patchState({
       themeMode: 'system',
       themeId: 'palette-black',
+      windowBackdrop: 'none',
       customThemeColor: '#1d4ed8',
       themeGradient: defGrad,
     });
+    safeSetLocalStorage('agendamea-window-backdrop', 'none');
     void persistSettings({
       themeMode: 'system',
       themeId: 'palette-black',
+      windowBackdrop: 'none',
       customThemeColor: '#1d4ed8',
       themeGradient: defGrad,
     }).catch(onError);
@@ -881,19 +921,48 @@ export function createPreferencesStore(
 
     if (fromExternalSse) {
       themeDirty = false;
+      const dbNormId = normalizeThemeId(settings.themeId);
+      const dbBackdrop: WindowBackdropKind =
+        settings.windowBackdrop !== undefined
+          ? sanitizeWindowBackdrop(settings.windowBackdrop)
+          : dbNormId === 'backdrop-acrylic'
+            ? 'acrylic'
+            : dbNormId === 'backdrop-mica'
+              ? 'mica'
+              : 'none';
       patch.themeMode = settings.themeMode;
-      patch.themeId = normalizeThemeId(settings.themeId);
+      patch.themeId =
+        dbNormId === 'backdrop-acrylic' || dbNormId === 'backdrop-mica'
+          ? 'palette-black'
+          : dbNormId;
+      patch.windowBackdrop = dbBackdrop;
     } else if (!themeDirty) {
       const storedTheme = readInitialTheme();
-      const dbThemeId = normalizeThemeId(settings.themeId);
+      const dbNormId = normalizeThemeId(settings.themeId);
+      const dbBackdrop: WindowBackdropKind =
+        settings.windowBackdrop !== undefined
+          ? sanitizeWindowBackdrop(settings.windowBackdrop)
+          : dbNormId === 'backdrop-acrylic'
+            ? 'acrylic'
+            : dbNormId === 'backdrop-mica'
+              ? 'mica'
+              : 'none';
+      const dbThemeId: ThemeId =
+        dbNormId === 'backdrop-acrylic' || dbNormId === 'backdrop-mica'
+          ? 'palette-black'
+          : dbNormId;
       const differsFromDb =
-        storedTheme.mode !== settings.themeMode || storedTheme.themeId !== dbThemeId;
+        storedTheme.mode !== settings.themeMode ||
+        storedTheme.themeId !== dbThemeId ||
+        storedTheme.windowBackdrop !== dbBackdrop;
       if (!settings.themeCustomized && storedTheme.hasStoredPreference && differsFromDb) {
         patch.themeMode = storedTheme.mode;
         patch.themeId = storedTheme.themeId;
+        patch.windowBackdrop = storedTheme.windowBackdrop;
         void persistSettings({
           themeMode: storedTheme.mode,
           themeId: storedTheme.themeId,
+          windowBackdrop: storedTheme.windowBackdrop,
           themeCustomized: true,
         }).catch(() => {
           /* ignore initial theme sync error */
@@ -901,6 +970,7 @@ export function createPreferencesStore(
       } else {
         patch.themeMode = settings.themeMode;
         patch.themeId = dbThemeId;
+        patch.windowBackdrop = dbBackdrop;
       }
     }
 
@@ -925,10 +995,25 @@ export function createPreferencesStore(
       settings.language && isValidLanguageCode(settings.language) ? settings.language : 'tr';
     safeSetLocalStorage('agendamea-language', nextLang);
 
+    const restoredNormId = normalizeThemeId(settings.themeId ?? 'palette-black');
+    const restoredBackdrop: WindowBackdropKind =
+      settings.windowBackdrop !== undefined
+        ? sanitizeWindowBackdrop(settings.windowBackdrop)
+        : restoredNormId === 'backdrop-acrylic'
+          ? 'acrylic'
+          : restoredNormId === 'backdrop-mica'
+            ? 'mica'
+            : 'none';
+    safeSetLocalStorage('agendamea-window-backdrop', restoredBackdrop);
+
     base.patchState({
       hydrated: true,
       themeMode: settings.themeMode ?? 'system',
-      themeId: normalizeThemeId(settings.themeId ?? 'palette-black'),
+      themeId:
+        restoredNormId === 'backdrop-acrylic' || restoredNormId === 'backdrop-mica'
+          ? 'palette-black'
+          : restoredNormId,
+      windowBackdrop: restoredBackdrop,
       customThemeColor: normalizeHexColor(settings.customThemeColor ?? '') ?? '#1d4ed8',
       themeGradient: sanitizeGradientSpec(settings.themeGradient),
       appIconMode:
@@ -982,6 +1067,7 @@ export function createPreferencesStore(
     ...base,
     setThemeMode,
     setThemeId,
+    setWindowBackdrop,
     setCustomThemeColor,
     setThemeGradient,
     setAppIconMode,

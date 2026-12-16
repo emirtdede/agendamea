@@ -60,6 +60,7 @@ const ConnectedAppearanceTab = React.memo(function ConnectedAppearanceTab() {
   const slice = usePreferencesSelector((s) => ({
     themeMode: s.themeMode,
     themeId: s.themeId,
+    windowBackdrop: s.windowBackdrop,
     customThemeColor: s.customThemeColor,
     themeGradient: s.themeGradient,
     appIconMode: s.appIconMode,
@@ -72,6 +73,7 @@ const ConnectedAppearanceTab = React.memo(function ConnectedAppearanceTab() {
       {...slice}
       onChangeThemeMode={preferencesStore.setThemeMode}
       onChangeThemeId={preferencesStore.setThemeId}
+      onChangeWindowBackdrop={preferencesStore.setWindowBackdrop}
       onChangeCustomThemeColor={preferencesStore.setCustomThemeColor}
       onChangeThemeGradient={preferencesStore.setThemeGradient}
       onResetAppearance={preferencesStore.resetAppearance}

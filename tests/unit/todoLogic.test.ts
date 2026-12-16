@@ -257,23 +257,44 @@ test('CATEGORY_COLORS has 8 primary/secondary colors including white, and normal
   assert.equal(normalizeHexColor(''), null);
 });
 
-test('Windows Acrylic and Mica backdrop themes validate, preserve WCAG AA contrast, and resolve cleanly', () => {
-  for (const tid of ['backdrop-acrylic', 'backdrop-mica'] as const) {
-    assert.equal(isValidThemeId(tid), true, `${tid} must be a valid themeId`);
-    const expectedBackdrop = tid === 'backdrop-acrylic' ? 'acrylic' : 'mica';
-    for (const mode of ['dark', 'light'] as const) {
-      const resolved = resolveTheme({ themeMode: mode, themeId: tid });
-      assert.equal(resolved.id, tid);
-      assert.equal(resolved.backdrop, expectedBackdrop);
-      assert.equal(resolved.isGradient, false);
-      assert.ok(
-        computeContrastRatio(resolved.text, resolved.bg) >= 4.5,
-        `Backdrop fallback text contrast < 4.5 for ${tid} (${mode})`,
-      );
-      assert.ok(
-        computeContrastRatio(resolved.accentFg, resolved.accent) >= 4.5,
-        `Backdrop accent contrast < 4.5 for ${tid} (${mode})`,
-      );
+test('Windows Acrylic and Mica combine cleanly with any color, custom HEX, gradient, and legacy IDs without forcing blue', () => {
+  for (const backdrop of ['acrylic', 'mica'] as const) {
+    for (const themeId of [
+      'palette-black',
+      'palette-purple',
+      'palette-green',
+      'custom',
+      'gradient',
+    ] as const) {
+      for (const mode of ['dark', 'light'] as const) {
+        const resolved = resolveTheme({
+          themeMode: mode,
+          themeId,
+          windowBackdrop: backdrop,
+          customThemeColor: '#e11d48',
+        });
+        assert.equal(resolved.backdrop, backdrop);
+        assert.equal(resolved.id, themeId);
+        assert.ok(
+          computeContrastRatio(resolved.text, resolved.bg) >= 4.5,
+          `Backdrop fallback text contrast < 4.5 for ${themeId}+${backdrop} (${mode})`,
+        );
+        assert.ok(
+          computeContrastRatio(resolved.accentFg, resolved.accent) >= 4.5,
+          `Backdrop accent contrast < 4.5 for ${themeId}+${backdrop} (${mode})`,
+        );
+      }
     }
   }
+
+  // Legacy backdrop-acrylic / backdrop-mica IDs gracefully migrate to neutral monochrome (not blue)
+  const legacyAcrylic = resolveTheme({ themeMode: 'dark', themeId: 'backdrop-acrylic' });
+  assert.equal(legacyAcrylic.backdrop, 'acrylic');
+  assert.equal(legacyAcrylic.id, 'palette-black');
+  assert.notEqual(legacyAcrylic.accent.toLowerCase(), '#0067c0');
+
+  const legacyMica = resolveTheme({ themeMode: 'light', themeId: 'backdrop-mica' });
+  assert.equal(legacyMica.backdrop, 'mica');
+  assert.equal(legacyMica.id, 'palette-black');
+  assert.notEqual(legacyMica.accent.toLowerCase(), '#005fb8');
 });

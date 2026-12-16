@@ -98,6 +98,8 @@ pub struct AppSettings {
     pub theme_mode: String,
     pub theme_id: String,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub window_backdrop: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub custom_theme_color: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub theme_gradient: Option<GradientSpec>,

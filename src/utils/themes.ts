@@ -783,121 +783,74 @@ export function resolveEffectiveThemeMode(mode: ThemeMode): EffectiveThemeMode {
   return 'light';
 }
 
-export function buildBackdropTheme(
-  kind: 'acrylic' | 'mica',
-  mode: EffectiveThemeMode,
-): ResolvedTheme {
-  const isAcrylic = kind === 'acrylic';
-  const id = isAcrylic ? 'backdrop-acrylic' : 'backdrop-mica';
-
-  if (mode === 'dark') {
-    const accent = '#0067c0';
-    const accentHover = '#1078d4';
-    const accentFg = '#ffffff';
-    return {
-      id,
-      mode,
-      isGradient: false,
-      backdrop: kind,
-      // Clean opaque fallback tokens when Windows transparency is off or High Contrast is on
-      bg: isAcrylic ? '#0d131d' : '#11161f',
-      surface: isAcrylic ? '#161e2c' : '#1a202c',
-      surfaceMuted: isAcrylic ? '#1f293a' : '#232b3a',
-      surfaceHover: isAcrylic ? '#273449' : '#2c3648',
-      border: 'rgba(255, 255, 255, 0.13)',
-      borderStrong: 'rgba(255, 255, 255, 0.22)',
-      text: '#fafafa',
-      textSecondary: '#e4e4e7',
-      textMuted: '#b8c2d1',
-      accent,
-      accentHover,
-      accentFg,
-      accentSoft: 'rgba(96, 205, 255, 0.18)',
-      accentRing: 'rgba(96, 205, 255, 0.42)',
-      accentText: '#60cdff',
-      accentGradient: 'linear-gradient(135deg, #0078d4, #005fb8)',
-      bgGradient: 'none',
-      surfaceGradient: 'none',
-      displayHex: isAcrylic ? 'Acrylic' : 'Mica',
-    };
-  }
-
-  const accent = '#005fb8';
-  const accentHover = '#004e98';
-  const accentFg = '#ffffff';
-  return {
-    id,
-    mode,
-    isGradient: false,
-    backdrop: kind,
-    bg: isAcrylic ? '#edf2f8' : '#f3f6fa',
-    surface: '#ffffff',
-    surfaceMuted: '#e6edf6',
-    surfaceHover: '#dce6f2',
-    border: 'rgba(15, 23, 42, 0.12)',
-    borderStrong: 'rgba(15, 23, 42, 0.22)',
-    text: '#09090b',
-    textSecondary: '#27272a',
-    textMuted: '#475569',
-    accent,
-    accentHover,
-    accentFg,
-    accentSoft: 'rgba(0, 95, 184, 0.13)',
-    accentRing: 'rgba(0, 95, 184, 0.30)',
-    accentText: '#005fb8',
-    accentGradient: 'linear-gradient(135deg, #0067c0, #004e98)',
-    bgGradient: 'none',
-    surfaceGradient: 'none',
-    displayHex: isAcrylic ? 'Acrylic' : 'Mica',
-  };
+export function sanitizeWindowBackdrop(raw: unknown): WindowBackdropKind {
+  return raw === 'acrylic' || raw === 'mica' ? raw : 'none';
 }
 
 export function resolveTheme(params: {
   themeId: ThemeId;
   themeMode: ThemeMode;
+  windowBackdrop?: WindowBackdropKind;
   customThemeColor?: string;
   themeGradient?: GradientSpec;
   appIcon?: AppIconConfig;
 }): ResolvedTheme {
   const mode = resolveEffectiveThemeMode(params.themeMode);
   const tid = normalizeThemeId(params.themeId);
+  const explicitBackdrop = sanitizeWindowBackdrop(params.windowBackdrop);
 
-  if (tid === 'backdrop-acrylic') {
-    return buildBackdropTheme('acrylic', mode);
-  }
-  if (tid === 'backdrop-mica') {
-    return buildBackdropTheme('mica', mode);
-  }
-  if (tid === 'gradient') {
-    return buildGradientTheme(params.themeGradient ?? DEFAULT_GRADIENT, mode, 'gradient');
-  }
-  if (tid === 'custom') {
-    return buildTintedPaletteTheme(params.customThemeColor ?? '#1d4ed8', mode, { id: 'custom' });
-  }
-  if (tid === 'match-icon' && params.appIcon) {
+  let resolved: ResolvedTheme;
+  let effectiveBackdrop: WindowBackdropKind = explicitBackdrop;
+
+  if (tid === 'backdrop-acrylic' || tid === 'backdrop-mica') {
+    effectiveBackdrop =
+      explicitBackdrop !== 'none'
+        ? explicitBackdrop
+        : tid === 'backdrop-acrylic'
+          ? 'acrylic'
+          : 'mica';
+    resolved = buildTintedPaletteTheme('#000000', mode, {
+      isMonochrome: true,
+      id: 'palette-black',
+    });
+  } else if (tid === 'gradient') {
+    resolved = buildGradientTheme(params.themeGradient ?? DEFAULT_GRADIENT, mode, 'gradient');
+  } else if (tid === 'custom') {
+    resolved = buildTintedPaletteTheme(params.customThemeColor ?? '#1d4ed8', mode, {
+      id: 'custom',
+    });
+  } else if (tid === 'match-icon' && params.appIcon) {
     const ic = params.appIcon;
     if (ic.mode === 'gradient') {
-      return buildGradientTheme(ic.gradient ?? DEFAULT_GRADIENT, mode, 'match-icon');
-    }
-    if (ic.mode === 'custom') {
-      return buildTintedPaletteTheme(ic.customHex ?? '#ad4040', mode, { id: 'match-icon' });
-    }
-    if (ic.mode === 'preset') {
+      resolved = buildGradientTheme(ic.gradient ?? DEFAULT_GRADIENT, mode, 'match-icon');
+    } else if (ic.mode === 'custom') {
+      resolved = buildTintedPaletteTheme(ic.customHex ?? '#ad4040', mode, { id: 'match-icon' });
+    } else if (ic.mode === 'preset') {
       const preset = getColorPreset(ic.presetId);
-      return buildTintedPaletteTheme(preset.hex, mode, {
+      resolved = buildTintedPaletteTheme(preset.hex, mode, {
         isMonochrome: preset.isMonochrome,
         id: 'match-icon',
       });
+    } else {
+      const preset = getColorPreset('black');
+      resolved = buildTintedPaletteTheme(preset.hex, mode, {
+        isMonochrome: preset.isMonochrome,
+        id: `palette-${preset.id}`,
+      });
     }
+  } else if (tid === 'auto') {
+    resolved = buildTintedPaletteTheme('#000000', mode, { isMonochrome: true, id: 'auto' });
+  } else {
+    const preset = getColorPreset(tid);
+    resolved = buildTintedPaletteTheme(preset.hex, mode, {
+      isMonochrome: preset.isMonochrome,
+      id: `palette-${preset.id}`,
+    });
   }
-  if (tid === 'auto') {
-    return buildTintedPaletteTheme('#000000', mode, { isMonochrome: true, id: 'auto' });
-  }
-  const preset = getColorPreset(tid);
-  return buildTintedPaletteTheme(preset.hex, mode, {
-    isMonochrome: preset.isMonochrome,
-    id: `palette-${preset.id}`,
-  });
+
+  return effectiveBackdrop === 'none'
+    ? { ...resolved, backdrop: 'none' }
+    : { ...resolved, backdrop: effectiveBackdrop };
 }
 
 // ============================================================================
@@ -1135,6 +1088,7 @@ export function applyThemeToDocument(resolved: ResolvedTheme, rawMode: ThemeMode
   safeSetLocalStorage('agendamea-theme-mode', rawMode);
   safeSetLocalStorage('agendamea-theme-id', resolved.id);
   safeSetLocalStorage('agendamea-theme-gradient-active', resolved.isGradient ? 'true' : 'false');
+  safeSetLocalStorage('agendamea-window-backdrop', resolved.backdrop ?? 'none');
   safeSetLocalStorage('agendamea-theme-backdrop', resolved.backdrop ?? 'none');
   safeSetLocalStorage('agendamea-theme-tokens', JSON.stringify(vars));
 }

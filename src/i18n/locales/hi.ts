@@ -1150,6 +1150,8 @@ export const dict: UiDictionary = {
   "shortcutsPowerSelectionDesc": "एक से अधिक कार्य चुनने के लिए Ctrl, रेंज के लिए Shift, कॉपी/कट/पेस्ट के लिए Ctrl+C/X/V, डुप्लिकेट के लिए Ctrl+D, पूर्ववत के लिए Ctrl+Z और हटाने के लिए Delete उपयोग करें।",
   "appearanceMatchIcon": "Match Icon",
   "appearanceGradientLabel": "ग्रेडिएंट",
+  "appearanceWindowSurfaceTitle": "विंडो सतह",
+  "appearanceBackdropOpaqueLabel": "अपारदर्शी",
   "appearanceBackdropAcrylicLabel": "Windows ग्लास (Acrylic)",
   "appearanceBackdropMicaLabel": "Windows Mica",
   "appearanceThemeGradientTitle": "थीम ग्रेडिएंट",
