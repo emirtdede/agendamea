@@ -918,6 +918,7 @@ pub fn cmd_apply_app_icon(
                 generated.window_size,
             );
             let _ = win.set_icon(win_img);
+            shell_win::apply_window_taskbar_icon_and_identity(&win, Some(&generated.ico_path));
         }
 
         if let Some(tray) = app.tray_by_id("main-tray") {

@@ -49,6 +49,228 @@ pub fn set_app_user_model_id() {
     }
 }
 
+#[cfg(windows)]
+static OWNED_WINDOW_HICONS: std::sync::Mutex<(isize, isize)> = std::sync::Mutex::new((0, 0));
+
+/// Sets both `WM_SETICON(ICON_BIG)` and `WM_SETICON(ICON_SMALL)` from the active multi-res `.ico`
+/// (falling back to the `.exe`'s embedded icon resource) and configures per-window Windows Taskbar
+/// identity (`SHGetPropertyStoreForWindow`) for non-Store builds so Taskbar, Alt+Tab, and Jump List
+/// always show the crisp Agendamea icon and name instead of falling back to stale shortcuts.
+pub fn apply_window_taskbar_icon_and_identity(win: &tauri::WebviewWindow, ico_path: Option<&Path>) {
+    #[cfg(windows)]
+    {
+        use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
+        use windows::Win32::Storage::EnhancedStorage::{
+            PKEY_AppUserModel_ID, PKEY_AppUserModel_RelaunchCommand,
+            PKEY_AppUserModel_RelaunchDisplayNameResource, PKEY_AppUserModel_RelaunchIconResource,
+        };
+        use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
+        use windows::Win32::UI::Shell::ExtractIconExW;
+        use windows::Win32::UI::Shell::PropertiesSystem::{
+            IPropertyStore, SHGetPropertyStoreForWindow,
+        };
+        use windows::Win32::UI::WindowsAndMessaging::{
+            DestroyIcon, GetSystemMetrics, HICON, ICON_BIG, ICON_SMALL, IMAGE_ICON,
+            LR_LOADFROMFILE, LoadImageW, SM_CXICON, SM_CXSMICON, SM_CYICON, SM_CYSMICON,
+            SendMessageW, WM_SETICON,
+        };
+        use windows::core::HSTRING;
+
+        let Ok(raw_hwnd) = win.hwnd() else {
+            return;
+        };
+        let hwnd = HWND(raw_hwnd.0);
+
+        let valid_ico = ico_path.filter(|p| p.exists());
+        let exe_path = std::env::current_exe().ok();
+
+        unsafe {
+            let mut new_big = HICON::default();
+            let mut new_small = HICON::default();
+
+            if let Some(ico) = valid_ico {
+                let ico_h = HSTRING::from(ico.to_string_lossy().as_ref());
+                let big_w = GetSystemMetrics(SM_CXICON).max(32);
+                let big_h = GetSystemMetrics(SM_CYICON).max(32);
+                let sm_w = GetSystemMetrics(SM_CXSMICON).max(16);
+                let sm_h = GetSystemMetrics(SM_CYSMICON).max(16);
+
+                if let Ok(handle) =
+                    LoadImageW(None, &ico_h, IMAGE_ICON, big_w, big_h, LR_LOADFROMFILE)
+                {
+                    new_big = HICON(handle.0);
+                }
+                if let Ok(handle) =
+                    LoadImageW(None, &ico_h, IMAGE_ICON, sm_w, sm_h, LR_LOADFROMFILE)
+                {
+                    new_small = HICON(handle.0);
+                }
+            }
+
+            if (new_big.is_invalid() || new_small.is_invalid())
+                && let Some(ref exe) = exe_path
+            {
+                let exe_h = HSTRING::from(exe.to_string_lossy().as_ref());
+                let mut ex_big = HICON::default();
+                let mut ex_small = HICON::default();
+                let count = ExtractIconExW(
+                    &exe_h,
+                    0,
+                    Some(&mut ex_big as *mut HICON),
+                    Some(&mut ex_small as *mut HICON),
+                    1,
+                );
+                if count > 0 {
+                    if new_big.is_invalid() && !ex_big.is_invalid() {
+                        new_big = ex_big;
+                    } else if !ex_big.is_invalid() {
+                        let _ = DestroyIcon(ex_big);
+                    }
+                    if new_small.is_invalid() && !ex_small.is_invalid() {
+                        new_small = ex_small;
+                    } else if !ex_small.is_invalid() {
+                        let _ = DestroyIcon(ex_small);
+                    }
+                }
+            }
+
+            if !new_big.is_invalid() {
+                let _ = SendMessageW(
+                    hwnd,
+                    WM_SETICON,
+                    Some(WPARAM(ICON_BIG as usize)),
+                    Some(LPARAM(new_big.0 as isize)),
+                );
+            }
+            if !new_small.is_invalid() {
+                let _ = SendMessageW(
+                    hwnd,
+                    WM_SETICON,
+                    Some(WPARAM(ICON_SMALL as usize)),
+                    Some(LPARAM(new_small.0 as isize)),
+                );
+            }
+
+            if let Ok(mut guard) = OWNED_WINDOW_HICONS.lock() {
+                let (old_big, old_small) = *guard;
+                if !new_big.is_invalid() {
+                    if old_big != 0 && old_big != new_big.0 as isize {
+                        let _ = DestroyIcon(HICON(old_big as *mut core::ffi::c_void));
+                    }
+                    guard.0 = new_big.0 as isize;
+                }
+                if !new_small.is_invalid() {
+                    if old_small != 0 && old_small != new_small.0 as isize {
+                        let _ = DestroyIcon(HICON(old_small as *mut core::ffi::c_void));
+                    }
+                    guard.1 = new_small.0 as isize;
+                }
+            }
+
+            if !is_windows_store_runtime()
+                && let Ok(props) = SHGetPropertyStoreForWindow::<IPropertyStore>(hwnd)
+            {
+                let pv_id = PROPVARIANT::from(APP_USER_MODEL_ID);
+                let _ = props.SetValue(&PKEY_AppUserModel_ID, &pv_id);
+
+                let pv_name = PROPVARIANT::from("Agendamea");
+                let _ = props.SetValue(&PKEY_AppUserModel_RelaunchDisplayNameResource, &pv_name);
+
+                if let Some(ref exe) = exe_path {
+                    let cmd = format!("\"{}\"", exe.to_string_lossy());
+                    let pv_cmd = PROPVARIANT::from(cmd.as_str());
+                    let _ = props.SetValue(&PKEY_AppUserModel_RelaunchCommand, &pv_cmd);
+                }
+
+                let icon_res = valid_ico
+                    .map(|p| format!("{},0", p.to_string_lossy()))
+                    .or_else(|| {
+                        exe_path
+                            .as_ref()
+                            .map(|p| format!("{},0", p.to_string_lossy()))
+                    });
+                if let Some(ref res) = icon_res {
+                    let pv_icon = PROPVARIANT::from(res.as_str());
+                    let _ = props.SetValue(&PKEY_AppUserModel_RelaunchIconResource, &pv_icon);
+                }
+
+                let _ = props.Commit();
+            }
+        }
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = (win, ico_path);
+    }
+}
+
+/// Clears per-window Taskbar `IPropertyStore` keys before destruction (per MSDN contract)
+/// and releases owned Win32 `HICON` handles so repeated tray sleep/wake cycles leak zero handles.
+pub fn clear_window_taskbar_properties(win: &tauri::WebviewWindow) {
+    #[cfg(windows)]
+    {
+        use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
+        use windows::Win32::Storage::EnhancedStorage::{
+            PKEY_AppUserModel_ID, PKEY_AppUserModel_RelaunchCommand,
+            PKEY_AppUserModel_RelaunchDisplayNameResource, PKEY_AppUserModel_RelaunchIconResource,
+        };
+        use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
+        use windows::Win32::UI::Shell::PropertiesSystem::{
+            IPropertyStore, SHGetPropertyStoreForWindow,
+        };
+        use windows::Win32::UI::WindowsAndMessaging::{
+            DestroyIcon, HICON, ICON_BIG, ICON_SMALL, SendMessageW, WM_SETICON,
+        };
+
+        if let Ok(raw_hwnd) = win.hwnd() {
+            let hwnd = HWND(raw_hwnd.0);
+            unsafe {
+                let _ = SendMessageW(
+                    hwnd,
+                    WM_SETICON,
+                    Some(WPARAM(ICON_BIG as usize)),
+                    Some(LPARAM(0)),
+                );
+                let _ = SendMessageW(
+                    hwnd,
+                    WM_SETICON,
+                    Some(WPARAM(ICON_SMALL as usize)),
+                    Some(LPARAM(0)),
+                );
+                if !is_windows_store_runtime()
+                    && let Ok(props) = SHGetPropertyStoreForWindow::<IPropertyStore>(hwnd)
+                {
+                    let empty = PROPVARIANT::default();
+                    let _ = props.SetValue(&PKEY_AppUserModel_ID, &empty);
+                    let _ = props.SetValue(&PKEY_AppUserModel_RelaunchCommand, &empty);
+                    let _ = props.SetValue(&PKEY_AppUserModel_RelaunchDisplayNameResource, &empty);
+                    let _ = props.SetValue(&PKEY_AppUserModel_RelaunchIconResource, &empty);
+                    let _ = props.Commit();
+                }
+            }
+        }
+
+        if let Ok(mut guard) = OWNED_WINDOW_HICONS.lock() {
+            let (old_big, old_small) = *guard;
+            *guard = (0, 0);
+            unsafe {
+                if old_big != 0 {
+                    let _ = DestroyIcon(HICON(old_big as *mut core::ffi::c_void));
+                }
+                if old_small != 0 {
+                    let _ = DestroyIcon(HICON(old_small as *mut core::ffi::c_void));
+                }
+            }
+        }
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = win;
+    }
+}
+
 pub fn detect_os_locale() -> String {
     #[cfg(windows)]
     {
@@ -414,6 +636,7 @@ pub fn hide_main_window_to_tray(app: &AppHandle) {
             && !win.is_visible().unwrap_or(false)
         {
             suspended_ref.store(false, Ordering::SeqCst);
+            clear_window_taskbar_properties(&win);
             let _ = win.destroy();
         }
     });

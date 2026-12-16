@@ -489,15 +489,18 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
 
     let main_win = win_builder.build()?;
 
-    if let Some(saved_icon) = icons::read_saved_active_icon(&data_dir) {
-        let rgba = icons::render_agendamea_rgba(
-            64,
-            &saved_icon.bg,
-            &saved_icon.fg,
-            saved_icon.gradient.as_ref(),
-        );
+    let saved_icon = icons::read_saved_active_icon(&data_dir);
+    if let Some(ref meta) = saved_icon {
+        let rgba = icons::render_agendamea_rgba(64, &meta.bg, &meta.fg, meta.gradient.as_ref());
         let _ = main_win.set_icon(tauri::image::Image::new_owned(rgba, 64, 64));
+    } else if let Some(default_icon) = app.default_window_icon() {
+        let _ = main_win.set_icon(default_icon.clone());
     }
+    let saved_ico_path = saved_icon
+        .as_ref()
+        .map(|m| PathBuf::from(&m.ico_path))
+        .filter(|p| p.exists());
+    shell_win::apply_window_taskbar_icon_and_identity(&main_win, saved_ico_path.as_deref());
 
     let win_handle = main_win.clone();
     let event_app = app.clone();
@@ -544,6 +547,9 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
             if is_min && !was_min {
                 let _ = event_app.emit("window:hidden-or-minimized", ());
             }
+        }
+        WindowEvent::Destroyed => {
+            shell_win::clear_window_taskbar_properties(&win_handle);
         }
         _ => {}
     });
