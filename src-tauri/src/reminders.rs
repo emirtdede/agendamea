@@ -135,12 +135,7 @@ impl ReminderScheduler {
         }
     }
 
-    pub fn spawn_loop(
-        self: Arc<Self>,
-        app: AppHandle,
-        db: Arc<AppDatabase>,
-        data_dir: PathBuf,
-    ) {
+    pub fn spawn_loop(self: Arc<Self>, app: AppHandle, db: Arc<AppDatabase>, data_dir: PathBuf) {
         tauri::async_runtime::spawn(async move {
             // Let initial startup & tray label sync settle before evaluating reminders
             let _ = tokio::time::timeout(Duration::from_secs(4), self.notify.notified()).await;
@@ -301,7 +296,10 @@ fn is_within_quiet_hours(now: OffsetDateTime, settings: &AppSettings) -> bool {
     }
 }
 
-fn localized_titles(settings: &AppSettings, labels: &TrayLabels) -> (String, String, String, String, String) {
+fn localized_titles(
+    settings: &AppSettings,
+    labels: &TrayLabels,
+) -> (String, String, String, String, String) {
     let is_tr = settings.language.eq_ignore_ascii_case("tr");
     let upcoming = labels
         .upcoming_title
@@ -362,7 +360,12 @@ fn is_todo_scheduled_for_today(todo: &Todo, today_str: &str) -> bool {
     }
 }
 
-fn build_local_datetime(date_ymd: &str, h: u8, m: u8, offset: time::UtcOffset) -> Option<OffsetDateTime> {
+fn build_local_datetime(
+    date_ymd: &str,
+    h: u8,
+    m: u8,
+    offset: time::UtcOffset,
+) -> Option<OffsetDateTime> {
     let fmt = format_description!("[year]-[month]-[day]");
     let date = Date::parse(date_ymd.trim(), &fmt).ok()?;
     let time_val = Time::from_hms(h, m, 0).ok()?;
@@ -404,7 +407,10 @@ pub fn evaluate_reminders_and_next_wake(
         };
     }
 
-    let lead_minutes = settings.notification_lead_minutes.unwrap_or(15).clamp(1, 180) as i64;
+    let lead_minutes = settings
+        .notification_lead_minutes
+        .unwrap_or(15)
+        .clamp(1, 180) as i64;
     let quiet_now = is_within_quiet_hours(now, settings);
     let offset = now.offset();
     let today_str = format!(
@@ -516,16 +522,15 @@ pub fn evaluate_reminders_and_next_wake(
 
     // Daily digest check (fires once per day at configured HH:mm)
     if digest_enabled && any_upcoming {
-        let raw_digest_time = settings
-            .daily_digest_time
-            .as_deref()
-            .unwrap_or("09:00");
+        let raw_digest_time = settings.daily_digest_time.as_deref().unwrap_or("09:00");
         let (dh, dm) = parse_hhmm(raw_digest_time).unwrap_or((9, 0));
         let formatted_time = format!("{dh:02}:{dm:02}");
         let digest_key = format!("digest:{today_str}:{formatted_time}");
-        let today_digest_dt =
-            PrimitiveDateTime::new(now.date(), Time::from_hms(dh, dm, 0).unwrap_or(Time::MIDNIGHT))
-                .assume_offset(offset);
+        let today_digest_dt = PrimitiveDateTime::new(
+            now.date(),
+            Time::from_hms(dh, dm, 0).unwrap_or(Time::MIDNIGHT),
+        )
+        .assume_offset(offset);
         let diff_secs = (today_digest_dt - now).whole_seconds();
         if diff_secs > 0 {
             update_min_wake(&mut next_wake, diff_secs);
@@ -554,7 +559,9 @@ pub fn evaluate_reminders_and_next_wake(
                         event_type: "taskUpcoming".to_string(),
                         reminder_key: digest_key,
                         title: digest_title,
-                        body: format!("{today_label}: {today_count} · {overdue_suffix}: {overdue_count}"),
+                        body: format!(
+                            "{today_label}: {today_count} · {overdue_suffix}: {overdue_count}"
+                        ),
                         todo_id: None,
                         send_in_app: up_in_app,
                         send_desktop: up_desktop && !quiet_now,

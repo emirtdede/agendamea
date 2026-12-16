@@ -335,7 +335,9 @@ impl AppDatabase {
         };
         let _ = conn.execute_batch("PRAGMA optimize;");
         if self.db_path.as_os_str() != ":memory:"
-            && conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);").is_err()
+            && conn
+                .execute_batch("PRAGMA wal_checkpoint(TRUNCATE);")
+                .is_err()
         {
             let _ = conn.execute_batch("PRAGMA wal_checkpoint(PASSIVE);");
         }
