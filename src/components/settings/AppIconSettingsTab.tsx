@@ -174,7 +174,7 @@ export const AppIconSettingsTab = React.memo(function AppIconSettingsTab({
         aria-label={t.appIconSectionTitle}
         className="space-y-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4"
       >
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 @[440px]:grid-cols-2">
           <button
             type="button"
             data-testid="app-icon-match-theme"
@@ -257,7 +257,7 @@ export const AppIconSettingsTab = React.memo(function AppIconSettingsTab({
         </div>
 
         {/* 21-Slot Icon Grid (20 presets + 21st Custom Icon slot) */}
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2 @[520px]:grid-cols-3">
           {COLOR_THEME_PRESETS.map((preset) => {
             const active = appIconMode === 'preset' && appIconPresetId === preset.id;
             return (

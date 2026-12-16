@@ -337,7 +337,7 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
   return (
     <div className="space-y-5 pb-4 animate-tab-enter" data-testid="shortcuts-settings-tab">
       {/* Top Title, Stats & Actions Row */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-col gap-3 @[480px]:flex-row @[480px]:items-start @[480px]:justify-between">
         <div className="space-y-1 min-w-0 flex-1">
           <h2 className="font-display text-lg font-bold tracking-tight text-[var(--app-text)]">
             {copy.pageTitle}
@@ -375,7 +375,10 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
       </div>
 
       {/* 2-Column Control Strip: Toggles (Left) + Live Key Tester (Right) */}
-      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2" data-setting-id="shortcuts-global">
+      <div
+        className="grid grid-cols-1 gap-3.5 @[600px]:grid-cols-2"
+        data-setting-id="shortcuts-global"
+      >
         <div className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] divide-y divide-[var(--app-border)]">
           <div className="flex items-center justify-between gap-3 p-4">
             <div className="min-w-0">
@@ -422,12 +425,10 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
           data-testid="shortcuts-live-tester"
           className="flex flex-col justify-between rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4 space-y-3"
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
               <Keyboard className="h-3.5 w-3.5 text-[var(--app-accent-text)] shrink-0" />
-              <p className="text-xs font-semibold text-[var(--app-text)] truncate">
-                {copy.liveTesterTitle}
-              </p>
+              <p className="text-xs font-semibold text-[var(--app-text)]">{copy.liveTesterTitle}</p>
             </div>
             <button
               type="button"
@@ -567,7 +568,7 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
       {/* Search Bar & Scope Filter Pills */}
       <div className="space-y-2.5" data-setting-id="shortcuts-inapp">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative flex-1 min-w-[220px]">
+          <div className="relative flex-1 min-w-[180px]">
             <Search className="pointer-events-none absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--app-text-muted)]" />
             <input
               type="text"
@@ -595,7 +596,7 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
             aria-label={copy.scopeFilterAria}
             value={scopeFilter}
             onChange={(e) => setScopeFilter(e.target.value as ShortcutsScopeFilter)}
-            wrapperClassName="w-44 shrink-0"
+            wrapperClassName="w-full @[440px]:w-44 shrink-0"
             selectClassName="h-9"
           >
             <option value="all">{copy.allScopesOption}</option>
@@ -633,15 +634,23 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
         </fieldset>
       </div>
 
-      {/* 4-Column Interactive Shortcuts Table */}
+      {/* Responsive Interactive Shortcuts Table */}
       <div className="overflow-x-auto rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)]">
-        <table className="w-full min-w-[600px] border-collapse text-start">
+        <table className="w-full border-collapse text-start">
           <thead>
             <tr className="border-b border-[var(--app-border)] text-[11px] font-semibold text-[var(--app-text-muted)]">
-              <th className="px-4 py-2.5 text-start font-semibold">{copy.colCommand}</th>
-              <th className="px-3 py-2.5 text-start font-semibold w-[110px]">{copy.colScope}</th>
-              <th className="px-3 py-2.5 text-start font-semibold w-[170px]">{copy.colBinding}</th>
-              <th className="px-4 py-2.5 text-end font-semibold w-[155px]">{copy.colAction}</th>
+              <th className="px-3 py-2.5 text-start font-semibold @[580px]:px-4">
+                {copy.colCommand}
+              </th>
+              <th className="hidden px-3 py-2.5 text-start font-semibold @[580px]:table-cell @[580px]:w-[100px]">
+                {copy.colScope}
+              </th>
+              <th className="px-2.5 py-2.5 text-start font-semibold @[580px]:w-[156px] @[580px]:px-3">
+                {copy.colBinding}
+              </th>
+              <th className="px-3 py-2.5 text-end font-semibold @[580px]:w-[144px] @[580px]:px-4">
+                {copy.colAction}
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--app-border)]">
@@ -653,9 +662,12 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
 
               return (
                 <tr key={row.id} data-testid={`shortcut-row-${row.id}`} className="align-middle">
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-1.5">
+                  <td className="px-3 py-2.5 @[580px]:px-4 @[580px]:py-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <p className="text-xs font-semibold text-[var(--app-text)]">{row.title}</p>
+                      <span className="inline-flex text-[10.5px] font-medium text-[var(--app-accent-text)] @[580px]:hidden">
+                        · {copy.scopeLabels[row.scope]}
+                      </span>
                       {hasConflict && (
                         <span
                           title={t.shortcutsConflictWarning}
@@ -671,11 +683,11 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
                     </p>
                   </td>
 
-                  <td className="px-3 py-3 text-[11px] font-medium text-[var(--app-accent-text)] whitespace-nowrap">
+                  <td className="hidden px-3 py-3 text-[11px] font-medium text-[var(--app-accent-text)] whitespace-nowrap @[580px]:table-cell">
                     {copy.scopeLabels[row.scope]}
                   </td>
 
-                  <td className="px-3 py-3">
+                  <td className="px-2.5 py-2.5 @[580px]:px-3 @[580px]:py-3">
                     {isEditing && row.actionId ? (
                       <ShortcutRecorder
                         value={
@@ -717,7 +729,7 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
                     )}
                   </td>
 
-                  <td className="px-4 py-3 text-end whitespace-nowrap">
+                  <td className="px-3 py-2.5 text-end whitespace-nowrap @[580px]:px-4 @[580px]:py-3">
                     {row.kind === 'fixed' ? (
                       <span className="text-[11px] text-[var(--app-text-muted)]">
                         {copy.systemFixedKeyLabel}

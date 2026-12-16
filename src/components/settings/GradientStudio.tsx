@@ -112,8 +112,8 @@ export const GradientStudio = React.memo(function GradientStudio({
         style={{ backgroundImage: cssBg }}
       />
 
-      {/* 24 Gradient Presets (6x4 on sm+, 4x6 on narrow) */}
-      <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6">
+      {/* 24 Gradient Presets (6x4 on wide, 4x6 on narrow) */}
+      <div className="grid grid-cols-4 gap-1.5 @[440px]:grid-cols-6">
         {GRADIENT_PRESETS.map((preset) => {
           const isMatch =
             stops.length === preset.stops.length &&
@@ -146,7 +146,7 @@ export const GradientStudio = React.memo(function GradientStudio({
       </div>
 
       {/* Multi-stop Color Pickers (2..6) */}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 @[440px]:grid-cols-2">
         {stops.map((stopHex, index) => {
           const stopLabel =
             stops.length === 2 ? (index === 0 ? startLabel : endLabel) : colorIndexLabel(index + 1);

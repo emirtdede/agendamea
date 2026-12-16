@@ -166,38 +166,6 @@ export const TodoItemView = React.memo(function TodoItemView({
   }
 
   const tags = todo.tags ?? [];
-  if (tags.length > 0) {
-    metadataParts.push({
-      key: 'tags',
-      content: (
-        <span className="inline-flex flex-wrap items-center gap-1">
-          {tags.map((tg) =>
-            onTagClick ? (
-              <button
-                key={tg}
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onTagClick(tg);
-                }}
-                className="inline-flex items-center rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--app-accent-text)] transition-colors"
-              >
-                #{tg}
-              </button>
-            ) : (
-              <span
-                key={tg}
-                className="inline-flex items-center rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]"
-              >
-                #{tg}
-              </span>
-            ),
-          )}
-        </span>
-      ),
-    });
-  }
-
   const trimmedNotes = todo.notes.trim();
 
   return (
@@ -289,39 +257,69 @@ export const TodoItemView = React.memo(function TodoItemView({
       </button>
 
       {/* Main Clickable Task Area */}
-      <button
-        type="button"
-        onClick={(e) => onSelect(todo.id, e)}
-        aria-label={todo.title}
-        className="flex-1 min-w-0 text-start focus:outline-none"
-      >
-        <p
-          className={`text-[15px] leading-snug break-words transition-colors ${
-            todo.completed
-              ? 'line-through text-[var(--text-muted)]'
-              : 'text-[var(--text-primary)] font-medium'
-          }`}
+      <div className="flex-1 min-w-0">
+        <button
+          type="button"
+          onClick={(e) => onSelect(todo.id, e)}
+          aria-label={todo.title}
+          className="block w-full text-start focus:outline-none"
         >
-          {todo.title}
-        </p>
+          <p
+            className={`text-[15px] leading-snug break-words transition-colors ${
+              todo.completed
+                ? 'line-through text-[var(--text-muted)]'
+                : 'text-[var(--text-primary)] font-medium'
+            }`}
+          >
+            {todo.title}
+          </p>
 
-        {metadataParts.length > 0 && (
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] text-[var(--text-muted)]">
-            {metadataParts.map((part, idx) => (
-              <span key={part.key} className="inline-flex items-center gap-2 whitespace-nowrap">
-                {idx > 0 && <span aria-hidden="true">·</span>}
-                {part.content}
-              </span>
-            ))}
+          {metadataParts.length > 0 && (
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-[var(--text-muted)]">
+              {metadataParts.map((part) => (
+                <span key={part.key} className="inline-flex min-w-0 items-center whitespace-nowrap">
+                  {part.content}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {trimmedNotes.length > 0 && (
+            <p className="mt-1 truncate text-[12.5px] text-[var(--text-muted)]/85">
+              {trimmedNotes}
+            </p>
+          )}
+        </button>
+
+        {tags.length > 0 && (
+          <div data-testid="todo-item-tags" className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            {tags.map((tg) =>
+              onTagClick ? (
+                <button
+                  key={tg}
+                  type="button"
+                  title={`#${tg}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onTagClick(tg);
+                  }}
+                  className="inline-flex max-w-[160px] cursor-pointer items-center truncate rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[11px] font-medium leading-tight text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--app-accent-text)] transition-colors"
+                >
+                  <span className="truncate">#{tg}</span>
+                </button>
+              ) : (
+                <span
+                  key={tg}
+                  title={`#${tg}`}
+                  className="inline-flex max-w-[160px] items-center truncate rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[11px] font-medium leading-tight text-[var(--text-secondary)]"
+                >
+                  <span className="truncate">#{tg}</span>
+                </span>
+              ),
+            )}
           </div>
         )}
-
-        {trimmedNotes.length > 0 && (
-          <p className="mt-0.5 truncate text-[12.5px] text-[var(--text-muted)]/85">
-            {trimmedNotes}
-          </p>
-        )}
-      </button>
+      </div>
 
       {/* Right Action Controls */}
       <div className="flex items-center gap-0.5 shrink-0">

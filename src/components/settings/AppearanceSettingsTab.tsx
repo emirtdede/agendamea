@@ -208,14 +208,14 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
                 aria-pressed={active}
                 data-testid={testId}
                 onClick={() => onChangeWindowBackdrop(id)}
-                className={`flex h-9 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-medium transition-colors ${
+                className={`flex min-h-9 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-1.5 py-1.5 text-center text-[11.5px] leading-tight font-medium transition-colors @[540px]:px-2 @[540px]:text-xs ${
                   active
                     ? ACTIVE_BTN_CLS
                     : 'border-transparent bg-transparent text-[var(--app-text-muted)] ag-hover-surface'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{label}</span>
+                <span>{label}</span>
               </button>
             );
           })}
@@ -249,7 +249,7 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
         </div>
 
         {/* Top 2-col row: Match Icon + Gradient */}
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 @[440px]:grid-cols-2">
           <button
             type="button"
             data-testid="theme-match-icon-btn"
@@ -329,7 +329,7 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
         </div>
 
         {/* 21-Slot Solid Color Grid (20 presets + 21st Custom Color slot) */}
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2 @[520px]:grid-cols-3">
           {COLOR_THEME_PRESETS.map((preset) => {
             const tid = `palette-${preset.id}` as ThemeId;
             const active = themeId === tid;

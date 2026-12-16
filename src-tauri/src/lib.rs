@@ -454,7 +454,7 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
         WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
             .title("Agendamea")
             .inner_size(1280.0, 820.0)
-            .min_inner_size(860.0, 580.0)
+            .min_inner_size(640.0, 520.0)
             .center()
             .resizable(true)
             .maximizable(true)

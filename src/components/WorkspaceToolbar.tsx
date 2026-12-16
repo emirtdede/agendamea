@@ -220,7 +220,7 @@ export const WorkspaceToolbar = React.memo(function WorkspaceToolbar({
           role="tablist"
           aria-label={t.viewList}
           data-testid="layout-mode-switcher"
-          className="flex min-w-0 items-center gap-3.5 sm:gap-5"
+          className="flex min-w-0 items-center gap-3 @[540px]:gap-5"
         >
           {(
             [

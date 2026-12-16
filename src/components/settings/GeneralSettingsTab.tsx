@@ -193,7 +193,7 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 @[460px]:grid-cols-2">
           <div className="space-y-1.5">
             <label
               htmlFor="general-startup-view"
@@ -327,12 +327,12 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
                 <div
                   key={level}
                   data-testid={`priority-color-box-${level}`}
-                  className={`flex flex-col gap-3 rounded-xl border bg-[var(--app-bg)] px-4 py-3 transition-colors sm:flex-row sm:items-center sm:justify-between ${
+                  className={`grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2.5 rounded-xl border bg-[var(--app-bg)] px-3.5 py-3 transition-colors @[600px]:flex @[600px]:items-center @[600px]:justify-between @[600px]:px-4 ${
                     isSpectrumOpen ? 'border-[var(--app-accent)]' : 'border-[var(--app-border)]'
                   }`}
                 >
                   {/* Priority Live Badge */}
-                  <div className="flex shrink-0 items-center sm:min-w-[104px]">
+                  <div className="col-start-1 row-start-1 flex shrink-0 items-center @[600px]:order-1 @[600px]:min-w-[100px]">
                     <span
                       data-testid={`priority-color-preview-${level}`}
                       className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold whitespace-nowrap"
@@ -347,8 +347,8 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
                     </span>
                   </div>
 
-                  {/* 8 Generously Spaced Preset Swatches (Zero Overlap / Zero Hard Ring Offset) */}
-                  <fieldset className="m-0 flex flex-wrap items-center gap-2 border-0 p-0">
+                  {/* 8 Generously Spaced Preset Swatches (Single Clean Row at All Widths) */}
+                  <fieldset className="col-span-2 row-start-2 m-0 flex flex-wrap items-center gap-2 border-0 p-0 @[600px]:order-2">
                     <legend className="sr-only">{`${label} - ${t.priorityColorsTitle}`}</legend>
                     {PRIORITY_COLOR_SWATCHES.map((swatch) => {
                       const isSelected = hex.toLowerCase() === swatch.hex.toLowerCase();
@@ -383,7 +383,7 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
                   </fieldset>
 
                   {/* Adaptive-Contrast Custom Spectrum Button + Single Editable HEX Field */}
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="col-start-2 row-start-1 flex shrink-0 items-center justify-self-end gap-2 @[600px]:order-3">
                     <button
                       type="button"
                       data-testid={`priority-spectrum-toggle-${level}`}

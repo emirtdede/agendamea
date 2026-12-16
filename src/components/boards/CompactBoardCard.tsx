@@ -263,13 +263,14 @@ export const CompactBoardCard = React.memo(function CompactBoardCard({
             <button
               key={tag}
               type="button"
+              title={`#${tag}`}
               onClick={(e) => {
                 e.stopPropagation();
                 onTagClick?.(tag);
               }}
-              className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-medium text-[var(--text-secondary)] hover:text-[var(--app-accent-text)] transition-colors"
+              className="inline-flex max-w-[128px] cursor-pointer items-center truncate rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--app-accent-text)] transition-colors"
             >
-              #{tag}
+              <span className="truncate">#{tag}</span>
             </button>
           ))}
         </div>

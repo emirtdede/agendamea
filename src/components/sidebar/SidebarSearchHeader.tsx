@@ -70,7 +70,7 @@ export function SidebarBrandAndSearch({
             }}
             aria-label={t.searchPlaceholder}
             placeholder={t.searchPlaceholder}
-            className="h-8 w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] ps-8 pe-14 text-[13px] text-[var(--app-text)] placeholder:text-[var(--app-text-muted)] transition-colors focus:border-[var(--app-border-strong)] focus:outline-none"
+            className="h-8 w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] ps-8 pe-12 text-[13px] text-[var(--app-text)] placeholder:text-[var(--app-text-muted)] transition-colors focus:border-[var(--app-border-strong)] focus:outline-none"
           />
           {searchQuery ? (
             <button

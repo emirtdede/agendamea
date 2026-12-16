@@ -432,7 +432,7 @@ export function SettingsModal({
   return (
     <div
       data-testid="settings-popup-overlay"
-      className={`fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-5 ${
+      className={`fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-3.5 md:p-5 ${
         isClosing ? 'animate-fade-out pointer-events-none' : 'animate-fade-in'
       }`}
     >
@@ -451,7 +451,7 @@ export function SettingsModal({
         aria-labelledby="settings-page-title"
         data-testid="settings-page"
         data-modal-surface="true"
-        className={`relative z-10 flex h-[min(820px,calc(100vh-28px))] w-full max-w-[1060px] flex-row overflow-hidden rounded-2xl border border-[var(--app-border-strong)] bg-[var(--app-bg)] shadow-2xl ${
+        className={`relative z-10 flex h-[min(820px,calc(100vh-16px))] sm:h-[min(820px,calc(100vh-28px))] w-full max-w-[1060px] flex-row overflow-hidden rounded-2xl border border-[var(--app-border-strong)] bg-[var(--app-bg)] shadow-2xl ${
           isClosing ? 'animate-modal-out' : 'animate-modal-pop'
         }`}
       >
@@ -459,24 +459,26 @@ export function SettingsModal({
         <aside
           aria-label={t.settings}
           data-gradient-feathered="left"
-          className="flex w-[196px] sm:w-[216px] lg:w-[236px] shrink-0 flex-col border-e border-[var(--app-border)] bg-[var(--app-surface)] select-none"
+          className="flex w-[172px] sm:w-[188px] md:w-[200px] lg:w-[228px] shrink-0 flex-col border-e border-[var(--app-border)] bg-[var(--app-surface)] select-none"
         >
-          <div className="flex h-13 shrink-0 items-center gap-2.5 border-b border-[var(--app-border)] px-4">
+          <div className="flex h-12 sm:h-13 shrink-0 items-center gap-2 border-b border-[var(--app-border)] px-3.5 lg:px-4">
             <Settings className="h-4 w-4 shrink-0 text-[var(--app-accent-text)]" />
             <h1
               id="settings-page-title"
-              className="font-display text-[14.5px] font-bold tracking-tight text-[var(--app-text)] truncate"
+              className="font-display text-[14px] lg:text-[14.5px] font-bold tracking-tight text-[var(--app-text)] truncate"
             >
               {t.settings}
             </h1>
           </div>
 
-          <div className="px-3 pt-3 pb-1">{renderSearchBox()}</div>
+          <div className="px-2.5 lg:px-3 pt-2.5 lg:pt-3 pb-1">{renderSearchBox()}</div>
 
           {settingsSearch.trim().length > 0 ? (
-            <div className="flex-1 overflow-y-auto px-3 py-2">{renderSearchResults()}</div>
+            <div className="flex-1 overflow-y-auto px-2.5 lg:px-3 py-2">
+              {renderSearchResults()}
+            </div>
           ) : (
-            <nav aria-label={t.settings} className="flex-1 overflow-y-auto px-3 py-2.5">
+            <nav aria-label={t.settings} className="flex-1 overflow-y-auto px-2.5 lg:px-3 py-2.5">
               <div
                 role="tablist"
                 aria-orientation="vertical"
@@ -505,13 +507,13 @@ export function SettingsModal({
                           aria-selected={active}
                           tabIndex={active ? 0 : -1}
                           onClick={() => handleSelectTab(id)}
-                          className={`group flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-[7px] text-start text-[13px] transition-colors ${
+                          className={`group flex w-full items-center justify-between gap-2 rounded-lg px-2 lg:px-2.5 py-[7px] text-start text-[12.5px] lg:text-[13px] transition-colors ${
                             active
                               ? 'bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
                               : 'font-medium text-[var(--app-text-muted)] ag-nav-item'
                           }`}
                         >
-                          <span className="flex items-center gap-2.5 min-w-0">
+                          <span className="flex items-center gap-2 lg:gap-2.5 min-w-0">
                             <Icon
                               className={`h-4 w-4 shrink-0 ${
                                 active
@@ -548,7 +550,7 @@ export function SettingsModal({
                         type="button"
                         data-testid="settings-sidebar-welcome-guide"
                         onClick={onOpenWelcomeGuide}
-                        className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-start text-[13px] font-medium text-[var(--app-text-muted)] ag-nav-item transition-colors"
+                        className="group flex w-full items-center gap-2 lg:gap-2.5 rounded-lg px-2 lg:px-2.5 py-[7px] text-start text-[12.5px] lg:text-[13px] font-medium text-[var(--app-text-muted)] ag-nav-item transition-colors"
                       >
                         <Sparkles className="h-4 w-4 shrink-0 text-[var(--app-text-muted)] group-hover:text-[var(--app-accent-text)] transition-colors" />
                         <span className="truncate">{t.welcomeReplayButton}</span>
@@ -581,7 +583,7 @@ export function SettingsModal({
         >
           <header
             data-gradient-transparent="true"
-            className="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-[var(--app-border)] px-4 sm:px-6 select-none"
+            className="flex h-12 sm:h-13 shrink-0 items-center justify-between gap-3 border-b border-[var(--app-border)] px-3.5 sm:px-5 lg:px-6 select-none"
           >
             <div className="flex items-center gap-2.5 min-w-0">
               {activeLegalDoc ? (
@@ -629,7 +631,7 @@ export function SettingsModal({
 
           <div
             ref={contentScrollRef}
-            className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-7 py-5 sm:py-6"
+            className="@container flex-1 min-h-0 overflow-y-auto px-3.5 py-4 sm:px-5 sm:py-5 lg:px-7 lg:py-6"
           >
             <div className={`mx-auto w-full ${isWideTab ? 'max-w-[780px]' : 'max-w-[700px]'}`}>
               {activeLegalDoc ? (

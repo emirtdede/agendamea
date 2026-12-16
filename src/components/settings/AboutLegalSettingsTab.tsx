@@ -86,7 +86,7 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
       </div>
 
       {/* Top 2-Column Hero Grid: Left Corporate Identity Card | Right Privacy & Local Security Card */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.55fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 @[620px]:grid-cols-[1.55fr_1fr]">
         {/* Left Card: Agendamea + Vellium Corporate Metadata */}
         <section
           aria-label="Agendamea"
@@ -107,7 +107,7 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
             </div>
 
             {/* 2x3 Corporate Metadata Grid */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 @[440px]:grid-cols-2">
               <div className="space-y-0.5">
                 <p className="text-[11px] font-medium text-[var(--app-text-muted)]">
                   {copy.companyNameLabel}
@@ -257,7 +257,7 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
       {/* Official Corporate Contact Emails (3x2 / 2x3 Grid) */}
       <section aria-label={copy.emailsSectionTitle} className="space-y-2.5">
         <h3 className="text-xs font-semibold text-[var(--app-text)]">{copy.emailsSectionTitle}</h3>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2.5 @[460px]:grid-cols-2 @[660px]:grid-cols-3">
           {CORPORATE_EMAILS.map((item) => (
             <div
               key={item.email}
@@ -308,7 +308,7 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
         <h3 className="text-xs font-semibold text-[var(--app-text)]">
           {copy.legalDocsSectionTitle}
         </h3>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 @[440px]:grid-cols-2 @[620px]:grid-cols-3">
           {LIVE_LEGAL_LINKS.map((link) => {
             const title = isTr ? link.titleTr : link.titleEn;
             const url = isTr ? link.urlTr : link.urlEn;
@@ -331,7 +331,7 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
       {/* Official Social Media & Community (4x2 Grid) */}
       <section aria-label={copy.socialSectionTitle} className="space-y-2.5">
         <h3 className="text-xs font-semibold text-[var(--app-text)]">{copy.socialSectionTitle}</h3>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 @[500px]:grid-cols-4">
           {OFFICIAL_SOCIAL_LINKS.map((social) => (
             <button
               key={social.id}
@@ -356,7 +356,7 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
         </div>
         <div
           data-testid="about-open-source-grid"
-          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+          className="grid grid-cols-1 gap-2.5 @[480px]:grid-cols-2"
         >
           {OPEN_SOURCE_COMPONENTS.map((pkg) => (
             <button

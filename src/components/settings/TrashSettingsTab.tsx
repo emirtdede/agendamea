@@ -254,7 +254,7 @@ export const TrashSettingsTab = React.memo(function TrashSettingsTab({
                 onChange={(e) =>
                   onChangeTrashAutoPurgeDays(Number(e.target.value) as TrashAutoPurgeDays)
                 }
-                wrapperClassName="min-w-[12.5rem] shrink-0"
+                wrapperClassName="w-full @[440px]:w-auto @[440px]:min-w-[12.5rem] shrink-0"
               >
                 <option value={0}>{t.generalTrashPurgeNever}</option>
                 <option value={7}>{t.generalTrashPurge7}</option>
@@ -308,7 +308,7 @@ export const TrashSettingsTab = React.memo(function TrashSettingsTab({
               data-testid="trash-controls-bar"
               className="space-y-2.5 border-b border-[var(--app-border)] pb-4"
             >
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-2 @[460px]:flex-row @[460px]:items-center">
                 <div className="relative flex-1 min-w-0">
                   <Search className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--app-text-muted)]" />
                   <input
@@ -338,7 +338,7 @@ export const TrashSettingsTab = React.memo(function TrashSettingsTab({
                   aria-label={t.trashSortNewest}
                   value={sortOrder}
                   onChange={(e) => setSortOrder(e.target.value as TrashSortOrder)}
-                  wrapperClassName="w-full sm:w-48 shrink-0"
+                  wrapperClassName="w-full @[460px]:w-44 shrink-0"
                 >
                   <option value="newest">{t.trashSortNewest}</option>
                   <option value="oldest">{t.trashSortOldest}</option>

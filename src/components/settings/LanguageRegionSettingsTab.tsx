@@ -139,7 +139,7 @@ export const LanguageRegionSettingsTab = React.memo(function LanguageRegionSetti
           <div
             role="listbox"
             aria-label={t.languageSectionTitle}
-            className="grid max-h-64 grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto pe-1"
+            className="grid max-h-64 grid-cols-2 @[520px]:grid-cols-3 gap-2 overflow-y-auto pe-1"
           >
             {filteredLanguages.map((item) => {
               const selected = item.code === lang;
@@ -193,7 +193,7 @@ export const LanguageRegionSettingsTab = React.memo(function LanguageRegionSetti
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 @[460px]:grid-cols-2">
           <div className="space-y-1.5">
             <label
               htmlFor="general-week-start"

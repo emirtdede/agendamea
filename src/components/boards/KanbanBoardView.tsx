@@ -117,7 +117,7 @@ export const KanbanBoardView = React.memo(function KanbanBoardView({
   };
 
   return (
-    <div data-testid="kanban-view" className="space-y-3">
+    <div data-testid="kanban-view" className="@container space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div
           role="tablist"
@@ -155,7 +155,7 @@ export const KanbanBoardView = React.memo(function KanbanBoardView({
 
       <div
         className={`grid grid-cols-1 gap-3 ${
-          columns.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'
+          columns.length === 3 ? '@[660px]:grid-cols-3' : '@[460px]:grid-cols-2'
         }`}
       >
         {columns.map((col) => {
@@ -183,7 +183,11 @@ export const KanbanBoardView = React.memo(function KanbanBoardView({
                 if (dragOverColumn === col.id) setDragOverColumn(null);
               }}
               onDrop={(e) => handleColumnDrop(e, col.id)}
-              className={`flex min-h-[280px] flex-col rounded-xl border p-3 transition-colors ${
+              className={`flex min-w-0 flex-col rounded-xl border p-3 transition-colors ${
+                columns.length === 3
+                  ? 'min-h-[116px] @[660px]:min-h-[260px]'
+                  : 'min-h-[140px] @[460px]:min-h-[260px]'
+              } ${
                 isOver
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)]/30'
                   : 'border-[var(--border)] bg-[var(--surface-subtle)]/50'
@@ -209,7 +213,11 @@ export const KanbanBoardView = React.memo(function KanbanBoardView({
                 {col.items.length === 0 ? (
                   <div
                     data-testid={`kanban-empty-${col.id}`}
-                    className="flex flex-1 min-h-[180px] items-center justify-center rounded-lg border border-dashed border-[var(--app-border)] px-3 text-center text-xs text-[var(--app-text-muted)]"
+                    className={`flex flex-1 items-center justify-center rounded-lg border border-dashed border-[var(--app-border)] px-3 py-4 text-center text-xs text-[var(--app-text-muted)] ${
+                      columns.length === 3
+                        ? 'min-h-[68px] @[660px]:min-h-[180px]'
+                        : 'min-h-[84px] @[460px]:min-h-[180px]'
+                    }`}
                   >
                     {t.emptyListTitle}
                   </div>

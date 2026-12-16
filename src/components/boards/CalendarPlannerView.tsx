@@ -233,8 +233,8 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
   };
 
   return (
-    <div data-testid="calendar-view" className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+    <div data-testid="calendar-view" className="@container space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 @[560px]:px-4 @[560px]:py-3">
         <div className="flex items-center gap-2">
           <CalendarIcon className="h-4 w-4 text-[var(--app-accent-text)] shrink-0" />
           <h2 className="font-display text-sm font-bold capitalize text-[var(--text-primary)]">
@@ -335,8 +335,8 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-        <div className="min-w-[640px]">
+      <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+        <div className="w-full">
           <div
             data-gradient-transparent="true"
             className="grid grid-cols-7 border-b border-[var(--border)] bg-[var(--surface-subtle)]"
@@ -344,7 +344,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
             {weekdayLabels.map((lbl) => (
               <div
                 key={`weekday-${lbl}`}
-                className="px-2 py-2 text-center font-display text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]"
+                className="min-w-0 truncate px-0.5 py-1.5 text-center font-display text-[10px] font-semibold uppercase tracking-normal text-[var(--text-muted)] @[560px]:px-2 @[560px]:py-2 @[560px]:text-[11px] @[560px]:tracking-wider"
               >
                 {lbl}
               </div>
@@ -379,7 +379,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                     e.preventDefault();
                     onDayContextMenu(e, cell.dateStr);
                   }}
-                  className={`min-h-[96px] border-b border-e border-[var(--border)] [&:nth-child(7n)]:border-e-0 [&:nth-last-child(-n+7)]:border-b-0 p-1.5 transition-colors ${
+                  className={`min-w-0 min-h-[76px] overflow-hidden border-b border-e border-[var(--border)] [&:nth-child(7n)]:border-e-0 [&:nth-last-child(-n+7)]:border-b-0 p-1 transition-colors @[560px]:min-h-[88px] @[560px]:p-1.5 @[700px]:min-h-[96px] ${
                     isOver
                       ? 'bg-[var(--accent-soft)]/45'
                       : !cell.inCurrentMonth
@@ -405,6 +405,9 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                     {visibleDayTodos.map((todo) => {
                       const cat = todo.categoryId ? categoryMap.get(todo.categoryId) : undefined;
                       const selected = selectedTodoId === todo.id;
+                      const formattedTime = todo.dueTime
+                        ? (formatDueTimeDisplay(todo.dueTime, timeFormat) ?? todo.dueTime)
+                        : null;
                       return (
                         // biome-ignore lint/a11y/noStaticElementInteractions: HTML5 draggable calendar pill container; actions exposed via inner buttons
                         <div
@@ -417,7 +420,8 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                             e.stopPropagation();
                             onTodoContextMenu(e, todo);
                           }}
-                          className={`group flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] transition-colors ${
+                          title={formattedTime ? `${formattedTime} ${todo.title}` : todo.title}
+                          className={`group flex min-w-0 items-center gap-1 rounded-md border px-1 py-0.5 text-[10.5px] transition-colors @[560px]:px-1.5 @[560px]:text-[11px] ${
                             selected
                               ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
                               : 'border-[var(--border)] bg-[var(--canvas)] text-[var(--text-primary)] ag-hover-surface'
@@ -449,9 +453,9 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                             onClick={(e) => onSelectTodo(todo.id, e)}
                             className="flex min-w-0 flex-1 items-center gap-1 text-start focus:outline-none"
                           >
-                            {todo.dueTime && (
-                              <span className="shrink-0 font-mono-tabular text-[10px] font-medium text-[var(--app-accent-text)]">
-                                {formatDueTimeDisplay(todo.dueTime, timeFormat) ?? todo.dueTime}
+                            {formattedTime && (
+                              <span className="hidden shrink-0 font-mono-tabular text-[10px] font-medium text-[var(--app-accent-text)] @[640px]:inline">
+                                {formattedTime}
                               </span>
                             )}
                             <span

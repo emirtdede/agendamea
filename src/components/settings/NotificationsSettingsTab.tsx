@@ -260,7 +260,7 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 @[460px]:grid-cols-2">
             {profileCards.map((card) => {
               const Icon = card.icon;
               const active = profile === card.id;
@@ -476,7 +476,7 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
           const activeChannel = channels[selectedEvent];
 
           return (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 @[460px]:grid-cols-2">
               {/* Left Box: Notification Event Types */}
               <div
                 data-testid="notif-event-types-box"
@@ -501,7 +501,7 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
                         aria-selected={isSelected}
                         data-testid={`notification-channel-${eventKey}`}
                         onClick={() => setSelectedEvent(eventKey)}
-                        className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-start transition-colors ${
+                        className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-start transition-colors @[560px]:px-3 ${
                           isSelected
                             ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
                             : 'border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text)] ag-hover-card-glow'

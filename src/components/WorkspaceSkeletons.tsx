@@ -23,8 +23,8 @@ export const WorkspaceSkeletons = React.memo(function WorkspaceSkeletons({
             <div className="h-7 w-24 rounded-lg bg-[var(--surface-subtle)] animate-pulse" />
           </div>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-          <div className="min-w-[640px]">
+        <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+          <div className="w-full">
             <div className="grid grid-cols-7 border-b border-[var(--border)] bg-[var(--surface-subtle)]">
               {[0, 1, 2, 3, 4, 5, 6].map((d) => (
                 <div key={d} className="flex justify-center py-2">
@@ -36,7 +36,7 @@ export const WorkspaceSkeletons = React.memo(function WorkspaceSkeletons({
               {Array.from({ length: 42 }, (_, idx) => `cal-cell-${idx}`).map((cellKey, idx) => (
                 <div
                   key={cellKey}
-                  className="min-h-[96px] border-b border-e border-[var(--border)] [&:nth-child(7n)]:border-e-0 [&:nth-last-child(-n+7)]:border-b-0 p-1.5 space-y-1.5"
+                  className="min-w-0 min-h-[76px] border-b border-e border-[var(--border)] [&:nth-child(7n)]:border-e-0 [&:nth-last-child(-n+7)]:border-b-0 p-1.5 space-y-1.5 @[560px]:min-h-[88px] @[700px]:min-h-[96px]"
                 >
                   <div className="h-3.5 w-5 rounded bg-[var(--surface-subtle)] animate-pulse" />
                   {idx % 5 === 1 && (
@@ -60,11 +60,11 @@ export const WorkspaceSkeletons = React.memo(function WorkspaceSkeletons({
         <div className="flex items-center justify-end">
           <div className="h-8 w-44 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] animate-pulse" />
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 @[660px]:grid-cols-3 gap-3">
           {[0, 1, 2].map((col) => (
             <div
               key={col}
-              className="min-h-[280px] rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]/60 p-3 space-y-2.5"
+              className="min-h-[116px] @[660px]:min-h-[260px] rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]/60 p-3 space-y-2.5"
             >
               <div className="flex items-center justify-between px-1">
                 <div className="h-3.5 w-24 rounded bg-[var(--surface-hover)] animate-pulse" />

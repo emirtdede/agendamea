@@ -284,7 +284,7 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
       data-closing={isClosing ? 'true' : 'false'}
       className={`${
         isClosing ? 'animate-slide-out-right pointer-events-none' : 'animate-slide-in-right'
-      } fixed top-10 bottom-0 end-0 z-30 flex w-full max-w-[392px] flex-col border-s border-[var(--border)] bg-[var(--surface)] lg:relative lg:top-auto lg:bottom-auto lg:z-auto lg:h-full lg:w-[368px] xl:w-[392px] shrink-0`}
+      } fixed top-10 bottom-0 end-0 z-30 flex w-full max-w-[min(392px,calc(100vw-24px))] flex-col border-s border-[var(--border)] bg-[var(--surface)] shadow-2xl lg:relative lg:top-auto lg:bottom-auto lg:z-auto lg:h-full lg:w-[344px] lg:shadow-none xl:w-[392px] shrink-0`}
     >
       <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-5 py-3">
         <div className="flex items-center gap-1.5">

@@ -97,4 +97,46 @@ describe('VirtualizedTodoList', () => {
     expect(renderedRows.length).toBeGreaterThan(0);
     expect(renderedRows.length).toBeLessThan(80);
   });
+
+  it('renders task tags in a dedicated flush-left row with no nested buttons or dangling dot', async () => {
+    const user = userEvent.setup();
+    const handlers = baseHandlers();
+    const todoWithTags: Todo = {
+      ...makeTodos(1)[0]!,
+      title: 'Release Checklist',
+      priority: 'high',
+      tags: ['design', 'ui', 'tauri', 'windows', 'release', 'halfscreen', 'polish', 'qa'],
+      subtasks: [
+        { id: 's1', todoId: 'todo-1', title: 'Step 1', completed: false, sortOrder: 0 },
+        { id: 's2', todoId: 'todo-1', title: 'Step 2', completed: false, sortOrder: 1 },
+      ],
+    };
+
+    const { container } = render(
+      <I18nProvider lang="en" onChangeLanguage={vi.fn()}>
+        <VirtualizedTodoList
+          todos={[todoWithTags]}
+          categoryMap={new Map<string, Category>()}
+          todayStr="2026-11-23"
+          selectedTodoId={null}
+          canDrag={true}
+          draggedTodoId={null}
+          todoDropTarget={null}
+          {...handlers}
+        />
+      </I18nProvider>,
+    );
+
+    const tagRow = screen.getByTestId('todo-item-tags');
+    expect(tagRow).toBeInTheDocument();
+    expect(tagRow.textContent).not.toContain('·');
+    expect(container.querySelector('button button')).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: '#tauri' }));
+    expect(handlers.onTagClick).toHaveBeenCalledWith('tauri');
+    expect(handlers.onSelect).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Release Checklist' }));
+    expect(handlers.onSelect).toHaveBeenCalledWith('todo-1', expect.anything());
+  });
 });

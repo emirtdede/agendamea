@@ -407,7 +407,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
       onSubmit={handleSubmit}
       className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] transition-colors duration-150 focus-within:border-[var(--app-border-strong)]"
     >
-      <div className="flex items-center gap-3 px-4 py-3">
+      <div className="flex items-center gap-2.5 px-3.5 py-2.5 @[520px]:gap-3 @[520px]:px-4 @[520px]:py-3">
         <Plus className="h-5 w-5 shrink-0 text-[var(--app-accent-text)]" aria-hidden="true" />
         <input
           ref={inputRef}
@@ -431,7 +431,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
 
       <div
         data-gradient-transparent="true"
-        className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-b-xl border-t border-[var(--app-border)] bg-[var(--app-surface-muted)]/60 px-4 py-2 text-xs"
+        className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-b-xl border-t border-[var(--app-border)] bg-[var(--app-surface-muted)]/60 px-3.5 py-2 text-xs @[520px]:gap-x-4 @[520px]:px-4"
       >
         <div ref={datePopoverRef} className="relative inline-flex items-center gap-1">
           <button
@@ -763,7 +763,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
           </div>
         )}
 
-        <span className="ms-auto hidden text-[11px] text-[var(--app-text-muted)] sm:inline">
+        <span className="ms-auto hidden text-[11px] text-[var(--app-text-muted)] @[540px]:inline">
           {t.instantSaveBadge}
         </span>
       </div>

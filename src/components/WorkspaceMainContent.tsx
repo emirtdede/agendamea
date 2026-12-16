@@ -172,7 +172,7 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
         e.preventDefault();
         setCanvasCtxMenu({ x: e.clientX, y: e.clientY });
       }}
-      className="flex-1 overflow-y-auto rounded-none bg-[var(--app-bg)] px-4 pt-6 pb-8 sm:px-8"
+      className="@container flex-1 min-w-0 overflow-y-auto rounded-none bg-[var(--app-bg)] px-4 pt-5 pb-8 md:px-5 lg:px-6 xl:px-8"
     >
       <div className="mx-auto w-full max-w-[840px] space-y-5">
         <div className="space-y-1">

@@ -82,7 +82,7 @@ export const SystemUpdatesSettingsTab = React.memo(function SystemUpdatesSetting
                     type="button"
                     onClick={() => onChangeCloseBehavior(value)}
                     aria-pressed={active}
-                    className={`h-8 cursor-pointer rounded-md border px-2 text-xs font-medium transition-colors ${
+                    className={`min-h-8 cursor-pointer rounded-md border px-1.5 py-1 text-center text-xs leading-tight font-medium transition-colors ${
                       active
                         ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
                         : 'border-transparent bg-transparent text-[var(--app-text-muted)] ag-hover-surface'

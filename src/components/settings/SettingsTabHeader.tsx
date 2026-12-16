@@ -23,8 +23,8 @@ export const SettingsTabHeader = React.memo(function SettingsTabHeader({
 
   return (
     <div
-      className={`flex flex-wrap items-center gap-3 border-b border-[var(--border)] pb-4 ${
-        subtitle ? 'justify-between' : 'justify-end'
+      className={`flex flex-col gap-2.5 border-b border-[var(--border)] pb-4 @[480px]:flex-row @[480px]:items-center @[480px]:gap-3 ${
+        subtitle ? '@[480px]:justify-between' : 'items-end justify-end'
       }`}
     >
       {subtitle && (
