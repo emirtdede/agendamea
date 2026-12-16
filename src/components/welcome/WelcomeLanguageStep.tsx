@@ -114,7 +114,7 @@ export function WelcomeLanguageStep({ title, desc }: WelcomeLanguageStepProps) {
               role="option"
               aria-selected={selected}
               onClick={() => onChangeLanguage(item.code as LanguageCode)}
-              className={`flex h-10 items-center justify-between gap-2 rounded-lg border px-3 text-start transition-colors ${
+              className={`flex h-10 min-w-0 items-center justify-between gap-2 overflow-hidden rounded-lg border px-3 text-start transition-colors ${
                 selected
                   ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
                   : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)] ag-hover-card-glow'

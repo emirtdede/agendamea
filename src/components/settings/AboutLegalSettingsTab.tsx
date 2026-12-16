@@ -270,14 +270,14 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
         </section>
       </div>
 
-      {/* Official Corporate Contact Emails (3x2 Grid) */}
+      {/* Official Corporate Contact Emails (3x2 / 2x3 Grid) */}
       <section aria-label={copy.emailsSectionTitle} className="space-y-2.5">
         <h3 className="text-xs font-semibold text-[var(--app-text)]">{copy.emailsSectionTitle}</h3>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
           {CORPORATE_EMAILS.map((item) => (
             <div
               key={item.email}
-              className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-3.5 space-y-1.5"
+              className="min-w-0 overflow-hidden rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-3.5 space-y-1.5"
             >
               <div className="flex items-center justify-between gap-1.5">
                 <a
@@ -334,7 +334,7 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
                 type="button"
                 data-testid={`about-legal-link-${link.id}`}
                 onClick={() => openExternal(url)}
-                className="flex items-center justify-between gap-2 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-3.5 py-2.5 text-start text-xs font-medium text-[var(--app-text)] ag-hover-card-glow transition-colors"
+                className="flex min-w-0 items-center justify-between gap-2 overflow-hidden rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-3.5 py-2.5 text-start text-xs font-medium text-[var(--app-text)] ag-hover-card-glow transition-colors"
               >
                 <span className="truncate">{title}</span>
                 <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--app-text-muted)]" />
@@ -353,7 +353,7 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
               key={social.id}
               type="button"
               onClick={() => openExternal(social.url)}
-              className="flex items-center justify-between gap-2 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-3.5 py-2.5 text-start text-xs font-medium text-[var(--app-text)] ag-hover-card-glow transition-colors"
+              className="flex min-w-0 items-center justify-between gap-2 overflow-hidden rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-3.5 py-2.5 text-start text-xs font-medium text-[var(--app-text)] ag-hover-card-glow transition-colors"
             >
               <span className="truncate">{social.label}</span>
               <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--app-text-muted)]" />
@@ -362,7 +362,7 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
         </div>
       </section>
 
-      {/* Third-Party Open Source Licenses (4-Column Card Grid) */}
+      {/* Third-Party Open Source Licenses (Balanced 2-Column Symmetrical Card Grid) */}
       <section aria-label={copy.openSourceTitle} className="space-y-2.5">
         <div>
           <h3 className="text-xs font-semibold text-[var(--app-text)]">{copy.openSourceTitle}</h3>
@@ -370,27 +370,28 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
             {copy.openSourceSubtitle}
           </p>
         </div>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div
+          data-testid="about-open-source-grid"
+          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+        >
           {OPEN_SOURCE_COMPONENTS.map((pkg) => (
             <button
               key={pkg.name}
               type="button"
               onClick={() => openExternal(pkg.url)}
-              className="flex flex-col justify-between gap-2 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-3.5 text-start ag-hover-card-glow transition-colors"
+              className="flex min-w-0 flex-col justify-between gap-2 overflow-hidden rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-3.5 py-3 text-start ag-hover-card-glow transition-colors"
             >
-              <div className="flex items-start justify-between gap-2">
-                <span className="text-xs font-semibold text-[var(--app-text)] leading-snug">
+              <div className="flex w-full min-w-0 items-center justify-between gap-3">
+                <span className="min-w-0 truncate text-xs font-semibold text-[var(--app-text)] leading-snug">
                   {pkg.name}
                 </span>
-                <span className="shrink-0 font-mono-tabular text-[10px] font-semibold text-[var(--app-accent-text)]">
+                <span className="max-w-[55%] shrink-0 truncate font-mono-tabular text-[10.5px] font-semibold text-[var(--app-accent-text)]">
                   {pkg.license}
                 </span>
               </div>
-              <div className="space-y-0.5">
-                <p className="font-mono-tabular text-[10.5px] text-[var(--app-text-muted)]">
-                  v{pkg.version}
-                </p>
-                <p className="truncate text-[10.5px] text-[var(--app-text-muted)]">{pkg.author}</p>
+              <div className="flex w-full min-w-0 items-center justify-between gap-2 text-[11px] text-[var(--app-text-muted)]">
+                <span className="min-w-0 truncate">{pkg.author}</span>
+                <span className="shrink-0 font-mono-tabular text-[10.5px]">v{pkg.version}</span>
               </div>
             </button>
           ))}

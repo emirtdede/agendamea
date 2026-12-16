@@ -41,7 +41,7 @@ const ACTIVE_BTN_CLS =
 const PASSIVE_BTN_CLS =
   'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)] ag-hover-card-glow';
 const STD_TILE_CLS =
-  'flex h-9 cursor-pointer items-center justify-between gap-2 rounded-lg border px-2.5 text-left text-xs font-medium transition-colors';
+  'flex h-9 min-w-0 cursor-pointer items-center justify-between gap-2 overflow-hidden rounded-lg border px-2.5 text-left text-xs font-medium transition-colors';
 
 export const AppIconSettingsTab = React.memo(function AppIconSettingsTab({
   themeMode,

@@ -114,7 +114,7 @@ export function WelcomeFeatureSteps({
         ].map(({ Icon, title, desc }) => (
           <div
             key={title}
-            className="flex flex-col justify-center gap-2.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] p-5"
+            className="flex min-w-0 flex-col justify-center gap-2.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] p-5"
           >
             <div className="flex items-center gap-2">
               <Icon className="h-4 w-4 shrink-0 text-[var(--app-accent-text)]" />
@@ -204,7 +204,7 @@ export function WelcomeFeatureSteps({
               label: t.shortcutReorder,
             },
           ].map((item) => (
-            <div key={item.label} className="flex flex-col items-center gap-2 text-center">
+            <div key={item.label} className="flex min-w-0 flex-col items-center gap-2 text-center">
               <kbd className="max-w-full truncate rounded-md border border-[var(--app-border)] bg-[var(--app-accent-soft)] px-2 py-1 font-mono-tabular text-[11px] font-semibold text-[var(--app-accent-text)]">
                 {item.keycap}
               </kbd>
