@@ -83,7 +83,7 @@ Every surface follows strict accessibility, localization, and security boundarie
 
 ### <img src="assets/icons/palette.svg" width="18" height="18" align="absmiddle" alt="" /> Appearance, Multi-Stop Gradient Studio & Live App Icon
 
-- **20 Solid Palettes & 24 Curated Gradients:** Full Light, Dark, and System modes paired with Zero-Seam frosted glass surfaces and WCAG 2.2 AA contrast enforcement.
+- **20 Solid Palettes, 24 Curated Gradients & Windows 11 Acrylic / Mica:** Full Light, Dark, and System modes paired with native Windows 11 DWM Acrylic and Mica glass backdrops (`DWMWA_SYSTEMBACKDROP_TYPE` with automatic opaque fallback on Windows 10, disabled OS transparency, or High Contrast), Zero-Seam frosted glass surfaces, and WCAG 2.2 AA contrast enforcement.
 - **Multi-Stop Gradient Studio & 2D HSV Picker:** Build custom 2-to-6 stop gradients (`45° / 90° / 135° / 180°`) or pick exact HEX colors for both the workspace theme and the pure-Rust SDF live app icon (`match-theme`, preset, gradient, or custom HEX).
 - **Accessibility & Ergonomics:** Interface zoom (`80%` to `150%`), High Contrast mode, Strong Focus Ring, Reduced Motion, menu count badge toggle, and List Density controls.
 
@@ -313,7 +313,7 @@ Uygulama genelinde Avrupa, Amerika, Asya, Afrika ve Okyanusya kıtalarını kaps
 
 ### <img src="assets/icons/palette.svg" width="18" height="18" align="absmiddle" alt="" /> Görünüm, Çok Duraklı Gradyan Stüdyosu ve Canlı Uygulama İkonu
 
-- **20 Sabit Renk & 24 Hazır Gradyan:** Aydınlık, Karanlık ve Sistem modlarında sıfır sızıntı (Zero-Seam) cam yüzeyler ve WCAG 2.2 AA otomatik kontrast garantisi.
+- **20 Sabit Renk, 24 Hazır Gradyan & Windows 11 Cam (Acrylic / Mica):** Aydınlık, Karanlık ve Sistem modlarında yerel Windows 11 DWM Acrylic ve Mica şeffaflık temaları (Windows 10, kapalı şeffaflık efekti veya Yüksek Kontrast modunda otomatik opak geri dönüş), sıfır sızıntı (Zero-Seam) cam yüzeyler ve WCAG 2.2 AA kontrast garantisi.
 - **Gradyan Stüdyosu & 2D HSV Renk Seçici:** 2 ila 6 duraklı özel gradyanlar (`45° / 90° / 135° / 180°`) oluşturun veya hem tema hem saf Rust SDF canlı uygulama ikonu için özel HEX renk belirleyin.
 - **Erişilebilirlik:** `%80` - `%150` arayüz ölçeği, Yüksek Kontrast, Güçlü Odak Halkası, Azaltılmış Hareket, menü sayaçlarını açıp kapatma ve Liste Yoğunluğu seçenekleri.
 

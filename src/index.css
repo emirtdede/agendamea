@@ -1115,17 +1115,28 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-back
   border-color: rgba(15, 23, 42, 0.09);
 }
 
-/* Dark Glass Cards, Inputs & Task Surfaces */
+/* Dark Glass Cards, Inputs & Task Surfaces (full parity with Gradient selectors, zero opaque slabs) */
 html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
-  :is(main, aside, header, [data-modal-surface="true"])
+  :is(main, aside, header, [data-modal-surface="true"], .app-menu-surface, .ag-menu-panel)
   :is(
     .bg-\[var\(--app-surface\)\],
     .bg-\[var\(--surface\)\],
+    .bg-\[var\(--surface\)\]\/75,
+    .bg-\[var\(--surface\)\]\/80,
     .bg-\[var\(--app-bg\)\],
     .bg-\[var\(--canvas\)\],
+    .bg-\[var\(--canvas\)\]\/35,
     .bg-\[var\(--app-surface-muted\)\],
-    .bg-\[var\(--surface-subtle\)\]
-  ) {
+    .bg-\[var\(--app-surface-muted\)\]\/60,
+    .bg-\[var\(--app-surface-muted\)\]\/55,
+    .bg-\[var\(--app-surface-muted\)\]\/50,
+    .bg-\[var\(--surface-subtle\)\],
+    .bg-\[var\(--surface-subtle\)\]\/60,
+    .bg-\[var\(--surface-subtle\)\]\/50,
+    .bg-\[var\(--surface-hover\)\]
+  ):not([data-modal-surface="true"]):not(.app-menu-surface):not(.app-menu-surface-up):not(
+    .ag-menu-panel
+  ):not([data-gradient-transparent="true"]):not(aside):not(header):not(main) {
   background-color: rgba(255, 255, 255, 0.065);
   background-image: none;
 }
@@ -1136,17 +1147,28 @@ html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
   background-color: transparent;
 }
 
-/* Light Glass Cards, Inputs & Task Surfaces */
+/* Light Glass Cards, Inputs & Task Surfaces (full parity with Gradient selectors, zero opaque slabs) */
 html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
-  :is(main, aside, header, [data-modal-surface="true"])
+  :is(main, aside, header, [data-modal-surface="true"], .app-menu-surface, .ag-menu-panel)
   :is(
     .bg-\[var\(--app-surface\)\],
     .bg-\[var\(--surface\)\],
+    .bg-\[var\(--surface\)\]\/75,
+    .bg-\[var\(--surface\)\]\/80,
     .bg-\[var\(--app-bg\)\],
     .bg-\[var\(--canvas\)\],
+    .bg-\[var\(--canvas\)\]\/35,
     .bg-\[var\(--app-surface-muted\)\],
-    .bg-\[var\(--surface-subtle\)\]
-  ) {
+    .bg-\[var\(--app-surface-muted\)\]\/60,
+    .bg-\[var\(--app-surface-muted\)\]\/55,
+    .bg-\[var\(--app-surface-muted\)\]\/50,
+    .bg-\[var\(--surface-subtle\)\],
+    .bg-\[var\(--surface-subtle\)\]\/60,
+    .bg-\[var\(--surface-subtle\)\]\/50,
+    .bg-\[var\(--surface-hover\)\]
+  ):not([data-modal-surface="true"]):not(.app-menu-surface):not(.app-menu-surface-up):not(
+    .ag-menu-panel
+  ):not([data-gradient-transparent="true"]):not(aside):not(header):not(main) {
   background-color: rgba(255, 255, 255, 0.62);
   background-image: none;
 }
@@ -1157,9 +1179,21 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contr
   background-color: transparent;
 }
 
-/* Elevated Frosted Glass Modals, Popups & Menus (100% readable over underlying workspace) */
+/* Structural transparent strips remain clear inside backdrop surfaces too */
+html[data-theme-backdrop-active="true"]:not(.high-contrast) [data-gradient-transparent="true"] {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Elevated Frosted Glass Modals, Popups, Menus & Slide-Over Drawers (100% readable over workspace) */
 html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
-  :is([data-modal-surface="true"], .ag-menu-panel, .app-menu-surface, .app-menu-surface-up) {
+  :is(
+    [data-modal-surface="true"],
+    .ag-menu-panel,
+    .app-menu-surface,
+    .app-menu-surface-up,
+    [data-mobile-drawer="true"] aside
+  ) {
   background-color: rgba(16, 22, 32, 0.9) !important;
   backdrop-filter: blur(28px) saturate(160%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
@@ -1167,11 +1201,36 @@ html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
-  :is([data-modal-surface="true"], .ag-menu-panel, .app-menu-surface, .app-menu-surface-up) {
+  :is(
+    [data-modal-surface="true"],
+    .ag-menu-panel,
+    .app-menu-surface,
+    .app-menu-surface-up,
+    [data-mobile-drawer="true"] aside
+  ) {
   background-color: rgba(248, 251, 255, 0.93) !important;
   backdrop-filter: blur(28px) saturate(160%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
   border-color: rgba(15, 23, 42, 0.14);
+}
+
+/* Below lg (<1024px), TodoDetailPanel slides OVER the task list as a fixed overlay drawer */
+@media (max-width: 1023px) {
+  html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
+    [data-testid="todo-detail-panel"] {
+    background-color: rgba(16, 22, 32, 0.92) !important;
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
+    [data-testid="todo-detail-panel"] {
+    background-color: rgba(248, 251, 255, 0.94) !important;
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    border-color: rgba(15, 23, 42, 0.14);
+  }
 }
 
 html[data-theme-backdrop-active="true"]:not(.high-contrast)

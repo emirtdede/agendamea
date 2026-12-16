@@ -20,9 +20,9 @@ export { readInitialTheme };
 
 /**
  * Narrow App-shell preferences bridge backed directly by preferencesStore.
- * Applies the 20-color + 24-gradient + live SVG App Icon + WCAG contrast tokens
- * imperatively to document.documentElement and Electron native bridge with ZERO
- * unnecessary App.tsx re-renders.
+ * Applies the 20-color + 24-gradient + Windows 11 Acrylic/Mica + live SVG App Icon
+ * + WCAG contrast tokens imperatively to document.documentElement and Tauri native
+ * bridge with ZERO unnecessary App.tsx re-renders.
  */
 export function useThemeAndPreferences() {
   const language = usePreferencesSelector((s) => s.language, Object.is);
@@ -39,6 +39,8 @@ export function useThemeAndPreferences() {
   useEffect(() => {
     let iconApplyTimer: number | null = null;
     let prevThemeKey = '';
+    let prevNativeThemeKey = '';
+    let backdropReqSeq = 0;
     let prevIconKey = '';
     let prevPriorityColorsKey = '';
     let prevA11yKey = '';
@@ -70,36 +72,45 @@ export function useThemeAndPreferences() {
         appIcon: appIconConfig,
       });
 
+      const requestedBackdrop = s.highContrast ? 'none' : (resolvedTheme.backdrop ?? 'none');
+
       if (forceSystemTick || themeKey !== prevThemeKey) {
         prevThemeKey = themeKey;
         applyThemeToDocument(resolvedTheme, s.themeMode);
-        const requestedBackdrop = s.highContrast ? 'none' : (resolvedTheme.backdrop ?? 'none');
         if (requestedBackdrop === 'none') {
+          backdropReqSeq += 1;
           document.documentElement.dataset.themeBackdropActive = 'false';
           safeSetLocalStorage('agendamea-theme-backdrop-active', 'false');
         }
-        if (s.hydrated) {
-          const bridgeCall = window.agendameaWindow?.setWindowThemeMode?.(
-            s.themeMode,
-            resolvedTheme.bg,
-            requestedBackdrop,
-            resolvedTheme.mode === 'dark',
-          );
-          if (bridgeCall) {
-            void bridgeCall
-              .then((res) => {
-                const applied = Boolean(res?.backdropApplied) && requestedBackdrop !== 'none';
-                document.documentElement.dataset.themeBackdropActive = applied ? 'true' : 'false';
-                safeSetLocalStorage('agendamea-theme-backdrop-active', applied ? 'true' : 'false');
-              })
-              .catch(() => {
-                document.documentElement.dataset.themeBackdropActive = 'false';
-                safeSetLocalStorage('agendamea-theme-backdrop-active', 'false');
-              });
-          } else {
-            document.documentElement.dataset.themeBackdropActive = 'false';
-            safeSetLocalStorage('agendamea-theme-backdrop-active', 'false');
-          }
+      }
+
+      // Sync native DWM backdrop & window theme once hydrated (even if themeKey matches
+      // pre-hydration localStorage cache) so OS transparency toggles never drift out of sync.
+      if (s.hydrated && (forceSystemTick || themeKey !== prevNativeThemeKey)) {
+        prevNativeThemeKey = themeKey;
+        const reqId = ++backdropReqSeq;
+        const bridgeCall = window.agendameaWindow?.setWindowThemeMode?.(
+          s.themeMode,
+          resolvedTheme.bg,
+          requestedBackdrop,
+          resolvedTheme.mode === 'dark',
+        );
+        if (bridgeCall) {
+          void bridgeCall
+            .then((res) => {
+              if (reqId !== backdropReqSeq) return;
+              const applied = Boolean(res?.backdropApplied) && requestedBackdrop !== 'none';
+              document.documentElement.dataset.themeBackdropActive = applied ? 'true' : 'false';
+              safeSetLocalStorage('agendamea-theme-backdrop-active', applied ? 'true' : 'false');
+            })
+            .catch(() => {
+              if (reqId !== backdropReqSeq) return;
+              document.documentElement.dataset.themeBackdropActive = 'false';
+              safeSetLocalStorage('agendamea-theme-backdrop-active', 'false');
+            });
+        } else {
+          document.documentElement.dataset.themeBackdropActive = 'false';
+          safeSetLocalStorage('agendamea-theme-backdrop-active', 'false');
         }
       }
 
