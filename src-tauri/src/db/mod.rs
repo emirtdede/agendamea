@@ -824,6 +824,14 @@ mod tests {
             db.read_raw_setting("appLockEnabled").unwrap().as_deref(),
             Some("1")
         );
+
+        // Verify Windows Acrylic and Mica backdrop theme IDs persist cleanly through SQLite
+        db.update_settings(&json!({ "themeId": "backdrop-acrylic" }))
+            .unwrap();
+        assert_eq!(db.get_settings().unwrap().theme_id, "backdrop-acrylic");
+        db.update_settings(&json!({ "themeId": "backdrop-mica" }))
+            .unwrap();
+        assert_eq!(db.get_settings().unwrap().theme_id, "backdrop-mica");
     }
 
     #[test]

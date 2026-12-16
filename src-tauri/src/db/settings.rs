@@ -277,7 +277,10 @@ pub fn is_valid_theme_id(raw: &str) -> bool {
     if map_legacy_theme_id(trimmed).is_some() {
         return true;
     }
-    if matches!(trimmed, "match-icon" | "gradient" | "custom" | "auto") {
+    if matches!(
+        trimmed,
+        "match-icon" | "gradient" | "custom" | "auto" | "backdrop-acrylic" | "backdrop-mica"
+    ) {
         return true;
     }
     if let Some(preset) = trimmed.strip_prefix("palette-") {

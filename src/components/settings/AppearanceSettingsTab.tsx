@@ -1,4 +1,14 @@
-import { Check, ChevronDown, Copy, Monitor, Moon, Palette, Sun } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  Copy,
+  Droplets,
+  Layers,
+  Monitor,
+  Moon,
+  Palette,
+  Sun,
+} from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { useI18n } from '../../i18n/I18nContext';
 import type {
@@ -89,6 +99,8 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
   const isGradientTheme = themeId === 'gradient';
   const isCustomTheme = themeId === 'custom';
   const isMatchIconTheme = themeId === 'match-icon';
+  const isAcrylicTheme = themeId === 'backdrop-acrylic';
+  const isMicaTheme = themeId === 'backdrop-mica';
 
   const getColorLabel = (presetId: ColorThemePresetId): string => {
     const preset = getColorPreset(presetId);
@@ -230,6 +242,47 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
                 }`}
               />
             </span>
+          </button>
+        </div>
+
+        {/* Native Windows 11 Transparency Materials (Acrylic Frosted Glass + Mica) */}
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <button
+            type="button"
+            data-testid="theme-backdrop-acrylic-btn"
+            aria-pressed={isAcrylicTheme}
+            onClick={() => {
+              onChangeThemeId('backdrop-acrylic');
+              setThemeGradientOpen(false);
+            }}
+            className={`${STD_TILE_CLS} ${isAcrylicTheme ? ACTIVE_BTN_CLS : PASSIVE_BTN_CLS}`}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <Droplets className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
+              <span className="truncate">{t.appearanceBackdropAcrylicLabel}</span>
+            </span>
+            {isAcrylicTheme && (
+              <Check className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            data-testid="theme-backdrop-mica-btn"
+            aria-pressed={isMicaTheme}
+            onClick={() => {
+              onChangeThemeId('backdrop-mica');
+              setThemeGradientOpen(false);
+            }}
+            className={`${STD_TILE_CLS} ${isMicaTheme ? ACTIVE_BTN_CLS : PASSIVE_BTN_CLS}`}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <Layers className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
+              <span className="truncate">{t.appearanceBackdropMicaLabel}</span>
+            </span>
+            {isMicaTheme && (
+              <Check className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
+            )}
           </button>
         </div>
 

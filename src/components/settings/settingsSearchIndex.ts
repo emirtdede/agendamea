@@ -25,8 +25,14 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
     tab: 'appearance',
     settingId: 'appearance-theme',
     labelKey: 'colorThemeTitle',
-    descKeys: ['customThemeButton', 'customThemeHexTitle'],
-    keywords: 'color palette gradient hex custom accent renk tema gradyan okyanus ocean',
+    descKeys: [
+      'customThemeButton',
+      'customThemeHexTitle',
+      'appearanceBackdropAcrylicLabel',
+      'appearanceBackdropMicaLabel',
+    ],
+    keywords:
+      'color palette gradient hex custom accent renk tema gradyan okyanus ocean windows acrylic mica glass transparent cam seffaf saydam',
   },
   {
     id: 'appearance-icon',

@@ -962,6 +962,8 @@ pub fn cmd_set_window_theme_mode(
     state: State<'_, AppState>,
     mode: String,
     bg_hex: Option<String>,
+    backdrop: Option<String>,
+    effective_dark: Option<bool>,
 ) -> AppResult<Value> {
     let clean = match mode.as_str() {
         "dark" => "dark",
@@ -975,6 +977,12 @@ pub fn cmd_set_window_theme_mode(
             s.len() == 7 && s.starts_with('#') && s[1..].bytes().all(|b| b.is_ascii_hexdigit())
         })
         .map(str::to_ascii_lowercase);
+    let clean_backdrop = match backdrop.as_deref() {
+        Some("acrylic") => Some("acrylic".to_string()),
+        Some("mica") => Some("mica".to_string()),
+        _ => None,
+    };
+
     let mut changed = false;
     if let Ok(mut prefs) = state.window_prefs.lock() {
         if prefs.theme_mode != clean {
@@ -987,11 +995,16 @@ pub fn cmd_set_window_theme_mode(
             prefs.window_bg_hex = Some(bg.clone());
             changed = true;
         }
+        if prefs.window_backdrop != clean_backdrop {
+            prefs.window_backdrop = clean_backdrop.clone();
+            changed = true;
+        }
     }
     if changed {
         state.save_window_prefs();
     }
 
+    let mut backdrop_applied = false;
     if let Some(win) = app.get_webview_window("main") {
         let target = match clean {
             "dark" => Some(Theme::Dark),
@@ -999,8 +1012,21 @@ pub fn cmd_set_window_theme_mode(
             _ => None,
         };
         let _ = win.set_theme(target);
+
+        let is_dark = effective_dark.unwrap_or_else(|| match clean {
+            "dark" => true,
+            "light" => false,
+            _ => shell_win::detect_os_dark_mode(),
+        });
+        let fallback_bg = crate::parse_bg_color(clean_bg.as_deref(), clean);
+        backdrop_applied = shell_win::apply_window_backdrop(
+            &win,
+            clean_backdrop.as_deref().unwrap_or("none"),
+            is_dark,
+            fallback_bg,
+        );
     }
-    Ok(json!({ "ok": true }))
+    Ok(json!({ "ok": true, "backdropApplied": backdrop_applied }))
 }
 
 #[tauri::command]

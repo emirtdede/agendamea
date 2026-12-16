@@ -34,10 +34,14 @@ export type ColorThemePresetId =
   | 'cream'
   | 'gold';
 
+export type WindowBackdropKind = 'none' | 'acrylic' | 'mica';
+
 export type ThemeId =
   | `palette-${ColorThemePresetId}`
   | 'match-icon'
   | 'gradient'
+  | 'backdrop-acrylic'
+  | 'backdrop-mica'
   | 'custom'
   | 'auto';
 
@@ -412,7 +416,12 @@ export interface NativeWindowBridge {
     gradient?: GradientSpec | null;
   }) => Promise<{ ok: boolean; icoPath?: string }>;
   setZoomFactor?: (factor: number) => Promise<{ ok: boolean; factor?: number }>;
-  setWindowThemeMode?: (mode: ThemeMode, bgHex?: string) => Promise<{ ok: boolean }>;
+  setWindowThemeMode?: (
+    mode: ThemeMode,
+    bgHex?: string,
+    backdrop?: WindowBackdropKind,
+    effectiveDark?: boolean,
+  ) => Promise<{ ok: boolean; backdropApplied?: boolean }>;
   windowReady?: () => Promise<void>;
   getInitialLocale?: () => Promise<{
     installerLocale: string | null;

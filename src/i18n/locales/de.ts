@@ -1150,6 +1150,8 @@ export const dict: UiDictionary = {
   "shortcutsPowerSelectionDesc": "Strg für Mehrfachauswahl, Umschalt für Bereichsauswahl, Strg+C/X/V zum Kopieren, Ausschneiden oder Einfügen, Strg+D zum Duplizieren, Strg+Z zum Rückgängigmachen und Entf zum Löschen.",
   "appearanceMatchIcon": "An Symbol anpassen",
   "appearanceGradientLabel": "Farbverlauf",
+  "appearanceBackdropAcrylicLabel": "Windows-Glas (Acrylic)",
+  "appearanceBackdropMicaLabel": "Windows Mica",
   "appearanceThemeGradientTitle": "Design-Farbverlauf",
   "appearanceIconGradientTitle": "App-Symbol-Farbverlauf",
   "appearanceGradientHint": "Eigener Verlauf mit 2 bis 6 Farbpunkten und Winkel.",

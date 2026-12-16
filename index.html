@@ -59,7 +59,19 @@
           } else {
             root.setAttribute('data-theme-gradient', 'false');
           }
-          if (localStorage.getItem('agendamea-high-contrast') === 'true') {
+          const savedBackdrop = localStorage.getItem('agendamea-theme-backdrop') || 'none';
+          const savedHighContrast = localStorage.getItem('agendamea-high-contrast') === 'true';
+          root.setAttribute('data-theme-backdrop', savedBackdrop);
+          if (
+            !savedHighContrast &&
+            (savedBackdrop === 'acrylic' || savedBackdrop === 'mica') &&
+            localStorage.getItem('agendamea-theme-backdrop-active') === 'true'
+          ) {
+            root.setAttribute('data-theme-backdrop-active', 'true');
+          } else {
+            root.setAttribute('data-theme-backdrop-active', 'false');
+          }
+          if (savedHighContrast) {
             root.classList.add('high-contrast');
             root.setAttribute('data-high-contrast', 'true');
           }

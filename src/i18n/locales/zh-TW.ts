@@ -1150,6 +1150,8 @@ export const dict: UiDictionary = {
   "shortcutsPowerSelectionDesc": "按住 Ctrl 多選任務，按住 Shift 範圍選取，使用 Ctrl+C/X/V 複製、剪下或貼上，Ctrl+D 建立複本，Ctrl+Z 復原，Delete 刪除。",
   "appearanceMatchIcon": "配合圖示",
   "appearanceGradientLabel": "漸層",
+  "appearanceBackdropAcrylicLabel": "Windows 毛玻璃 (Acrylic)",
+  "appearanceBackdropMicaLabel": "Windows 雲母 (Mica)",
   "appearanceThemeGradientTitle": "主題漸層",
   "appearanceIconGradientTitle": "應用程式圖示漸層",
   "appearanceGradientHint": "使用 2 至 6 個色標與角度建立自訂漸層。",

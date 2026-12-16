@@ -292,6 +292,8 @@ pub struct WindowPrefs {
     pub last_jumplist_sig: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub window_bg_hex: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window_backdrop: Option<String>,
 }
 
 impl Default for WindowPrefs {
@@ -306,6 +308,7 @@ impl Default for WindowPrefs {
             tray_labels: None,
             last_jumplist_sig: None,
             window_bg_hex: None,
+            window_backdrop: None,
         }
     }
 }

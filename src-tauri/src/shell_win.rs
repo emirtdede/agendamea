@@ -50,6 +50,183 @@ pub fn set_app_user_model_id() {
 }
 
 #[cfg(windows)]
+fn read_personalize_dword(value_name: windows::core::PCWSTR) -> Option<u32> {
+    use windows::Win32::System::Registry::{
+        HKEY, HKEY_CURRENT_USER, KEY_QUERY_VALUE, REG_DWORD, REG_VALUE_TYPE, RegCloseKey,
+        RegOpenKeyExW, RegQueryValueExW,
+    };
+    use windows::core::w;
+
+    let mut hkey = HKEY::default();
+    let open_res = unsafe {
+        RegOpenKeyExW(
+            HKEY_CURRENT_USER,
+            w!("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"),
+            Some(0),
+            KEY_QUERY_VALUE,
+            &mut hkey,
+        )
+    };
+    if open_res.is_err() {
+        return None;
+    }
+
+    let mut val_type = REG_VALUE_TYPE::default();
+    let mut data: u32 = 0;
+    let mut size: u32 = std::mem::size_of::<u32>() as u32;
+    let res = unsafe {
+        RegQueryValueExW(
+            hkey,
+            value_name,
+            None,
+            Some(&mut val_type),
+            Some((&mut data as *mut u32).cast::<u8>()),
+            Some(&mut size),
+        )
+    };
+    let _ = unsafe { RegCloseKey(hkey) };
+    if res.is_ok() && val_type == REG_DWORD {
+        Some(data)
+    } else {
+        None
+    }
+}
+
+pub fn detect_os_dark_mode() -> bool {
+    #[cfg(windows)]
+    {
+        use windows::core::w;
+        // AppsUseLightTheme == 0 -> dark mode, 1 -> light mode
+        read_personalize_dword(w!("AppsUseLightTheme"))
+            .map(|v| v == 0)
+            .unwrap_or(true)
+    }
+
+    #[cfg(not(windows))]
+    {
+        true
+    }
+}
+
+pub fn is_windows_transparency_enabled() -> bool {
+    #[cfg(windows)]
+    {
+        use windows::core::w;
+        read_personalize_dword(w!("EnableTransparency"))
+            .map(|v| v != 0)
+            .unwrap_or(true)
+    }
+
+    #[cfg(not(windows))]
+    {
+        false
+    }
+}
+
+/// Applies official Windows 11 DWM backdrop materials (`DWMWA_SYSTEMBACKDROP_TYPE`: Acrylic / Mica)
+/// using exclusively MSIX/WACK-approved `dwmapi.dll` APIs and toggles WebView2 alpha transparency
+/// dynamically at runtime. Safely falls back to an opaque theme on Windows 10 or when OS
+/// transparency effects are disabled.
+pub fn apply_window_backdrop(
+    win: &tauri::WebviewWindow,
+    backdrop: &str,
+    effective_dark: bool,
+    fallback_bg: tauri::window::Color,
+) -> bool {
+    #[cfg(windows)]
+    {
+        use windows::Win32::Foundation::HWND;
+        use windows::Win32::Graphics::Dwm::{
+            DWM_SYSTEMBACKDROP_TYPE, DWM_WINDOW_CORNER_PREFERENCE, DWMSBT_MAINWINDOW, DWMSBT_NONE,
+            DWMSBT_TRANSIENTWINDOW, DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_USE_IMMERSIVE_DARK_MODE,
+            DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND, DwmExtendFrameIntoClientArea,
+            DwmSetWindowAttribute,
+        };
+        use windows::Win32::UI::Controls::MARGINS;
+
+        let Ok(raw_hwnd) = win.hwnd() else {
+            return false;
+        };
+        let hwnd = HWND(raw_hwnd.0);
+
+        let dark_flag: u32 = u32::from(effective_dark);
+        let corner_pref: DWM_WINDOW_CORNER_PREFERENCE = DWMWCP_ROUND;
+
+        unsafe {
+            let _ = DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_USE_IMMERSIVE_DARK_MODE,
+                (&dark_flag as *const u32).cast(),
+                std::mem::size_of::<u32>() as u32,
+            );
+            let _ = DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_WINDOW_CORNER_PREFERENCE,
+                (&corner_pref as *const DWM_WINDOW_CORNER_PREFERENCE).cast(),
+                std::mem::size_of::<DWM_WINDOW_CORNER_PREFERENCE>() as u32,
+            );
+        }
+
+        let target_kind: Option<DWM_SYSTEMBACKDROP_TYPE> = match backdrop {
+            "acrylic" if is_windows_transparency_enabled() => Some(DWMSBT_TRANSIENTWINDOW),
+            "mica" if is_windows_transparency_enabled() => Some(DWMSBT_MAINWINDOW),
+            _ => None,
+        };
+
+        if let Some(sbt) = target_kind {
+            let applied = unsafe {
+                DwmSetWindowAttribute(
+                    hwnd,
+                    DWMWA_SYSTEMBACKDROP_TYPE,
+                    (&sbt as *const DWM_SYSTEMBACKDROP_TYPE).cast(),
+                    std::mem::size_of::<DWM_SYSTEMBACKDROP_TYPE>() as u32,
+                )
+                .is_ok()
+            };
+            if applied {
+                let full_glass = MARGINS {
+                    cxLeftWidth: -1,
+                    cxRightWidth: -1,
+                    cyTopHeight: -1,
+                    cyBottomHeight: -1,
+                };
+                unsafe {
+                    let _ = DwmExtendFrameIntoClientArea(hwnd, &full_glass);
+                }
+                let _ = win.set_background_color(Some(tauri::window::Color(0, 0, 0, 0)));
+                return true;
+            }
+        }
+
+        // Clear backdrop cleanly and restore opaque WebView2 background + native drop shadow
+        unsafe {
+            let none_sbt: DWM_SYSTEMBACKDROP_TYPE = DWMSBT_NONE;
+            let _ = DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_SYSTEMBACKDROP_TYPE,
+                (&none_sbt as *const DWM_SYSTEMBACKDROP_TYPE).cast(),
+                std::mem::size_of::<DWM_SYSTEMBACKDROP_TYPE>() as u32,
+            );
+            let shadow_inset = MARGINS {
+                cxLeftWidth: 0,
+                cxRightWidth: 0,
+                cyTopHeight: 1,
+                cyBottomHeight: 0,
+            };
+            let _ = DwmExtendFrameIntoClientArea(hwnd, &shadow_inset);
+        }
+        let _ = win.set_background_color(Some(fallback_bg));
+        false
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = (win, backdrop, effective_dark, fallback_bg);
+        false
+    }
+}
+
+#[cfg(windows)]
 static OWNED_WINDOW_HICONS: std::sync::Mutex<(isize, isize)> = std::sync::Mutex::new((0, 0));
 
 /// Sets both `WM_SETICON(ICON_BIG)` and `WM_SETICON(ICON_SMALL)` from the active multi-res `.ico`

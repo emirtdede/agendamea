@@ -256,3 +256,24 @@ test('CATEGORY_COLORS has 8 primary/secondary colors including white, and normal
   assert.equal(normalizeHexColor('#12'), null);
   assert.equal(normalizeHexColor(''), null);
 });
+
+test('Windows Acrylic and Mica backdrop themes validate, preserve WCAG AA contrast, and resolve cleanly', () => {
+  for (const tid of ['backdrop-acrylic', 'backdrop-mica'] as const) {
+    assert.equal(isValidThemeId(tid), true, `${tid} must be a valid themeId`);
+    const expectedBackdrop = tid === 'backdrop-acrylic' ? 'acrylic' : 'mica';
+    for (const mode of ['dark', 'light'] as const) {
+      const resolved = resolveTheme({ themeMode: mode, themeId: tid });
+      assert.equal(resolved.id, tid);
+      assert.equal(resolved.backdrop, expectedBackdrop);
+      assert.equal(resolved.isGradient, false);
+      assert.ok(
+        computeContrastRatio(resolved.text, resolved.bg) >= 4.5,
+        `Backdrop fallback text contrast < 4.5 for ${tid} (${mode})`,
+      );
+      assert.ok(
+        computeContrastRatio(resolved.accentFg, resolved.accent) >= 4.5,
+        `Backdrop accent contrast < 4.5 for ${tid} (${mode})`,
+      );
+    }
+  }
+});

@@ -1126,6 +1126,8 @@ export const dict: UiDictionary = {
   "appLockShowSecret": "Wys",
   "appLockHideSecret": "Versteek",
   "appearanceGradientLabel": "Kleurgradiënt",
+  "appearanceBackdropAcrylicLabel": "Windows Glas (Acrylic)",
+  "appearanceBackdropMicaLabel": "Windows Mica",
   "appearanceThemeGradientTitle": "Temakleurgradiënt",
   "appearanceIconGradientTitle": "Toepassing-ikoon gradiënt",
   "appearanceGradientHint": "Kies 2-6 kleurpunte en die hoek.",

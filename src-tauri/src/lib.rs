@@ -283,6 +283,11 @@ fn read_window_prefs(data_dir: &Path) -> (WindowPrefs, Option<String>) {
         .and_then(|v| v.as_str())
         .filter(|s| s.len() == 7 && s.starts_with('#'))
         .map(ToString::to_string);
+    let window_backdrop = match val.get("windowBackdrop").and_then(|v| v.as_str()) {
+        Some("acrylic") => Some("acrylic".to_string()),
+        Some("mica") => Some("mica".to_string()),
+        _ => None,
+    };
 
     let parsed = WindowPrefs {
         close_behavior: close_behavior.to_string(),
@@ -303,6 +308,7 @@ fn read_window_prefs(data_dir: &Path) -> (WindowPrefs, Option<String>) {
         tray_labels,
         last_jumplist_sig,
         window_bg_hex,
+        window_backdrop,
     };
     let canonical = serde_json::to_string(&parsed).ok();
     let saved_match = if canonical.as_deref() == Some(raw.trim()) {
@@ -372,7 +378,7 @@ fn build_initialization_script(app_lock: &AppLockService, is_store: bool) -> Str
     )
 }
 
-fn parse_bg_color(bg_hex: Option<&str>, theme_mode: &str) -> Color {
+pub fn parse_bg_color(bg_hex: Option<&str>, theme_mode: &str) -> Color {
     if let Some(hex) = bg_hex {
         let clean = hex.trim().trim_start_matches('#');
         if clean.len() == 6
@@ -405,16 +411,23 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
     }
 
     let is_store = shell_win::is_windows_store_runtime();
-    let (init_script, theme_mode, bg_hex, data_dir) = if let Some(st) = app.try_state::<AppState>()
+    let (init_script, theme_mode, bg_hex, window_backdrop, data_dir) = if let Some(st) =
+        app.try_state::<AppState>()
     {
         st.reset_window_revealed();
         let script = build_initialization_script(&st.app_lock, is_store);
-        let (theme, bg) = st
+        let (theme, bg, backdrop) = st
             .window_prefs
             .lock()
-            .map(|p| (p.theme_mode.clone(), p.window_bg_hex.clone()))
-            .unwrap_or_else(|_| ("system".to_string(), None));
-        (script, theme, bg, st.data_dir.clone())
+            .map(|p| {
+                (
+                    p.theme_mode.clone(),
+                    p.window_bg_hex.clone(),
+                    p.window_backdrop.clone(),
+                )
+            })
+            .unwrap_or_else(|_| ("system".to_string(), None, None));
+        (script, theme, bg, backdrop, st.data_dir.clone())
     } else {
         (
             format!(
@@ -423,11 +436,19 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
             ),
             "system".to_string(),
             None,
+            None,
             resolve_data_dir(),
         )
     };
 
-    let bg_color = parse_bg_color(bg_hex.as_deref(), &theme_mode);
+    let fallback_bg_color = parse_bg_color(bg_hex.as_deref(), &theme_mode);
+    let wants_backdrop = matches!(window_backdrop.as_deref(), Some("acrylic" | "mica"))
+        && shell_win::is_windows_transparency_enabled();
+    let initial_bg_color = if wants_backdrop {
+        Color(0, 0, 0, 0)
+    } else {
+        fallback_bg_color
+    };
 
     let mut win_builder =
         WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
@@ -442,7 +463,7 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
             .decorations(false)
             .shadow(true)
             .visible(false)
-            .background_color(bg_color)
+            .background_color(initial_bg_color)
             .initialization_script(&init_script)
             .on_navigation(|url| {
                 let scheme = url.scheme();
@@ -488,6 +509,20 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
     }
 
     let main_win = win_builder.build()?;
+
+    let effective_dark = match theme_mode.as_str() {
+        "dark" => true,
+        "light" => false,
+        _ => shell_win::detect_os_dark_mode(),
+    };
+    if let Some(ref backdrop) = window_backdrop {
+        let _ = shell_win::apply_window_backdrop(
+            &main_win,
+            backdrop,
+            effective_dark,
+            fallback_bg_color,
+        );
+    }
 
     let saved_icon = icons::read_saved_active_icon(&data_dir);
     if let Some(ref meta) = saved_icon {

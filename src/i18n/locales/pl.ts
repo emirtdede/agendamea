@@ -1150,6 +1150,8 @@ export const dict: UiDictionary = {
   "shortcutsPowerSelectionDesc": "Przytrzymaj Ctrl dla wyboru wielokrotnego, Shift dla zakresu, Ctrl+C/X/V do kopiowania, wycinania lub wklejania, Ctrl+D do duplikowania, Ctrl+Z do cofania oraz Delete do usuwania.",
   "appearanceMatchIcon": "Match Icon",
   "appearanceGradientLabel": "Gradient",
+  "appearanceBackdropAcrylicLabel": "Szkło Windows (Acrylic)",
+  "appearanceBackdropMicaLabel": "Windows Mica",
   "appearanceThemeGradientTitle": "Gradient motywu",
   "appearanceIconGradientTitle": "Gradient ikony aplikacji",
   "appearanceGradientHint": "Ustaw 2-6 punktów koloru i kąt.",

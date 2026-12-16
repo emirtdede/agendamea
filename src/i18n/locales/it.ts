@@ -1150,6 +1150,8 @@ export const dict: UiDictionary = {
   "shortcutsPowerSelectionDesc": "Tieni premuto Ctrl per la selezione multipla, Maiusc per l'intervallo, Ctrl+C/X/V per copiare, tagliare o incollare, Ctrl+D per duplicare, Ctrl+Z per annullare e Canc per eliminare.",
   "appearanceMatchIcon": "Abbina all'icona",
   "appearanceGradientLabel": "Sfumatura",
+  "appearanceBackdropAcrylicLabel": "Vetro Windows (Acrylic)",
+  "appearanceBackdropMicaLabel": "Windows Mica",
   "appearanceThemeGradientTitle": "Sfumatura del tema",
   "appearanceIconGradientTitle": "Sfumatura dell'icona",
   "appearanceGradientHint": "Crea una sfumatura personalizzata da 2 a 6 colori e angolo.",

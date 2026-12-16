@@ -1187,6 +1187,8 @@ export interface UiDictionary {
   shortcutsPowerSelectionDesc: string;
   appearanceMatchIcon: string;
   appearanceGradientLabel: string;
+  appearanceBackdropAcrylicLabel: string;
+  appearanceBackdropMicaLabel: string;
   appearanceThemeGradientTitle: string;
   appearanceIconGradientTitle: string;
   appearanceGradientHint: string;

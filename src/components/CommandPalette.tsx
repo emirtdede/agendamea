@@ -524,6 +524,26 @@ export function CommandPalette({
         icon: <Sparkles className="h-[15px] w-[15px]" />,
         onSelect: () => preferencesStore.setThemeId('gradient'),
       },
+      {
+        id: 'theme-backdrop-acrylic',
+        group: 'themes' as const,
+        title: t.appearanceBackdropAcrylicLabel,
+        subtitle: t.colorThemeTitle,
+        keywords: 'windows acrylic glass blur transparent cam seffaf saydam tema',
+        badge: prefs.themeId === 'backdrop-acrylic' ? t.cmdPaletteActiveBadge : undefined,
+        icon: <Sparkles className="h-[15px] w-[15px]" />,
+        onSelect: () => preferencesStore.setThemeId('backdrop-acrylic'),
+      },
+      {
+        id: 'theme-backdrop-mica',
+        group: 'themes' as const,
+        title: t.appearanceBackdropMicaLabel,
+        subtitle: t.colorThemeTitle,
+        keywords: 'windows mica backdrop transparent cam seffaf saydam tema',
+        badge: prefs.themeId === 'backdrop-mica' ? t.cmdPaletteActiveBadge : undefined,
+        icon: <Sparkles className="h-[15px] w-[15px]" />,
+        onSelect: () => preferencesStore.setThemeId('backdrop-mica'),
+      },
       ...COLOR_THEME_PRESETS.map((preset) => {
         const tid = `palette-${preset.id}` as ThemeId;
         const isCurrent = prefs.themeId === tid;

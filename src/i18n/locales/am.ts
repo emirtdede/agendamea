@@ -1126,6 +1126,8 @@ export const dict: UiDictionary = {
   "appLockShowSecret": "አሳይ",
   "appLockHideSecret": "ደብቅ",
   "appearanceGradientLabel": "የቀለም ሽግግር",
+  "appearanceBackdropAcrylicLabel": "የWindows መስታወት (Acrylic)",
+  "appearanceBackdropMicaLabel": "Windows Mica",
   "appearanceThemeGradientTitle": "የገጽታ ቀለም ሽግግር",
   "appearanceIconGradientTitle": "የመተግበሪያ አዶ ቀለም ሽግግር",
   "appearanceGradientHint": "ከ2-6 የቀለም ነጥቦችን እና ማዕዘን ይምረጡ።",

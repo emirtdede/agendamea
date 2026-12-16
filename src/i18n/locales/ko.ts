@@ -1150,6 +1150,8 @@ export const dict: UiDictionary = {
   "shortcutsPowerSelectionDesc": "Ctrl 키로 다중 선택, Shift로 범위 선택, Ctrl+C/X/V로 복사/잘라내기/붙여넣기, Ctrl+D로 복제, Ctrl+Z로 실행 취소, Delete로 삭제할 수 있습니다.",
   "appearanceMatchIcon": "아이콘에 맞춤",
   "appearanceGradientLabel": "그라데이션",
+  "appearanceBackdropAcrylicLabel": "Windows 유리 (Acrylic)",
+  "appearanceBackdropMicaLabel": "Windows Mica",
   "appearanceThemeGradientTitle": "테마 그라데이션",
   "appearanceIconGradientTitle": "앱 아이콘 그라데이션",
   "appearanceGradientHint": "2~6개의 색상과 각도로 사용자 지정 그라데이션을 만듭니다.",
