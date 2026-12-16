@@ -1,4 +1,4 @@
-import { Check, Copy, ExternalLink, Heart, Info, Mail, ShieldCheck, Sparkles } from 'lucide-react';
+import { Check, Copy, ExternalLink, Heart, Info, Mail, ShieldCheck } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { OPEN_SOURCE_COMPONENTS } from '../../data/openSourceLicenses';
 import {
@@ -20,7 +20,6 @@ import { VelliumLogo } from '../VelliumLogo';
 
 interface AboutLegalSettingsTabProps {
   onOpenLegalDoc?: (doc: LegalDocId) => void;
-  onOpenWelcomeGuide?: () => void;
   onOpenGithubModal?: () => void;
   onOpenSponsorModal?: () => void;
 }
@@ -34,11 +33,10 @@ function GitHubIcon({ className = 'h-3.5 w-3.5' }: { className?: string }) {
 }
 
 export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
-  onOpenWelcomeGuide,
   onOpenGithubModal,
   onOpenSponsorModal,
 }: AboutLegalSettingsTabProps) {
-  const { t, lang } = useI18n();
+  const { lang } = useI18n();
   const isTr = lang === 'tr';
   const copy = useMemo(() => getAboutTabCopy(lang), [lang]);
 
@@ -80,25 +78,11 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
   return (
     <div className="space-y-6 pb-4 animate-tab-enter" data-testid="about-legal-tab">
       {/* Page Title & Subtitle */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="font-display text-lg font-bold tracking-tight text-[var(--app-text)]">
-            {copy.pageTitle}
-          </h2>
-          <p className="mt-0.5 text-xs text-[var(--app-text-muted)]">{copy.pageSubtitle}</p>
-        </div>
-
-        {onOpenWelcomeGuide && (
-          <button
-            type="button"
-            data-testid="about-replay-welcome-btn"
-            onClick={onOpenWelcomeGuide}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-1.5 text-xs font-medium text-[var(--app-text)] ag-hover-card-glow transition-colors shrink-0"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-[var(--app-accent-text)]" />
-            <span>{t.welcomeReplayButton}</span>
-          </button>
-        )}
+      <div>
+        <h2 className="font-display text-lg font-bold tracking-tight text-[var(--app-text)]">
+          {copy.pageTitle}
+        </h2>
+        <p className="mt-0.5 text-xs text-[var(--app-text-muted)]">{copy.pageSubtitle}</p>
       </div>
 
       {/* Top 2-Column Hero Grid: Left Corporate Identity Card | Right Privacy & Local Security Card */}

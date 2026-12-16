@@ -356,7 +356,6 @@ interface SettingsTabOutletProps {
   onPendingImportChange: (pending: PendingImportState | null) => void;
   formatTimestamp: (iso: string | null) => string;
   onOpenLegalDoc: (doc: LegalDocId) => void;
-  onOpenWelcomeGuide?: () => void;
   actions: SettingsRuntimeActions;
 }
 
@@ -371,7 +370,6 @@ export const SettingsTabOutlet = React.memo(function SettingsTabOutlet({
   onPendingImportChange,
   formatTimestamp,
   onOpenLegalDoc,
-  onOpenWelcomeGuide,
   actions,
 }: SettingsTabOutletProps) {
   const renderActiveTab = () => {
@@ -424,7 +422,6 @@ export const SettingsTabOutlet = React.memo(function SettingsTabOutlet({
         return (
           <AboutLegalSettingsTab
             onOpenLegalDoc={onOpenLegalDoc}
-            onOpenWelcomeGuide={onOpenWelcomeGuide}
             onOpenGithubModal={actions.onOpenGithubModal}
             onOpenSponsorModal={actions.onOpenSponsorModal}
           />

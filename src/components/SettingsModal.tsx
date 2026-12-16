@@ -766,7 +766,6 @@ export function SettingsModal({
                         contentScrollRef.current.scrollTop = 0;
                       }
                     }}
-                    onOpenWelcomeGuide={onOpenWelcomeGuide}
                     actions={actions}
                   />
                 </div>
