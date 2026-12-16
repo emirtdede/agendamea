@@ -1,4 +1,4 @@
-import { Monitor, Power, Sparkles } from 'lucide-react';
+import { Monitor, Power } from 'lucide-react';
 import React from 'react';
 import { useI18n } from '../../i18n/I18nContext';
 import { updaterStore, useUpdaterSelector } from '../../store/updaterStore';
@@ -20,7 +20,6 @@ interface SystemUpdatesSettingsTabProps {
   onDownloadAndInstall: () => Promise<void>;
   onCancelUpdateDownload?: () => Promise<void>;
   onQuitAndInstallUpdate?: () => Promise<void>;
-  onOpenWelcomeGuide?: () => void;
 }
 
 export const SystemUpdatesSettingsTab = React.memo(function SystemUpdatesSettingsTab({
@@ -34,7 +33,6 @@ export const SystemUpdatesSettingsTab = React.memo(function SystemUpdatesSetting
   onDownloadAndInstall,
   onCancelUpdateDownload,
   onQuitAndInstallUpdate,
-  onOpenWelcomeGuide,
 }: SystemUpdatesSettingsTabProps) {
   const { t } = useI18n();
   const { autoUpdateCheck, updateState } = useUpdaterSelector((s) => ({
@@ -149,32 +147,6 @@ export const SystemUpdatesSettingsTab = React.memo(function SystemUpdatesSetting
         onCancelDownload={onCancelUpdateDownload}
         onQuitAndInstall={onQuitAndInstallUpdate}
       />
-
-      {/* Card 3: Replay 10-Step Welcome Wizard */}
-      {onOpenWelcomeGuide && (
-        <section
-          aria-label={t.welcomeReplayButton}
-          data-setting-id="system-welcome"
-          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4 sm:p-5"
-        >
-          <div className="flex items-start gap-2.5 min-w-0 flex-1">
-            <Sparkles className="h-4 w-4 text-[var(--app-accent-text)] mt-0.5 shrink-0" />
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-[var(--app-text)]">{t.welcomeReplayButton}</p>
-              <p className="mt-0.5 text-xs text-[var(--app-text-muted)]">{t.welcomeStep1Desc}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            data-testid="system-replay-welcome-btn"
-            onClick={onOpenWelcomeGuide}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-3 py-1.5 text-xs font-medium text-[var(--app-text)] ag-hover-card-glow transition-colors shrink-0"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-[var(--app-accent-text)]" />
-            <span>{t.welcomeReplayButton}</span>
-          </button>
-        </section>
-      )}
     </div>
   );
 });

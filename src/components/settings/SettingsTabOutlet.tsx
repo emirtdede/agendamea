@@ -187,10 +187,8 @@ const ConnectedSecurityTab = React.memo(function ConnectedSecurityTab({
 
 const ConnectedSystemUpdatesTab = React.memo(function ConnectedSystemUpdatesTab({
   actions,
-  onOpenWelcomeGuide,
 }: {
   actions: SettingsRuntimeActions;
-  onOpenWelcomeGuide?: () => void;
 }) {
   const slice = usePreferencesSelector((s) => ({
     closeBehavior: s.closeBehavior,
@@ -207,7 +205,6 @@ const ConnectedSystemUpdatesTab = React.memo(function ConnectedSystemUpdatesTab(
       onDownloadAndInstall={actions.onDownloadAndInstall}
       onCancelUpdateDownload={actions.onCancelUpdateDownload}
       onQuitAndInstallUpdate={actions.onQuitAndInstallUpdate}
-      onOpenWelcomeGuide={onOpenWelcomeGuide}
     />
   );
 });
@@ -422,9 +419,7 @@ export const SettingsTabOutlet = React.memo(function SettingsTabOutlet({
       case 'trash':
         return <ConnectedTrashTab formatTimestamp={formatTimestamp} actions={actions} />;
       case 'system':
-        return (
-          <ConnectedSystemUpdatesTab actions={actions} onOpenWelcomeGuide={onOpenWelcomeGuide} />
-        );
+        return <ConnectedSystemUpdatesTab actions={actions} />;
       default:
         return (
           <AboutLegalSettingsTab
