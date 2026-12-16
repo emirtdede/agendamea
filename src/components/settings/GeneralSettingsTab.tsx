@@ -1,5 +1,6 @@
-import { Flag, LayoutList, Palette, RotateCcw, Sliders, X } from 'lucide-react';
+import { Check, Flag, LayoutList, Palette, RotateCcw, Sliders, X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
+import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
 import { useI18n } from '../../i18n/I18nContext';
 import type {
   CompletedTaskBehavior,
@@ -11,6 +12,7 @@ import type {
 } from '../../types';
 import {
   DEFAULT_PRIORITY_COLORS,
+  getContrastingForeground,
   normalizeHexColor,
   PRIORITY_COLOR_SWATCHES,
 } from '../../utils/themes';
@@ -61,6 +63,8 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
 }: GeneralSettingsTabProps) {
   const { t, getCategoryColorDisplayName } = useI18n();
   const [activeSpectrum, setActiveSpectrum] = useState<Priority | null>(null);
+  const spectrumPresence = useAnimatedPresence<Priority>(activeSpectrum, 240);
+  const displayedSpectrum = spectrumPresence.retainedValue;
   const [hexDrafts, setHexDrafts] = useState<Record<Priority, string>>({
     high: priorityColors.high.toUpperCase(),
     normal: priorityColors.normal.toUpperCase(),
@@ -311,130 +315,156 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          {PRIORITY_LEVEL_ORDER.map((level) => {
-            const hex = priorityColors[level];
-            const label = priorityLabels[level];
-            const isSpectrumOpen = activeSpectrum === level;
+        <div>
+          <div className="space-y-2.5">
+            {PRIORITY_LEVEL_ORDER.map((level) => {
+              const hex = priorityColors[level];
+              const label = priorityLabels[level];
+              const isSpectrumOpen = activeSpectrum === level;
+              const paletteFg = getContrastingForeground(hex);
 
-            return (
-              <div
-                key={level}
-                data-testid={`priority-color-box-${level}`}
-                className={`flex flex-col justify-between rounded-xl border bg-[var(--app-bg)] p-3 space-y-3 transition-colors ${
-                  isSpectrumOpen ? 'border-[var(--app-accent)]' : 'border-[var(--app-border)]'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    data-testid={`priority-color-preview-${level}`}
-                    className="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold"
-                    style={{
-                      borderColor: `var(--app-priority-${level}-border)`,
-                      backgroundColor: `var(--app-priority-${level}-soft)`,
-                      color: `var(--app-priority-${level}-text)`,
-                    }}
-                  >
-                    <ColorDot color={hex} size="xs" />
-                    <span>{label}</span>
-                  </span>
-                  <span className="font-mono-tabular text-[11px] font-medium text-[var(--app-text-muted)]">
-                    {hex.toUpperCase()}
-                  </span>
+              return (
+                <div
+                  key={level}
+                  data-testid={`priority-color-box-${level}`}
+                  className={`flex flex-col gap-3 rounded-xl border bg-[var(--app-bg)] px-4 py-3 transition-colors sm:flex-row sm:items-center sm:justify-between ${
+                    isSpectrumOpen ? 'border-[var(--app-accent)]' : 'border-[var(--app-border)]'
+                  }`}
+                >
+                  {/* Priority Live Badge */}
+                  <div className="flex shrink-0 items-center sm:min-w-[104px]">
+                    <span
+                      data-testid={`priority-color-preview-${level}`}
+                      className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold whitespace-nowrap"
+                      style={{
+                        borderColor: `var(--app-priority-${level}-border)`,
+                        backgroundColor: `var(--app-priority-${level}-soft)`,
+                        color: `var(--app-priority-${level}-text)`,
+                      }}
+                    >
+                      <ColorDot color={hex} size="xs" />
+                      <span>{label}</span>
+                    </span>
+                  </div>
+
+                  {/* 8 Generously Spaced Preset Swatches (Zero Overlap / Zero Hard Ring Offset) */}
+                  <fieldset className="m-0 flex flex-wrap items-center gap-2 border-0 p-0">
+                    <legend className="sr-only">{`${label} - ${t.priorityColorsTitle}`}</legend>
+                    {PRIORITY_COLOR_SWATCHES.map((swatch) => {
+                      const isSelected = hex.toLowerCase() === swatch.hex.toLowerCase();
+                      const colorName = getCategoryColorDisplayName(swatch.hex, swatch.name);
+                      const checkFg = getContrastingForeground(swatch.hex);
+                      return (
+                        <button
+                          key={swatch.hex}
+                          type="button"
+                          data-testid={`priority-swatch-${level}-${swatch.hex.slice(1)}`}
+                          aria-pressed={isSelected}
+                          aria-label={`${label}: ${colorName}`}
+                          title={colorName}
+                          onClick={() => onChangePriorityColor?.(level, swatch.hex)}
+                          className={`flex h-[22px] w-[22px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/20 dark:border-white/25 transition-transform duration-150 ${
+                            isSelected
+                              ? 'scale-110 ring-2 ring-[var(--app-text)]/85 shadow-sm'
+                              : 'hover:scale-110'
+                          }`}
+                          style={{ backgroundColor: swatch.hex }}
+                        >
+                          {isSelected && (
+                            <Check
+                              className="h-3 w-3 stroke-[2.75]"
+                              style={{ color: checkFg }}
+                              aria-hidden="true"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </fieldset>
+
+                  {/* Adaptive-Contrast Custom Spectrum Button + Single Editable HEX Field */}
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      data-testid={`priority-spectrum-toggle-${level}`}
+                      aria-expanded={isSpectrumOpen}
+                      aria-label={`${label} - ${t.customColorTitle}`}
+                      title={t.customColorTitle}
+                      onClick={() => setActiveSpectrum((prev) => (prev === level ? null : level))}
+                      className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors ${
+                        isSpectrumOpen
+                          ? 'border-[var(--app-accent)] ring-2 ring-[var(--app-accent-ring)]'
+                          : 'border-black/20 dark:border-white/25 hover:brightness-110'
+                      }`}
+                      style={{ backgroundColor: hex }}
+                    >
+                      <Palette className="h-3.5 w-3.5" style={{ color: paletteFg }} />
+                    </button>
+                    <input
+                      type="text"
+                      data-testid={`priority-hex-input-${level}`}
+                      value={hexDrafts[level]}
+                      onFocus={() => setEditingHex(level)}
+                      onChange={(e) => handleHexChange(level, e.target.value)}
+                      onBlur={() => handleHexBlur(level)}
+                      placeholder={DEFAULT_PRIORITY_COLORS[level].toUpperCase()}
+                      maxLength={7}
+                      spellCheck={false}
+                      lang="en"
+                      dir="ltr"
+                      aria-label={`${label} - ${t.customColorHexLabel}`}
+                      className="h-8 w-[90px] rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-2.5 text-center font-mono-tabular text-xs font-medium uppercase text-[var(--app-text)] placeholder:text-[var(--app-text-muted)] transition-colors focus:border-[var(--app-accent)] focus:outline-none"
+                    />
+                  </div>
                 </div>
-
-                <fieldset className="m-0 flex items-center justify-between gap-1 border-0 p-0">
-                  <legend className="sr-only">{`${label} - ${t.priorityColorsTitle}`}</legend>
-                  {PRIORITY_COLOR_SWATCHES.map((swatch) => {
-                    const isSelected = hex.toLowerCase() === swatch.hex.toLowerCase();
-                    const colorName = getCategoryColorDisplayName(swatch.hex, swatch.name);
-                    return (
-                      <button
-                        key={swatch.hex}
-                        type="button"
-                        data-testid={`priority-swatch-${level}-${swatch.hex.slice(1)}`}
-                        aria-pressed={isSelected}
-                        aria-label={`${label}: ${colorName}`}
-                        title={colorName}
-                        onClick={() => onChangePriorityColor?.(level, swatch.hex)}
-                        className={`h-[18px] w-[18px] shrink-0 cursor-pointer rounded-full border border-black/20 dark:border-white/25 transition-transform ${
-                          isSelected
-                            ? 'scale-110 ring-2 ring-offset-1 ring-[var(--app-text)] ring-offset-[var(--app-bg)]'
-                            : 'hover:scale-105'
-                        }`}
-                        style={{ backgroundColor: swatch.hex }}
-                      />
-                    );
-                  })}
-                </fieldset>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    data-testid={`priority-spectrum-toggle-${level}`}
-                    aria-expanded={isSpectrumOpen}
-                    aria-label={`${label} - ${t.customColorTitle}`}
-                    title={t.customColorTitle}
-                    onClick={() => setActiveSpectrum((prev) => (prev === level ? null : level))}
-                    className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors ${
-                      isSpectrumOpen
-                        ? 'border-[var(--app-accent)] ring-2 ring-[var(--app-accent-ring)]'
-                        : 'border-[var(--app-border-strong)] hover:brightness-110'
-                    }`}
-                    style={{ backgroundColor: hex }}
-                  >
-                    <Palette className="h-3.5 w-3.5 text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.65)]" />
-                  </button>
-                  <input
-                    type="text"
-                    data-testid={`priority-hex-input-${level}`}
-                    value={hexDrafts[level]}
-                    onFocus={() => setEditingHex(level)}
-                    onChange={(e) => handleHexChange(level, e.target.value)}
-                    onBlur={() => handleHexBlur(level)}
-                    placeholder={DEFAULT_PRIORITY_COLORS[level].toUpperCase()}
-                    maxLength={7}
-                    spellCheck={false}
-                    aria-label={`${label} - ${t.customColorHexLabel}`}
-                    className="h-7 min-w-0 flex-1 rounded-md border border-[var(--app-border)] bg-[var(--app-surface)] px-2 font-mono-tabular text-xs text-[var(--app-text)] placeholder:text-[var(--app-text-muted)] transition-colors focus:border-[var(--app-accent)] focus:outline-none"
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {activeSpectrum && (
-          <div
-            data-testid="priority-spectrum-panel"
-            className="rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] p-3.5 space-y-2.5 animate-popover-enter"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <ColorDot color={priorityColors[activeSpectrum]} size="sm" />
-                <span className="text-xs font-semibold text-[var(--app-text)]">
-                  {priorityLabels[activeSpectrum]} ({t.customColorTitle})
-                </span>
-              </div>
-              <button
-                type="button"
-                data-testid="priority-spectrum-close-btn"
-                onClick={() => setActiveSpectrum(null)}
-                aria-label={t.externalModalCloseButton}
-                className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--app-text-muted)] ag-hover-crisp"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            <ColorSpectrumPicker
-              value={priorityColors[activeSpectrum]}
-              onChange={(hex) => onChangePriorityColor?.(activeSpectrum, hex)}
-              hexInputLabel={`${priorityLabels[activeSpectrum]} - ${t.customColorHexLabel}`}
-              hexInputTestId={`priority-spectrum-hex-${activeSpectrum}`}
-              compact
-            />
+              );
+            })}
           </div>
-        )}
+
+          {/* Smoothly Animated Collapsible 2D HSV Custom Color Drawer */}
+          <div
+            className="app-collapsible"
+            data-open={activeSpectrum && !spectrumPresence.isClosing ? 'true' : 'false'}
+          >
+            <div className="app-collapsible-inner">
+              {spectrumPresence.shouldRender && displayedSpectrum && (
+                <div className="pt-3">
+                  <div
+                    data-testid={activeSpectrum ? 'priority-spectrum-panel' : undefined}
+                    className="rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] p-4 space-y-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <ColorDot color={priorityColors[displayedSpectrum]} size="sm" />
+                        <span className="truncate text-xs font-semibold text-[var(--app-text)]">
+                          {priorityLabels[displayedSpectrum]} ({t.customColorTitle})
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        data-testid="priority-spectrum-close-btn"
+                        onClick={() => setActiveSpectrum(null)}
+                        aria-label={t.externalModalCloseButton}
+                        className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--app-text-muted)] ag-hover-crisp"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <ColorSpectrumPicker
+                      value={priorityColors[displayedSpectrum]}
+                      onChange={(hex) => onChangePriorityColor?.(displayedSpectrum, hex)}
+                      hexInputLabel={`${priorityLabels[displayedSpectrum]} - ${t.customColorHexLabel}`}
+                      hexInputTestId={`priority-spectrum-hex-${displayedSpectrum}`}
+                      compact
+                      hideFooter
+                      paletteHeightClass="h-28"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   );

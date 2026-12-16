@@ -2,6 +2,7 @@ import { useId, useSyncExternalStore } from 'react';
 import type { GradientSpec } from '../types';
 import {
   computeIconBorderColor,
+  getContrastingForeground,
   getDocumentAppIcon,
   getGradientStops,
   gradientAngleToSvgCoords,
@@ -49,7 +50,12 @@ export function BrandMark({
   const fillBg = bgColor ?? liveIcon.bg;
   const strokeFg = bare
     ? (fgColor ?? 'currentColor')
-    : (fgColor ?? (activeGradient ? pickGradientFgColor(activeGradient) : liveIcon.fg));
+    : (fgColor ??
+      (activeGradient
+        ? pickGradientFgColor(activeGradient)
+        : bgColor
+          ? getContrastingForeground(bgColor)
+          : liveIcon.fg));
   const border =
     borderColor !== undefined
       ? borderColor

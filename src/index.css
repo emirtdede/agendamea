@@ -997,12 +997,13 @@ html[data-theme-mode="light"] :is(.bg-blue-700, .bg-blue-600, .bg-slate-900) {
     border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-html.dark .ag-toggle-track {
+html.dark .ag-toggle-track[aria-checked="false"] {
   background-color: rgba(255, 255, 255, 0.14);
   border-color: rgba(255, 255, 255, 0.22);
 }
 
-.ag-toggle-track[aria-checked="true"] {
+.ag-toggle-track[aria-checked="true"],
+html.dark .ag-toggle-track[aria-checked="true"] {
   background-color: var(--app-accent);
   border-color: transparent;
 }

@@ -175,10 +175,10 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
                   onClick={() =>
                     onOpenSponsorModal ? onOpenSponsorModal() : openExternal(GITHUB_SPONSORS_URL)
                   }
-                  className="inline-flex items-center gap-1.5 text-start text-xs font-semibold text-[var(--app-accent-text)] ag-hover-crisp"
+                  className="inline-flex max-w-full items-center gap-1.5 text-start text-xs font-semibold text-[var(--app-accent-text)] ag-hover-crisp"
                 >
                   <Heart className="h-3.5 w-3.5 shrink-0" />
-                  <span>GitHub Sponsors (emirtdede)</span>
+                  <span className="truncate">GitHub Sponsors (emirtdede)</span>
                   <ExternalLink className="h-3 w-3 shrink-0" />
                 </button>
               </div>
@@ -279,7 +279,7 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
               key={item.email}
               className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-3.5 space-y-1.5"
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-1.5">
                 <a
                   href={`mailto:${item.email}`}
                   onClick={(e) => {
@@ -288,7 +288,7 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
                       void window.agendameaWindow.openExternalUrl(`mailto:${item.email}`);
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 min-w-0 text-xs font-semibold text-[var(--app-accent-text)] ag-hover-crisp"
+                  className="inline-flex items-center gap-1.5 min-w-0 text-[11.5px] font-semibold text-[var(--app-accent-text)] ag-hover-crisp"
                 >
                   <Mail className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{item.email}</span>

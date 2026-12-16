@@ -349,7 +349,7 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
         data-setting-id="notif-quiet-digest"
         className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] divide-y divide-[var(--app-border)]"
       >
-        <div className="p-4 sm:px-5 space-y-3">
+        <div className="p-4 sm:px-5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-start gap-2.5 min-w-0 flex-1">
               <Moon className="h-4 w-4 text-[var(--app-text-muted)] mt-0.5 shrink-0" />
@@ -373,33 +373,37 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
             />
           </div>
 
-          {quietHoursEnabled && (
-            <div className="flex flex-wrap items-center gap-3 ps-6 pt-1">
-              <label className="flex items-center gap-2 text-xs text-[var(--app-text-muted)]">
-                <span>{t.notifQuietFromLabel}</span>
-                <input
-                  type="time"
-                  data-testid="notif-quiet-start"
-                  value={quietHoursStart}
-                  onChange={(e) => onChangeQuietHoursStart(e.target.value)}
-                  className="font-mono-tabular rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-xs text-[var(--app-text)] focus:border-[var(--app-accent)]"
-                />
-              </label>
-              <label className="flex items-center gap-2 text-xs text-[var(--app-text-muted)]">
-                <span>{t.notifQuietToLabel}</span>
-                <input
-                  type="time"
-                  data-testid="notif-quiet-end"
-                  value={quietHoursEnd}
-                  onChange={(e) => onChangeQuietHoursEnd(e.target.value)}
-                  className="font-mono-tabular rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-xs text-[var(--app-text)] focus:border-[var(--app-accent)]"
-                />
-              </label>
+          <div className="app-collapsible" data-open={quietHoursEnabled ? 'true' : 'false'}>
+            <div className="app-collapsible-inner">
+              <div className="flex flex-wrap items-center gap-3 ps-6 pt-3">
+                <label className="flex items-center gap-2 text-xs text-[var(--app-text-muted)]">
+                  <span>{t.notifQuietFromLabel}</span>
+                  <input
+                    type="time"
+                    data-testid="notif-quiet-start"
+                    value={quietHoursStart}
+                    tabIndex={quietHoursEnabled ? 0 : -1}
+                    onChange={(e) => onChangeQuietHoursStart(e.target.value)}
+                    className="font-mono-tabular rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-xs text-[var(--app-text)] focus:border-[var(--app-accent)]"
+                  />
+                </label>
+                <label className="flex items-center gap-2 text-xs text-[var(--app-text-muted)]">
+                  <span>{t.notifQuietToLabel}</span>
+                  <input
+                    type="time"
+                    data-testid="notif-quiet-end"
+                    value={quietHoursEnd}
+                    tabIndex={quietHoursEnabled ? 0 : -1}
+                    onChange={(e) => onChangeQuietHoursEnd(e.target.value)}
+                    className="font-mono-tabular rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-xs text-[var(--app-text)] focus:border-[var(--app-accent)]"
+                  />
+                </label>
+              </div>
             </div>
-          )}
+          </div>
         </div>
 
-        <div className="p-4 sm:px-5 space-y-3">
+        <div className="p-4 sm:px-5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-start gap-2.5 min-w-0 flex-1">
               <Sun className="h-4 w-4 text-[var(--app-text-muted)] mt-0.5 shrink-0" />
@@ -419,20 +423,23 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
               testId="notif-daily-digest-toggle"
             />
           </div>
-          {dailyDigestEnabled && (
-            <div className="flex items-center gap-2 ps-6">
-              <span className="text-xs text-[var(--app-text-muted)]">
-                {t.notifDigestTimeLabel}:
-              </span>
-              <input
-                type="time"
-                data-testid="notif-daily-digest-time"
-                value={dailyDigestTime}
-                onChange={(e) => onChangeDailyDigestTime(e.target.value)}
-                className="font-mono-tabular rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-xs text-[var(--app-text)] focus:border-[var(--app-accent)]"
-              />
+          <div className="app-collapsible" data-open={dailyDigestEnabled ? 'true' : 'false'}>
+            <div className="app-collapsible-inner">
+              <div className="flex items-center gap-2 ps-6 pt-3">
+                <span className="text-xs text-[var(--app-text-muted)]">
+                  {t.notifDigestTimeLabel}:
+                </span>
+                <input
+                  type="time"
+                  data-testid="notif-daily-digest-time"
+                  value={dailyDigestTime}
+                  tabIndex={dailyDigestEnabled ? 0 : -1}
+                  onChange={(e) => onChangeDailyDigestTime(e.target.value)}
+                  className="font-mono-tabular rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-xs text-[var(--app-text)] focus:border-[var(--app-accent)]"
+                />
+              </div>
             </div>
-          )}
+          </div>
         </div>
       </section>
 
