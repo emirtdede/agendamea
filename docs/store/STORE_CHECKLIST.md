@@ -1,38 +1,32 @@
 # Microsoft Store Submission Checklist (`v1.1.0`)
 
-## 1. Partner Center Identity Configuration (`electron-builder.yml`)
+## 1. Partner Center Identity Configuration (`scripts/build-msix.mjs`)
 
 Verified official identity from Microsoft Partner Center (`Store ID: 9MT5X1NGZJXZ`, `PFN: Vellium.Agendamea_3ktyfn38rr7qr`):
 
-```yaml
-appx:
-  applicationId: Agendamea
-  identityName: Vellium.Agendamea
-  displayName: Agendamea
-  publisher: "CN=1DDB196A-421B-4090-8DC2-62C1AD43C8F0"
-  publisherDisplayName: Vellium
-  backgroundColor: "#09090b"
-  showNameOnTiles: false
-  minVersion: "10.0.17763.0"
-  maxVersionTested: "10.0.26100.0"
-  customExtensionsPath: electron-resources/appx-extensions.xml
-  capabilities:
-    - runFullTrust
-    - internetClient
-    - microphone
-  languages:
-    - tr-TR
-    - en-US
-  artifactName: "Agendamea-Store-${version}-win-${arch}.${ext}"
-```
+- **Identity Name:** `Vellium.Agendamea`
+- **Publisher:** `CN=1DDB196A-421B-4090-8DC2-62C1AD43C8F0`
+- **PublisherDisplayName:** `Vellium`
+- **Application Id:** `Agendamea` (`Executable="app\Agendamea.exe"`, `EntryPoint="Windows.FullTrustApplication"`)
+- **MinVersion / MaxVersionTested:** `10.0.17763.0` / `10.0.26100.0`
+- **StartupTask:** `TaskId="AgendameaStartup"`, `Enabled="false"` by default (opt-in via WinRT `StartupTask`)
+- **Languages:** `tr-TR`, `en-US`
+- **Capabilities:** `internetClient`, `rescap:runFullTrust`
+- **Visual Assets:** 76 Store PNG assets from `assets/store/appx/` indexed via `makepri.exe` into `resources.pri`
+- **Output Artifact:** `release/Agendamea-Store-1.1.0-win-x64.msix`
 
 ## 2. Store Policy Compliance Verification
 
-- **No External Self-Updater in Store Builds (Policy 10.2.2 / 10.2.7):** `electron/preload.cjs` exposes `isWindowsStore: Boolean(process.windowsStore)`, `electron/modules/updater.cjs` and `UpdateSettingsSection.tsx` disable external downloads, and `backendProcess.cjs` propagates `AGENDAMEA_WINDOWS_STORE=1` so `GET /api/update-check` returns `{ storeManaged: true }` with zero external binary URLs.
-- **Native MSIX AUMID & StartupTask:** `electron/main.cjs` preserves Windows' official MSIX package AUMID (`!process.windowsStore`), and `electron-resources/appx-extensions.xml` declares `windows.startupTask` (`TaskId="AgendameaStartup"`, `Enabled="false"` by default, opt-in via WinRT `StartupTask` API).
-- **Binary Security (WACK):** `cli/bin/ag.exe` compiles as 64-bit PE with `/highentropyva+` (High-Entropy ASLR + DEP).
-- **Zero External Network on Boot:** Fonts (`DM Sans`, `Plus Jakarta Sans`, `JetBrains Mono`) are self-hosted locally in `/fonts/*.woff2` with strict `'self'` CSP.
+- **No External Self-Updater in Store Builds (Policy 10.2.2 / 10.2.7):** `src-tauri/src/shell_win.rs` detects Store packaging natively via Win32 `GetCurrentPackageFullName`, injects `window.__AGENDAMEA_WINDOWS_STORE__ = true` before first paint, hides Sponsor links in Store builds, and causes `updater.rs` (`cmd_updater_check`, `cmd_updater_download_and_install`, `cmd_updater_quit_and_install`) to return `{ storeManaged: true }` with zero external installer downloads.
+- **Native MSIX AUMID & StartupTask:** `shell_win.rs` skips Win32 `SetCurrentProcessExplicitAppUserModelID` and HKCU Run writes under MSIX, delegating auto-start strictly to WinRT `StartupTask` (`AgendameaStartup`).
+- **PE32+ Binary Security Hardening (WACK):** `src-tauri/target/release/Agendamea.exe` compiles as 64-bit Windows GUI PE32+ with High-Entropy 64-bit ASLR (`0x0020`), Dynamic Base ASLR (`0x0040`), DEP/NX (`0x0100`), Control Flow Guard CFG (`0x4000`, configured via `.cargo/config.toml`), and Terminal Server Aware (`0x8000`).
+- **Zero External Network & Zero Open Ports on Boot:** Fonts (`DM Sans`, `Plus Jakarta Sans`, `JetBrains Mono`) are self-hosted locally in `/fonts/*.woff2`, Tauri v2 IPC runs port-free with strict `'self'` CSP, and capabilities (`src-tauri/capabilities/default.json`) grant only event listening, window dragging, and title updates.
 - **Notes for Certification (Restricted Capabilities):**
-  - `runFullTrust`: Required for the packaged Electron + local SQLite (`better-sqlite3`) desktop database, local loopback API, and optional on-device AI inference runtime (`node-llama-cpp` / `whisper.node`).
-  - `microphone`: Used strictly for opt-in, on-device voice dictation; audio is never uploaded to external servers.
-  - Optional AI model downloads retrieve strictly data weights (`.gguf` / `.bin` / `.onnx`), never executable binaries or installers.
+  - `runFullTrust`: Required for the native Tauri v2 + Rust desktop binary, local SQLite WAL (`rusqlite`) persistence in the user profile, native Windows tray/Jump List/global shortcut integration, and optional user-chosen backup folder sync.
+- **Pre-Submission Local WACK Command (Administrator PowerShell):**
+
+```powershell
+& "C:\Program Files (x86)\Windows Kits\10\App Certification Kit\appcert.exe" test `
+  -appxpackagepath "release\Agendamea-Store-1.1.0-win-x64.msix" `
+  -reportoutputpath "release\wack-report.xml"
+```

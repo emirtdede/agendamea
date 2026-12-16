@@ -8,26 +8,15 @@ const rootDir = path.resolve(__dirname, '..');
 
 const CLEAN_TARGETS = [
   'dist',
-  'dist-server',
   'release',
   'release-build',
   'release-verify',
   'dev-dist',
   'coverage',
-  'server.js',
-  'cli/bin',
-  'public/voice-assets',
-  'testsprite_tests',
-  '.testsprite',
-  '.playwright-cli',
-  'installer/Agendamea.Portable/bin',
-  'installer/Agendamea.Portable/obj',
   'installer/Agendamea.Setup/bin',
   'installer/Agendamea.Setup/obj',
   'installer/Agendamea.Setup.Tests/bin',
   'installer/Agendamea.Setup.Tests/obj',
-  'installer/Agendamea.Cli/bin',
-  'installer/Agendamea.Cli/obj',
 ];
 
 let removedCount = 0;

@@ -14,14 +14,15 @@ This directory collects the architecture, keyboard accessibility, localization, 
 
 ### `architecture/`
 
-System architecture, loopback security boundaries, SQLite schema, OneDrive sync protocol, and keyboard navigation:
+System architecture, Tauri v2 + Rust migration ADR, IPC security boundaries, SQLite WAL schema, folder sync protocol, and keyboard navigation:
 
 - [`architecture/ARCHITECTURE.md`](architecture/ARCHITECTURE.md)
+- [`architecture/ADR-001-tauri-v2-rust-migration.md`](architecture/ADR-001-tauri-v2-rust-migration.md)
 - [`architecture/KEYBOARD_SHORTCUTS.md`](architecture/KEYBOARD_SHORTCUTS.md)
 
 ### `i18n/`
 
-73-language localization architecture, RTL support, and automated zero-leakage checks:
+21-language global localization architecture, RTL support, and automated zero-leakage checks:
 
 - [`i18n/LANGUAGES.md`](i18n/LANGUAGES.md)
 
@@ -33,6 +34,6 @@ Versioning parity, CI/CD pipelines, Windows packaging targets, and update channe
 
 ### `store/`
 
-Microsoft Store Partner Center submission checklist, `appx` manifest metadata, and Store policy compliance:
+Microsoft Store Partner Center submission checklist, MSIX manifest metadata, and Store policy compliance:
 
 - [`store/STORE_CHECKLIST.md`](store/STORE_CHECKLIST.md)

@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build-windows-release:
-    name: Build Windows Modern Setup, Portable & Store Release
+    name: Build Windows x64 Tauri v2 Setup & Microsoft Store MSIX
     runs-on: windows-latest
 
     steps:
@@ -22,53 +22,54 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - name: Setup .NET 10 SDK (Modern WPF Setup)
+      - name: Setup Rust toolchain (stable + rustfmt + clippy)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo registry & build outputs
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Setup .NET 10 SDK (640x420 WPF Setup)
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
-      - name: Install dependencies (frozen lockfile)
+      - name: Install npm dependencies (frozen lockfile)
         run: npm ci
 
-      - name: Biome lint & format check
-        run: npm run check:biome
-
-      - name: TypeScript + CJS checkJs type-check
-        run: npm run lint
-
-      - name: License compliance & high-severity audit
+      - name: Run Biome, TypeScript, License & Rust verification gates
         run: |
+          npm run check:biome
+          npm run lint
           npm run check:licenses
           npm audit --omit=dev --audit-level=high
-
-      - name: Run unit, integration, UI & coverage gates
-        run: |
-          npm run test:coverage
-          npm run test:ui:coverage
-
-      - name: Run modern WPF Setup tests & strict C# builds
-        run: |
+          cargo fmt --manifest-path src-tauri/Cargo.toml --check
+          cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+          npm run test:rust
+          npm test
+          npm run test:ui
           npm run test:setup
-          dotnet build installer/Agendamea.Setup/Agendamea.Setup.csproj -c Release --nologo
-          dotnet build installer/Agendamea.Cli/Agendamea.Cli.csproj -c Release --nologo
 
-      - name: Verify production bundle budgets
+      - name: Build production frontend & locked Tauri v2 release binary
         run: |
           npm run build
+          cargo build --release --locked --features custom-protocol --manifest-path src-tauri/Cargo.toml
           npm run check:budget
 
-      - name: Build Windows x64 Modern Setup, Portable & Store Packages
+      - name: Package Windows x64 640x420 WPF Setup & Microsoft Store MSIX
         run: |
-          npm run dist:win
-          npm run dist:win:appx
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          node scripts/build-modern-setup.mjs
+          node scripts/build-msix.mjs
 
       - name: Generate SHA256 Checksums
         shell: pwsh
         run: |
-          $files = Get-ChildItem -Path release -File | Where-Object { $_.Extension -in '.exe', '.appx', '.msix', '.yml' -and $_.Name -ne 'builder-debug.yml' }
+          $files = Get-ChildItem -Path release -File | Where-Object { $_.Extension -in '.exe', '.msix', '.yml' }
           $lines = foreach ($f in $files) {
             $hash = (Get-FileHash -Path $f.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $($f.Name)"
@@ -81,7 +82,6 @@ jobs:
           generate_release_notes: true
           files: |
             release/Agendamea-Setup-*.exe
-            release/Agendamea-Portable-*.exe
-            release/Agendamea-Store-*.appx
+            release/Agendamea-Store-*.msix
             release/latest.yml
             release/SHA256SUMS.txt

@@ -443,7 +443,7 @@ async function main() {
       const buf = await renderPng(svg, size);
       writeStoreAsset(`${prefix}.${scaleName}.png`, buf);
       if (scaleName === 'scale-100') {
-        // Unqualified base asset prevents electron-builder AppxTarget from falling back to SampleAppx Electron icons
+        // Unqualified base asset ensures MSIX manifest references resolve cleanly across all DPI scales
         writeStoreAsset(`${prefix}.png`, buf);
       }
     }

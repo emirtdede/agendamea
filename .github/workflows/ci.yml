@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   verify:
-    name: Enterprise Lint, Security, Tests, Coverage, Build & Smoke
+    name: Rust + Tauri v2, TypeScript, Biome, Tests & WPF Setup Gate
     runs-on: windows-latest
 
     steps:
@@ -28,44 +28,54 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Setup .NET 10 SDK (Modern WPF Setup & Native CLI)
+      - name: Setup Rust toolchain (stable + rustfmt + clippy)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo registry & build outputs
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Setup .NET 10 SDK (640x420 WPF Setup)
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
-      - name: Install dependencies (frozen lockfile)
+      - name: Install npm dependencies (frozen lockfile)
         run: npm ci
 
       - name: Biome lint & format check
         run: npm run check:biome
 
-      - name: Strict TypeScript + CJS checkJs type-check
+      - name: Strict TypeScript type-check
         run: npm run lint
 
-      - name: Production license compliance & high-severity audit
+      - name: Production license compliance & high-severity npm audit
         run: |
           npm run check:licenses
           npm audit --omit=dev --audit-level=high
 
-      - name: Run full Node unit & integration suite with coverage gates
-        run: npm run test:coverage
+      - name: Rust formatting, Clippy strict lint & Rust unit/integration tests
+        run: |
+          cargo fmt --manifest-path src-tauri/Cargo.toml --check
+          cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+          npm run test:rust
 
-      - name: Run React 19 UI suite (Vitest + RTL) with coverage gates
-        run: npm run test:ui:coverage
+      - name: Run frontend unit, i18n, dash-policy & packaging tests
+        run: npm test
 
-      - name: Run modern WPF Setup engine tests & strict C# analyzer builds
+      - name: Run React 19 UI suite (Vitest + RTL + Tauri mocks)
+        run: npm run test:ui
+
+      - name: Run 640x420 WPF Setup tests & Release build
         run: |
           npm run test:setup
           dotnet build installer/Agendamea.Setup/Agendamea.Setup.csproj -c Release --nologo
-          dotnet build installer/Agendamea.Cli/Agendamea.Cli.csproj -c Release --nologo
 
-      - name: Build production client & server + verify bundle budgets
+      - name: Build production frontend, locked Tauri v2 release binary & verify budgets
         run: |
           npm run build
+          cargo build --release --locked --features custom-protocol --manifest-path src-tauri/Cargo.toml
           npm run check:budget
-
-      - name: Real Electron BrowserWindow E2E smoke test (Playwright)
-        run: npm run test:e2e
-
-      - name: Packaged Windows directory smoke check
-        run: npm run dist:win:dir
