@@ -26,7 +26,14 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
 }
 
 async function bootstrapApp() {
-  api.prefetchBootstrap();
+  const initialLocked = Boolean(
+    (window as unknown as { __AGENDAMEA_INITIAL_LOCK__?: { locked?: boolean } })
+      .__AGENDAMEA_INITIAL_LOCK__?.locked,
+  );
+  // Skip wasted bootstrap IPC + DB query when starting directly on the App Lock screen
+  if (!initialLocked) {
+    api.prefetchBootstrap();
+  }
   const initialLang = readInitialLanguage().code;
   await loadLocaleBundle(initialLang);
 
@@ -37,6 +44,14 @@ async function bootstrapApp() {
         <App />
       </ErrorBoundary>,
     );
+    // Reveal native window on the first painted React frame (zero white/black flash on startup & tray reopen)
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        void window.agendameaWindow?.windowReady?.()?.catch(() => {
+          /* ignore */
+        });
+      });
+    });
   }
 }
 

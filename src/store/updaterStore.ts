@@ -11,6 +11,7 @@ import {
 import { reportStoreError } from './storeErrorBus';
 
 export interface UpdaterStoreState {
+  hydrated: boolean;
   autoUpdateCheck: boolean;
   updateState: AppUpdateState;
 }
@@ -23,6 +24,7 @@ export interface UpdaterStore extends SelectorStore<UpdaterStoreState> {
 
 function getInitialUpdaterState(): UpdaterStoreState {
   return {
+    hydrated: false,
     autoUpdateCheck: true,
     updateState: {
       status: 'idle',
@@ -41,11 +43,11 @@ export function createUpdaterStore(
   const base = createSelectorStore<UpdaterStoreState>(getInitialUpdaterState);
 
   const hydrateAutoUpdateCheck = (enabled: boolean): void => {
-    base.patchState({ autoUpdateCheck: Boolean(enabled) });
+    base.patchState({ hydrated: true, autoUpdateCheck: Boolean(enabled) });
   };
 
   const toggleAutoUpdateCheck = (enabled: boolean): void => {
-    base.patchState({ autoUpdateCheck: enabled });
+    base.patchState({ hydrated: true, autoUpdateCheck: enabled });
     void persistSettings({ autoUpdateCheck: enabled }).catch(onError);
   };
 

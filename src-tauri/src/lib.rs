@@ -20,14 +20,16 @@ use std::time::{Duration, Instant};
 
 use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::window::Color;
 use tauri::{
     AppHandle, Emitter, Manager, RunEvent, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
     WindowEvent,
 };
+use tokio::sync::Notify;
 
 use crate::cloud_sync::CloudSyncService;
 use crate::db::AppDatabase;
-use crate::models::{PendingUiIntent, TrayLabels, WindowPrefs};
+use crate::models::{AppSettings, PendingUiIntent, TrayLabels, WindowPrefs};
 use crate::reminders::ReminderScheduler;
 use crate::security::AppLockService;
 use crate::shortcuts::ShortcutManager;
@@ -48,11 +50,15 @@ pub struct AppState {
     pub last_jumplist_sig: Mutex<Option<String>>,
     pub last_applied_icon_hash: Mutex<Option<String>>,
     pub is_quitting: AtomicBool,
+    pub shutdown_completed: AtomicBool,
     pub webview_suspended: Arc<AtomicBool>,
+    pub window_revealed: AtomicBool,
     pub suspend_epoch: Arc<AtomicU64>,
     pub pending_ui_intent: Mutex<Option<PendingUiIntent>>,
     pub auto_sync_seq: Arc<AtomicU64>,
     pub cloud_sync_dirty: Arc<AtomicBool>,
+    pub cloud_sync_enabled: AtomicBool,
+    pub trash_notify: Arc<Notify>,
     pub started_at: Instant,
 }
 
@@ -69,6 +75,28 @@ impl AppState {
         self.webview_suspended.load(Ordering::SeqCst)
     }
 
+    pub fn reset_window_revealed(&self) {
+        self.window_revealed.store(false, Ordering::SeqCst);
+    }
+
+    /// Returns true strictly on the first reveal transition for the current window lifecycle.
+    pub fn mark_window_revealed(&self) -> bool {
+        !self.window_revealed.swap(true, Ordering::SeqCst)
+    }
+
+    pub fn set_cloud_sync_enabled(&self, enabled: bool) {
+        self.cloud_sync_enabled.store(enabled, Ordering::SeqCst);
+    }
+
+    pub fn sync_cloud_enabled_flag(&self, settings: &AppSettings) {
+        let enabled = settings.onedrive_auto_sync.unwrap_or(false)
+            && settings
+                .onedrive_custom_path
+                .as_deref()
+                .is_some_and(|p| !p.trim().is_empty());
+        self.set_cloud_sync_enabled(enabled);
+    }
+
     pub fn set_pending_ui_intent(&self, intent: PendingUiIntent) {
         if let Ok(mut guard) = self.pending_ui_intent.lock() {
             *guard = Some(intent);
@@ -82,11 +110,16 @@ impl AppState {
             .and_then(|mut g| g.take())
     }
 
-    /// Graceful shutdown sequence: flushes pending cloud backup ONLY if data changed in this session,
-    /// then runs SQLite `PRAGMA optimize` and truncates the WAL file.
+    /// Graceful shutdown sequence (idempotent): flushes pending cloud backup ONLY if data changed
+    /// AND cloud sync is enabled, then runs SQLite `PRAGMA optimize` and truncates the WAL file.
     pub fn prepare_for_shutdown(&self) {
         self.mark_quitting();
-        if self.cloud_sync_dirty.swap(false, Ordering::SeqCst) {
+        if self.shutdown_completed.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        if self.cloud_sync_enabled.load(Ordering::SeqCst)
+            && self.cloud_sync_dirty.swap(false, Ordering::SeqCst)
+        {
             self.cloud_sync.flush_auto_sync_if_enabled();
         }
         self.db.optimize_and_checkpoint_on_shutdown();
@@ -116,6 +149,9 @@ impl AppState {
     }
 
     pub fn schedule_cloud_auto_sync(&self) {
+        if !self.cloud_sync_enabled.load(Ordering::SeqCst) {
+            return;
+        }
         self.cloud_sync_dirty.store(true, Ordering::SeqCst);
         let seq = self.auto_sync_seq.fetch_add(1, Ordering::SeqCst) + 1;
         let seq_ref = Arc::clone(&self.auto_sync_seq);
@@ -148,7 +184,14 @@ impl AppState {
             if last_sig.as_deref() == Some(sig.as_str()) {
                 return;
             }
-            *last_sig = Some(sig);
+            *last_sig = Some(sig.clone());
+        }
+        if let Ok(mut prefs) = self.window_prefs.lock()
+            && prefs.last_jumplist_sig.as_deref() != Some(sig.as_str())
+        {
+            prefs.last_jumplist_sig = Some(sig);
+            drop(prefs);
+            self.save_window_prefs();
         }
         shell_win::update_windows_jump_list(icon_path, labels);
     }
@@ -231,6 +274,15 @@ fn read_window_prefs(data_dir: &Path) -> (WindowPrefs, Option<String>) {
         .get("trayLabels")
         .cloned()
         .and_then(|v| serde_json::from_value::<TrayLabels>(v).ok());
+    let last_jumplist_sig = val
+        .get("lastJumplistSig")
+        .and_then(|v| v.as_str())
+        .map(ToString::to_string);
+    let window_bg_hex = val
+        .get("windowBgHex")
+        .and_then(|v| v.as_str())
+        .filter(|s| s.len() == 7 && s.starts_with('#'))
+        .map(ToString::to_string);
 
     let parsed = WindowPrefs {
         close_behavior: close_behavior.to_string(),
@@ -249,6 +301,8 @@ fn read_window_prefs(data_dir: &Path) -> (WindowPrefs, Option<String>) {
             .unwrap_or(true),
         global_quick_add_key: quick_key.to_string(),
         tray_labels,
+        last_jumplist_sig,
+        window_bg_hex,
     };
     let canonical = serde_json::to_string(&parsed).ok();
     let saved_match = if canonical.as_deref() == Some(raw.trim()) {
@@ -318,28 +372,49 @@ fn build_initialization_script(app_lock: &AppLockService, is_store: bool) -> Str
     )
 }
 
+fn parse_bg_color(bg_hex: Option<&str>, theme_mode: &str) -> Color {
+    if let Some(hex) = bg_hex {
+        let clean = hex.trim().trim_start_matches('#');
+        if clean.len() == 6
+            && let (Ok(r), Ok(g), Ok(b)) = (
+                u8::from_str_radix(&clean[0..2], 16),
+                u8::from_str_radix(&clean[2..4], 16),
+                u8::from_str_radix(&clean[4..6], 16),
+            )
+        {
+            return Color(r, g, b, 255);
+        }
+    }
+    if theme_mode == "light" {
+        Color(255, 255, 255, 255)
+    } else {
+        Color(0, 0, 0, 255)
+    }
+}
+
 /// Creates (or returns) the main WebView2 window on demand.
-/// In `--tray` silent startup mode this is deferred until the user actually opens the window,
-/// keeping background memory strictly limited to the single native Rust process (~8 MB private RAM).
+/// In `--tray` startup or after 30s deep tray reclamation this is deferred until the user reopens
+/// the app, keeping tray RAM at ~3.5 MB private (~16 MB WS). Reopening matches the active theme
+/// background color and reveals on the first painted React frame (zero white/black flash).
 pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Result<WebviewWindow> {
     if let Some(existing) = app.get_webview_window("main") {
         if show_immediately {
-            let _ = existing.unminimize();
-            let _ = existing.show();
-            let _ = existing.set_focus();
+            shell_win::show_and_focus_main_window(app);
         }
         return Ok(existing);
     }
 
     let is_store = shell_win::is_windows_store_runtime();
-    let (init_script, theme_mode, data_dir) = if let Some(st) = app.try_state::<AppState>() {
+    let (init_script, theme_mode, bg_hex, data_dir) = if let Some(st) = app.try_state::<AppState>()
+    {
+        st.reset_window_revealed();
         let script = build_initialization_script(&st.app_lock, is_store);
-        let theme = st
+        let (theme, bg) = st
             .window_prefs
             .lock()
-            .map(|p| p.theme_mode.clone())
-            .unwrap_or_else(|_| "system".to_string());
-        (script, theme, st.data_dir.clone())
+            .map(|p| (p.theme_mode.clone(), p.window_bg_hex.clone()))
+            .unwrap_or_else(|_| ("system".to_string(), None));
+        (script, theme, bg, st.data_dir.clone())
     } else {
         (
             format!(
@@ -347,9 +422,12 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
                 if is_store { "true" } else { "false" }
             ),
             "system".to_string(),
+            None,
             resolve_data_dir(),
         )
     };
+
+    let bg_color = parse_bg_color(bg_hex.as_deref(), &theme_mode);
 
     let mut win_builder =
         WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
@@ -364,6 +442,7 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
             .decorations(false)
             .shadow(true)
             .visible(false)
+            .background_color(bg_color)
             .initialization_script(&init_script)
             .on_navigation(|url| {
                 let scheme = url.scheme();
@@ -390,14 +469,20 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
 
     #[cfg(windows)]
     {
-        // Preserve Wry default disabled features while stopping Chromium background networking,
-        // component updater checks, profile sync, and idle disk writes.
+        // Preserve Wry default disabled features while suppressing Edge/Chromium telemetry,
+        // crashpad uploads, extensions CRX cache, variations networking, and idle disk writes.
         win_builder = win_builder.additional_browser_args(
             "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
              --disable-background-networking \
              --disable-component-update \
              --disable-sync \
              --disable-default-apps \
+             --disable-extensions \
+             --disable-metrics \
+             --disable-metrics-reporting \
+             --disable-crash-reporter \
+             --disable-domain-reliability \
+             --disable-client-side-phishing-detection \
              --no-pings",
         );
     }
@@ -465,8 +550,19 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
 
     if show_immediately {
         shell_win::set_process_eco_qos(false);
-        let _ = main_win.show();
-        let _ = main_win.set_focus();
+        // Zero-flash reveal: wait for frontend `cmd_window_ready` (first painted React frame,
+        // typically ~150-250ms), with a guaranteed 450ms safety fallback so the window always shows.
+        let app_for_reveal = app.clone();
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(Duration::from_millis(450)).await;
+            if let Some(st) = app_for_reveal.try_state::<AppState>()
+                && st.mark_window_revealed()
+                && let Some(win) = app_for_reveal.get_webview_window("main")
+            {
+                let _ = win.show();
+                let _ = win.set_focus();
+            }
+        });
     }
 
     Ok(main_win)
@@ -498,7 +594,15 @@ pub fn run() {
     let reminders = Arc::new(ReminderScheduler::new(&db));
     let (prefs, saved_prefs_json) = read_window_prefs(&data_dir);
     let initial_tray_labels = prefs.tray_labels.clone().unwrap_or_default();
+    let initial_jumplist_sig = prefs.last_jumplist_sig.clone();
     let saved_icon_hash = icons::read_saved_active_icon(&data_dir).map(|m| m.hash);
+    let initial_cloud_enabled = db.get_settings().ok().is_some_and(|s| {
+        s.onedrive_auto_sync.unwrap_or(false)
+            && s.onedrive_custom_path
+                .as_deref()
+                .is_some_and(|p| !p.trim().is_empty())
+    });
+    let trash_notify = Arc::new(Notify::new());
     let shortcuts = Arc::new(ShortcutManager::new(
         prefs.global_quick_add,
         prefs.global_quick_add_key.clone(),
@@ -521,18 +625,20 @@ pub fn run() {
         window_prefs: Mutex::new(prefs),
         last_saved_prefs_json: Mutex::new(saved_prefs_json),
         tray_labels: Mutex::new(initial_tray_labels.clone()),
-        last_jumplist_sig: Mutex::new(None),
+        last_jumplist_sig: Mutex::new(initial_jumplist_sig),
         last_applied_icon_hash: Mutex::new(saved_icon_hash),
         is_quitting: AtomicBool::new(false),
+        shutdown_completed: AtomicBool::new(false),
         webview_suspended: Arc::new(AtomicBool::new(false)),
+        window_revealed: AtomicBool::new(false),
         suspend_epoch: Arc::new(AtomicU64::new(0)),
         pending_ui_intent: Mutex::new(None),
         auto_sync_seq: Arc::new(AtomicU64::new(0)),
         cloud_sync_dirty: Arc::new(AtomicBool::new(false)),
+        cloud_sync_enabled: AtomicBool::new(initial_cloud_enabled),
+        trash_notify: Arc::clone(&trash_notify),
         started_at: Instant::now(),
     };
-
-    diagnostics::append_log_line(&data_dir, "info", "Agendamea Tauri v2 Rust core starting");
 
     let app = tauri::Builder::default()
         .manage(state)
@@ -614,21 +720,37 @@ pub fn run() {
             // delivers native Windows Toasts even while WebView2 is suspended or in `--tray` mode).
             Arc::clone(&reminders).spawn_loop(handle.clone(), Arc::clone(&db), data_dir.clone());
 
-            // Periodic trash auto-purge background task (immediately + every 6 hours)
+            // Event-driven trash auto-purge: sleeps indefinitely with 0 CPU wakeups whenever
+            // `trashAutoPurgeDays == 0` OR trash is empty; only wakes every 6h when trashed items exist!
             let db_for_purge = Arc::clone(&db);
+            let trash_wake = Arc::clone(&trash_notify);
             tauri::async_runtime::spawn(async move {
                 loop {
                     let db_clone = Arc::clone(&db_for_purge);
-                    let _ = tokio::task::spawn_blocking(move || {
-                        if let Ok(settings) = db_clone.get_settings()
-                            && let Some(days) = settings.trash_auto_purge_days
-                            && days > 0
-                        {
-                            let _ = db_clone.purge_expired_trash(days);
+                    let should_poll_6h = tokio::task::spawn_blocking(move || {
+                        let days = db_clone
+                            .get_settings()
+                            .ok()
+                            .and_then(|s| s.trash_auto_purge_days)
+                            .unwrap_or(0);
+                        if days <= 0 || !db_clone.has_trashed_items() {
+                            return false;
                         }
+                        let _ = db_clone.purge_expired_trash(days);
+                        db_clone.has_trashed_items()
                     })
-                    .await;
-                    tokio::time::sleep(Duration::from_secs(6 * 60 * 60)).await;
+                    .await
+                    .unwrap_or(false);
+
+                    if should_poll_6h {
+                        let _ = tokio::time::timeout(
+                            Duration::from_secs(6 * 60 * 60),
+                            trash_wake.notified(),
+                        )
+                        .await;
+                    } else {
+                        trash_wake.notified().await;
+                    }
                 }
             });
 
@@ -680,6 +802,7 @@ pub fn run() {
             commands::cmd_cloud_restore_file,
             commands::cmd_cloud_pick_folder,
             commands::cmd_cloud_open_folder,
+            commands::cmd_window_ready,
             commands::cmd_window_minimize,
             commands::cmd_window_toggle_maximize,
             commands::cmd_window_is_maximized,
@@ -713,13 +836,21 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("error while building Agendamea Tauri application");
 
-    app.run(|app_handle, event| {
-        if let RunEvent::ExitRequested { api, .. } = event
-            && let Some(st) = app_handle.try_state::<AppState>()
-            && !st.is_quitting()
-        {
-            // Keep Rust core resident in system tray even when 0 WebView2 windows exist (`--tray` mode)
-            api.prevent_exit();
+    app.run(|app_handle, event| match event {
+        RunEvent::ExitRequested { api, .. } => {
+            if let Some(st) = app_handle.try_state::<AppState>()
+                && !st.is_quitting()
+            {
+                // Keep Rust core resident in system tray even when 0 WebView2 windows exist
+                // (`--tray` silent startup OR post-30s deep tray memory reclamation).
+                api.prevent_exit();
+            }
         }
+        RunEvent::Exit => {
+            if let Some(st) = app_handle.try_state::<AppState>() {
+                st.prepare_for_shutdown();
+            }
+        }
+        _ => {}
     });
 }

@@ -73,9 +73,13 @@ export function useThemeAndPreferences() {
       if (forceSystemTick || themeKey !== prevThemeKey) {
         prevThemeKey = themeKey;
         applyThemeToDocument(resolvedTheme, s.themeMode);
-        void window.agendameaWindow?.setWindowThemeMode?.(s.themeMode)?.catch(() => {
-          /* ignore desktop IPC error */
-        });
+        if (s.hydrated) {
+          void window.agendameaWindow
+            ?.setWindowThemeMode?.(s.themeMode, resolvedTheme.bg)
+            ?.catch(() => {
+              /* ignore desktop IPC error */
+            });
+        }
       }
 
       const priorityColorsKey = `${s.priorityColors.high}|${s.priorityColors.normal}|${s.priorityColors.low}|${resolvedTheme.mode}|${resolvedTheme.bg}|${resolvedTheme.surface}`;
@@ -84,29 +88,31 @@ export function useThemeAndPreferences() {
         applyPriorityColorsToDocument(s.priorityColors, resolvedTheme);
       }
 
-      const iconKey = `${s.appIconMode}|${s.appIconPresetId}|${s.customIconColor}|${iconGradKey}|${themeKey}`;
-      if (forceSystemTick || iconKey !== prevIconKey) {
-        prevIconKey = iconKey;
-        const resolvedIcon = resolveAppIcon(appIconConfig, resolvedTheme);
-        applyAppIconToDocument(resolvedIcon);
-        safeSetLocalStorage('agendamea-app-icon-tokens', JSON.stringify(resolvedIcon));
+      if (s.hydrated) {
+        const iconKey = `${s.appIconMode}|${s.appIconPresetId}|${s.customIconColor}|${iconGradKey}|${themeKey}`;
+        if (forceSystemTick || iconKey !== prevIconKey) {
+          prevIconKey = iconKey;
+          const resolvedIcon = resolveAppIcon(appIconConfig, resolvedTheme);
+          applyAppIconToDocument(resolvedIcon);
+          safeSetLocalStorage('agendamea-app-icon-tokens', JSON.stringify(resolvedIcon));
 
-        if (iconApplyTimer !== null) {
-          window.clearTimeout(iconApplyTimer);
+          if (iconApplyTimer !== null) {
+            window.clearTimeout(iconApplyTimer);
+          }
+          iconApplyTimer = window.setTimeout(() => {
+            iconApplyTimer = null;
+            void window.agendameaWindow
+              ?.applyAppIcon?.({
+                bg: resolvedIcon.bg,
+                fg: resolvedIcon.fg,
+                border: resolvedIcon.border,
+                gradient: resolvedIcon.gradient ?? null,
+              })
+              ?.catch(() => {
+                /* ignore desktop IPC error */
+              });
+          }, 250);
         }
-        iconApplyTimer = window.setTimeout(() => {
-          iconApplyTimer = null;
-          void window.agendameaWindow
-            ?.applyAppIcon?.({
-              bg: resolvedIcon.bg,
-              fg: resolvedIcon.fg,
-              border: resolvedIcon.border,
-              gradient: resolvedIcon.gradient ?? null,
-            })
-            ?.catch(() => {
-              /* ignore desktop IPC error */
-            });
-        }, 250);
       }
 
       const a11yKey = `${s.zoomPercent}|${s.highContrast}|${s.reducedMotion}|${s.listDensity}|${s.strongFocusRing}`;
@@ -121,7 +127,7 @@ export function useThemeAndPreferences() {
         });
       }
 
-      if (s.closeBehavior !== prevCloseBehavior) {
+      if (s.hydrated && s.closeBehavior !== prevCloseBehavior) {
         prevCloseBehavior = s.closeBehavior;
         void window.agendameaWindow?.setCloseBehavior?.(s.closeBehavior)?.catch(() => {
           /* ignore desktop IPC error */

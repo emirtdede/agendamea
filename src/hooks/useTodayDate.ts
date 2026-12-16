@@ -22,10 +22,15 @@ export function useTodayDate(intlLocale = 'tr-TR') {
     };
 
     const scheduleMidnightTick = () => {
+      if (midnightTimer !== null) {
+        window.clearTimeout(midnightTimer);
+        midnightTimer = null;
+      }
       const now = new Date();
       const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 2);
       const delayMs = Math.max(1000, nextMidnight.getTime() - now.getTime());
       midnightTimer = window.setTimeout(() => {
+        midnightTimer = null;
         refreshIfChanged();
         scheduleMidnightTick();
       }, delayMs);
@@ -34,6 +39,7 @@ export function useTodayDate(intlLocale = 'tr-TR') {
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
         refreshIfChanged();
+        scheduleMidnightTick();
       }
     };
 

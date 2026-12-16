@@ -412,7 +412,8 @@ export interface NativeWindowBridge {
     gradient?: GradientSpec | null;
   }) => Promise<{ ok: boolean; icoPath?: string }>;
   setZoomFactor?: (factor: number) => Promise<{ ok: boolean; factor?: number }>;
-  setWindowThemeMode?: (mode: ThemeMode) => Promise<{ ok: boolean }>;
+  setWindowThemeMode?: (mode: ThemeMode, bgHex?: string) => Promise<{ ok: boolean }>;
+  windowReady?: () => Promise<void>;
   getInitialLocale?: () => Promise<{
     installerLocale: string | null;
     osLocale: string;

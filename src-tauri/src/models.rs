@@ -288,6 +288,10 @@ pub struct WindowPrefs {
     pub global_quick_add_key: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tray_labels: Option<TrayLabels>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_jumplist_sig: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window_bg_hex: Option<String>,
 }
 
 impl Default for WindowPrefs {
@@ -300,6 +304,8 @@ impl Default for WindowPrefs {
             global_quick_add: true,
             global_quick_add_key: "CommandOrControl+Alt+N".to_string(),
             tray_labels: None,
+            last_jumplist_sig: None,
+            window_bg_hex: None,
         }
     }
 }

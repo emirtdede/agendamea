@@ -8,9 +8,9 @@ use tauri::{AppHandle, Emitter, Manager};
 use time::{Date, OffsetDateTime, PrimitiveDateTime, Time, macros::format_description};
 use tokio::sync::Notify;
 
-use crate::db::AppDatabase;
+use crate::db::{AppDatabase, ReminderTodoRow};
 use crate::icons;
-use crate::models::{AppSettings, Todo, TrayLabels};
+use crate::models::{AppSettings, TrayLabels};
 use crate::shell_win;
 
 const SENT_REMINDERS_SETTING_KEY: &str = "sentReminderKeys";
@@ -35,8 +35,14 @@ pub struct FiredReminderEvent {
 #[derive(Debug, Clone)]
 pub struct ReminderEvalOutcome {
     pub fired: Vec<FiredReminderEvent>,
+    pub new_sent_keys: Vec<String>,
     pub next_wake_delay: Option<Duration>,
-    pub added_keys: bool,
+}
+
+struct BlockingEvalResult {
+    outcome: ReminderEvalOutcome,
+    sound_enabled: bool,
+    icon_path: Option<PathBuf>,
 }
 
 pub struct ReminderScheduler {
@@ -142,6 +148,7 @@ impl ReminderScheduler {
 
             loop {
                 let db_clone = Arc::clone(&db);
+                let data_dir_clone = data_dir.clone();
                 let labels = app
                     .try_state::<crate::AppState>()
                     .and_then(|st| st.tray_labels.lock().ok().map(|g| g.clone()))
@@ -149,11 +156,15 @@ impl ReminderScheduler {
                 let scheduler_clone = Arc::clone(&self);
 
                 let eval = tokio::task::spawn_blocking(move || {
-                    let Ok(bootstrap) = db_clone.get_bootstrap() else {
-                        return ReminderEvalOutcome {
-                            fired: Vec::new(),
-                            next_wake_delay: None,
-                            added_keys: false,
+                    let Ok((candidates, settings)) = db_clone.get_reminder_candidates() else {
+                        return BlockingEvalResult {
+                            outcome: ReminderEvalOutcome {
+                                fired: Vec::new(),
+                                new_sent_keys: Vec::new(),
+                                next_wake_delay: None,
+                            },
+                            sound_enabled: true,
+                            icon_path: None,
                         };
                     };
                     let now =
@@ -164,43 +175,48 @@ impl ReminderScheduler {
                         .map(|s| s.clone())
                         .unwrap_or_default();
                     let outcome = evaluate_reminders_and_next_wake(
-                        &bootstrap.todos,
-                        &bootstrap.settings,
+                        &candidates,
+                        &settings,
                         &labels,
                         &mut sent_snapshot,
                         now,
                     );
                     let mut newly_added = false;
-                    for item in &outcome.fired {
-                        if scheduler_clone.record_sent_key(&item.reminder_key) {
+                    for key in &outcome.new_sent_keys {
+                        if scheduler_clone.record_sent_key(key) {
                             newly_added = true;
                         }
                     }
                     if newly_added {
                         scheduler_clone.persist_sent_keys(&db_clone);
                     }
-                    ReminderEvalOutcome {
-                        fired: outcome.fired,
-                        next_wake_delay: outcome.next_wake_delay,
-                        added_keys: newly_added,
+                    let sound_enabled = settings.notification_sound_enabled.unwrap_or(true);
+                    let icon_path = if outcome.fired.iter().any(|item| item.send_desktop) {
+                        icons::read_saved_active_icon(&data_dir_clone)
+                            .map(|m| PathBuf::from(m.notif_png_path))
+                            .filter(|p| p.exists())
+                    } else {
+                        None
+                    };
+                    BlockingEvalResult {
+                        outcome,
+                        sound_enabled,
+                        icon_path,
                     }
                 })
                 .await;
 
-                let Ok(outcome) = eval else {
+                let Ok(BlockingEvalResult {
+                    outcome,
+                    sound_enabled,
+                    icon_path,
+                }) = eval
+                else {
                     self.notify.notified().await;
                     continue;
                 };
 
                 if !outcome.fired.is_empty() {
-                    let icon_path = icons::read_saved_active_icon(&data_dir)
-                        .map(|m| PathBuf::from(m.notif_png_path))
-                        .filter(|p| p.exists());
-                    let sound_enabled = db
-                        .get_settings()
-                        .ok()
-                        .and_then(|s| s.notification_sound_enabled)
-                        .unwrap_or(true);
                     let can_emit_live = app.get_webview_window("main").is_some()
                         && !app
                             .try_state::<crate::AppState>()
@@ -346,7 +362,7 @@ fn localized_titles(
     (upcoming, due, digest, today, overdue)
 }
 
-fn is_todo_scheduled_for_today(todo: &Todo, today_str: &str) -> bool {
+fn is_todo_scheduled_for_today(todo: &ReminderTodoRow, today_str: &str) -> bool {
     let start = todo.start_date.as_deref().unwrap_or("");
     let due = todo.due_date.as_deref().unwrap_or("");
     if !start.is_empty() && !due.is_empty() {
@@ -384,10 +400,9 @@ fn update_min_wake(current: &mut Option<Duration>, candidate_secs: i64) {
 }
 
 /// Pure, deterministic reminder evaluator matching `src/utils/notifications.ts` parity.
-/// Returns all reminders that should fire right now PLUS the exact minimum duration until
-/// the next future trigger (`None` when zero reminders/digest are active = 0 wakeups).
+/// Operates exclusively on narrow `ReminderTodoRow` projections (zero notes/subtasks/trash).
 pub fn evaluate_reminders_and_next_wake(
-    todos: &[Todo],
+    todos: &[ReminderTodoRow],
     settings: &AppSettings,
     labels: &TrayLabels,
     sent_keys: &mut HashSet<String>,
@@ -402,8 +417,8 @@ pub fn evaluate_reminders_and_next_wake(
     if !digest_enabled && !any_due && !any_upcoming {
         return ReminderEvalOutcome {
             fired: Vec::new(),
+            new_sent_keys: Vec::new(),
             next_wake_delay: None,
-            added_keys: false,
         };
     }
 
@@ -423,14 +438,10 @@ pub fn evaluate_reminders_and_next_wake(
         localized_titles(settings, labels);
 
     let mut fired = Vec::new();
-    let mut added_keys = false;
+    let mut new_sent_keys = Vec::new();
     let mut next_wake: Option<Duration> = None;
-    let mut has_future_date_only_task = false;
 
     for todo in todos {
-        if todo.completed || todo.deleted_at.is_some() {
-            continue;
-        }
         let target_date = todo
             .due_date
             .as_deref()
@@ -460,7 +471,7 @@ pub fn evaluate_reminders_and_next_wake(
                         todo.id, target_date, hh, mm, lead_minutes
                     );
                     if sent_keys.insert(key.clone()) {
-                        added_keys = true;
+                        new_sent_keys.push(key.clone());
                         fired.push(FiredReminderEvent {
                             event_type: "taskUpcoming".to_string(),
                             reminder_key: key,
@@ -479,7 +490,7 @@ pub fn evaluate_reminders_and_next_wake(
             } else if (-86_400..=0).contains(&diff_secs) && any_due {
                 let key = format!("due:{}:{}:{:02}:{:02}", todo.id, target_date, hh, mm);
                 if sent_keys.insert(key.clone()) {
-                    added_keys = true;
+                    new_sent_keys.push(key.clone());
                     fired.push(FiredReminderEvent {
                         event_type: "taskDue".to_string(),
                         reminder_key: key,
@@ -496,7 +507,7 @@ pub fn evaluate_reminders_and_next_wake(
             if any_due {
                 let key = format!("overdue:{}:{}", todo.id, today_str);
                 if sent_keys.insert(key.clone()) {
-                    added_keys = true;
+                    new_sent_keys.push(key.clone());
                     fired.push(FiredReminderEvent {
                         event_type: "taskDue".to_string(),
                         reminder_key: key,
@@ -509,15 +520,20 @@ pub fn evaluate_reminders_and_next_wake(
                     });
                 }
             }
-        } else if any_due {
-            has_future_date_only_task = true;
+        } else if any_due && target_date == today_str.as_str() {
+            // Only wake at next midnight if a date-only task is actually due TODAY (becomes overdue tomorrow)
+            if let Some(next_day) = now.date().next_day() {
+                let next_midnight =
+                    PrimitiveDateTime::new(next_day, Time::MIDNIGHT).assume_offset(offset);
+                update_min_wake(&mut next_wake, (next_midnight - now).whole_seconds() + 1);
+            }
+        } else if any_due
+            && let Some(overdue_start) = build_local_datetime(target_date, 0, 0, offset)
+                .and_then(|dt| dt.date().next_day())
+                .map(|d| PrimitiveDateTime::new(d, Time::MIDNIGHT).assume_offset(offset))
+        {
+            update_min_wake(&mut next_wake, (overdue_start - now).whole_seconds() + 1);
         }
-    }
-
-    // If there are date-only tasks scheduled for today or later, wake at next midnight
-    if has_future_date_only_task && let Some(next_day) = now.date().next_day() {
-        let next_midnight = PrimitiveDateTime::new(next_day, Time::MIDNIGHT).assume_offset(offset);
-        update_min_wake(&mut next_wake, (next_midnight - now).whole_seconds() + 1);
     }
 
     // Daily digest check (fires once per day at configured HH:mm)
@@ -535,16 +551,13 @@ pub fn evaluate_reminders_and_next_wake(
         if diff_secs > 0 {
             update_min_wake(&mut next_wake, diff_secs);
         } else {
-            if !sent_keys.contains(&digest_key) {
-                let active: Vec<&Todo> = todos
-                    .iter()
-                    .filter(|item| !item.completed && item.deleted_at.is_none())
-                    .collect();
-                let today_count = active
+            if sent_keys.insert(digest_key.clone()) {
+                new_sent_keys.push(digest_key.clone());
+                let today_count = todos
                     .iter()
                     .filter(|item| is_todo_scheduled_for_today(item, &today_str))
                     .count();
-                let overdue_count = active
+                let overdue_count = todos
                     .iter()
                     .filter(|item| {
                         item.due_date
@@ -552,8 +565,6 @@ pub fn evaluate_reminders_and_next_wake(
                             .is_some_and(|d| !d.is_empty() && d < today_str.as_str())
                     })
                     .count();
-                sent_keys.insert(digest_key.clone());
-                added_keys = true;
                 if today_count > 0 || overdue_count > 0 {
                     fired.push(FiredReminderEvent {
                         event_type: "taskUpcoming".to_string(),
@@ -569,7 +580,6 @@ pub fn evaluate_reminders_and_next_wake(
                     });
                 }
             }
-            // Schedule tomorrow's digest
             if let Some(next_day) = now.date().next_day() {
                 let tomorrow_digest = PrimitiveDateTime::new(
                     next_day,
@@ -583,8 +593,8 @@ pub fn evaluate_reminders_and_next_wake(
 
     ReminderEvalOutcome {
         fired,
+        new_sent_keys,
         next_wake_delay: next_wake,
-        added_keys,
     }
 }
 
@@ -594,25 +604,13 @@ mod tests {
     use std::collections::BTreeMap;
     use time::macros::datetime;
 
-    fn sample_todo(id: &str, due_date: Option<&str>, due_time: Option<&str>) -> Todo {
-        Todo {
+    fn sample_row(id: &str, due_date: Option<&str>, due_time: Option<&str>) -> ReminderTodoRow {
+        ReminderTodoRow {
             id: id.to_string(),
             title: "Standup".to_string(),
-            notes: String::new(),
-            completed: false,
-            important: false,
-            pinned: false,
-            priority: "normal".to_string(),
             start_date: None,
             due_date: due_date.map(ToString::to_string),
             due_time: due_time.map(ToString::to_string),
-            tags: Vec::new(),
-            category_id: None,
-            sort_order: 0,
-            created_at: "2026-12-16T08:00:00.000Z".to_string(),
-            updated_at: "2026-12-16T08:00:00.000Z".to_string(),
-            deleted_at: None,
-            subtasks: Vec::new(),
         }
     }
 
@@ -627,7 +625,7 @@ mod tests {
         let now = datetime!(2026-12-16 10:00:00 +03:00);
 
         let res = evaluate_reminders_and_next_wake(
-            &[sample_todo("t1", None, None)],
+            &[sample_row("t1", None, None)],
             &settings,
             &TrayLabels::default(),
             &mut sent,
@@ -645,7 +643,7 @@ mod tests {
             daily_digest_enabled: Some(false),
             ..Default::default()
         };
-        let todo = sample_todo("t1", Some("2026-12-16"), Some("10:30"));
+        let todo = sample_row("t1", Some("2026-12-16"), Some("10:30"));
         let mut sent = HashSet::new();
 
         // At 10:00, 15m lead starts at 10:15 -> exact 900s sleep, 0 fired
@@ -698,7 +696,7 @@ mod tests {
             daily_digest_time: Some("07:30".to_string()),
             ..Default::default()
         };
-        let todo = sample_todo("t1", Some("2026-12-16"), None);
+        let todo = sample_row("t1", Some("2026-12-16"), None);
         let mut sent = HashSet::new();
 
         // At 07:35 (inside overnight quiet hours 22:00-08:00), digest fires in-app only

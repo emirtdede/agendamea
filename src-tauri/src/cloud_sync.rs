@@ -328,8 +328,19 @@ impl CloudSyncService {
         atomic_write_json_file(&sync_file, &json_text)?;
 
         if !is_local_empty {
-            let _ = atomic_write_json_file(&daily_file, &json_text);
-            prune_old_daily_backups(&folder);
+            // Avoid rewriting the full daily snapshot on every 2.5s edit burst:
+            // update daily file when explicit push (`allow_empty_overwrite`), missing, or older than 1 hour.
+            let should_write_daily = allow_empty_overwrite
+                || !daily_file.exists()
+                || fs::metadata(&daily_file)
+                    .and_then(|m| m.modified())
+                    .ok()
+                    .and_then(|mt| mt.elapsed().ok())
+                    .is_none_or(|age| age.as_secs() >= 3600);
+            if should_write_daily {
+                let _ = atomic_write_json_file(&daily_file, &json_text);
+                prune_old_daily_backups(&folder);
+            }
         }
 
         self.resolve_status()

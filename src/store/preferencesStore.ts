@@ -42,6 +42,7 @@ import {
 import { reportStoreError } from './storeErrorBus';
 
 export interface PreferencesStoreState {
+  hydrated: boolean;
   themeMode: ThemeMode;
   themeId: ThemeId;
   customThemeColor: string;
@@ -201,6 +202,7 @@ function buildInitialPreferencesState(): PreferencesStoreState {
   const initialAccessibility = readInitialAccessibility();
   const initialLang = readInitialLanguage();
   return {
+    hydrated: false,
     themeMode: initialTheme.mode,
     themeId: initialTheme.themeId,
     customThemeColor: initialTheme.customThemeColor,
@@ -774,11 +776,6 @@ export function createPreferencesStore(
     }
     if (typeof settings.launchAtStartup === 'boolean') {
       patch.launchAtStartup = settings.launchAtStartup;
-      void getBridge()
-        ?.setLaunchAtStartup?.(settings.launchAtStartup, Boolean(settings.launchMinimizedToTray))
-        ?.catch(() => {
-          /* ignore bridge IPC error */
-        });
     }
     if (typeof settings.launchMinimizedToTray === 'boolean') {
       patch.launchMinimizedToTray = settings.launchMinimizedToTray;
@@ -888,21 +885,26 @@ export function createPreferencesStore(
       patch.themeId = normalizeThemeId(settings.themeId);
     } else if (!themeDirty) {
       const storedTheme = readInitialTheme();
-      if (!settings.themeCustomized && storedTheme.hasStoredPreference) {
+      const dbThemeId = normalizeThemeId(settings.themeId);
+      const differsFromDb =
+        storedTheme.mode !== settings.themeMode || storedTheme.themeId !== dbThemeId;
+      if (!settings.themeCustomized && storedTheme.hasStoredPreference && differsFromDb) {
         patch.themeMode = storedTheme.mode;
         patch.themeId = storedTheme.themeId;
         void persistSettings({
           themeMode: storedTheme.mode,
           themeId: storedTheme.themeId,
+          themeCustomized: true,
         }).catch(() => {
           /* ignore initial theme sync error */
         });
       } else {
         patch.themeMode = settings.themeMode;
-        patch.themeId = normalizeThemeId(settings.themeId);
+        patch.themeId = dbThemeId;
       }
     }
 
+    patch.hydrated = true;
     base.patchState(patch);
   };
 
@@ -924,6 +926,7 @@ export function createPreferencesStore(
     safeSetLocalStorage('agendamea-language', nextLang);
 
     base.patchState({
+      hydrated: true,
       themeMode: settings.themeMode ?? 'system',
       themeId: normalizeThemeId(settings.themeId ?? 'palette-black'),
       customThemeColor: normalizeHexColor(settings.customThemeColor ?? '') ?? '#1d4ed8',

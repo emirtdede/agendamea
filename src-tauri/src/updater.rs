@@ -1,23 +1,34 @@
 use std::cmp::Ordering;
 use std::fs;
 use std::path::PathBuf;
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering as AtomicOrdering};
+use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use futures_util::StreamExt;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha512};
 use tauri::{AppHandle, Emitter};
 use tokio::io::AsyncWriteExt;
 
+use crate::db::AppDatabase;
 use crate::error::{AppError, AppResult};
 use crate::models::UpdateCheckResult;
 use crate::security::allowlist::is_allowed_update_download_url;
 use crate::shell_win;
 use crate::time_util::now_utc_iso_millis;
+
+const UPDATER_ETAG_SETTING_KEY: &str = "updaterEtagCache";
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PersistedUpdateCache {
+    etag: String,
+    result: UpdateCheckResult,
+}
 
 pub const GITHUB_RELEASES_API: &str =
     "https://api.github.com/repos/emirtdede/agendamea/releases/latest";
@@ -30,6 +41,8 @@ pub struct UpdaterState {
     downloaded_version: Mutex<Option<String>>,
     last_etag: Mutex<Option<String>>,
     last_result: Mutex<Option<UpdateCheckResult>>,
+    cache_loaded_from_db: AtomicBool,
+    check_client: OnceLock<Option<reqwest::Client>>,
 }
 
 impl Default for UpdaterState {
@@ -40,6 +53,8 @@ impl Default for UpdaterState {
             downloaded_version: Mutex::new(None),
             last_etag: Mutex::new(None),
             last_result: Mutex::new(None),
+            cache_loaded_from_db: AtomicBool::new(false),
+            check_client: OnceLock::new(),
         }
     }
 }
@@ -56,18 +71,68 @@ impl UpdaterState {
             .and_then(|mut g| g.take())
     }
 
+    fn get_or_init_check_client(&self, current_version: &str) -> Option<&reqwest::Client> {
+        self.check_client
+            .get_or_init(|| {
+                reqwest::Client::builder()
+                    .timeout(Duration::from_secs(8))
+                    .user_agent(format!("Agendamea/{current_version} (Vellium)"))
+                    .build()
+                    .ok()
+            })
+            .as_ref()
+    }
+
+    fn hydrate_cache_from_db_once(&self, db: &AppDatabase) {
+        if self.cache_loaded_from_db.swap(true, AtomicOrdering::SeqCst) {
+            return;
+        }
+        if let Ok(Some(raw)) = db.read_raw_setting(UPDATER_ETAG_SETTING_KEY)
+            && let Ok(parsed) = serde_json::from_str::<PersistedUpdateCache>(&raw)
+            && !parsed.etag.trim().is_empty()
+        {
+            if let Ok(mut g) = self.last_etag.lock() {
+                *g = Some(parsed.etag);
+            }
+            if let Ok(mut g) = self.last_result.lock() {
+                *g = Some(parsed.result);
+            }
+        }
+    }
+
     fn cached_etag(&self) -> Option<String> {
         self.last_etag.lock().ok().and_then(|g| g.clone())
     }
 
-    fn store_cached_check(&self, etag: Option<String>, result: &UpdateCheckResult) {
-        if let Some(tag) = etag
+    fn store_cached_check(
+        &self,
+        db: Option<&AppDatabase>,
+        etag: Option<String>,
+        result: &UpdateCheckResult,
+    ) {
+        let mut etag_changed = false;
+        if let Some(ref tag) = etag
             && let Ok(mut g) = self.last_etag.lock()
+            && g.as_deref() != Some(tag.as_str())
         {
-            *g = Some(tag);
+            *g = Some(tag.clone());
+            etag_changed = true;
         }
         if let Ok(mut g) = self.last_result.lock() {
             *g = Some(result.clone());
+        }
+        if etag_changed
+            && let Some(database) = db
+            && let Some(tag) = etag
+        {
+            let entry = PersistedUpdateCache {
+                etag: tag,
+                result: result.clone(),
+            };
+            if let Ok(json_str) = serde_json::to_string(&entry) {
+                let _ =
+                    database.write_raw_settings_tx(&[(UPDATER_ETAG_SETTING_KEY, Some(&json_str))]);
+            }
         }
     }
 
@@ -108,7 +173,11 @@ pub fn compare_semver(a: &str, b: &str) -> Ordering {
     parse_semver(a).cmp(&parse_semver(b))
 }
 
-pub async fn check_for_updates(current_version: &str, state: &UpdaterState) -> UpdateCheckResult {
+pub async fn check_for_updates(
+    current_version: &str,
+    state: &UpdaterState,
+    db: &AppDatabase,
+) -> UpdateCheckResult {
     let checked_at = now_utc_iso_millis();
 
     // Strictly disabled in Microsoft Store MSIX package!
@@ -152,11 +221,9 @@ pub async fn check_for_updates(current_version: &str, state: &UpdaterState) -> U
         error: None,
     };
 
-    let Ok(client) = reqwest::Client::builder()
-        .timeout(Duration::from_secs(8))
-        .user_agent(format!("Agendamea/{current_version} (Vellium)"))
-        .build()
-    else {
+    state.hydrate_cache_from_db_once(db);
+
+    let Some(client) = state.get_or_init_check_client(current_version) else {
         return fallback;
     };
 
@@ -269,7 +336,7 @@ pub async fn check_for_updates(current_version: &str, state: &UpdaterState) -> U
         checked_at,
         error: None,
     };
-    state.store_cached_check(response_etag, &result);
+    state.store_cached_check(Some(db), response_etag, &result);
     result
 }
 
@@ -439,10 +506,16 @@ mod tests {
             checked_at: "2026-12-16T00:00:00.000Z".to_string(),
             error: None,
         };
-        state.store_cached_check(Some("W/\"abc123\"".to_string()), &initial);
+        let db = AppDatabase::open_in_memory().unwrap();
+        state.store_cached_check(Some(&db), Some("W/\"abc123\"".to_string()), &initial);
         assert_eq!(state.cached_etag().as_deref(), Some("W/\"abc123\""));
 
-        let refreshed = state
+        // Verify ETag survives across process restarts via SQLite persistence
+        let reloaded = UpdaterState::default();
+        reloaded.hydrate_cache_from_db_once(&db);
+        assert_eq!(reloaded.cached_etag().as_deref(), Some("W/\"abc123\""));
+
+        let refreshed = reloaded
             .cached_result_for_not_modified("1.1.0", "2026-12-16T06:00:00.000Z")
             .unwrap();
         assert!(refreshed.ok);

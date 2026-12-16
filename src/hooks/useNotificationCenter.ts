@@ -272,7 +272,7 @@ export function useNotificationCenter({
       if (sentKeysRef.current.size > MAX_PERSISTED_REMINDER_KEYS) {
         sentKeysRef.current = new Set(Array.from(sentKeysRef.current).slice(-200));
       }
-      persistSentReminderKeys(sentKeysRef.current);
+      // Rust already persists `sentReminderKeys` in SQLite; avoid duplicate Chromium LevelDB flush!
 
       if (payload.sendInApp || payload.sendDesktop) {
         notificationStore.pushInboxItem({

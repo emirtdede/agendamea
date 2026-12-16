@@ -2,16 +2,65 @@ import { type MutableRefObject, useCallback, useEffect, useRef } from 'react';
 import { api } from '../api/client';
 import type { UiDictionary } from '../i18n/translations';
 import { updaterStore } from '../store/updaterStore';
-import { safeGetLocalStorage, safeSetLocalStorage } from '../utils/storage';
+import { safeGetLocalStorage, safeRemoveLocalStorage, safeSetLocalStorage } from '../utils/storage';
 
 const LAST_UPDATE_CHECK_STORAGE_KEY = 'agendamea-last-update-check-at';
+const LAST_UPDATE_ATTEMPT_STORAGE_KEY = 'agendamea-last-update-attempt-at';
+const UPDATE_FAIL_STREAK_STORAGE_KEY = 'agendamea-update-fail-streak';
 const AUTO_UPDATE_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const AUTO_UPDATE_STARTUP_DELAY_MS = 15_000;
+const FAILURE_BACKOFF_STEPS_MS = [
+  60 * 60 * 1000, // 1 hour after 1st failure
+  3 * 60 * 60 * 1000, // 3 hours after 2nd failure
+  6 * 60 * 60 * 1000, // 6 hours after 3rd failure
+  24 * 60 * 60 * 1000, // 24 hours cap
+] as const;
 
-function readLastUpdateCheckTimestamp(): number {
-  const raw = safeGetLocalStorage(LAST_UPDATE_CHECK_STORAGE_KEY);
+function readPositiveTimestamp(key: string): number {
+  const raw = safeGetLocalStorage(key);
   const parsed = raw ? Number(raw) : Number.NaN;
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+
+function readFailStreak(): number {
+  const raw = safeGetLocalStorage(UPDATE_FAIL_STREAK_STORAGE_KEY);
+  const parsed = raw ? Number(raw) : 0;
+  return Number.isFinite(parsed) && parsed > 0 ? Math.min(Math.floor(parsed), 10) : 0;
+}
+
+function recordUpdateFailure(): void {
+  const nextStreak = Math.min(readFailStreak() + 1, FAILURE_BACKOFF_STEPS_MS.length);
+  safeSetLocalStorage(LAST_UPDATE_ATTEMPT_STORAGE_KEY, String(Date.now()));
+  safeSetLocalStorage(UPDATE_FAIL_STREAK_STORAGE_KEY, String(nextStreak));
+}
+
+function recordUpdateSuccess(): void {
+  const nowStr = String(Date.now());
+  safeSetLocalStorage(LAST_UPDATE_CHECK_STORAGE_KEY, nowStr);
+  safeSetLocalStorage(LAST_UPDATE_ATTEMPT_STORAGE_KEY, nowStr);
+  safeRemoveLocalStorage(UPDATE_FAIL_STREAK_STORAGE_KEY);
+}
+
+function computeNextAutoUpdateDelayMs(now: number): number {
+  const failStreak = readFailStreak();
+  if (failStreak > 0) {
+    const lastAttempt = readPositiveTimestamp(LAST_UPDATE_ATTEMPT_STORAGE_KEY);
+    const backoffMs =
+      FAILURE_BACKOFF_STEPS_MS[Math.min(failStreak - 1, FAILURE_BACKOFF_STEPS_MS.length - 1)] ??
+      AUTO_UPDATE_INTERVAL_MS;
+    const elapsedSinceAttempt = now - lastAttempt;
+    if (elapsedSinceAttempt < backoffMs) {
+      return Math.max(AUTO_UPDATE_STARTUP_DELAY_MS, backoffMs - elapsedSinceAttempt);
+    }
+    return AUTO_UPDATE_STARTUP_DELAY_MS;
+  }
+
+  const lastSuccess = readPositiveTimestamp(LAST_UPDATE_CHECK_STORAGE_KEY);
+  const elapsed = now - lastSuccess;
+  if (elapsed >= AUTO_UPDATE_INTERVAL_MS) {
+    return AUTO_UPDATE_STARTUP_DELAY_MS;
+  }
+  return Math.max(AUTO_UPDATE_STARTUP_DELAY_MS, AUTO_UPDATE_INTERVAL_MS - elapsed);
 }
 
 interface UseAppUpdaterOptions {
@@ -95,6 +144,7 @@ export function useAppUpdater({
       try {
         const res = await api.checkForUpdates();
         if (!res.ok) {
+          recordUpdateFailure();
           updaterStore.setUpdateState({
             status: isManual ? 'error' : 'idle',
             result: res,
@@ -103,7 +153,7 @@ export function useAppUpdater({
           });
           return;
         }
-        safeSetLocalStorage(LAST_UPDATE_CHECK_STORAGE_KEY, String(Date.now()));
+        recordUpdateSuccess();
         if (res.downloaded) {
           updaterStore.setUpdateState({
             status: 'downloaded',
@@ -137,6 +187,7 @@ export function useAppUpdater({
           });
         }
       } catch {
+        recordUpdateFailure();
         updaterStore.setUpdateState((prev) => ({
           status: isManual ? 'error' : 'idle',
           result: prev.result,
@@ -166,11 +217,7 @@ export function useAppUpdater({
     const scheduleNextCheck = () => {
       if (disposed || !activeEnabled) return;
       clearTimer();
-      const elapsed = Date.now() - readLastUpdateCheckTimestamp();
-      const delayMs =
-        elapsed >= AUTO_UPDATE_INTERVAL_MS
-          ? AUTO_UPDATE_STARTUP_DELAY_MS
-          : Math.max(AUTO_UPDATE_STARTUP_DELAY_MS, AUTO_UPDATE_INTERVAL_MS - elapsed);
+      const delayMs = computeNextAutoUpdateDelayMs(Date.now());
 
       nextTimer = window.setTimeout(() => {
         nextTimer = null;
@@ -184,8 +231,10 @@ export function useAppUpdater({
     };
 
     const syncScheduler = () => {
+      const st = updaterStore.getState();
+      // Wait for bootstrap hydration so App Lock screen NEVER ignores a user's `autoUpdateCheck: false` setting!
       const wantsAuto =
-        updaterStore.getState().autoUpdateCheck && !window.agendameaWindow?.isWindowsStore;
+        st.hydrated && st.autoUpdateCheck && !window.agendameaWindow?.isWindowsStore;
       if (wantsAuto === activeEnabled) return;
       activeEnabled = wantsAuto;
       clearTimer();

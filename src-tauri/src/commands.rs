@@ -2,7 +2,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter, Manager, State, Theme};
+use tauri::{AppHandle, Manager, State, Theme};
 
 use crate::AppState;
 use crate::diagnostics::{self, CrashReportInput};
@@ -20,13 +20,38 @@ use crate::shell_win;
 use crate::shortcuts::{ShortcutAutoResolveResult, ShortcutStatus};
 use crate::updater;
 
-fn notify_data_changed(app: &AppHandle, state: &AppState, reason: &str) {
-    let _ = app.emit(
-        "agendamea://data-changed",
-        json!({ "type": "data-changed", "reason": reason }),
-    );
+fn notify_data_changed(state: &AppState, affects_reminders: bool, affects_trash: bool) {
     state.schedule_cloud_auto_sync();
-    state.reminders.notify_changed();
+    if affects_reminders {
+        state.reminders.notify_changed();
+    }
+    if affects_trash {
+        state.trash_notify.notify_one();
+    }
+}
+
+fn patch_affects_reminders(patch: &Value) -> bool {
+    const REMINDER_KEYS: &[&str] = &[
+        "notificationProfile",
+        "notificationLeadMinutes",
+        "notificationChannels",
+        "quietHoursEnabled",
+        "quietHoursStart",
+        "quietHoursEnd",
+        "notificationSoundEnabled",
+        "dailyDigestEnabled",
+        "dailyDigestTime",
+        "language",
+    ];
+    patch
+        .as_object()
+        .is_some_and(|obj| REMINDER_KEYS.iter().any(|k| obj.contains_key(*k)))
+}
+
+fn patch_affects_trash(patch: &Value) -> bool {
+    patch
+        .as_object()
+        .is_some_and(|obj| obj.contains_key("trashAutoPurgeDays"))
 }
 
 // ============================================================================
@@ -46,43 +71,40 @@ pub fn cmd_get_settings(state: State<'_, AppState>) -> AppResult<AppSettings> {
 }
 
 #[tauri::command]
-pub fn cmd_update_settings(
-    app: AppHandle,
-    state: State<'_, AppState>,
-    patch: Value,
-) -> AppResult<AppSettings> {
+pub fn cmd_update_settings(state: State<'_, AppState>, patch: Value) -> AppResult<AppSettings> {
     state.app_lock.ensure_unlocked()?;
     let updated = state.db.update_settings(&patch)?;
-    notify_data_changed(&app, &state, "settings-updated");
+    state.sync_cloud_enabled_flag(&updated);
+    notify_data_changed(
+        &state,
+        patch_affects_reminders(&patch),
+        patch_affects_trash(&patch),
+    );
     Ok(updated)
 }
 
 #[tauri::command]
-pub fn cmd_reset_settings_only(
-    app: AppHandle,
-    state: State<'_, AppState>,
-) -> AppResult<BootstrapPayload> {
+pub fn cmd_reset_settings_only(state: State<'_, AppState>) -> AppResult<BootstrapPayload> {
     state.app_lock.ensure_unlocked()?;
     let fresh = state.db.reset_settings_only()?;
-    notify_data_changed(&app, &state, "settings-reset");
+    state.sync_cloud_enabled_flag(&fresh.settings);
+    notify_data_changed(&state, true, true);
     Ok(fresh)
 }
 
 #[tauri::command]
 pub fn cmd_create_category(
-    app: AppHandle,
     state: State<'_, AppState>,
     input: CreateCategoryInput,
 ) -> AppResult<Category> {
     state.app_lock.ensure_unlocked()?;
     let created = state.db.create_category(input)?;
-    notify_data_changed(&app, &state, "category-created");
+    notify_data_changed(&state, false, false);
     Ok(created)
 }
 
 #[tauri::command]
 pub fn cmd_update_category(
-    app: AppHandle,
     state: State<'_, AppState>,
     id: String,
     patch: UpdateCategoryInput,
@@ -92,163 +114,144 @@ pub fn cmd_update_category(
         .db
         .update_category(&id, patch)?
         .ok_or_else(|| AppError::NotFound("Kategori bulunamadı.".to_string()))?;
-    notify_data_changed(&app, &state, "category-updated");
+    notify_data_changed(&state, false, false);
     Ok(updated)
 }
 
 #[tauri::command]
-pub fn cmd_delete_category(
-    app: AppHandle,
-    state: State<'_, AppState>,
-    id: String,
-) -> AppResult<Category> {
+pub fn cmd_delete_category(state: State<'_, AppState>, id: String) -> AppResult<Category> {
     state.app_lock.ensure_unlocked()?;
     let trashed = state
         .db
         .soft_delete_category(&id)?
         .ok_or_else(|| AppError::NotFound("Kategori bulunamadı.".to_string()))?;
-    notify_data_changed(&app, &state, "category-deleted");
+    notify_data_changed(&state, false, true);
     Ok(trashed)
 }
 
 #[tauri::command]
-pub fn cmd_restore_category(
-    app: AppHandle,
-    state: State<'_, AppState>,
-    id: String,
-) -> AppResult<Category> {
+pub fn cmd_restore_category(state: State<'_, AppState>, id: String) -> AppResult<Category> {
     state.app_lock.ensure_unlocked()?;
     let restored = state
         .db
         .restore_category(&id)?
         .ok_or_else(|| AppError::NotFound("Kategori çöp kutusunda bulunamadı.".to_string()))?;
-    notify_data_changed(&app, &state, "category-restored");
+    notify_data_changed(&state, false, false);
     Ok(restored)
 }
 
 #[tauri::command]
-pub fn cmd_permanent_delete_category(
-    app: AppHandle,
-    state: State<'_, AppState>,
-    id: String,
-) -> AppResult<Value> {
+pub fn cmd_permanent_delete_category(state: State<'_, AppState>, id: String) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
     if !state.db.permanent_delete_category(&id)? {
         return Err(AppError::NotFound(
             "Kategori çöp kutusunda bulunamadı.".to_string(),
         ));
     }
-    notify_data_changed(&app, &state, "category-permanent-deleted");
+    notify_data_changed(&state, false, false);
     Ok(json!({ "ok": true }))
 }
 
 #[tauri::command]
 pub fn cmd_reorder_categories(
-    app: AppHandle,
     state: State<'_, AppState>,
     ordered_ids: Vec<String>,
 ) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
     state.db.reorder_categories(&ordered_ids)?;
-    notify_data_changed(&app, &state, "categories-reordered");
+    notify_data_changed(&state, false, false);
     Ok(json!({ "ok": true }))
 }
 
 #[tauri::command]
-pub fn cmd_create_todo(
-    app: AppHandle,
-    state: State<'_, AppState>,
-    input: CreateTodoInput,
-) -> AppResult<Todo> {
+pub fn cmd_create_todo(state: State<'_, AppState>, input: CreateTodoInput) -> AppResult<Todo> {
     state.app_lock.ensure_unlocked()?;
     let created = state.db.create_todo(input)?;
-    notify_data_changed(&app, &state, "todo-created");
+    let has_date = created.due_date.is_some() || created.start_date.is_some();
+    notify_data_changed(&state, has_date, false);
     Ok(created)
 }
 
 #[tauri::command]
 pub fn cmd_update_todo(
-    app: AppHandle,
     state: State<'_, AppState>,
     id: String,
     patch: UpdateTodoInput,
 ) -> AppResult<Todo> {
     state.app_lock.ensure_unlocked()?;
+    let affects_rem = patch.completed.is_some()
+        || patch.due_date.is_some()
+        || patch.start_date.is_some()
+        || patch.due_time.is_some()
+        || patch.title.is_some();
     let updated = state
         .db
         .update_todo(&id, patch)?
         .ok_or_else(|| AppError::NotFound("Görev bulunamadı.".to_string()))?;
-    notify_data_changed(&app, &state, "todo-updated");
+    notify_data_changed(&state, affects_rem, false);
     Ok(updated)
 }
 
 #[tauri::command]
-pub fn cmd_delete_todo(app: AppHandle, state: State<'_, AppState>, id: String) -> AppResult<Todo> {
+pub fn cmd_delete_todo(state: State<'_, AppState>, id: String) -> AppResult<Todo> {
     state.app_lock.ensure_unlocked()?;
     let trashed = state
         .db
         .soft_delete_todo(&id)?
         .ok_or_else(|| AppError::NotFound("Görev bulunamadı.".to_string()))?;
-    notify_data_changed(&app, &state, "todo-deleted");
+    let has_date = trashed.due_date.is_some() || trashed.start_date.is_some();
+    notify_data_changed(&state, has_date, true);
     Ok(trashed)
 }
 
 #[tauri::command]
-pub fn cmd_restore_todo(app: AppHandle, state: State<'_, AppState>, id: String) -> AppResult<Todo> {
+pub fn cmd_restore_todo(state: State<'_, AppState>, id: String) -> AppResult<Todo> {
     state.app_lock.ensure_unlocked()?;
     let restored = state
         .db
         .restore_todo(&id)?
         .ok_or_else(|| AppError::NotFound("Görev çöp kutusunda bulunamadı.".to_string()))?;
-    notify_data_changed(&app, &state, "todo-restored");
+    let has_date = restored.due_date.is_some() || restored.start_date.is_some();
+    notify_data_changed(&state, has_date, false);
     Ok(restored)
 }
 
 #[tauri::command]
-pub fn cmd_permanent_delete_todo(
-    app: AppHandle,
-    state: State<'_, AppState>,
-    id: String,
-) -> AppResult<Value> {
+pub fn cmd_permanent_delete_todo(state: State<'_, AppState>, id: String) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
     if !state.db.permanent_delete_todo(&id)? {
         return Err(AppError::NotFound(
             "Görev çöp kutusunda bulunamadı.".to_string(),
         ));
     }
-    notify_data_changed(&app, &state, "todo-permanent-deleted");
+    notify_data_changed(&state, false, false);
     Ok(json!({ "ok": true }))
 }
 
 #[tauri::command]
 pub fn cmd_clear_completed(
-    app: AppHandle,
     state: State<'_, AppState>,
     category_id: Option<String>,
 ) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
     let trashed_todos = state.db.clear_completed(category_id.as_deref())?;
-    notify_data_changed(&app, &state, "todos-cleared-completed");
+    notify_data_changed(&state, false, !trashed_todos.is_empty());
     Ok(json!({ "ok": true, "trashedTodos": trashed_todos }))
 }
 
 #[tauri::command]
-pub fn cmd_reorder_todos(
-    app: AppHandle,
-    state: State<'_, AppState>,
-    ordered_ids: Vec<String>,
-) -> AppResult<Value> {
+pub fn cmd_reorder_todos(state: State<'_, AppState>, ordered_ids: Vec<String>) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
     state.db.reorder_todos(&ordered_ids)?;
-    notify_data_changed(&app, &state, "todos-reordered");
+    notify_data_changed(&state, false, false);
     Ok(json!({ "ok": true }))
 }
 
 #[tauri::command]
-pub fn cmd_empty_trash(app: AppHandle, state: State<'_, AppState>) -> AppResult<Value> {
+pub fn cmd_empty_trash(state: State<'_, AppState>) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
     let (deleted_todos, deleted_categories) = state.db.empty_trash()?;
-    notify_data_changed(&app, &state, "trash-emptied");
+    notify_data_changed(&state, false, false);
     Ok(json!({
         "ok": true,
         "deletedTodos": deleted_todos,
@@ -258,14 +261,13 @@ pub fn cmd_empty_trash(app: AppHandle, state: State<'_, AppState>) -> AppResult<
 
 #[tauri::command]
 pub fn cmd_restore_all_trash(
-    app: AppHandle,
     state: State<'_, AppState>,
     scope: Option<String>,
 ) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
     let eff_scope = scope.as_deref().unwrap_or("all");
     let (restored_todos, restored_categories, bootstrap) = state.db.restore_all_trash(eff_scope)?;
-    notify_data_changed(&app, &state, "trash-restored-all");
+    notify_data_changed(&state, restored_todos > 0, false);
     Ok(json!({
         "ok": true,
         "restoredTodos": restored_todos,
@@ -276,7 +278,6 @@ pub fn cmd_restore_all_trash(
 
 #[tauri::command]
 pub fn cmd_create_subtask(
-    app: AppHandle,
     state: State<'_, AppState>,
     todo_id: String,
     title: String,
@@ -286,13 +287,12 @@ pub fn cmd_create_subtask(
         .db
         .create_subtask(&todo_id, &title)?
         .ok_or_else(|| AppError::NotFound("Üst görev bulunamadı.".to_string()))?;
-    notify_data_changed(&app, &state, "subtask-created");
+    notify_data_changed(&state, false, false);
     Ok(created)
 }
 
 #[tauri::command]
 pub fn cmd_update_subtask(
-    app: AppHandle,
     state: State<'_, AppState>,
     id: String,
     patch: UpdateSubtaskInput,
@@ -302,21 +302,17 @@ pub fn cmd_update_subtask(
         .db
         .update_subtask(&id, patch)?
         .ok_or_else(|| AppError::NotFound("Alt görev bulunamadı.".to_string()))?;
-    notify_data_changed(&app, &state, "subtask-updated");
+    notify_data_changed(&state, false, false);
     Ok(updated)
 }
 
 #[tauri::command]
-pub fn cmd_delete_subtask(
-    app: AppHandle,
-    state: State<'_, AppState>,
-    id: String,
-) -> AppResult<Value> {
+pub fn cmd_delete_subtask(state: State<'_, AppState>, id: String) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
     if !state.db.delete_subtask(&id)? {
         return Err(AppError::NotFound("Alt görev bulunamadı.".to_string()));
     }
-    notify_data_changed(&app, &state, "subtask-deleted");
+    notify_data_changed(&state, false, false);
     Ok(json!({ "ok": true }))
 }
 
@@ -329,19 +325,18 @@ pub fn cmd_export_backup(state: State<'_, AppState>) -> AppResult<Value> {
 
 #[tauri::command]
 pub fn cmd_import_backup(
-    app: AppHandle,
     state: State<'_, AppState>,
     payload: Value,
 ) -> AppResult<BootstrapPayload> {
     state.app_lock.ensure_unlocked()?;
     let restored = state.db.import_backup(&payload)?;
-    notify_data_changed(&app, &state, "backup-imported");
+    state.sync_cloud_enabled_flag(&restored.settings);
+    notify_data_changed(&state, true, true);
     Ok(restored)
 }
 
 #[tauri::command]
 pub fn cmd_reset_all_data(
-    app: AppHandle,
     state: State<'_, AppState>,
     reset_settings: Option<bool>,
 ) -> AppResult<BootstrapPayload> {
@@ -351,8 +346,9 @@ pub fn cmd_reset_all_data(
     if reset_flag {
         state.app_lock.reset_lock_state();
     }
+    state.sync_cloud_enabled_flag(&fresh.settings);
     state.reminders.clear_sent_keys(&state.db);
-    notify_data_changed(&app, &state, "data-reset");
+    notify_data_changed(&state, true, true);
     Ok(fresh)
 }
 
@@ -502,26 +498,35 @@ pub fn cmd_cloud_connect(
     auto_sync: Option<bool>,
 ) -> AppResult<OneDriveStatus> {
     state.app_lock.ensure_unlocked()?;
-    state.cloud_sync.connect(folder_path.as_deref(), auto_sync)
+    let status = state
+        .cloud_sync
+        .connect(folder_path.as_deref(), auto_sync)?;
+    state.set_cloud_sync_enabled(status.connected && status.auto_sync);
+    Ok(status)
 }
 
 #[tauri::command]
 pub fn cmd_cloud_disconnect(state: State<'_, AppState>) -> AppResult<OneDriveStatus> {
     state.app_lock.ensure_unlocked()?;
-    state.cloud_sync.disconnect()
+    let status = state.cloud_sync.disconnect()?;
+    state.set_cloud_sync_enabled(false);
+    Ok(status)
 }
 
 #[tauri::command]
 pub fn cmd_cloud_sync_push(state: State<'_, AppState>) -> AppResult<OneDriveStatus> {
     state.app_lock.ensure_unlocked()?;
-    state.cloud_sync.sync_push()
+    let status = state.cloud_sync.sync_push()?;
+    state.set_cloud_sync_enabled(status.connected && status.auto_sync);
+    Ok(status)
 }
 
 #[tauri::command]
-pub fn cmd_cloud_sync_pull(app: AppHandle, state: State<'_, AppState>) -> AppResult<Value> {
+pub fn cmd_cloud_sync_pull(state: State<'_, AppState>) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
     let (status, bootstrap) = state.cloud_sync.sync_pull()?;
-    notify_data_changed(&app, &state, "cloud-sync-pull");
+    state.set_cloud_sync_enabled(status.connected && status.auto_sync);
+    notify_data_changed(&state, true, true);
     Ok(json!({ "status": status, "bootstrap": bootstrap }))
 }
 
@@ -533,14 +538,11 @@ pub fn cmd_cloud_list_backups(state: State<'_, AppState>) -> AppResult<Value> {
 }
 
 #[tauri::command]
-pub fn cmd_cloud_restore_file(
-    app: AppHandle,
-    state: State<'_, AppState>,
-    file_name: String,
-) -> AppResult<Value> {
+pub fn cmd_cloud_restore_file(state: State<'_, AppState>, file_name: String) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
     let (status, bootstrap) = state.cloud_sync.restore_file(&file_name)?;
-    notify_data_changed(&app, &state, "cloud-backup-restored");
+    state.set_cloud_sync_enabled(status.connected && status.auto_sync);
+    notify_data_changed(&state, true, true);
     Ok(json!({ "status": status, "bootstrap": bootstrap }))
 }
 
@@ -596,6 +598,19 @@ pub fn cmd_cloud_open_folder(
 // ============================================================================
 // Native Desktop Window, Shell, Tray, Shortcuts, Notifications & Icons
 // ============================================================================
+
+#[tauri::command]
+pub fn cmd_window_ready(app: AppHandle, state: State<'_, AppState>) -> AppResult<()> {
+    // Reveal lazily-created window on its first painted React frame (zero white/black flash)
+    if state.mark_window_revealed()
+        && let Some(win) = app.get_webview_window("main")
+    {
+        shell_win::set_process_eco_qos(false);
+        let _ = win.show();
+        let _ = win.set_focus();
+    }
+    Ok(())
+}
 
 #[tauri::command]
 pub fn cmd_window_minimize(app: AppHandle) -> AppResult<()> {
@@ -677,17 +692,21 @@ pub fn cmd_set_launch_at_startup(
     enabled: bool,
     minimized_to_tray: Option<bool>,
 ) -> AppResult<Value> {
-    let eff_min = {
+    let (eff_min, changed) = {
         let mut prefs = state
             .window_prefs
             .lock()
             .map_err(|_| AppError::Internal("Prefs mutex poisoned".to_string()))?;
+        let next_min = minimized_to_tray.unwrap_or(prefs.launch_minimized_to_tray);
+        let did_change =
+            prefs.launch_at_startup != enabled || prefs.launch_minimized_to_tray != next_min;
         prefs.launch_at_startup = enabled;
-        if let Some(min) = minimized_to_tray {
-            prefs.launch_minimized_to_tray = min;
-        }
-        prefs.launch_minimized_to_tray
+        prefs.launch_minimized_to_tray = next_min;
+        (next_min, did_change)
     };
+    if !changed {
+        return Ok(json!({ "ok": true, "launchAtStartup": enabled }));
+    }
     let applied = shell_win::apply_launch_at_startup(enabled, eff_min);
     state.save_window_prefs();
     Ok(json!({ "ok": true, "launchAtStartup": applied }))
@@ -868,6 +887,19 @@ pub fn cmd_apply_app_icon(
     fg: String,
     gradient: Option<GradientSpec>,
 ) -> AppResult<Value> {
+    // Fast hash pre-check: avoid 32x32 + 64x64 SDF rasterization & disk I/O when icon is unchanged!
+    let target_hash = icons::compute_icon_hash(&bg, &fg, gradient.as_ref());
+    let expected_ico = icons::icon_ico_path_for_hash(&state.data_dir, &target_hash);
+    if let Ok(last_hash) = state.last_applied_icon_hash.lock()
+        && last_hash.as_deref() == Some(target_hash.as_str())
+        && expected_ico.exists()
+    {
+        return Ok(json!({
+            "ok": true,
+            "icoPath": expected_ico.to_string_lossy().to_string(),
+        }));
+    }
+
     let generated = icons::ensure_dynamic_icon_files(&state.data_dir, &bg, &fg, gradient.as_ref())?;
 
     let mut needs_apply = generated.changed;
@@ -928,16 +960,36 @@ pub fn cmd_set_window_theme_mode(
     app: AppHandle,
     state: State<'_, AppState>,
     mode: String,
+    bg_hex: Option<String>,
 ) -> AppResult<Value> {
     let clean = match mode.as_str() {
         "dark" => "dark",
         "light" => "light",
         _ => "system",
     };
+    let clean_bg = bg_hex
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| {
+            s.len() == 7 && s.starts_with('#') && s[1..].bytes().all(|b| b.is_ascii_hexdigit())
+        })
+        .map(str::to_ascii_lowercase);
+    let mut changed = false;
     if let Ok(mut prefs) = state.window_prefs.lock() {
-        prefs.theme_mode = clean.to_string();
+        if prefs.theme_mode != clean {
+            prefs.theme_mode = clean.to_string();
+            changed = true;
+        }
+        if let Some(ref bg) = clean_bg
+            && prefs.window_bg_hex.as_deref() != Some(bg.as_str())
+        {
+            prefs.window_bg_hex = Some(bg.clone());
+            changed = true;
+        }
     }
-    state.save_window_prefs();
+    if changed {
+        state.save_window_prefs();
+    }
 
     if let Some(win) = app.get_webview_window("main") {
         let target = match clean {
@@ -976,7 +1028,7 @@ pub fn cmd_relaunch(app: AppHandle, state: State<'_, AppState>) -> AppResult<Val
 
 #[tauri::command]
 pub async fn cmd_updater_check(state: State<'_, AppState>) -> AppResult<UpdateCheckResult> {
-    Ok(updater::check_for_updates(env!("CARGO_PKG_VERSION"), &state.updater).await)
+    Ok(updater::check_for_updates(env!("CARGO_PKG_VERSION"), &state.updater, &state.db).await)
 }
 
 #[tauri::command]

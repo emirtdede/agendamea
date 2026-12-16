@@ -155,8 +155,12 @@ export function installTauriWindowBridge(): void {
         gradient: payload.gradient ?? null,
       }),
     setZoomFactor: (factor) => tauriInvoke('cmd_set_zoom_factor', { factor }),
-    setWindowThemeMode: (mode) =>
-      tauriInvoke('cmd_set_window_theme_mode', { mode: String(mode || 'system') }),
+    setWindowThemeMode: (mode, bgHex) =>
+      tauriInvoke('cmd_set_window_theme_mode', {
+        mode: String(mode || 'system'),
+        bgHex: typeof bgHex === 'string' ? bgHex : null,
+      }),
+    windowReady: () => tauriInvoke<void>('cmd_window_ready'),
     getInitialLocale: () => tauriInvoke('cmd_get_initial_locale'),
     relaunch: () => tauriInvoke('cmd_relaunch'),
     checkForUpdates: () => tauriInvoke<UpdateCheckResult>('cmd_updater_check'),

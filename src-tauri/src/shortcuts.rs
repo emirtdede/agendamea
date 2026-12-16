@@ -74,14 +74,28 @@ impl ShortcutManager {
             Err(poisoned) => poisoned.into_inner(),
         };
 
-        if let Some(en) = enabled_opt {
-            st.enabled = en;
-        }
-        if let Some(raw_key) = key_opt
-            && !raw_key.trim().is_empty()
+        let desired_enabled = enabled_opt.unwrap_or(st.enabled);
+        let desired_key = key_opt
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(ToString::to_string)
+            .unwrap_or_else(|| st.key.clone());
+
+        // Fast no-op path: avoid tearing down and re-registering an identical live OS hotkey!
+        if st.enabled == desired_enabled
+            && st.key == desired_key
+            && (!desired_enabled
+                || (st.registered && st.currently_bound.as_deref() == Some(desired_key.as_str())))
         {
-            st.key = raw_key.trim().to_string();
+            return ShortcutStatus {
+                quick_add_enabled: st.enabled,
+                quick_add_key: st.key.clone(),
+                quick_add_registered: st.registered,
+            };
         }
+
+        st.enabled = desired_enabled;
+        st.key = desired_key;
 
         if let Some(prev) = st.currently_bound.take() {
             let _ = app

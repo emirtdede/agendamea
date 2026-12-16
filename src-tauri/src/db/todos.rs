@@ -639,6 +639,17 @@ pub fn purge_expired_trash(conn: &mut Connection, max_age_days: i32) -> AppResul
         return Ok((0, 0));
     }
     let cutoff = utc_iso_millis_days_ago(i64::from(max_age_days));
+    // Fast read-only check: skip opening a SQLite write transaction when nothing is expired!
+    let has_expired: i64 = conn.query_row(
+        "SELECT
+            EXISTS(SELECT 1 FROM todos WHERE deleted_at IS NOT NULL AND deleted_at < ?1)
+            OR EXISTS(SELECT 1 FROM categories WHERE deleted_at IS NOT NULL AND deleted_at < ?1)",
+        params![cutoff],
+        |r| r.get(0),
+    )?;
+    if has_expired == 0 {
+        return Ok((0, 0));
+    }
     let tx = conn.transaction()?;
     let deleted_todos = tx.execute(
         "DELETE FROM todos WHERE deleted_at IS NOT NULL AND deleted_at < ?1",

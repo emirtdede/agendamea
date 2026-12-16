@@ -18,6 +18,7 @@ import {
   sanitizeNotificationChannels,
   sanitizeTimeHHMM,
 } from '../utils/notifications';
+import { safeSetLocalStorage } from '../utils/storage';
 import {
   createSelectorStore,
   type EqualityFn,
@@ -100,12 +101,7 @@ function loadPersistedInbox(): NotificationInboxItem[] {
 }
 
 function persistInbox(items: NotificationInboxItem[]): void {
-  if (typeof localStorage === 'undefined') return;
-  try {
-    localStorage.setItem(NOTIF_INBOX_STORAGE_KEY, JSON.stringify(items.slice(0, MAX_INBOX_ITEMS)));
-  } catch {
-    // Ignore storage write errors
-  }
+  safeSetLocalStorage(NOTIF_INBOX_STORAGE_KEY, JSON.stringify(items.slice(0, MAX_INBOX_ITEMS)));
 }
 
 function requestBrowserNotificationPermissionIfNeeded(wantsDesktop: boolean): void {

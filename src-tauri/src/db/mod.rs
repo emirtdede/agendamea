@@ -19,6 +19,15 @@ use crate::models::{
 
 pub const SCHEMA_VERSION: i32 = 6;
 
+#[derive(Debug, Clone)]
+pub struct ReminderTodoRow {
+    pub id: String,
+    pub title: String,
+    pub start_date: Option<String>,
+    pub due_date: Option<String>,
+    pub due_time: Option<String>,
+}
+
 pub struct SystemCounts {
     pub active_todos: i64,
     pub completed_todos: i64,
@@ -154,6 +163,55 @@ impl AppDatabase {
     pub fn get_bootstrap(&self) -> AppResult<BootstrapPayload> {
         let conn = self.lock_conn()?;
         build_bootstrap(&conn)
+    }
+
+    /// Narrow read-only query exclusively for `ReminderScheduler`: avoids loading notes,
+    /// JSON tags, subtasks, categories, and trashed records on every reminder evaluation.
+    pub fn get_reminder_candidates(&self) -> AppResult<(Vec<ReminderTodoRow>, AppSettings)> {
+        let conn = self.lock_conn()?;
+        let settings = settings::read_settings_from_db(&conn)?;
+        let mut stmt = conn.prepare(
+            "SELECT id, title, start_date, due_date, due_time
+             FROM todos
+             WHERE deleted_at IS NULL
+               AND completed = 0
+               AND (
+                 (due_date IS NOT NULL AND due_date != '')
+                 OR (start_date IS NOT NULL AND start_date != '')
+               )",
+        )?;
+        let rows = stmt
+            .query_map([], |r| {
+                Ok(ReminderTodoRow {
+                    id: r.get(0)?,
+                    title: r.get(1)?,
+                    start_date: r.get(2)?,
+                    due_date: r.get(3)?,
+                    due_time: r.get(4)?,
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok((rows, settings))
+    }
+
+    pub fn has_trashed_items(&self) -> bool {
+        let Ok(conn) = self.lock_conn() else {
+            return false;
+        };
+        conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM todos WHERE deleted_at IS NOT NULL)
+                 OR EXISTS(SELECT 1 FROM categories WHERE deleted_at IS NOT NULL)",
+            [],
+            |r| r.get::<_, i64>(0),
+        )
+        .unwrap_or(0)
+            != 0
+    }
+
+    pub fn shrink_memory(&self) {
+        if let Ok(conn) = self.lock_conn() {
+            let _ = conn.execute_batch("PRAGMA shrink_memory;");
+        }
     }
 
     pub fn get_system_counts(&self) -> AppResult<SystemCounts> {
@@ -398,6 +456,19 @@ fn seed_default_settings(conn: &Connection, initial_locale: &str) -> AppResult<(
         ("onedriveCustomPath", ""),
         ("onboardingCompleted", "0"),
     ];
+    // Fast read-only check: skip SQLite write-lock acquisitions entirely when all 9 keys exist!
+    let existing_count: i64 = conn.query_row(
+        "SELECT COUNT(*) FROM settings WHERE key IN (
+            'themeMode', 'themeId', 'sidebarCollapsed', 'themeCustomized',
+            'language', 'autoUpdateCheck', 'onedriveAutoSync', 'onedriveCustomPath',
+            'onboardingCompleted'
+        )",
+        [],
+        |r| r.get(0),
+    )?;
+    if existing_count >= defaults.len() as i64 {
+        return Ok(());
+    }
     let mut stmt = conn.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (?1, ?2)")?;
     for (k, v) in defaults {
         stmt.execute(params![k, v])?;
@@ -477,10 +548,10 @@ fn configure_and_migrate(conn: &Connection, in_memory: bool) -> rusqlite::Result
     conn.pragma_update(None, "synchronous", "NORMAL")?;
     conn.pragma_update(None, "foreign_keys", "ON")?;
     conn.pragma_update(None, "busy_timeout", 5000)?;
-    conn.pragma_update(None, "cache_size", -16000)?;
+    conn.pragma_update(None, "cache_size", -4000)?;
     conn.pragma_update(None, "temp_store", "MEMORY")?;
     if !in_memory {
-        let _ = conn.pragma_update(None, "mmap_size", 67_108_864);
+        let _ = conn.pragma_update(None, "mmap_size", 16_777_216);
     }
 
     let current_version: i32 = conn.pragma_query_value(None, "user_version", |r| r.get(0))?;

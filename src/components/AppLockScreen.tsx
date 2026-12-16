@@ -45,13 +45,14 @@ export function AppLockScreen({
     setCooldownSec((prev) => Math.max(prev, initialRetryAfterSeconds));
   }, [initialRetryAfterSeconds]);
 
+  const isCoolingDown = cooldownSec > 0;
   useEffect(() => {
-    if (cooldownSec <= 0) return;
+    if (!isCoolingDown) return;
     const id = window.setInterval(() => {
       setCooldownSec((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => window.clearInterval(id);
-  }, [cooldownSec]);
+  }, [isCoolingDown]);
 
   useEffect(() => {
     const target = mode === 'unlock' ? inputRef.current : recoveryRef.current;

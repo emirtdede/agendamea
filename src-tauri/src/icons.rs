@@ -310,6 +310,24 @@ pub fn read_saved_active_icon(user_data_dir: &Path) -> Option<SavedActiveIconMet
     }
 }
 
+pub fn compute_icon_hash(bg_hex: &str, fg_hex: &str, gradient: Option<&GradientSpec>) -> String {
+    let grad_sig = gradient
+        .map(|g| {
+            let stops = g.stops.as_deref().unwrap_or(&[]).join(",");
+            format!("{}:{stops}", g.angle.unwrap_or(135))
+        })
+        .unwrap_or_default();
+    let mut hasher = Sha256::new();
+    hasher.update(format!("{bg_hex}|{fg_hex}|{grad_sig}").as_bytes());
+    hex::encode(&hasher.finalize()[..8])
+}
+
+pub fn icon_ico_path_for_hash(user_data_dir: &Path, hash: &str) -> PathBuf {
+    user_data_dir
+        .join("dynamic-icons")
+        .join(format!("agendamea-{hash}.ico"))
+}
+
 pub fn ensure_dynamic_icon_files(
     user_data_dir: &Path,
     bg_hex: &str,
@@ -319,15 +337,7 @@ pub fn ensure_dynamic_icon_files(
     let icons_dir = user_data_dir.join("dynamic-icons");
     fs::create_dir_all(&icons_dir)?;
 
-    let grad_sig = gradient
-        .map(|g| {
-            let stops = g.stops.as_deref().unwrap_or(&[]).join(",");
-            format!("{}:{stops}", g.angle.unwrap_or(135))
-        })
-        .unwrap_or_default();
-    let mut hasher = Sha256::new();
-    hasher.update(format!("{bg_hex}|{fg_hex}|{grad_sig}").as_bytes());
-    let hash = hex::encode(&hasher.finalize()[..8]);
+    let hash = compute_icon_hash(bg_hex, fg_hex, gradient);
 
     let ico_path = icons_dir.join(format!("agendamea-{hash}.ico"));
     let tray_png_path = icons_dir.join(format!("tray-{hash}.png"));
