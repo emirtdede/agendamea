@@ -92,6 +92,7 @@ const packStats = await buildSfxV2Bundle({
   outputExePath: finalSetupExe,
   quality: 8,
 });
+fs.rmSync(stageDir, { recursive: true, force: true });
 
 // 6. Emit release/latest.yml with exact SHA-512 & byte size for the Rust updater
 const finalStat = fs.statSync(finalSetupExe);

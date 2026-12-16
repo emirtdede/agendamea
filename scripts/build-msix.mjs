@@ -156,6 +156,7 @@ const appxManifest = `<?xml version="1.0" encoding="utf-8"?>
   <Capabilities>
     <Capability Name="internetClient" />
     <rescap:Capability Name="runFullTrust" />
+    <DeviceCapability Name="microphone" />
   </Capabilities>
 </Package>
 `;
@@ -190,6 +191,7 @@ if (makePri) {
 
 fs.mkdirSync(path.dirname(outputMsix), { recursive: true });
 run(makeAppx, ['pack', '/o', '/d', stageDir, '/p', outputMsix]);
+fs.rmSync(stageDir, { recursive: true, force: true });
 
 const stat = fs.statSync(outputMsix);
 console.log(
