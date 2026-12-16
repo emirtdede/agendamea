@@ -5,6 +5,7 @@ pub mod diagnostics;
 pub mod error;
 pub mod icons;
 pub mod models;
+pub mod reminders;
 pub mod security;
 pub mod shell_win;
 pub mod shortcuts;
@@ -24,6 +25,7 @@ use tauri::{AppHandle, Emitter, Manager, Theme, WebviewUrl, WebviewWindowBuilder
 use crate::cloud_sync::CloudSyncService;
 use crate::db::AppDatabase;
 use crate::models::{TrayLabels, WindowPrefs};
+use crate::reminders::ReminderScheduler;
 use crate::security::AppLockService;
 use crate::shortcuts::ShortcutManager;
 use crate::updater::UpdaterState;
@@ -32,6 +34,7 @@ pub struct AppState {
     pub db: Arc<AppDatabase>,
     pub app_lock: Arc<AppLockService>,
     pub cloud_sync: Arc<CloudSyncService>,
+    pub reminders: Arc<ReminderScheduler>,
     pub shortcuts: Arc<ShortcutManager>,
     pub updater: Arc<UpdaterState>,
     pub data_dir: PathBuf,
@@ -42,6 +45,8 @@ pub struct AppState {
     pub last_jumplist_sig: Mutex<Option<String>>,
     pub last_applied_icon_hash: Mutex<Option<String>>,
     pub is_quitting: AtomicBool,
+    pub webview_suspended: Arc<AtomicBool>,
+    pub suspend_epoch: Arc<AtomicU64>,
     pub auto_sync_seq: Arc<AtomicU64>,
     pub cloud_sync_dirty: Arc<AtomicBool>,
     pub started_at: Instant,
@@ -54,6 +59,10 @@ impl AppState {
 
     pub fn is_quitting(&self) -> bool {
         self.is_quitting.load(Ordering::SeqCst)
+    }
+
+    pub fn is_webview_suspended(&self) -> bool {
+        self.webview_suspended.load(Ordering::SeqCst)
     }
 
     /// Graceful shutdown sequence: flushes pending cloud backup ONLY if data changed in this session,
@@ -312,6 +321,7 @@ pub fn run() {
 
     let app_lock = Arc::new(AppLockService::new(Arc::clone(&db)));
     let cloud_sync = Arc::new(CloudSyncService::new(Arc::clone(&db), data_dir.clone()));
+    let reminders = Arc::new(ReminderScheduler::new(&db));
     let (prefs, saved_prefs_json) = read_window_prefs(&data_dir);
     let initial_tray_labels = prefs.tray_labels.clone().unwrap_or_default();
     let saved_icon_hash = icons::read_saved_active_icon(&data_dir).map(|m| m.hash);
@@ -332,6 +342,7 @@ pub fn run() {
         db: Arc::clone(&db),
         app_lock: Arc::clone(&app_lock),
         cloud_sync: Arc::clone(&cloud_sync),
+        reminders: Arc::clone(&reminders),
         shortcuts: Arc::clone(&shortcuts),
         updater: Arc::clone(&updater),
         data_dir: data_dir.clone(),
@@ -342,6 +353,8 @@ pub fn run() {
         last_jumplist_sig: Mutex::new(None),
         last_applied_icon_hash: Mutex::new(saved_icon_hash),
         is_quitting: AtomicBool::new(false),
+        webview_suspended: Arc::new(AtomicBool::new(false)),
+        suspend_epoch: Arc::new(AtomicU64::new(0)),
         auto_sync_seq: Arc::new(AtomicU64::new(0)),
         cloud_sync_dirty: Arc::new(AtomicBool::new(false)),
         started_at: Instant::now(),
@@ -538,6 +551,10 @@ pub fn run() {
                 });
             }
 
+            // Event-driven Rust reminder scheduler (0 CPU wakeups when no reminders/digest active;
+            // delivers native Windows Toasts even while WebView2 is suspended or in `--tray` mode).
+            Arc::clone(&reminders).spawn_loop(handle.clone(), Arc::clone(&db), data_dir.clone());
+
             // Periodic trash auto-purge background task (immediately + every 6 hours)
             let db_for_purge = Arc::clone(&db);
             tauri::async_runtime::spawn(async move {
@@ -616,6 +633,8 @@ pub fn run() {
             commands::cmd_get_shortcut_status,
             commands::cmd_auto_resolve_shortcuts,
             commands::cmd_show_desktop_notification,
+            commands::cmd_take_pending_reminders,
+            commands::cmd_clear_sent_reminders,
             commands::cmd_get_diagnostics,
             commands::cmd_open_data_folder,
             commands::cmd_open_logs_folder,

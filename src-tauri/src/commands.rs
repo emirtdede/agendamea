@@ -14,6 +14,7 @@ use crate::models::{
     Subtask, SystemInfoPayload, Todo, TrayLabels, UpdateCategoryInput, UpdateCheckResult,
     UpdateSubtaskInput, UpdateTodoInput,
 };
+use crate::reminders::FiredReminderEvent;
 use crate::security::allowlist::assert_safe_local_sync_folder;
 use crate::shell_win;
 use crate::shortcuts::{ShortcutAutoResolveResult, ShortcutStatus};
@@ -25,6 +26,7 @@ fn notify_data_changed(app: &AppHandle, state: &AppState, reason: &str) {
         json!({ "type": "data-changed", "reason": reason }),
     );
     state.schedule_cloud_auto_sync();
+    state.reminders.notify_changed();
 }
 
 // ============================================================================
@@ -349,6 +351,7 @@ pub fn cmd_reset_all_data(
     if reset_flag {
         state.app_lock.reset_lock_state();
     }
+    state.reminders.clear_sent_keys(&state.db);
     notify_data_changed(&app, &state, "data-reset");
     Ok(fresh)
 }
@@ -777,6 +780,17 @@ pub fn cmd_show_desktop_notification(
         silent.unwrap_or(false),
     );
     Ok(json!({ "ok": ok, "supported": true }))
+}
+
+#[tauri::command]
+pub fn cmd_take_pending_reminders(state: State<'_, AppState>) -> AppResult<Vec<FiredReminderEvent>> {
+    Ok(state.reminders.take_pending_ui_events())
+}
+
+#[tauri::command]
+pub fn cmd_clear_sent_reminders(state: State<'_, AppState>) -> AppResult<Value> {
+    state.reminders.clear_sent_keys(&state.db);
+    Ok(json!({ "ok": true }))
 }
 
 #[tauri::command]

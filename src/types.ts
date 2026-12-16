@@ -306,6 +306,17 @@ export interface UpdateCheckResult {
   error?: string;
 }
 
+export interface FiredReminderPayload {
+  eventType: 'taskUpcoming' | 'taskDue';
+  reminderKey: string;
+  title: string;
+  body: string;
+  todoId?: string;
+  sendInApp: boolean;
+  sendDesktop: boolean;
+  desktopDelivered: boolean;
+}
+
 export interface NativeWindowBridge {
   isWindowsStore?: boolean;
   startDragging?: () => Promise<void> | undefined;
@@ -351,6 +362,9 @@ export interface NativeWindowBridge {
     todoId?: string;
     silent?: boolean;
   }) => Promise<{ ok: boolean; supported?: boolean }>;
+  onReminderFired?: (cb: (payload: FiredReminderPayload) => void) => (() => void) | undefined;
+  takePendingReminders?: () => Promise<FiredReminderPayload[]>;
+  clearSentReminders?: () => Promise<{ ok: boolean }>;
   onFocusTodo?: (cb: (todoId: string) => void) => (() => void) | undefined;
   getDiagnostics?: () => Promise<{
     appVersion: string;
@@ -380,6 +394,10 @@ export interface NativeWindowBridge {
     todayLabel?: string;
     importantLabel?: string;
     quitLabel: string;
+    upcomingTitle?: string;
+    dueTitle?: string;
+    digestTitle?: string;
+    overdueSuffix?: string;
   }) => Promise<{ ok: boolean }>;
   applyAppIcon?: (payload: {
     bg: string;

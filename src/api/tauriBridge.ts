@@ -1,7 +1,13 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import type { AppLockStatus, NativeWindowBridge, SmartView, UpdateCheckResult } from '../types';
+import type {
+  AppLockStatus,
+  FiredReminderPayload,
+  NativeWindowBridge,
+  SmartView,
+  UpdateCheckResult,
+} from '../types';
 
 export function isTauriRuntime(): boolean {
   return (
@@ -124,6 +130,9 @@ export function installTauriWindowBridge(): void {
         todoId: payload.todoId ?? null,
         silent: Boolean(payload.silent),
       }),
+    onReminderFired: (cb) => subscribeTauriEvent<FiredReminderPayload>('app:reminder-fired', cb),
+    takePendingReminders: () => tauriInvoke<FiredReminderPayload[]>('cmd_take_pending_reminders'),
+    clearSentReminders: () => tauriInvoke<{ ok: boolean }>('cmd_clear_sent_reminders'),
     onFocusTodo: (cb) =>
       subscribeTauriEvent<string>('app:focus-todo', (id) => cb(String(id || ''))),
     getDiagnostics: () => tauriInvoke('cmd_get_diagnostics'),

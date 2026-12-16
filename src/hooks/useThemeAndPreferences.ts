@@ -164,11 +164,25 @@ export function useThemeAndPreferences() {
         todayLabel: t.today,
         importantLabel: t.important,
         quitLabel: t.closeActionQuitTitle,
+        upcomingTitle: t.notificationTaskUpcomingTitle,
+        dueTitle: t.notificationTaskDueTitle,
+        digestTitle: t.notifDailyDigestLabel,
+        overdueSuffix: t.overdueSuffix,
       })
       ?.catch(() => {
         /* ignore desktop IPC error */
       });
-  }, [t.trayOpenApp, t.addFirstTaskButton, t.today, t.important, t.closeActionQuitTitle]);
+  }, [
+    t.trayOpenApp,
+    t.addFirstTaskButton,
+    t.today,
+    t.important,
+    t.closeActionQuitTitle,
+    t.notificationTaskUpcomingTitle,
+    t.notificationTaskDueTitle,
+    t.notifDailyDigestLabel,
+    t.overdueSuffix,
+  ]);
 
   return {
     language,
