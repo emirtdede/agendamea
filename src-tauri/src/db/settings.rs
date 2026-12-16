@@ -378,10 +378,7 @@ pub fn read_settings_from_db(conn: &Connection) -> AppResult<AppSettings> {
         _ => "system".to_string(),
     };
 
-    let raw_theme_id = map
-        .get("themeId")
-        .map(String::as_str)
-        .unwrap_or("palette-black");
+    let raw_theme_id = map.get("themeId").map(String::as_str).unwrap_or("gradient");
     let explicit_backdrop = map.get("windowBackdrop").and_then(|v| match v.as_str() {
         "none" => Some("none".to_string()),
         "acrylic" => Some("acrylic".to_string()),
@@ -404,7 +401,7 @@ pub fn read_settings_from_db(conn: &Connection) -> AppResult<AppSettings> {
         .get("language")
         .filter(|l| is_valid_language_code(l))
         .cloned()
-        .unwrap_or_else(|| "tr".to_string());
+        .unwrap_or_else(|| "en".to_string());
 
     let auto_update_check = match map.get("autoUpdateCheck") {
         None => true,

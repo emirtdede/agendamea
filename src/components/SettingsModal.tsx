@@ -22,9 +22,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api/client';
 import { useI18n } from '../i18n/I18nContext';
 import type { LegalDocId } from '../i18n/translations';
-import { usePreferencesSelector } from '../store/preferencesStore';
 import { useUpdaterSelector } from '../store/updaterStore';
-import { useWorkspaceSnapshotSelector } from '../store/workspaceSnapshotStore';
 import type { OneDriveStatus, SettingsTabId } from '../types';
 import { getCachedDateTimeFormatter } from '../utils/intlCache';
 import { matchesLocaleQuery } from '../utils/todoLogic';
@@ -71,11 +69,6 @@ export function SettingsModal({
   isClosing = false,
 }: SettingsModalProps) {
   const { t, meta, legalDocs } = useI18n();
-  const showMenuCounts = usePreferencesSelector((s) => s.showMenuCounts);
-  const trashCount = useWorkspaceSnapshotSelector(
-    (s) => s.trashedTodos.length + s.trashedCategories.length,
-    Object.is,
-  );
   const hasAppUpdate = useUpdaterSelector(
     (s) => s.updateState.status === 'available' || s.updateState.status === 'downloaded',
     Object.is,
@@ -271,7 +264,6 @@ export function SettingsModal({
             id: 'trash',
             label: t.tabTrash,
             icon: Trash2,
-            badge: showMenuCounts && trashCount > 0 ? trashCount : undefined,
           },
         ],
       },
@@ -309,8 +301,6 @@ export function SettingsModal({
       t.settingsNavGroupSystem,
       t.settingsTabSystem,
       t.settingsTabAbout,
-      showMenuCounts,
-      trashCount,
       hasAppUpdate,
     ],
   );

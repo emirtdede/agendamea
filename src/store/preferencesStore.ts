@@ -147,14 +147,17 @@ export function readInitialTheme(): {
       : sanitizeGradientSpec(DEFAULT_GRADIENT);
     const hasMode = savedMode === 'light' || savedMode === 'dark' || savedMode === 'system';
     const hasId = Boolean(savedId);
-    const rawNormId = savedId ? normalizeThemeId(savedId) : 'palette-black';
-    const migratedBackdrop: WindowBackdropKind =
-      savedBackdropRaw === 'acrylic' || savedBackdropRaw === 'mica' || savedBackdropRaw === 'none'
-        ? savedBackdropRaw
-        : rawNormId === 'backdrop-acrylic'
-          ? 'acrylic'
-          : rawNormId === 'backdrop-mica'
-            ? 'mica'
+    const hasExplicitBackdrop =
+      savedBackdropRaw === 'acrylic' || savedBackdropRaw === 'mica' || savedBackdropRaw === 'none';
+    const rawNormId = savedId ? normalizeThemeId(savedId) : 'gradient';
+    const migratedBackdrop: WindowBackdropKind = hasExplicitBackdrop
+      ? savedBackdropRaw
+      : rawNormId === 'backdrop-acrylic'
+        ? 'acrylic'
+        : rawNormId === 'backdrop-mica'
+          ? 'mica'
+          : !hasId
+            ? 'acrylic'
             : 'none';
     const cleanThemeId: ThemeId =
       rawNormId === 'backdrop-acrylic' || rawNormId === 'backdrop-mica'
@@ -166,13 +169,13 @@ export function readInitialTheme(): {
       windowBackdrop: migratedBackdrop,
       customThemeColor: savedCustom ?? '#1d4ed8',
       themeGradient: savedGrad,
-      hasStoredPreference: hasMode || hasId || migratedBackdrop !== 'none',
+      hasStoredPreference: hasMode || hasId || hasExplicitBackdrop,
     };
   } catch {
     return {
       mode: 'system',
-      themeId: 'palette-black',
-      windowBackdrop: 'none',
+      themeId: 'gradient',
+      windowBackdrop: 'acrylic',
       customThemeColor: '#1d4ed8',
       themeGradient: sanitizeGradientSpec(DEFAULT_GRADIENT),
       hasStoredPreference: false,
@@ -468,16 +471,16 @@ export function createPreferencesStore(
     const defGrad = sanitizeGradientSpec(DEFAULT_GRADIENT);
     base.patchState({
       themeMode: 'system',
-      themeId: 'palette-black',
-      windowBackdrop: 'none',
+      themeId: 'gradient',
+      windowBackdrop: 'acrylic',
       customThemeColor: '#1d4ed8',
       themeGradient: defGrad,
     });
-    safeSetLocalStorage('agendamea-window-backdrop', 'none');
+    safeSetLocalStorage('agendamea-window-backdrop', 'acrylic');
     void persistSettings({
       themeMode: 'system',
-      themeId: 'palette-black',
-      windowBackdrop: 'none',
+      themeId: 'gradient',
+      windowBackdrop: 'acrylic',
       customThemeColor: '#1d4ed8',
       themeGradient: defGrad,
     }).catch(onError);
@@ -895,8 +898,8 @@ export function createPreferencesStore(
         }
         if (
           !settings.onboardingCompleted &&
-          settings.language === 'tr' &&
-          resolvedInitial !== 'tr'
+          settings.language !== resolvedInitial &&
+          isValidLanguageCode(resolvedInitial)
         ) {
           patch.language = resolvedInitial;
           safeSetLocalStorage('agendamea-language', resolvedInitial);
@@ -992,10 +995,10 @@ export function createPreferencesStore(
     const nextLaunchAtStartup = Boolean(settings.launchAtStartup);
     const nextLaunchMinimized = Boolean(settings.launchMinimizedToTray);
     const nextLang =
-      settings.language && isValidLanguageCode(settings.language) ? settings.language : 'tr';
+      settings.language && isValidLanguageCode(settings.language) ? settings.language : 'en';
     safeSetLocalStorage('agendamea-language', nextLang);
 
-    const restoredNormId = normalizeThemeId(settings.themeId ?? 'palette-black');
+    const restoredNormId = normalizeThemeId(settings.themeId ?? 'gradient');
     const restoredBackdrop: WindowBackdropKind =
       settings.windowBackdrop !== undefined
         ? sanitizeWindowBackdrop(settings.windowBackdrop)
@@ -1003,7 +1006,9 @@ export function createPreferencesStore(
           ? 'acrylic'
           : restoredNormId === 'backdrop-mica'
             ? 'mica'
-            : 'none';
+            : !settings.themeId
+              ? 'acrylic'
+              : 'none';
     safeSetLocalStorage('agendamea-window-backdrop', restoredBackdrop);
 
     base.patchState({

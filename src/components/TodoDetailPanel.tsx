@@ -284,14 +284,9 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
       data-closing={isClosing ? 'true' : 'false'}
       className={`${
         isClosing ? 'animate-slide-out-right pointer-events-none' : 'animate-slide-in-right'
-      } fixed inset-y-0 end-0 z-30 flex w-full max-w-[392px] flex-col border-s border-[var(--border)] bg-[var(--surface)] lg:relative lg:z-auto lg:h-full lg:w-[368px] xl:w-[392px] shrink-0`}
+      } fixed top-10 bottom-0 end-0 z-30 flex w-full max-w-[392px] flex-col border-s border-[var(--border)] bg-[var(--surface)] lg:relative lg:top-auto lg:bottom-auto lg:z-auto lg:h-full lg:w-[368px] xl:w-[392px] shrink-0`}
     >
-      <div
-        aria-hidden="true"
-        className="app-drag-region absolute start-0 end-36 top-0 z-10 h-9 select-none"
-      />
-
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-5 pt-12 pb-3">
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-5 py-3">
         <div className="flex items-center gap-1.5">
           <button
             type="button"

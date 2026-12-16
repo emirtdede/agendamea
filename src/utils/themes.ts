@@ -875,6 +875,26 @@ export function gradientAngleToSvgCoords(angleDeg = 135): {
   };
 }
 
+export function resolveBareBrandStroke(rawHex: string, isDark: boolean): string {
+  const norm = normalizeHexColor(rawHex);
+  if (!norm) return 'currentColor';
+  if ((isDark && (norm === '#000000' || norm === '#09090b')) || (!isDark && norm === '#ffffff')) {
+    return 'currentColor';
+  }
+  const refSurface = isDark ? '#12161f' : '#f8fafc';
+  if (computeContrastRatio(norm, refSurface) >= 3.2) {
+    return norm;
+  }
+  const target = isDark ? '#ffffff' : '#09090b';
+  for (let step = 0.2; step <= 0.85; step += 0.1) {
+    const candidate = mixHex(target, norm, step);
+    if (computeContrastRatio(candidate, refSurface) >= 3.6) {
+      return candidate;
+    }
+  }
+  return 'currentColor';
+}
+
 export function resolveAppIcon(
   appIcon: AppIconConfig,
   activeTheme: ResolvedTheme,
@@ -1095,12 +1115,15 @@ export function applyThemeToDocument(resolved: ResolvedTheme, rawMode: ThemeMode
 
 export function applyPriorityColorsToDocument(
   colors: PriorityColors,
-  resolved: Pick<ResolvedTheme, 'bg' | 'surface' | 'mode' | 'text'>,
+  resolved: Pick<ResolvedTheme, 'bg' | 'surface' | 'mode' | 'text' | 'backdrop'>,
 ): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   const clean = sanitizePriorityColors(colors);
-  const surfaces = [resolved.bg, resolved.surface];
+  const surfaces =
+    resolved.mode === 'dark' && resolved.backdrop && resolved.backdrop !== 'none'
+      ? [resolved.bg, resolved.surface, '#273449']
+      : [resolved.bg, resolved.surface];
 
   const entries: Array<readonly ['high' | 'normal' | 'low', string]> = [
     ['high', clean.high],

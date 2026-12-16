@@ -115,20 +115,20 @@ export function useThemeAndPreferences() {
         }
       }
 
-      const priorityColorsKey = `${s.priorityColors.high}|${s.priorityColors.normal}|${s.priorityColors.low}|${resolvedTheme.mode}|${resolvedTheme.bg}|${resolvedTheme.surface}`;
+      const priorityColorsKey = `${s.priorityColors.high}|${s.priorityColors.normal}|${s.priorityColors.low}|${resolvedTheme.mode}|${resolvedTheme.backdrop ?? 'none'}|${resolvedTheme.bg}|${resolvedTheme.surface}`;
       if (forceSystemTick || priorityColorsKey !== prevPriorityColorsKey) {
         prevPriorityColorsKey = priorityColorsKey;
         applyPriorityColorsToDocument(s.priorityColors, resolvedTheme);
       }
 
-      if (s.hydrated) {
-        const iconKey = `${s.appIconMode}|${s.appIconPresetId}|${s.customIconColor}|${iconGradKey}|${themeKey}`;
-        if (forceSystemTick || iconKey !== prevIconKey) {
-          prevIconKey = iconKey;
-          const resolvedIcon = resolveAppIcon(appIconConfig, resolvedTheme);
-          applyAppIconToDocument(resolvedIcon);
-          safeSetLocalStorage('agendamea-app-icon-tokens', JSON.stringify(resolvedIcon));
+      const iconKey = `${s.appIconMode}|${s.appIconPresetId}|${s.customIconColor}|${iconGradKey}|${themeKey}`;
+      if (forceSystemTick || iconKey !== prevIconKey) {
+        prevIconKey = iconKey;
+        const resolvedIcon = resolveAppIcon(appIconConfig, resolvedTheme);
+        applyAppIconToDocument(resolvedIcon);
+        safeSetLocalStorage('agendamea-app-icon-tokens', JSON.stringify(resolvedIcon));
 
+        if (s.hydrated) {
           if (iconApplyTimer !== null) {
             window.clearTimeout(iconApplyTimer);
           }

@@ -342,7 +342,7 @@ export const WorkspaceToolbar = React.memo(function WorkspaceToolbar({
                     position: 'fixed',
                     left: `${popoverStyle.left}px`,
                     top: `${popoverStyle.top}px`,
-                    zIndex: 110,
+                    zIndex: 45,
                   }}
                   className={`app-menu-surface ag-menu-panel min-w-[276px] w-max max-w-[min(344px,calc(100vw-16px))] max-h-[calc(100vh-16px)] overflow-y-auto p-1.5 space-y-1.5 ${
                     menuPresence.isClosing

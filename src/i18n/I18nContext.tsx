@@ -26,10 +26,10 @@ interface I18nContextValue {
   legalDocs: Record<LegalDocId, LegalDocumentContent>;
 }
 
-const DEFAULT_META = getLanguageMeta('tr');
+const DEFAULT_META = getLanguageMeta('en');
 
 const I18nContext = createContext<I18nContextValue>({
-  lang: 'tr',
+  lang: 'en',
   pendingLanguage: null,
   meta: DEFAULT_META,
   t: EMPTY_LOCALE_BUNDLE.dict,
@@ -82,7 +82,7 @@ export function readInitialLanguage(): {
       };
     }
   }
-  return { code: 'tr', hasStoredPreference: false, fromServerBoot: false };
+  return { code: 'en', hasStoredPreference: false, fromServerBoot: false };
 }
 
 export function I18nProvider({

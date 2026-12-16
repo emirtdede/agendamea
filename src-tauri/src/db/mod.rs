@@ -59,7 +59,7 @@ impl AppDatabase {
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .map(|l| settings::resolve_system_language(l, "en"))
-            .unwrap_or_else(|| "tr".to_string());
+            .unwrap_or_else(|| "en".to_string());
         seed_default_settings(&conn, &resolved_initial)?;
 
         if let Some(raw_setup) = installer_locale.map(str::trim).filter(|s| !s.is_empty()) {
@@ -418,10 +418,15 @@ fn build_bootstrap(conn: &Connection) -> AppResult<BootstrapPayload> {
     })
 }
 
+const DEFAULT_OCEAN_GRADIENT_JSON: &str =
+    r##"{"from":"#3b82f6","to":"#14b8a6","stops":["#3b82f6","#14b8a6"],"angle":135}"##;
+
 fn seed_reset_settings_in_tx(tx: &Connection, current_lang: &str) -> AppResult<()> {
     let defaults = [
         ("themeMode", "system"),
-        ("themeId", "palette-black"),
+        ("themeId", "gradient"),
+        ("windowBackdrop", "acrylic"),
+        ("themeGradient", DEFAULT_OCEAN_GRADIENT_JSON),
         ("sidebarCollapsed", "0"),
         ("themeCustomized", "0"),
         ("language", current_lang),
@@ -441,13 +446,13 @@ fn seed_reset_settings_in_tx(tx: &Connection, current_lang: &str) -> AppResult<(
 
 fn seed_default_settings(conn: &Connection, initial_locale: &str) -> AppResult<()> {
     let safe_locale = if initial_locale.trim().is_empty() {
-        "tr"
+        "en"
     } else {
         initial_locale.trim()
     };
-    let defaults = [
+    let core_defaults = [
         ("themeMode", "system"),
-        ("themeId", "palette-black"),
+        ("themeId", "gradient"),
         ("sidebarCollapsed", "0"),
         ("themeCustomized", "0"),
         ("language", safe_locale),
@@ -456,7 +461,9 @@ fn seed_default_settings(conn: &Connection, initial_locale: &str) -> AppResult<(
         ("onedriveCustomPath", ""),
         ("onboardingCompleted", "0"),
     ];
-    // Fast read-only check: skip SQLite write-lock acquisitions entirely when all 9 keys exist!
+    // Fast read-only check: skip SQLite write-lock acquisitions entirely on existing installations!
+    // Only seed default Ocean + Acrylic theme keys when `themeId` does not yet exist (brand-new DB)
+    // so existing upgraded user installations preserve their exact saved theme untouched.
     let existing_count: i64 = conn.query_row(
         "SELECT COUNT(*) FROM settings WHERE key IN (
             'themeMode', 'themeId', 'sidebarCollapsed', 'themeCustomized',
@@ -466,12 +473,24 @@ fn seed_default_settings(conn: &Connection, initial_locale: &str) -> AppResult<(
         [],
         |r| r.get(0),
     )?;
-    if existing_count >= defaults.len() as i64 {
+    if existing_count >= core_defaults.len() as i64 {
         return Ok(());
     }
+    let has_existing_theme: bool = conn
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM settings WHERE key = 'themeId')",
+            [],
+            |r| r.get::<_, i64>(0),
+        )
+        .unwrap_or(0)
+        != 0;
     let mut stmt = conn.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (?1, ?2)")?;
-    for (k, v) in defaults {
+    for (k, v) in core_defaults {
         stmt.execute(params![k, v])?;
+    }
+    if !has_existing_theme {
+        stmt.execute(params!["windowBackdrop", "acrylic"])?;
+        stmt.execute(params!["themeGradient", DEFAULT_OCEAN_GRADIENT_JSON])?;
     }
     Ok(())
 }
@@ -816,7 +835,8 @@ mod tests {
         assert_eq!(fresh.todos.len(), 1);
         assert_eq!(fresh.todos[0].subtasks.len(), 1);
         assert_eq!(fresh.settings.theme_mode, "system");
-        assert_eq!(fresh.settings.theme_id, "palette-black");
+        assert_eq!(fresh.settings.theme_id, "gradient");
+        assert_eq!(fresh.settings.window_backdrop.as_deref(), Some("acrylic"));
         assert_eq!(fresh.settings.priority_colors, None);
         assert_eq!(fresh.settings.language, "de");
         assert_eq!(fresh.settings.onboarding_completed, Some(true));

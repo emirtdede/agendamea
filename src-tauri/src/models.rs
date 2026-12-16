@@ -310,7 +310,7 @@ impl Default for WindowPrefs {
             tray_labels: None,
             last_jumplist_sig: None,
             window_bg_hex: None,
-            window_backdrop: None,
+            window_backdrop: Some("acrylic".to_string()),
         }
     }
 }

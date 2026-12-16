@@ -7,6 +7,7 @@ import {
   getGradientStops,
   gradientAngleToSvgCoords,
   pickGradientFgColor,
+  resolveBareBrandStroke,
   subscribeDocumentAppIcon,
 } from '../utils/themes';
 
@@ -46,10 +47,18 @@ export function BrandMark({
     gradient !== undefined ? gradient : hasExplicitVisual ? null : liveIcon.gradient;
   const stops = activeGradient ? getGradientStops(activeGradient) : null;
   const coords = activeGradient ? gradientAngleToSvgCoords(activeGradient.angle ?? 135) : null;
+  const isDarkDoc =
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
 
   const fillBg = bgColor ?? liveIcon.bg;
+  const gradId = `ag-brand-grad-${gradUid}`;
+  const hasGradientStroke = Boolean(bare && !fgColor && stops && coords);
   const strokeFg = bare
-    ? (fgColor ?? 'currentColor')
+    ? fgColor
+      ? fgColor
+      : hasGradientStroke
+        ? `url(#${gradId})`
+        : resolveBareBrandStroke(fillBg, isDarkDoc)
     : (fgColor ??
       (activeGradient
         ? pickGradientFgColor(activeGradient)
@@ -65,7 +74,6 @@ export function BrandMark({
 
   const sizeStyle = size ? { width: `${size}px`, height: `${size}px` } : undefined;
   const sizeClass = size ? '' : className || 'h-7 w-7';
-  const gradId = `ag-brand-grad-${gradUid}`;
 
   return (
     <svg
@@ -74,7 +82,7 @@ export function BrandMark({
       style={sizeStyle}
       className={`inline-block shrink-0 select-none ${sizeClass} ${size ? className : ''}`}
     >
-      {!bare && stops && coords && (
+      {stops && coords && (!bare || hasGradientStroke) && (
         <defs>
           <linearGradient id={gradId} x1={coords.x1} y1={coords.y1} x2={coords.x2} y2={coords.y2}>
             {stops.map((color, idx) => {

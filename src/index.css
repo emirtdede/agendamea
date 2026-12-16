@@ -610,21 +610,21 @@ html[data-theme-gradient="true"] .ag-menu-panel {
   background-size: 100vw 100vh;
 }
 
-/* 2. Gradient-adaptive translucent borders (exact Spec 9.3 #2, prevents opaque gray line leaks) */
+/* 2. Gradient-adaptive theme-tinted borders (prevents flat gray vertical dividers & leaks) */
 html.dark[data-theme-gradient="true"] {
-  --app-border: rgba(255, 255, 255, 0.11);
-  --app-border-strong: rgba(255, 255, 255, 0.16);
-  --app-menu-border: rgba(255, 255, 255, 0.16);
-  --border: rgba(255, 255, 255, 0.11);
-  --border-strong: rgba(255, 255, 255, 0.16);
+  --app-border: color-mix(in srgb, var(--app-accent) 24%, rgba(255, 255, 255, 0.1));
+  --app-border-strong: color-mix(in srgb, var(--app-accent) 34%, rgba(255, 255, 255, 0.16));
+  --app-menu-border: color-mix(in srgb, var(--app-accent) 34%, rgba(255, 255, 255, 0.16));
+  --border: color-mix(in srgb, var(--app-accent) 24%, rgba(255, 255, 255, 0.1));
+  --border-strong: color-mix(in srgb, var(--app-accent) 34%, rgba(255, 255, 255, 0.16));
 }
 
 html[data-theme-mode="light"][data-theme-gradient="true"] {
-  --app-border: rgba(0, 0, 0, 0.1);
-  --app-border-strong: rgba(0, 0, 0, 0.16);
-  --app-menu-border: rgba(0, 0, 0, 0.16);
-  --border: rgba(0, 0, 0, 0.1);
-  --border-strong: rgba(0, 0, 0, 0.16);
+  --app-border: color-mix(in srgb, var(--app-accent) 22%, rgba(0, 0, 0, 0.09));
+  --app-border-strong: color-mix(in srgb, var(--app-accent) 32%, rgba(0, 0, 0, 0.15));
+  --app-menu-border: color-mix(in srgb, var(--app-accent) 32%, rgba(0, 0, 0, 0.15));
+  --border: color-mix(in srgb, var(--app-accent) 22%, rgba(0, 0, 0, 0.09));
+  --border-strong: color-mix(in srgb, var(--app-accent) 32%, rgba(0, 0, 0, 0.15));
 }
 
 /* 3. Dark gradient 3-tier frosted glass depth + recessed inputs (exact Spec 9.3 #3) */
@@ -1053,31 +1053,37 @@ html[data-theme-backdrop-active="true"]:not(.high-contrast) [data-gradient-canva
   background-image: none !important;
 }
 
-/* Acrylic Dark: subtle theme-tinted smoked glass letting real Windows 11 Acrylic shine through */
+/* Boost muted text legibility on dark glass so bright wallpapers never wash out sidebar labels */
+html.dark[data-theme-backdrop-active="true"]:not(.high-contrast) {
+  --app-text-muted: rgba(241, 245, 249, 0.78);
+  --text-muted: rgba(241, 245, 249, 0.78);
+}
+
+/* Acrylic Dark: balanced theme-tinted smoked glass keeping crisp contrast over bright wallpapers */
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(.high-contrast)
   :is(header, main) {
-  background-color: color-mix(in srgb, var(--app-bg) 28%, transparent);
+  background-color: color-mix(in srgb, var(--app-bg) 46%, rgba(8, 12, 18, 0.16));
   background-image: none !important;
 }
 
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(.high-contrast)
   aside {
-  background-color: color-mix(in srgb, var(--app-surface) 38%, transparent);
+  background-color: color-mix(in srgb, var(--app-surface) 56%, rgba(6, 10, 16, 0.14));
   background-image: none !important;
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--app-border);
 }
 
-/* Mica Dark: lighter theme-tinted wash so Windows 11 wallpaper luminance breathes through */
+/* Mica Dark: smooth theme-tinted wash so Windows 11 wallpaper luminance breathes through */
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast)
   :is(header, main) {
-  background-color: color-mix(in srgb, var(--app-bg) 18%, transparent);
+  background-color: color-mix(in srgb, var(--app-bg) 32%, rgba(8, 12, 18, 0.12));
   background-image: none !important;
 }
 
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast) aside {
-  background-color: color-mix(in srgb, var(--app-surface) 28%, transparent);
+  background-color: color-mix(in srgb, var(--app-surface) 42%, rgba(6, 10, 16, 0.1));
   background-image: none !important;
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--app-border);
 }
 
 /* Acrylic & Mica Light: delicate theme-tinted frost preserving high-contrast dark text */
@@ -1085,7 +1091,7 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-back
     .high-contrast
   )
   :is(header, main) {
-  background-color: color-mix(in srgb, var(--app-bg) 42%, transparent);
+  background-color: color-mix(in srgb, var(--app-bg) 50%, rgba(255, 255, 255, 0.24));
   background-image: none !important;
 }
 
@@ -1093,16 +1099,16 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-back
     .high-contrast
   )
   aside {
-  background-color: color-mix(in srgb, var(--app-surface) 52%, transparent);
+  background-color: color-mix(in srgb, var(--app-surface) 60%, rgba(255, 255, 255, 0.2));
   background-image: none !important;
-  border-color: rgba(15, 23, 42, 0.09);
+  border-color: var(--app-border);
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(
     .high-contrast
   )
   :is(header, main) {
-  background-color: color-mix(in srgb, var(--app-bg) 30%, transparent);
+  background-color: color-mix(in srgb, var(--app-bg) 36%, rgba(255, 255, 255, 0.18));
   background-image: none !important;
 }
 
@@ -1110,9 +1116,9 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-back
     .high-contrast
   )
   aside {
-  background-color: color-mix(in srgb, var(--app-surface) 40%, transparent);
+  background-color: color-mix(in srgb, var(--app-surface) 46%, rgba(255, 255, 255, 0.14));
   background-image: none !important;
-  border-color: rgba(15, 23, 42, 0.09);
+  border-color: var(--app-border);
 }
 
 /* Dark Glass Cards, Inputs & Task Surfaces (full parity with Gradient selectors, zero opaque slabs) */
@@ -1185,55 +1191,74 @@ html[data-theme-backdrop-active="true"]:not(.high-contrast) [data-gradient-trans
   background-image: none !important;
 }
 
-/* Elevated Frosted Glass Modals, Popups, Menus & Slide-Over Drawers (theme-tinted, zero background ghosting) */
+/* Floating Frosted Glass Menus & Popovers (harmonized with active Acrylic/Mica glass family) */
 html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
-  :is(
-    [data-modal-surface="true"],
-    .ag-menu-panel,
-    .app-menu-surface,
-    .app-menu-surface-up,
-    [data-mobile-drawer="true"] aside
-  ) {
-  background-color: color-mix(in srgb, var(--app-surface) 95%, transparent) !important;
+  :is(.ag-menu-panel, .app-menu-surface, .app-menu-surface-up) {
+  background-color: color-mix(in srgb, var(--app-bg) 80%, rgba(12, 16, 24, 0.22)) !important;
   background-image: none !important;
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  border-color: rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(32px) saturate(185%) !important;
+  backdrop-filter: blur(32px) saturate(185%) !important;
+  border-color: var(--app-border-strong) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 44px rgba(0, 0, 0, 0.52);
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
-  :is(
-    [data-modal-surface="true"],
-    .ag-menu-panel,
-    .app-menu-surface,
-    .app-menu-surface-up,
-    [data-mobile-drawer="true"] aside
-  ) {
-  background-color: color-mix(in srgb, var(--app-surface) 96%, transparent) !important;
+  :is(.ag-menu-panel, .app-menu-surface, .app-menu-surface-up) {
+  background-color: color-mix(in srgb, var(--app-bg) 82%, rgba(255, 255, 255, 0.3)) !important;
   background-image: none !important;
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  border-color: rgba(15, 23, 42, 0.14);
+  -webkit-backdrop-filter: blur(32px) saturate(185%) !important;
+  backdrop-filter: blur(32px) saturate(185%) !important;
+  border-color: var(--app-border-strong) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 14px 36px rgba(15, 23, 42, 0.16);
+}
+
+/* Elevated Frosted Glass Modals & Slide-Over Drawers (harmonized tint, zero background ghosting) */
+html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
+  :is([data-modal-surface="true"], [data-mobile-drawer="true"] aside) {
+  background-color: color-mix(in srgb, var(--app-bg) 90%, rgba(10, 14, 22, 0.2)) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(40px) saturate(180%) !important;
+  backdrop-filter: blur(40px) saturate(180%) !important;
+  border-color: var(--app-border-strong) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 24px 64px rgba(0, 0, 0, 0.56);
+}
+
+html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
+  :is([data-modal-surface="true"], [data-mobile-drawer="true"] aside) {
+  background-color: color-mix(in srgb, var(--app-bg) 92%, rgba(255, 255, 255, 0.28)) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(40px) saturate(180%) !important;
+  backdrop-filter: blur(40px) saturate(180%) !important;
+  border-color: var(--app-border-strong) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 24px 60px rgba(15, 23, 42, 0.16);
 }
 
 /* Below lg (<1024px), TodoDetailPanel slides OVER the task list as a fixed overlay drawer */
 @media (max-width: 1023px) {
   html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
     [data-testid="todo-detail-panel"] {
-    background-color: color-mix(in srgb, var(--app-surface) 95%, transparent) !important;
+    background-color: color-mix(in srgb, var(--app-bg) 90%, rgba(10, 14, 22, 0.2)) !important;
     background-image: none !important;
-    backdrop-filter: blur(28px) saturate(160%);
-    -webkit-backdrop-filter: blur(28px) saturate(160%);
-    border-color: rgba(255, 255, 255, 0.14);
+    -webkit-backdrop-filter: blur(40px) saturate(180%) !important;
+    backdrop-filter: blur(40px) saturate(180%) !important;
+    border-color: var(--app-border-strong) !important;
   }
 
   html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
     [data-testid="todo-detail-panel"] {
-    background-color: color-mix(in srgb, var(--app-surface) 96%, transparent) !important;
+    background-color: color-mix(in srgb, var(--app-bg) 92%, rgba(255, 255, 255, 0.28)) !important;
     background-image: none !important;
-    backdrop-filter: blur(28px) saturate(160%);
-    -webkit-backdrop-filter: blur(28px) saturate(160%);
-    border-color: rgba(15, 23, 42, 0.14);
+    -webkit-backdrop-filter: blur(40px) saturate(180%) !important;
+    backdrop-filter: blur(40px) saturate(180%) !important;
+    border-color: var(--app-border-strong) !important;
   }
 }
 

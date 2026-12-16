@@ -123,6 +123,57 @@ pub fn is_windows_transparency_enabled() -> bool {
     }
 }
 
+/// Synchronizes Win32 `WS_CAPTION` with maximized state on our frameless (`decorations: false`)
+/// window while keeping `WS_THICKFRAME | WS_SYSMENU | WS_MAXIMIZEBOX | WS_MINIMIZEBOX`.
+/// - Restored / snapped (`is_maximized == false`): keeps `WS_CAPTION` so Windows 11 DWM renders
+///   modern frameless rounded corners & drop shadow (never falling back to classic Win32 titlebar).
+/// - Maximized (`is_maximized == true`): strips `WS_CAPTION` so Windows 11 DWM never paints ghost
+///   native `- [] X` caption buttons over our custom title bar when `DwmExtendFrameIntoClientArea`
+///   is active.
+pub fn sync_frameless_caption_for_maximized(win: &tauri::WebviewWindow, is_maximized: bool) {
+    #[cfg(windows)]
+    {
+        use windows::Win32::Foundation::HWND;
+        use windows::Win32::UI::WindowsAndMessaging::{
+            GWL_STYLE, GetWindowLongPtrW, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
+            SWP_NOZORDER, SetWindowLongPtrW, SetWindowPos, WS_CAPTION,
+        };
+
+        let Ok(raw_hwnd) = win.hwnd() else {
+            return;
+        };
+        let hwnd = HWND(raw_hwnd.0);
+        unsafe {
+            let style = GetWindowLongPtrW(hwnd, GWL_STYLE);
+            let caption_mask = WS_CAPTION.0 as isize;
+            let has_caption = (style & caption_mask) != 0;
+            let desired_caption = !is_maximized;
+            if has_caption != desired_caption {
+                let next_style = if desired_caption {
+                    style | caption_mask
+                } else {
+                    style & !caption_mask
+                };
+                SetWindowLongPtrW(hwnd, GWL_STYLE, next_style);
+                let _ = SetWindowPos(
+                    hwnd,
+                    None,
+                    0,
+                    0,
+                    0,
+                    0,
+                    SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
+                );
+            }
+        }
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = (win, is_maximized);
+    }
+}
+
 /// Applies official Windows 11 DWM backdrop materials (`DWMWA_SYSTEMBACKDROP_TYPE`: Acrylic / Mica)
 /// using exclusively MSIX/WACK-approved `dwmapi.dll` APIs and toggles WebView2 alpha transparency
 /// dynamically at runtime. Safely falls back to an opaque theme on Windows 10 or when OS
@@ -143,6 +194,9 @@ pub fn apply_window_backdrop(
             DwmSetWindowAttribute,
         };
         use windows::Win32::UI::Controls::MARGINS;
+
+        let is_max = win.is_maximized().unwrap_or(false) || win.is_fullscreen().unwrap_or(false);
+        sync_frameless_caption_for_maximized(win, is_max);
 
         let Ok(raw_hwnd) = win.hwnd() else {
             return false;
