@@ -550,11 +550,27 @@ pub fn read_saved_active_icon(user_data_dir: &Path) -> Option<SavedActiveIconMet
     let meta_path = user_data_dir.join("dynamic-icons").join("active-icon.json");
     let raw = fs::read_to_string(meta_path).ok()?;
     let meta: SavedActiveIconMeta = serde_json::from_str(&raw).ok()?;
-    if Path::new(&meta.ico_path).exists() {
-        Some(meta)
-    } else {
-        None
+    let expected_hash = compute_icon_hash(&meta.bg, &meta.fg, meta.gradient.as_ref());
+    if meta.hash == expected_hash
+        && Path::new(&meta.ico_path).exists()
+        && Path::new(&meta.tray_png_path).exists()
+        && Path::new(&meta.notif_png_path).exists()
+    {
+        return Some(meta);
     }
+    // Auto-migrate stale emblem/hash cache seamlessly on first launch after a logo upgrade
+    let regenerated =
+        ensure_dynamic_icon_files(user_data_dir, &meta.bg, &meta.fg, meta.gradient.as_ref())
+            .ok()?;
+    Some(SavedActiveIconMeta {
+        bg: meta.bg,
+        fg: meta.fg,
+        gradient: meta.gradient,
+        hash: regenerated.hash,
+        ico_path: regenerated.ico_path.to_string_lossy().to_string(),
+        tray_png_path: regenerated.tray_png_path.to_string_lossy().to_string(),
+        notif_png_path: regenerated.notif_png_path.to_string_lossy().to_string(),
+    })
 }
 
 pub fn compute_icon_hash(bg_hex: &str, fg_hex: &str, gradient: Option<&GradientSpec>) -> String {
@@ -711,5 +727,29 @@ mod tests {
             ensure_dynamic_icon_files(dir.path(), "#3b82f6", "#ffffff", Some(&grad)).unwrap();
         assert!(!out2.changed);
         assert_eq!(out2.hash, out.hash);
+
+        // Stale pre-upgrade active-icon.json must auto-migrate to the current emblem hash on read
+        let stale_ico = dir
+            .path()
+            .join("dynamic-icons")
+            .join("agendamea-deadbeef00000000.ico");
+        fs::write(&stale_ico, b"stale").unwrap();
+        let stale_meta = SavedActiveIconMeta {
+            bg: "#3b82f6".to_string(),
+            fg: "#ffffff".to_string(),
+            gradient: Some(grad.clone()),
+            hash: "deadbeef00000000".to_string(),
+            ico_path: stale_ico.to_string_lossy().to_string(),
+            tray_png_path: stale_ico.to_string_lossy().to_string(),
+            notif_png_path: stale_ico.to_string_lossy().to_string(),
+        };
+        fs::write(
+            dir.path().join("dynamic-icons").join("active-icon.json"),
+            serde_json::to_string_pretty(&stale_meta).unwrap(),
+        )
+        .unwrap();
+        let migrated = read_saved_active_icon(dir.path()).unwrap();
+        assert_eq!(migrated.hash, out.hash);
+        assert!(Path::new(&migrated.ico_path).exists());
     }
 }

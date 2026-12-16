@@ -42,6 +42,7 @@ export function useThemeAndPreferences() {
     let prevNativeThemeKey = '';
     let backdropReqSeq = 0;
     let prevIconKey = '';
+    let prevDesktopIconKey = '';
     let prevPriorityColorsKey = '';
     let prevA11yKey = '';
     let prevCloseBehavior = '';
@@ -122,30 +123,34 @@ export function useThemeAndPreferences() {
       }
 
       const iconKey = `${s.appIconMode}|${s.appIconPresetId}|${s.customIconColor}|${iconGradKey}|${themeKey}`;
+      let resolvedIconForDesktop: ReturnType<typeof resolveAppIcon> | null = null;
       if (forceSystemTick || iconKey !== prevIconKey) {
         prevIconKey = iconKey;
         const resolvedIcon = resolveAppIcon(appIconConfig, resolvedTheme);
+        resolvedIconForDesktop = resolvedIcon;
         applyAppIconToDocument(resolvedIcon);
         safeSetLocalStorage('agendamea-app-icon-tokens', JSON.stringify(resolvedIcon));
+      }
 
-        if (s.hydrated) {
-          if (iconApplyTimer !== null) {
-            window.clearTimeout(iconApplyTimer);
-          }
-          iconApplyTimer = window.setTimeout(() => {
-            iconApplyTimer = null;
-            void window.agendameaWindow
-              ?.applyAppIcon?.({
-                bg: resolvedIcon.bg,
-                fg: resolvedIcon.fg,
-                border: resolvedIcon.border,
-                gradient: resolvedIcon.gradient ?? null,
-              })
-              ?.catch(() => {
-                /* ignore desktop IPC error */
-              });
-          }, 250);
+      if (s.hydrated && (forceSystemTick || iconKey !== prevDesktopIconKey)) {
+        prevDesktopIconKey = iconKey;
+        const resolvedIcon = resolvedIconForDesktop ?? resolveAppIcon(appIconConfig, resolvedTheme);
+        if (iconApplyTimer !== null) {
+          window.clearTimeout(iconApplyTimer);
         }
+        iconApplyTimer = window.setTimeout(() => {
+          iconApplyTimer = null;
+          void window.agendameaWindow
+            ?.applyAppIcon?.({
+              bg: resolvedIcon.bg,
+              fg: resolvedIcon.fg,
+              border: resolvedIcon.border,
+              gradient: resolvedIcon.gradient ?? null,
+            })
+            ?.catch(() => {
+              /* ignore desktop IPC error */
+            });
+        }, 250);
       }
 
       const a11yKey = `${s.zoomPercent}|${s.highContrast}|${s.reducedMotion}|${s.listDensity}|${s.strongFocusRing}`;
