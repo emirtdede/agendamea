@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - development
   pull_request:
     branches:
       - main
+      - development
   schedule:
     - cron: '30 3 * * 1'
 
@@ -30,8 +32,8 @@ jobs:
             os: windows-latest
             build-mode: manual
           - language: rust
-            os: windows-latest
-            build-mode: manual
+            os: ubuntu-latest
+            build-mode: none
 
     steps:
       - name: Checkout repository
@@ -43,10 +45,6 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Setup Rust toolchain (Rust analysis)
-        if: matrix.language == 'rust'
-        uses: dtolnay/rust-toolchain@stable
-
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
@@ -56,10 +54,6 @@ jobs:
       - name: Build .NET 10 WPF Setup Project
         if: matrix.language == 'csharp'
         run: dotnet build installer/Agendamea.Setup/Agendamea.Setup.csproj -c Release --nologo
-
-      - name: Build Rust Tauri Core
-        if: matrix.language == 'rust'
-        run: cargo check --manifest-path src-tauri/Cargo.toml
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3

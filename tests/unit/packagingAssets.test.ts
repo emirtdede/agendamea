@@ -28,7 +28,7 @@ test('QA: Agendamea Windows, Microsoft Store, and canonical Vellium README asset
     'public/icons/windows/StoreLogo.scale-200.png',
     'public/icons/windows/SplashScreen.scale-200.png',
     'assets/vellium-banner.svg',
-    'assets/agendamea-logo-white.svg',
+    'assets/agendamea-logo.svg',
     'assets/icons/ai.svg',
     'assets/icons/bolt.svg',
     'assets/icons/chart.svg',
@@ -62,6 +62,18 @@ test('QA: Agendamea Windows, Microsoft Store, and canonical Vellium README asset
   assert.equal(ico.readUInt16LE(0), 0);
   assert.equal(ico.readUInt16LE(2), 1);
   assert.equal(ico.readUInt16LE(4), 7);
+
+  // Verify README logo is pure solid black without an outer white border ring
+  const readmeLogoSvg = fs.readFileSync(
+    path.join(process.cwd(), 'assets/agendamea-logo.svg'),
+    'utf8',
+  );
+  assert.ok(readmeLogoSvg.includes('fill="#000000"'), 'README logo tile must be solid black');
+  assert.equal(
+    /<rect[^>]*stroke=/i.test(readmeLogoSvg),
+    false,
+    'README logo tile must not have a white outer border stroke',
+  );
 
   // Verify README conforms to Vellium bilingual standard (zero emoji, zero em/en-dash)
   const readme = fs.readFileSync(path.join(process.cwd(), 'README.md'), 'utf8');

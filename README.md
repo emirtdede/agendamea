@@ -55,7 +55,7 @@
 # English Version
 
 <div align="center">
-  <img src="assets/agendamea-logo-white.svg" alt="Agendamea White Logo" width="108" height="108" />
+  <img src="assets/agendamea-logo.svg" alt="Agendamea Logo" width="108" height="108" />
   <h3>Agendamea - Fast, Local-First Daily Task Manager for Windows</h3>
   <p><em>Tauri v2 + Rust Core + Optional Local AI (Universal AI Core v3.1.0) + List / Kanban / Calendar + 21 Global Languages + Windows Acrylic / Mica</em></p>
   <p><strong>Windows Desktop &amp; Microsoft Store &bull; Engineered &amp; Published by <a href="https://vellium.dev">Vellium</a></strong></p>
@@ -143,7 +143,7 @@ Every surface follows strict accessibility, localization, and security boundarie
 
 ```tree
 Agendamea/
-├── assets/                          # Canonical Vellium banner, 19 README icons, white logo, Store AppX PNGs
+├── assets/                          # Canonical Vellium banner, 19 README icons, black logo, Store AppX PNGs
 ├── docs/architecture/               # Architecture reference & ADR-001 (Tauri v2 + Rust migration)
 ├── installer/
 │   ├── Agendamea.Setup/             # .NET 10 WPF 640x420 frameless Setup & Uninstaller (21 global locales)
@@ -291,7 +291,7 @@ Licensed under the **MIT License**. See [LICENSE](LICENSE) for details.
 # Türkçe Versiyon
 
 <div align="center">
-  <img src="assets/agendamea-logo-white.svg" alt="Agendamea Beyaz Logo" width="108" height="108" />
+  <img src="assets/agendamea-logo.svg" alt="Agendamea Logo" width="108" height="108" />
   <h3>Agendamea - Windows İçin Hızlı, Yerel Öncelikli Günlük Görev Yöneticisi</h3>
   <p><em>Tauri v2 + Rust Çekirdek + İsteğe Bağlı Yerel Yapay Zekâ (Universal AI Core v3.1.0) + Liste / Kanban / Takvim + 21 Küresel Dil + Windows Cam / Mica</em></p>
   <p><strong>Windows Masaüstü &amp; Microsoft Store &bull; Geliştiren ve Yayınlayan: <a href="https://vellium.dev">Vellium</a></strong></p>
