@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 
 use crate::db::AppDatabase;
 use crate::error::{AppError, AppResult};
@@ -293,14 +294,6 @@ impl CloudSyncService {
             return self.resolve_status();
         }
 
-        if sync_file.exists()
-            && existing_valid
-                .as_ref()
-                .is_some_and(|e| e.file_path == sync_file)
-        {
-            let _ = fs::copy(&sync_file, &prev_file);
-        }
-
         let payload = json!({
             "exportedAt": now_utc_iso_millis(),
             "app": "Agendamea",
@@ -310,6 +303,26 @@ impl CloudSyncService {
             "trashedTodos": snapshot.trashed_todos,
             "settings": snapshot.settings,
         });
+
+        // For automatic background sync / shutdown flush, skip all disk writes (and cloud re-uploads)
+        // when the semantic payload digest (excluding `exportedAt`) matches the existing primary file.
+        if !allow_empty_overwrite
+            && sync_file.exists()
+            && let Some(ref existing) = existing_valid
+            && existing.file_path == sync_file
+            && payload_content_digest(&existing.payload) == payload_content_digest(&payload)
+        {
+            return self.resolve_status();
+        }
+
+        if sync_file.exists()
+            && existing_valid
+                .as_ref()
+                .is_some_and(|e| e.file_path == sync_file)
+        {
+            let _ = fs::copy(&sync_file, &prev_file);
+        }
+
         let json_text = serde_json::to_string_pretty(&payload)
             .map_err(|e| AppError::Internal(format!("Cloud backup serialize error: {e}")))?;
         atomic_write_json_file(&sync_file, &json_text)?;
@@ -338,6 +351,20 @@ pub fn atomic_write_json_file(target_path: &Path, json_text: &str) -> AppResult<
         let _ = fs::remove_file(&tmp_path);
     }
     Ok(())
+}
+
+fn payload_content_digest(payload: &Value) -> [u8; 32] {
+    let canonical = json!({
+        "categories": payload.get("categories").unwrap_or(&Value::Null),
+        "todos": payload.get("todos").unwrap_or(&Value::Null),
+        "trashedCategories": payload.get("trashedCategories").unwrap_or(&Value::Null),
+        "trashedTodos": payload.get("trashedTodos").unwrap_or(&Value::Null),
+        "settings": payload.get("settings").unwrap_or(&Value::Null),
+    });
+    let serialized = serde_json::to_vec(&canonical).unwrap_or_default();
+    let mut hasher = Sha256::new();
+    hasher.update(&serialized);
+    hasher.finalize().into()
 }
 
 fn is_snapshot_empty(snap: &BootstrapPayload) -> bool {
@@ -574,5 +601,62 @@ mod tests {
                 .is_err()
         );
         assert_eq!(db.get_bootstrap().unwrap().todos.len(), 1);
+    }
+
+    #[test]
+    fn auto_sync_skips_disk_rewrite_when_semantic_content_is_unchanged() {
+        let dir = tempdir().unwrap();
+        let sync_dir = dir.path().join("NoOpSync");
+        let db = Arc::new(AppDatabase::open_in_memory().unwrap());
+        db.create_todo(CreateTodoInput {
+            id: None,
+            title: "Stable Task".to_string(),
+            notes: None,
+            completed: None,
+            important: None,
+            pinned: None,
+            priority: None,
+            start_date: None,
+            due_date: None,
+            due_time: None,
+            tags: None,
+            category_id: None,
+            subtasks: None,
+        })
+        .unwrap();
+
+        let sync = CloudSyncService::new(Arc::clone(&db), dir.path().to_path_buf());
+        sync.connect(Some(&sync_dir.to_string_lossy()), Some(true))
+            .unwrap();
+        let primary = sync_dir.join(PRIMARY_SYNC_FILE);
+        let first_raw = fs::read_to_string(&primary).unwrap();
+
+        // Automatic flush with zero data change must NOT rewrite primary or create previous file
+        sync.flush_auto_sync_if_enabled();
+        let second_raw = fs::read_to_string(&primary).unwrap();
+        assert_eq!(first_raw, second_raw);
+        assert!(!sync_dir.join(PREVIOUS_SYNC_FILE).exists());
+
+        // Real data edit must trigger a real rewrite
+        db.create_todo(CreateTodoInput {
+            id: None,
+            title: "Second Task".to_string(),
+            notes: None,
+            completed: None,
+            important: None,
+            pinned: None,
+            priority: None,
+            start_date: None,
+            due_date: None,
+            due_time: None,
+            tags: None,
+            category_id: None,
+            subtasks: None,
+        })
+        .unwrap();
+        sync.flush_auto_sync_if_enabled();
+        let third_raw = fs::read_to_string(&primary).unwrap();
+        assert_ne!(first_raw, third_raw);
+        assert!(sync_dir.join(PREVIOUS_SYNC_FILE).exists());
     }
 }

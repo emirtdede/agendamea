@@ -663,8 +663,7 @@ pub fn cmd_perform_close_action(
         return Ok(json!({ "ok": true, "action": "tray" }));
     }
     if action == "quit" {
-        state.mark_quitting();
-        state.cloud_sync.flush_auto_sync_if_enabled();
+        state.prepare_for_shutdown();
         app.exit(0);
         return Ok(json!({ "ok": true, "action": "quit" }));
     }
@@ -852,30 +851,40 @@ pub fn cmd_apply_app_icon(
 ) -> AppResult<Value> {
     let generated = icons::ensure_dynamic_icon_files(&state.data_dir, &bg, &fg, gradient.as_ref())?;
 
-    if let Some(win) = app.get_webview_window("main") {
-        let win_img = tauri::image::Image::new_owned(
-            generated.window_rgba,
-            generated.window_size,
-            generated.window_size,
-        );
-        let _ = win.set_icon(win_img);
+    let mut needs_apply = generated.changed;
+    if let Ok(mut last_hash) = state.last_applied_icon_hash.lock()
+        && last_hash.as_deref() != Some(generated.hash.as_str())
+    {
+        *last_hash = Some(generated.hash.clone());
+        needs_apply = true;
     }
 
-    if let Some(tray) = app.tray_by_id("main-tray") {
-        let tray_img = tauri::image::Image::new_owned(
-            generated.tray_rgba,
-            generated.tray_size,
-            generated.tray_size,
-        );
-        let _ = tray.set_icon(Some(tray_img));
-    }
+    if needs_apply {
+        if let Some(win) = app.get_webview_window("main") {
+            let win_img = tauri::image::Image::new_owned(
+                generated.window_rgba,
+                generated.window_size,
+                generated.window_size,
+            );
+            let _ = win.set_icon(win_img);
+        }
 
-    let labels = state
-        .tray_labels
-        .lock()
-        .map(|g| g.clone())
-        .unwrap_or_default();
-    shell_win::update_windows_jump_list(Some(&generated.ico_path), &labels);
+        if let Some(tray) = app.tray_by_id("main-tray") {
+            let tray_img = tauri::image::Image::new_owned(
+                generated.tray_rgba,
+                generated.tray_size,
+                generated.tray_size,
+            );
+            let _ = tray.set_icon(Some(tray_img));
+        }
+
+        let labels = state
+            .tray_labels
+            .lock()
+            .map(|g| g.clone())
+            .unwrap_or_default();
+        state.sync_windows_jumplist_if_changed(Some(&generated.ico_path), &labels);
+    }
 
     Ok(json!({
         "ok": true,
@@ -938,8 +947,7 @@ pub fn cmd_get_initial_locale(state: State<'_, AppState>) -> AppResult<Value> {
 
 #[tauri::command]
 pub fn cmd_relaunch(app: AppHandle, state: State<'_, AppState>) -> AppResult<Value> {
-    state.mark_quitting();
-    state.cloud_sync.flush_auto_sync_if_enabled();
+    state.prepare_for_shutdown();
     app.restart();
 }
 
@@ -986,8 +994,7 @@ pub fn cmd_updater_quit_and_install(
         && installer_path.exists()
     {
         let _ = std::process::Command::new(&installer_path).spawn();
-        state.mark_quitting();
-        state.cloud_sync.flush_auto_sync_if_enabled();
+        state.prepare_for_shutdown();
         app.exit(0);
         return Ok(json!({ "ok": true }));
     }

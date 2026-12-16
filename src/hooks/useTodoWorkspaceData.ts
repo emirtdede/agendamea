@@ -15,6 +15,7 @@ import type {
   Todo,
   TodoPatch,
 } from '../types';
+import { safeSetLocalStorage } from '../utils/storage';
 import { sortCategoriesWithPin } from '../utils/todoLogic';
 import { useCategoryAndSubtaskActions } from './useCategoryAndSubtaskActions';
 
@@ -162,11 +163,7 @@ export function useTodoWorkspaceData({
             if (isLocalCompletelyEmpty) {
               workspaceUiStore.setIsWelcomeOpen(true);
             } else {
-              try {
-                localStorage.setItem('agendamea-onboarding-completed', 'true');
-              } catch {
-                // Ignore storage write errors
-              }
+              safeSetLocalStorage('agendamea-onboarding-completed', 'true');
               void api.updateSettings({ onboardingCompleted: true }).catch(() => {
                 /* ignore */
               });
@@ -654,12 +651,8 @@ export function useTodoWorkspaceData({
       const { bootstrap } = await api.syncOneDrivePull();
       setOneDrivePrompt(null);
       workspaceUiStore.setIsWelcomeOpen(false);
-      try {
-        localStorage.setItem('agendamea-onedrive-prompt-dismissed', 'true');
-        localStorage.setItem('agendamea-onboarding-completed', 'true');
-      } catch {
-        // Ignore storage error
-      }
+      safeSetLocalStorage('agendamea-onedrive-prompt-dismissed', 'true');
+      safeSetLocalStorage('agendamea-onboarding-completed', 'true');
       void api.updateSettings({ onboardingCompleted: true }).catch(() => {
         /* ignore */
       });
@@ -683,11 +676,7 @@ export function useTodoWorkspaceData({
 
   const handleDismissOneDriveBanner = useCallback(() => {
     setOneDrivePrompt(null);
-    try {
-      localStorage.setItem('agendamea-onedrive-prompt-dismissed', 'true');
-    } catch {
-      // Ignore storage error
-    }
+    safeSetLocalStorage('agendamea-onedrive-prompt-dismissed', 'true');
   }, []);
 
   const handleRestoreAllTrash = useCallback(

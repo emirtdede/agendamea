@@ -28,6 +28,8 @@ pub struct UpdaterState {
     cancelled: AtomicBool,
     downloaded_installer_path: Mutex<Option<PathBuf>>,
     downloaded_version: Mutex<Option<String>>,
+    last_etag: Mutex<Option<String>>,
+    last_result: Mutex<Option<UpdateCheckResult>>,
 }
 
 impl Default for UpdaterState {
@@ -36,6 +38,8 @@ impl Default for UpdaterState {
             cancelled: AtomicBool::new(false),
             downloaded_installer_path: Mutex::new(None),
             downloaded_version: Mutex::new(None),
+            last_etag: Mutex::new(None),
+            last_result: Mutex::new(None),
         }
     }
 }
@@ -50,6 +54,38 @@ impl UpdaterState {
             .lock()
             .ok()
             .and_then(|mut g| g.take())
+    }
+
+    fn cached_etag(&self) -> Option<String> {
+        self.last_etag.lock().ok().and_then(|g| g.clone())
+    }
+
+    fn store_cached_check(&self, etag: Option<String>, result: &UpdateCheckResult) {
+        if let Some(tag) = etag
+            && let Ok(mut g) = self.last_etag.lock()
+        {
+            *g = Some(tag);
+        }
+        if let Ok(mut g) = self.last_result.lock() {
+            *g = Some(result.clone());
+        }
+    }
+
+    fn cached_result_for_not_modified(
+        &self,
+        current_version: &str,
+        checked_at: &str,
+    ) -> Option<UpdateCheckResult> {
+        let mut cached = self.last_result.lock().ok()?.clone()?;
+        cached.checked_at = checked_at.to_string();
+        cached.downloaded = Some(
+            self.downloaded_version
+                .lock()
+                .ok()
+                .and_then(|g| g.clone())
+                .is_some_and(|v| compare_semver(&v, current_version) == Ordering::Greater),
+        );
+        Some(cached)
     }
 }
 
@@ -124,17 +160,28 @@ pub async fn check_for_updates(current_version: &str, state: &UpdaterState) -> U
         return fallback;
     };
 
-    let Ok(resp) = client
+    let mut req = client
         .get(GITHUB_RELEASES_API)
-        .header("Accept", "application/vnd.github+json")
-        .send()
-        .await
-    else {
+        .header("Accept", "application/vnd.github+json");
+    if let Some(etag) = state.cached_etag() {
+        req = req.header("If-None-Match", etag);
+    }
+    let Ok(resp) = req.send().await else {
         return fallback;
     };
+    if resp.status() == reqwest::StatusCode::NOT_MODIFIED
+        && let Some(cached) = state.cached_result_for_not_modified(current_version, &checked_at)
+    {
+        return cached;
+    }
     if !resp.status().is_success() {
         return fallback;
     }
+    let response_etag = resp
+        .headers()
+        .get(reqwest::header::ETAG)
+        .and_then(|v| v.to_str().ok())
+        .map(ToString::to_string);
     let Ok(data) = resp.json::<Value>().await else {
         return fallback;
     };
@@ -204,7 +251,7 @@ pub async fn check_for_updates(current_version: &str, state: &UpdaterState) -> U
         .and_then(|g| g.clone())
         .is_some_and(|v| compare_semver(&v, current_version) == Ordering::Greater);
 
-    UpdateCheckResult {
+    let result = UpdateCheckResult {
         ok: true,
         store_managed: Some(false),
         native_auto_update_ready: Some(setup_url.is_some()),
@@ -221,7 +268,9 @@ pub async fn check_for_updates(current_version: &str, state: &UpdaterState) -> U
         msix_url,
         checked_at,
         error: None,
-    }
+    };
+    state.store_cached_check(response_etag, &result);
+    result
 }
 
 async fn fetch_expected_sha512(client: &reqwest::Client, download_url: &str) -> Option<String> {
@@ -363,4 +412,41 @@ fn extract_version_from_filename(name: &str) -> Option<String> {
         }
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn etag_cache_serves_304_not_modified_result_without_reparsing() {
+        let state = UpdaterState::default();
+        let initial = UpdateCheckResult {
+            ok: true,
+            store_managed: Some(false),
+            native_auto_update_ready: Some(false),
+            downloaded: Some(false),
+            current_version: "1.1.0".to_string(),
+            latest_version: "1.1.0".to_string(),
+            update_available: false,
+            release_name: "Agendamea v1.1.0".to_string(),
+            release_notes: String::new(),
+            published_at: None,
+            release_url: GITHUB_RELEASES_HTML.to_string(),
+            setup_url: None,
+            portable_url: None,
+            msix_url: None,
+            checked_at: "2026-12-16T00:00:00.000Z".to_string(),
+            error: None,
+        };
+        state.store_cached_check(Some("W/\"abc123\"".to_string()), &initial);
+        assert_eq!(state.cached_etag().as_deref(), Some("W/\"abc123\""));
+
+        let refreshed = state
+            .cached_result_for_not_modified("1.1.0", "2026-12-16T06:00:00.000Z")
+            .unwrap();
+        assert!(refreshed.ok);
+        assert_eq!(refreshed.latest_version, "1.1.0");
+        assert_eq!(refreshed.checked_at, "2026-12-16T06:00:00.000Z");
+    }
 }

@@ -9,6 +9,7 @@ import type {
   ThemeId,
   ThemeMode,
 } from '../types';
+import { safeSetLocalStorage } from './storage';
 
 export interface ColorThemePreset {
   id: ColorThemePresetId;
@@ -1049,14 +1050,10 @@ export function applyThemeToDocument(resolved: ResolvedTheme, rawMode: ThemeMode
     themeColorMeta.setAttribute('content', resolved.surface);
   }
 
-  try {
-    localStorage.setItem('agendamea-theme-mode', rawMode);
-    localStorage.setItem('agendamea-theme-id', resolved.id);
-    localStorage.setItem('agendamea-theme-gradient-active', resolved.isGradient ? 'true' : 'false');
-    localStorage.setItem('agendamea-theme-tokens', JSON.stringify(vars));
-  } catch {
-    // Ignore storage restrictions
-  }
+  safeSetLocalStorage('agendamea-theme-mode', rawMode);
+  safeSetLocalStorage('agendamea-theme-id', resolved.id);
+  safeSetLocalStorage('agendamea-theme-gradient-active', resolved.isGradient ? 'true' : 'false');
+  safeSetLocalStorage('agendamea-theme-tokens', JSON.stringify(vars));
 }
 
 export function applyPriorityColorsToDocument(
@@ -1088,11 +1085,7 @@ export function applyPriorityColorsToDocument(
     );
   }
 
-  try {
-    localStorage.setItem('agendamea-priority-colors', JSON.stringify(clean));
-  } catch {
-    // Ignore storage restrictions
-  }
+  safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(clean));
 }
 
 let lastElectronZoomFactor = 1;
@@ -1128,11 +1121,7 @@ export function applyAccessibilityToDocument(options: {
     root.style.zoom = zoom === 100 ? '' : `${zoom}%`;
   }
 
-  try {
-    localStorage.setItem('agendamea-zoom-percent', String(zoom));
-    localStorage.setItem('agendamea-high-contrast', String(Boolean(options.highContrast)));
-    localStorage.setItem('agendamea-reduced-motion', String(Boolean(options.reducedMotion)));
-  } catch {
-    // Ignore storage restrictions
-  }
+  safeSetLocalStorage('agendamea-zoom-percent', String(zoom));
+  safeSetLocalStorage('agendamea-high-contrast', String(Boolean(options.highContrast)));
+  safeSetLocalStorage('agendamea-reduced-motion', String(Boolean(options.reducedMotion)));
 }

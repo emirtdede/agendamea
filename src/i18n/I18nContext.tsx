@@ -1,5 +1,6 @@
 import type React from 'react';
 import { createContext, useContext, useEffect, useMemo } from 'react';
+import { safeSetLocalStorage } from '../utils/storage';
 import { resolveCategoryColorName, resolveThemeColorName } from './core/errorLocalizer';
 import type { LegalDocId, LegalDocumentContent, UiDictionary } from './core/types';
 import {
@@ -107,15 +108,11 @@ export function I18nProvider({
       document.documentElement.dir = meta.dir;
       document.title = nextTitle;
     }
-    try {
-      if (!pendingLanguage) {
-        localStorage.setItem('agendamea-language', meta.code);
-      }
-      if (dict.appTitleSuffix) {
-        localStorage.setItem('agendamea-app-title', nextTitle);
-      }
-    } catch {
-      // Ignore storage errors
+    if (!pendingLanguage) {
+      safeSetLocalStorage('agendamea-language', meta.code);
+    }
+    if (dict.appTitleSuffix) {
+      safeSetLocalStorage('agendamea-app-title', nextTitle);
     }
   }, [meta, dict.appTitleSuffix, pendingLanguage]);
 

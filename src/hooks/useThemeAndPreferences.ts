@@ -6,6 +6,7 @@ import {
   readInitialTheme,
   usePreferencesSelector,
 } from '../store/preferencesStore';
+import { safeSetLocalStorage } from '../utils/storage';
 import {
   applyAccessibilityToDocument,
   applyAppIconToDocument,
@@ -88,11 +89,7 @@ export function useThemeAndPreferences() {
         prevIconKey = iconKey;
         const resolvedIcon = resolveAppIcon(appIconConfig, resolvedTheme);
         applyAppIconToDocument(resolvedIcon);
-        try {
-          localStorage.setItem('agendamea-app-icon-tokens', JSON.stringify(resolvedIcon));
-        } catch {
-          // Ignore storage restrictions
-        }
+        safeSetLocalStorage('agendamea-app-icon-tokens', JSON.stringify(resolvedIcon));
 
         if (iconApplyTimer !== null) {
           window.clearTimeout(iconApplyTimer);

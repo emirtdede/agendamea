@@ -37,9 +37,13 @@ pub struct AppState {
     pub data_dir: PathBuf,
     pub installer_locale: Option<String>,
     pub window_prefs: Mutex<WindowPrefs>,
+    pub last_saved_prefs_json: Mutex<Option<String>>,
     pub tray_labels: Mutex<TrayLabels>,
+    pub last_jumplist_sig: Mutex<Option<String>>,
+    pub last_applied_icon_hash: Mutex<Option<String>>,
     pub is_quitting: AtomicBool,
     pub auto_sync_seq: Arc<AtomicU64>,
+    pub cloud_sync_dirty: Arc<AtomicBool>,
     pub started_at: Instant,
 }
 
@@ -52,6 +56,16 @@ impl AppState {
         self.is_quitting.load(Ordering::SeqCst)
     }
 
+    /// Graceful shutdown sequence: flushes pending cloud backup ONLY if data changed in this session,
+    /// then runs SQLite `PRAGMA optimize` and truncates the WAL file.
+    pub fn prepare_for_shutdown(&self) {
+        self.mark_quitting();
+        if self.cloud_sync_dirty.swap(false, Ordering::SeqCst) {
+            self.cloud_sync.flush_auto_sync_if_enabled();
+        }
+        self.db.optimize_and_checkpoint_on_shutdown();
+    }
+
     pub fn save_window_prefs(&self) {
         let Ok(mut prefs) = self.window_prefs.lock() else {
             return;
@@ -59,19 +73,33 @@ impl AppState {
         let (quick_enabled, quick_key) = self.shortcuts.snapshot();
         prefs.global_quick_add = quick_enabled;
         prefs.global_quick_add_key = quick_key;
-        let _ = fs::create_dir_all(&self.data_dir);
-        if let Ok(json) = serde_json::to_string(&*prefs) {
-            let _ = fs::write(self.data_dir.join("window-prefs.json"), json);
+        let Ok(json) = serde_json::to_string(&*prefs) else {
+            return;
+        };
+        drop(prefs);
+
+        if let Ok(mut last_saved) = self.last_saved_prefs_json.lock() {
+            if last_saved.as_deref() == Some(json.as_str()) {
+                return;
+            }
+            let _ = fs::create_dir_all(&self.data_dir);
+            if fs::write(self.data_dir.join("window-prefs.json"), &json).is_ok() {
+                *last_saved = Some(json);
+            }
         }
     }
 
     pub fn schedule_cloud_auto_sync(&self) {
+        self.cloud_sync_dirty.store(true, Ordering::SeqCst);
         let seq = self.auto_sync_seq.fetch_add(1, Ordering::SeqCst) + 1;
         let seq_ref = Arc::clone(&self.auto_sync_seq);
+        let dirty_ref = Arc::clone(&self.cloud_sync_dirty);
         let cloud = Arc::clone(&self.cloud_sync);
         tauri::async_runtime::spawn(async move {
-            tokio::time::sleep(Duration::from_millis(250)).await;
-            if seq_ref.load(Ordering::SeqCst) == seq {
+            // Coalesce burst edits for 2.5s to minimize SSD/OneDrive write amplification;
+            // graceful shutdown still flushes immediately if dirty.
+            tokio::time::sleep(Duration::from_millis(2500)).await;
+            if seq_ref.load(Ordering::SeqCst) == seq && dirty_ref.swap(false, Ordering::SeqCst) {
                 let _ = tokio::task::spawn_blocking(move || {
                     cloud.flush_auto_sync_if_enabled();
                 })
@@ -80,11 +108,43 @@ impl AppState {
         });
     }
 
-    pub fn update_tray_and_jumplist(&self, app: &AppHandle, labels: TrayLabels) {
-        if let Ok(mut guard) = self.tray_labels.lock() {
-            *guard = labels.clone();
+    pub fn sync_windows_jumplist_if_changed(&self, icon_path: Option<&Path>, labels: &TrayLabels) {
+        let icon_str = icon_path
+            .map(|p| p.to_string_lossy().to_string())
+            .unwrap_or_default();
+        let sig = format!(
+            "{icon_str}|{}|{}|{}",
+            labels.new_task_label,
+            labels.today_label.as_deref().unwrap_or(""),
+            labels.important_label.as_deref().unwrap_or("")
+        );
+        if let Ok(mut last_sig) = self.last_jumplist_sig.lock() {
+            if last_sig.as_deref() == Some(sig.as_str()) {
+                return;
+            }
+            *last_sig = Some(sig);
         }
-        if let Some(tray) = app.tray_by_id("main-tray")
+        shell_win::update_windows_jump_list(icon_path, labels);
+    }
+
+    pub fn update_tray_and_jumplist(&self, app: &AppHandle, labels: TrayLabels) {
+        let mut labels_changed = true;
+        if let Ok(mut guard) = self.tray_labels.lock() {
+            if *guard == labels {
+                labels_changed = false;
+            } else {
+                *guard = labels.clone();
+            }
+        }
+        if let Ok(mut prefs) = self.window_prefs.lock()
+            && prefs.tray_labels.as_ref() != Some(&labels)
+        {
+            prefs.tray_labels = Some(labels.clone());
+            drop(prefs);
+            self.save_window_prefs();
+        }
+        if labels_changed
+            && let Some(tray) = app.tray_by_id("main-tray")
             && let Ok(menu) = build_tray_menu(app, &labels)
         {
             let _ = tray.set_menu(Some(menu));
@@ -92,7 +152,7 @@ impl AppState {
         let icon_path = icons::read_saved_active_icon(&self.data_dir)
             .map(|m| PathBuf::from(m.ico_path))
             .filter(|p| p.exists());
-        shell_win::update_windows_jump_list(icon_path.as_deref(), &labels);
+        self.sync_windows_jumplist_if_changed(icon_path.as_deref(), &labels);
     }
 }
 
@@ -117,13 +177,13 @@ fn resolve_data_dir() -> PathBuf {
     PathBuf::from("data")
 }
 
-fn read_window_prefs(data_dir: &Path) -> WindowPrefs {
+fn read_window_prefs(data_dir: &Path) -> (WindowPrefs, Option<String>) {
     let path = data_dir.join("window-prefs.json");
     let Ok(raw) = fs::read_to_string(path) else {
-        return WindowPrefs::default();
+        return (WindowPrefs::default(), None);
     };
     let Ok(val) = serde_json::from_str::<serde_json::Value>(&raw) else {
-        return WindowPrefs::default();
+        return (WindowPrefs::default(), None);
     };
     let close_behavior = match val.get("closeBehavior").and_then(|v| v.as_str()) {
         Some("tray") => "tray",
@@ -141,8 +201,12 @@ fn read_window_prefs(data_dir: &Path) -> WindowPrefs {
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .unwrap_or(shortcuts::DEFAULT_QUICK_ADD_KEY);
+    let tray_labels = val
+        .get("trayLabels")
+        .cloned()
+        .and_then(|v| serde_json::from_value::<TrayLabels>(v).ok());
 
-    WindowPrefs {
+    let parsed = WindowPrefs {
         close_behavior: close_behavior.to_string(),
         theme_mode: theme_mode.to_string(),
         launch_at_startup: val
@@ -158,7 +222,15 @@ fn read_window_prefs(data_dir: &Path) -> WindowPrefs {
             .and_then(|v| v.as_bool())
             .unwrap_or(true),
         global_quick_add_key: quick_key.to_string(),
-    }
+        tray_labels,
+    };
+    let canonical = serde_json::to_string(&parsed).ok();
+    let saved_match = if canonical.as_deref() == Some(raw.trim()) {
+        canonical
+    } else {
+        Some(raw)
+    };
+    (parsed, saved_match)
 }
 
 fn consume_installer_language_marker(data_dir: &Path) -> Option<String> {
@@ -240,7 +312,9 @@ pub fn run() {
 
     let app_lock = Arc::new(AppLockService::new(Arc::clone(&db)));
     let cloud_sync = Arc::new(CloudSyncService::new(Arc::clone(&db), data_dir.clone()));
-    let prefs = read_window_prefs(&data_dir);
+    let (prefs, saved_prefs_json) = read_window_prefs(&data_dir);
+    let initial_tray_labels = prefs.tray_labels.clone().unwrap_or_default();
+    let saved_icon_hash = icons::read_saved_active_icon(&data_dir).map(|m| m.hash);
     let shortcuts = Arc::new(ShortcutManager::new(
         prefs.global_quick_add,
         prefs.global_quick_add_key.clone(),
@@ -263,9 +337,13 @@ pub fn run() {
         data_dir: data_dir.clone(),
         installer_locale,
         window_prefs: Mutex::new(prefs),
-        tray_labels: Mutex::new(TrayLabels::default()),
+        last_saved_prefs_json: Mutex::new(saved_prefs_json),
+        tray_labels: Mutex::new(initial_tray_labels.clone()),
+        last_jumplist_sig: Mutex::new(None),
+        last_applied_icon_hash: Mutex::new(saved_icon_hash),
         is_quitting: AtomicBool::new(false),
         auto_sync_seq: Arc::new(AtomicU64::new(0)),
+        cloud_sync_dirty: Arc::new(AtomicBool::new(false)),
         started_at: Instant::now(),
     };
 
@@ -318,6 +396,20 @@ pub fn run() {
                 win_builder = win_builder.theme(Some(Theme::Light));
             }
 
+            #[cfg(windows)]
+            {
+                // Preserve Wry default disabled features while stopping Chromium background networking,
+                // component updater checks, profile sync, and idle disk writes.
+                win_builder = win_builder.additional_browser_args(
+                    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
+                     --disable-background-networking \
+                     --disable-component-update \
+                     --disable-sync \
+                     --disable-default-apps \
+                     --no-pings",
+                );
+            }
+
             let main_win = win_builder.build()?;
 
             // Restore previously applied dynamic app icon if present
@@ -331,9 +423,8 @@ pub fn run() {
                 let _ = main_win.set_icon(tauri::image::Image::new_owned(rgba, 64, 64));
             }
 
-            // Build system tray icon + localized menu
-            let default_labels = TrayLabels::default();
-            let tray_menu = build_tray_menu(&handle, &default_labels)?;
+            // Build system tray icon + cached localized menu
+            let tray_menu = build_tray_menu(&handle, &initial_tray_labels)?;
             let mut tray_builder = TrayIconBuilder::with_id("main-tray")
                 .tooltip("Agendamea")
                 .menu(&tray_menu)
@@ -346,8 +437,7 @@ pub fn run() {
                     }
                     "tray-quit" => {
                         if let Some(st) = app_handle.try_state::<AppState>() {
-                            st.mark_quitting();
-                            st.cloud_sync.flush_auto_sync_if_enabled();
+                            st.prepare_for_shutdown();
                         }
                         app_handle.exit(0);
                     }
@@ -388,7 +478,7 @@ pub fn run() {
                         return;
                     };
                     if st.is_quitting() {
-                        st.cloud_sync.flush_auto_sync_if_enabled();
+                        st.prepare_for_shutdown();
                         return;
                     }
                     let close_behavior = st
@@ -397,8 +487,7 @@ pub fn run() {
                         .map(|p| p.close_behavior.clone())
                         .unwrap_or_else(|_| "ask".to_string());
                     if close_behavior == "quit" {
-                        st.mark_quitting();
-                        st.cloud_sync.flush_auto_sync_if_enabled();
+                        st.prepare_for_shutdown();
                         return;
                     }
                     api.prevent_close();

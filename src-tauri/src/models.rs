@@ -277,7 +277,7 @@ pub struct UpdateCheckResult {
     pub error: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WindowPrefs {
     pub close_behavior: String,
@@ -286,6 +286,8 @@ pub struct WindowPrefs {
     pub launch_minimized_to_tray: bool,
     pub global_quick_add: bool,
     pub global_quick_add_key: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tray_labels: Option<TrayLabels>,
 }
 
 impl Default for WindowPrefs {
@@ -297,11 +299,12 @@ impl Default for WindowPrefs {
             launch_minimized_to_tray: false,
             global_quick_add: true,
             global_quick_add_key: "CommandOrControl+Alt+N".to_string(),
+            tray_labels: None,
         }
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TrayLabels {
     pub open_label: String,
@@ -311,6 +314,14 @@ pub struct TrayLabels {
     #[serde(default)]
     pub important_label: Option<String>,
     pub quit_label: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub upcoming_title: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub due_title: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub digest_title: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub overdue_suffix: Option<String>,
 }
 
 impl Default for TrayLabels {
@@ -321,6 +332,10 @@ impl Default for TrayLabels {
             today_label: Some("Today".to_string()),
             important_label: Some("Important".to_string()),
             quit_label: "Quit".to_string(),
+            upcoming_title: None,
+            due_title: None,
+            digest_title: None,
+            overdue_suffix: None,
         }
     }
 }

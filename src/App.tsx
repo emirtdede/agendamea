@@ -43,6 +43,7 @@ import { workspaceSnapshotStore } from './store/workspaceSnapshotStore';
 import { useWorkspaceUiSelector, workspaceUiStore } from './store/workspaceUiStore';
 import type { ActiveView, AppLockStatus, LayoutMode, SettingsTabId, Todo } from './types';
 import type { ShortcutActionId } from './utils/shortcuts';
+import { safeSetLocalStorage } from './utils/storage';
 import { getNextZoomPreset, getPrevZoomPreset, resolveEffectiveThemeMode } from './utils/themes';
 import { computeViewCounts, filterAndSortTodos } from './utils/todoLogic';
 
@@ -403,34 +404,84 @@ export default function App() {
     [workspaceLoadData],
   );
 
-  // Auto-lock on user inactivity
+  // Auto-lock on user inactivity (single-shot timer, zero background polling)
   const lastActivityAtRef = useRef<number>(Date.now());
   useEffect(() => {
     if (!lockState.enabled || lockState.locked || lockState.autoLockMinutes <= 0) return;
     const thresholdMs = lockState.autoLockMinutes * 60_000;
     lastActivityAtRef.current = Date.now();
-    const checkIdleNow = () => {
-      if (Date.now() - lastActivityAtRef.current >= thresholdMs) {
-        void handleLockAppNow();
-        return true;
+    let idleTimer: number | null = null;
+    let lastRearmAt = 0;
+
+    const clearIdleTimer = () => {
+      if (idleTimer !== null) {
+        window.clearTimeout(idleTimer);
+        idleTimer = null;
       }
-      return false;
     };
-    const bumpActivity = () => {
-      if (checkIdleNow()) return;
-      lastActivityAtRef.current = Date.now();
-    };
-    const bumpPointerMove = () => {
-      const now = Date.now();
-      if (now - lastActivityAtRef.current >= thresholdMs) {
+
+    const scheduleIdleCheck = () => {
+      clearIdleTimer();
+      const elapsed = Date.now() - lastActivityAtRef.current;
+      const remaining = thresholdMs - elapsed;
+      if (remaining <= 0) {
         void handleLockAppNow();
         return;
       }
-      if (now - lastActivityAtRef.current >= 5000) lastActivityAtRef.current = now;
+      // Cap single setTimeout delay to 24 days (32-bit signed ms limit)
+      idleTimer = window.setTimeout(
+        () => {
+          idleTimer = null;
+          checkIdleNow();
+        },
+        Math.min(remaining + 50, 2_000_000_000),
+      );
     };
+
+    const checkIdleNow = () => {
+      if (Date.now() - lastActivityAtRef.current >= thresholdMs) {
+        clearIdleTimer();
+        void handleLockAppNow();
+        return true;
+      }
+      scheduleIdleCheck();
+      return false;
+    };
+
+    const bumpActivity = () => {
+      const now = Date.now();
+      if (now - lastActivityAtRef.current >= thresholdMs) {
+        clearIdleTimer();
+        void handleLockAppNow();
+        return;
+      }
+      lastActivityAtRef.current = now;
+      if (now - lastRearmAt >= 5000) {
+        lastRearmAt = now;
+        scheduleIdleCheck();
+      }
+    };
+
+    const bumpPointerMove = () => {
+      const now = Date.now();
+      if (now - lastActivityAtRef.current >= thresholdMs) {
+        clearIdleTimer();
+        void handleLockAppNow();
+        return;
+      }
+      if (now - lastActivityAtRef.current >= 5000) {
+        lastActivityAtRef.current = now;
+        lastRearmAt = now;
+        scheduleIdleCheck();
+      }
+    };
+
     const handleVisibilityOrFocus = () => {
-      if (document.visibilityState === 'visible') checkIdleNow();
+      if (document.visibilityState === 'visible') {
+        checkIdleNow();
+      }
     };
+
     const opts: AddEventListenerOptions = { passive: true, capture: true };
     window.addEventListener('pointerdown', bumpActivity, opts);
     window.addEventListener('keydown', bumpActivity, opts);
@@ -439,9 +490,9 @@ export default function App() {
     window.addEventListener('pointermove', bumpPointerMove, opts);
     window.addEventListener('focus', handleVisibilityOrFocus);
     document.addEventListener('visibilitychange', handleVisibilityOrFocus);
-    const timer = window.setInterval(checkIdleNow, 10_000);
+    scheduleIdleCheck();
     return () => {
-      window.clearInterval(timer);
+      clearIdleTimer();
       window.removeEventListener('pointerdown', bumpActivity, opts);
       window.removeEventListener('keydown', bumpActivity, opts);
       window.removeEventListener('wheel', bumpActivity, opts);
@@ -559,11 +610,7 @@ export default function App() {
   const handleCompleteWelcome = useCallback(
     (openSettingsTarget?: boolean | SettingsTabId) => {
       workspaceUiStore.setIsWelcomeOpen(false);
-      try {
-        localStorage.setItem('agendamea-onboarding-completed', 'true');
-      } catch {
-        // Ignore storage errors
-      }
+      safeSetLocalStorage('agendamea-onboarding-completed', 'true');
       void api.updateSettings({ onboardingCompleted: true }).catch(() => {
         /* ignore offline persist failure */
       });

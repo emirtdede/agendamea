@@ -19,6 +19,7 @@ import type {
   TrashAutoPurgeDays,
   WeekStartDay,
 } from '../types';
+import { safeRemoveLocalStorage, safeSetLocalStorage } from '../utils/storage';
 import {
   clampZoomPercent,
   DEFAULT_GRADIENT,
@@ -314,11 +315,7 @@ export function createPreferencesStore(
     if (!norm) return;
     themeDirty = true;
     base.patchState({ customThemeColor: norm, themeId: 'custom' });
-    try {
-      localStorage.setItem('agendamea-custom-theme-color', norm);
-    } catch {
-      // Ignore storage errors
-    }
+    safeSetLocalStorage('agendamea-custom-theme-color', norm);
     if (customThemeSaveTimer !== null) clearTimeout(customThemeSaveTimer);
     customThemeSaveTimer = setTimeout(() => {
       customThemeSaveTimer = null;
@@ -337,11 +334,7 @@ export function createPreferencesStore(
       themeGradient: clean,
       ...(activate ? { themeId: 'gradient' } : {}),
     });
-    try {
-      localStorage.setItem('agendamea-theme-gradient', JSON.stringify(clean));
-    } catch {
-      // Ignore storage errors
-    }
+    safeSetLocalStorage('agendamea-theme-gradient', JSON.stringify(clean));
     if (themeGradientSaveTimer !== null) clearTimeout(themeGradientSaveTimer);
     themeGradientSaveTimer = setTimeout(() => {
       themeGradientSaveTimer = null;
@@ -479,11 +472,7 @@ export function createPreferencesStore(
       priorityColors: defaultColors,
       completedTaskBehavior: 'bottom',
     });
-    try {
-      localStorage.setItem('agendamea-priority-colors', JSON.stringify(defaultColors));
-    } catch {
-      // Ignore storage errors
-    }
+    safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(defaultColors));
     void persistSettings({
       listDensity: 'comfortable',
       showMenuCounts: true,
@@ -614,11 +603,7 @@ export function createPreferencesStore(
     if (prev[priority] === norm) return;
     const next: PriorityColors = { ...prev, [priority]: norm };
     base.patchState({ priorityColors: next });
-    try {
-      localStorage.setItem('agendamea-priority-colors', JSON.stringify(next));
-    } catch {
-      // Ignore storage errors
-    }
+    safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(next));
     if (priorityColorsSaveTimer !== null) clearTimeout(priorityColorsSaveTimer);
     priorityColorsSaveTimer = setTimeout(() => {
       priorityColorsSaveTimer = null;
@@ -633,11 +618,7 @@ export function createPreferencesStore(
     }
     const defaultColors: PriorityColors = { ...DEFAULT_PRIORITY_COLORS };
     base.patchState({ priorityColors: defaultColors });
-    try {
-      localStorage.setItem('agendamea-priority-colors', JSON.stringify(defaultColors));
-    } catch {
-      // Ignore storage errors
-    }
+    safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(defaultColors));
     void persistSettings({ priorityColors: defaultColors }).catch(onError);
   };
 
@@ -676,11 +657,7 @@ export function createPreferencesStore(
       confirmBeforeDelete: false,
       trashAutoPurgeDays: 0,
     });
-    try {
-      localStorage.setItem('agendamea-priority-colors', JSON.stringify(defaultColors));
-    } catch {
-      // Ignore storage errors
-    }
+    safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(defaultColors));
     void getBridge()
       ?.setCloseBehavior?.('ask')
       ?.catch(() => {
@@ -710,13 +687,9 @@ export function createPreferencesStore(
   const setLanguage = (nextLang: LanguageCode): void => {
     langDirty = true;
     base.patchState({ language: nextLang, pendingLanguage: null });
-    try {
-      localStorage.setItem('agendamea-language', nextLang);
-      localStorage.setItem('agendamea-language-customized', 'true');
-      localStorage.removeItem('agendamea-app-title');
-    } catch {
-      // Ignore storage errors
-    }
+    safeSetLocalStorage('agendamea-language', nextLang);
+    safeSetLocalStorage('agendamea-language-customized', 'true');
+    safeRemoveLocalStorage('agendamea-app-title');
     void persistSettings({ language: nextLang }).catch(onError);
   };
 
@@ -726,13 +699,9 @@ export function createPreferencesStore(
     base.patchState({
       pendingLanguage: nextLang === activeLang ? null : nextLang,
     });
-    try {
-      localStorage.setItem('agendamea-language', nextLang);
-      localStorage.setItem('agendamea-language-customized', 'true');
-      localStorage.removeItem('agendamea-app-title');
-    } catch {
-      // Ignore storage errors
-    }
+    safeSetLocalStorage('agendamea-language', nextLang);
+    safeSetLocalStorage('agendamea-language-customized', 'true');
+    safeRemoveLocalStorage('agendamea-app-title');
     try {
       await persistSettings({ language: nextLang });
     } catch (err) {
@@ -744,11 +713,7 @@ export function createPreferencesStore(
     sidebarDirty = true;
     const next = !base.getState().sidebarCollapsed;
     base.patchState({ sidebarCollapsed: next });
-    try {
-      localStorage.setItem('agendamea-sidebar-collapsed', String(next));
-    } catch {
-      // Ignore storage errors
-    }
+    safeSetLocalStorage('agendamea-sidebar-collapsed', String(next));
     void persistSettings({ sidebarCollapsed: next }).catch(() => {
       /* ignore transient sidebar persist error */
     });
@@ -758,11 +723,7 @@ export function createPreferencesStore(
     if (!base.getState().sidebarCollapsed) return false;
     sidebarDirty = true;
     base.patchState({ sidebarCollapsed: false });
-    try {
-      localStorage.setItem('agendamea-sidebar-collapsed', 'false');
-    } catch {
-      // Ignore storage errors
-    }
+    safeSetLocalStorage('agendamea-sidebar-collapsed', 'false');
     void persistSettings({ sidebarCollapsed: false }).catch(() => {
       /* ignore transient sidebar persist error */
     });
@@ -860,12 +821,8 @@ export function createPreferencesStore(
     if (fromExternalSse && settings.language && isValidLanguageCode(settings.language)) {
       const currentActive = base.getState().language;
       patch.pendingLanguage = settings.language !== currentActive ? settings.language : null;
-      try {
-        localStorage.setItem('agendamea-language', settings.language);
-        localStorage.setItem('agendamea-language-customized', 'true');
-      } catch {
-        // Ignore
-      }
+      safeSetLocalStorage('agendamea-language', settings.language);
+      safeSetLocalStorage('agendamea-language-customized', 'true');
     } else if (!langDirty && settings.language && isValidLanguageCode(settings.language)) {
       let hasCustomLang = false;
       try {
@@ -887,12 +844,8 @@ export function createPreferencesStore(
         const setupLang = resolveSystemLanguage([nativeLocale.installerLocale], 'en');
         patch.language = setupLang;
         patch.pendingLanguage = null;
-        try {
-          localStorage.setItem('agendamea-language', setupLang);
-          localStorage.setItem('agendamea-language-customized', 'true');
-        } catch {
-          // Ignore
-        }
+        safeSetLocalStorage('agendamea-language', setupLang);
+        safeSetLocalStorage('agendamea-language-customized', 'true');
         if (settings.language !== setupLang) {
           void persistSettings({ language: setupLang }).catch(() => {
             /* ignore initial locale persist error */
@@ -909,12 +862,8 @@ export function createPreferencesStore(
           resolvedInitial !== 'tr'
         ) {
           patch.language = resolvedInitial;
-          try {
-            localStorage.setItem('agendamea-language', resolvedInitial);
-            localStorage.setItem('agendamea-language-customized', 'true');
-          } catch {
-            // Ignore
-          }
+          safeSetLocalStorage('agendamea-language', resolvedInitial);
+          safeSetLocalStorage('agendamea-language-customized', 'true');
           void persistSettings({ language: resolvedInitial }).catch(() => {
             /* ignore initial locale persist error */
           });
@@ -930,11 +879,7 @@ export function createPreferencesStore(
       if (fromExternalSse) sidebarDirty = false;
       const dbCollapsed = Boolean(settings.sidebarCollapsed);
       patch.sidebarCollapsed = dbCollapsed;
-      try {
-        localStorage.setItem('agendamea-sidebar-collapsed', String(dbCollapsed));
-      } catch {
-        // Ignore
-      }
+      safeSetLocalStorage('agendamea-sidebar-collapsed', String(dbCollapsed));
     }
 
     if (fromExternalSse) {
@@ -967,11 +912,7 @@ export function createPreferencesStore(
     sidebarDirty = false;
     langDirty = false;
     const nextCollapsed = Boolean(settings.sidebarCollapsed);
-    try {
-      localStorage.setItem('agendamea-sidebar-collapsed', String(nextCollapsed));
-    } catch {
-      // Ignore
-    }
+    safeSetLocalStorage('agendamea-sidebar-collapsed', String(nextCollapsed));
     const nextCloseBehavior: CloseBehavior =
       settings.closeBehavior === 'tray' || settings.closeBehavior === 'quit'
         ? settings.closeBehavior
@@ -980,11 +921,7 @@ export function createPreferencesStore(
     const nextLaunchMinimized = Boolean(settings.launchMinimizedToTray);
     const nextLang =
       settings.language && isValidLanguageCode(settings.language) ? settings.language : 'tr';
-    try {
-      localStorage.setItem('agendamea-language', nextLang);
-    } catch {
-      // Ignore
-    }
+    safeSetLocalStorage('agendamea-language', nextLang);
 
     base.patchState({
       themeMode: settings.themeMode ?? 'system',

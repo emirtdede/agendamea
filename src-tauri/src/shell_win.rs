@@ -128,11 +128,11 @@ fn apply_msix_startup_task(enabled: bool) {
 
     let task_id = HSTRING::from("AgendameaStartup");
     if let Ok(op) = StartupTask::GetAsync(&task_id)
-        && let Ok(task) = op.get()
+        && let Ok(task) = op.join()
     {
         if enabled {
             if let Ok(req) = task.RequestEnableAsync() {
-                let _ = req.get();
+                let _ = req.join();
             }
         } else {
             let _ = task.Disable();

@@ -28,6 +28,8 @@ pub struct SavedActiveIconMeta {
 }
 
 pub struct GeneratedIcons {
+    pub hash: String,
+    pub changed: bool,
     pub ico_path: PathBuf,
     pub tray_png_path: PathBuf,
     pub notif_png_path: PathBuf,
@@ -334,7 +336,9 @@ pub fn ensure_dynamic_icon_files(
     let tray_rgba = render_agendamea_rgba(32, bg_hex, fg_hex, gradient);
     let window_rgba = render_agendamea_rgba(64, bg_hex, fg_hex, gradient);
 
+    let mut changed = false;
     if !ico_path.exists() || !tray_png_path.exists() || !notif_png_path.exists() {
+        changed = true;
         let mut ico_entries = Vec::with_capacity(ICO_SIZES.len());
         let mut tray_png = Vec::new();
         let mut notif_png = Vec::new();
@@ -378,15 +382,21 @@ pub fn ensure_dynamic_icon_files(
         bg: bg_hex.to_string(),
         fg: fg_hex.to_string(),
         gradient: gradient.cloned(),
-        hash,
+        hash: hash.clone(),
         ico_path: ico_path.to_string_lossy().to_string(),
         tray_png_path: tray_png_path.to_string_lossy().to_string(),
         notif_png_path: notif_png_path.to_string_lossy().to_string(),
     };
     let meta_json = serde_json::to_string_pretty(&meta).unwrap_or_default();
-    let _ = fs::write(icons_dir.join("active-icon.json"), meta_json);
+    let meta_path = icons_dir.join("active-icon.json");
+    if fs::read_to_string(&meta_path).ok().as_deref() != Some(meta_json.as_str()) {
+        changed = true;
+        let _ = fs::write(&meta_path, meta_json);
+    }
 
     Ok(GeneratedIcons {
+        hash,
+        changed,
         ico_path,
         tray_png_path,
         notif_png_path,
@@ -424,5 +434,12 @@ mod tests {
 
         let saved = read_saved_active_icon(dir.path()).unwrap();
         assert_eq!(saved.bg, "#3b82f6");
+        assert!(out.changed);
+
+        // Second identical invocation must be a zero-disk-write no-op
+        let out2 =
+            ensure_dynamic_icon_files(dir.path(), "#3b82f6", "#ffffff", Some(&grad)).unwrap();
+        assert!(!out2.changed);
+        assert_eq!(out2.hash, out.hash);
     }
 }

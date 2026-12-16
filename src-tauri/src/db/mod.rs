@@ -326,6 +326,21 @@ impl AppDatabase {
         build_bootstrap(&conn)
     }
 
+    /// Runs official SQLite query-planner maintenance (`PRAGMA optimize`) and checkpoints
+    /// the WAL file cleanly on graceful shutdown so the `-wal` sidecar stays at 0 bytes
+    /// and subsequent cold startups open immediately without replay overhead.
+    pub fn optimize_and_checkpoint_on_shutdown(&self) {
+        let Ok(conn) = self.lock_conn() else {
+            return;
+        };
+        let _ = conn.execute_batch("PRAGMA optimize;");
+        if self.db_path.as_os_str() != ":memory:"
+            && conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);").is_err()
+        {
+            let _ = conn.execute_batch("PRAGMA wal_checkpoint(PASSIVE);");
+        }
+    }
+
     fn lock_conn(&self) -> AppResult<std::sync::MutexGuard<'_, Connection>> {
         self.conn
             .lock()
@@ -962,6 +977,30 @@ mod tests {
         assert_eq!(synchronous, 1); // NORMAL
         assert_eq!(foreign_keys, 1); // ON
         assert_eq!(busy_timeout, 5000);
+        drop(conn);
+
+        // Create a task so WAL receives frames, then verify clean shutdown truncates WAL to 0 bytes
+        db.create_todo(CreateTodoInput {
+            id: None,
+            title: "Shutdown Checkpoint Task".to_string(),
+            notes: None,
+            completed: None,
+            important: None,
+            pinned: None,
+            priority: None,
+            start_date: None,
+            due_date: None,
+            due_time: None,
+            tags: None,
+            category_id: None,
+            subtasks: None,
+        })
+        .unwrap();
+        db.optimize_and_checkpoint_on_shutdown();
+        let wal_path = dir.path().join("pragmas.db-wal");
+        let wal_len = fs::metadata(&wal_path).map(|m| m.len()).unwrap_or(0);
+        assert_eq!(wal_len, 0);
+        assert_eq!(db.get_bootstrap().unwrap().todos.len(), 1);
     }
 
     #[test]

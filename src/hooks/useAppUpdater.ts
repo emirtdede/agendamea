@@ -2,6 +2,17 @@ import { type MutableRefObject, useCallback, useEffect, useRef } from 'react';
 import { api } from '../api/client';
 import type { UiDictionary } from '../i18n/translations';
 import { updaterStore } from '../store/updaterStore';
+import { safeGetLocalStorage, safeSetLocalStorage } from '../utils/storage';
+
+const LAST_UPDATE_CHECK_STORAGE_KEY = 'agendamea-last-update-check-at';
+const AUTO_UPDATE_INTERVAL_MS = 24 * 60 * 60 * 1000;
+const AUTO_UPDATE_STARTUP_DELAY_MS = 15_000;
+
+function readLastUpdateCheckTimestamp(): number {
+  const raw = safeGetLocalStorage(LAST_UPDATE_CHECK_STORAGE_KEY);
+  const parsed = raw ? Number(raw) : Number.NaN;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
 
 interface UseAppUpdaterOptions {
   tRef: MutableRefObject<UiDictionary>;
@@ -92,6 +103,7 @@ export function useAppUpdater({
           });
           return;
         }
+        safeSetLocalStorage(LAST_UPDATE_CHECK_STORAGE_KEY, String(Date.now()));
         if (res.downloaded) {
           updaterStore.setUpdateState({
             status: 'downloaded',
@@ -138,21 +150,37 @@ export function useAppUpdater({
     [dispatchUpdateNotification, showInfoToast, tRef],
   );
 
-  // Automatic background update check synced imperatively with updaterStore.autoUpdateCheck
+  // Automatic background update check: 24h cadence with 15s cold-start delay (zero interval polling, 0 requests on Store)
   useEffect(() => {
-    let startupTimer: number | null = null;
-    let periodicTimer: number | null = null;
+    let nextTimer: number | null = null;
     let activeEnabled: boolean | null = null;
+    let disposed = false;
 
-    const clearTimers = () => {
-      if (startupTimer !== null) {
-        window.clearTimeout(startupTimer);
-        startupTimer = null;
+    const clearTimer = () => {
+      if (nextTimer !== null) {
+        window.clearTimeout(nextTimer);
+        nextTimer = null;
       }
-      if (periodicTimer !== null) {
-        window.clearInterval(periodicTimer);
-        periodicTimer = null;
-      }
+    };
+
+    const scheduleNextCheck = () => {
+      if (disposed || !activeEnabled) return;
+      clearTimer();
+      const elapsed = Date.now() - readLastUpdateCheckTimestamp();
+      const delayMs =
+        elapsed >= AUTO_UPDATE_INTERVAL_MS
+          ? AUTO_UPDATE_STARTUP_DELAY_MS
+          : Math.max(AUTO_UPDATE_STARTUP_DELAY_MS, AUTO_UPDATE_INTERVAL_MS - elapsed);
+
+      nextTimer = window.setTimeout(() => {
+        nextTimer = null;
+        if (disposed || !activeEnabled) return;
+        void runUpdateCheck(false).finally(() => {
+          if (!disposed && activeEnabled) {
+            scheduleNextCheck();
+          }
+        });
+      }, delayMs);
     };
 
     const syncScheduler = () => {
@@ -160,24 +188,17 @@ export function useAppUpdater({
         updaterStore.getState().autoUpdateCheck && !window.agendameaWindow?.isWindowsStore;
       if (wantsAuto === activeEnabled) return;
       activeEnabled = wantsAuto;
-      clearTimers();
+      clearTimer();
       if (!wantsAuto) return;
-      startupTimer = window.setTimeout(() => {
-        void runUpdateCheck(false);
-      }, 3000);
-      periodicTimer = window.setInterval(
-        () => {
-          void runUpdateCheck(false);
-        },
-        6 * 60 * 60 * 1000,
-      );
+      scheduleNextCheck();
     };
 
     syncScheduler();
     const unsubscribe = updaterStore.subscribe(syncScheduler);
     return () => {
+      disposed = true;
       unsubscribe();
-      clearTimers();
+      clearTimer();
     };
   }, [runUpdateCheck]);
 
