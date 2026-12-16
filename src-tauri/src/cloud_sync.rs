@@ -3,13 +3,13 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use chrono::{DateTime, Local, Utc};
 use serde_json::{Value, json};
 
 use crate::db::AppDatabase;
 use crate::error::{AppError, AppResult};
 use crate::models::{BootstrapPayload, CloudBackupFileEntry, OneDriveStatus};
 use crate::security::allowlist::assert_safe_local_sync_folder;
+use crate::time_util::{local_date_ymd, now_utc_iso_millis, system_time_to_utc_iso_millis};
 
 const PRIMARY_SYNC_FILE: &str = "agendamea-onedrive-sync.json";
 const PREVIOUS_SYNC_FILE: &str = "agendamea-onedrive-previous.json";
@@ -278,7 +278,7 @@ impl CloudSyncService {
 
         let sync_file = folder.join(PRIMARY_SYNC_FILE);
         let prev_file = folder.join(PREVIOUS_SYNC_FILE);
-        let daily_name = format!("agendamea-backup-{}.json", Local::now().format("%Y-%m-%d"));
+        let daily_name = format!("agendamea-backup-{}.json", local_date_ymd());
         let daily_file = folder.join(daily_name);
 
         let snapshot = self.db.get_bootstrap()?;
@@ -302,7 +302,7 @@ impl CloudSyncService {
         }
 
         let payload = json!({
-            "exportedAt": Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
+            "exportedAt": now_utc_iso_millis(),
             "app": "Agendamea",
             "categories": snapshot.categories,
             "todos": snapshot.todos,
@@ -416,15 +416,15 @@ fn parse_backup_file(file_path: &Path) -> Option<ParsedBackupFile> {
     if todos_arr.is_none() && cats_arr.is_none() {
         return None;
     }
-    let mtime_dt: DateTime<Utc> = meta
+    let mtime_iso = meta
         .modified()
         .ok()
-        .map(DateTime::<Utc>::from)
-        .unwrap_or_else(Utc::now);
+        .map(system_time_to_utc_iso_millis)
+        .unwrap_or_else(now_utc_iso_millis);
 
     Some(ParsedBackupFile {
         file_path: file_path.to_path_buf(),
-        mtime_iso: mtime_dt.to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
+        mtime_iso,
         size_bytes: meta.len(),
         todo_count: todos_arr.map_or(0, Vec::len),
         category_count: cats_arr.map_or(0, Vec::len),

@@ -1,6 +1,6 @@
 use std::collections::HashSet;
+use std::io::{self, Write};
 
-use chrono::{DateTime, Local, Utc};
 use rusqlite::{Connection, params};
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -16,24 +16,53 @@ use crate::db::todos::{
 };
 use crate::error::{AppError, AppResult};
 use crate::models::BootstrapPayload;
+use crate::time_util::{local_date_ymd, now_utc_iso_millis, parse_rfc3339_to_utc_millis};
 
 pub const MAX_IMPORT_SUBTASKS: usize = 50_000;
+pub const MAX_IMPORT_PAYLOAD_BYTES: usize = 5 * 1024 * 1024;
+
+struct ByteLimitCounter {
+    written: usize,
+    limit: usize,
+}
+
+impl Write for ByteLimitCounter {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        self.written = self.written.saturating_add(buf.len());
+        if self.written > self.limit {
+            return Err(io::Error::other("PAYLOAD_TOO_LARGE"));
+        }
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+fn ensure_payload_within_byte_limit(payload: &Value, max_bytes: usize) -> AppResult<()> {
+    let mut counter = ByteLimitCounter {
+        written: 0,
+        limit: max_bytes,
+    };
+    if serde_json::to_writer(&mut counter, payload).is_err() {
+        return Err(AppError::Validation(
+            "Yedek dosyası 5 MB boyut sınırını aşıyor.".to_string(),
+        ));
+    }
+    Ok(())
+}
 
 fn sanitize_iso_timestamp(raw: Option<&str>, fallback: &str) -> String {
     let Some(s) = raw else {
         return fallback.to_string();
     };
-    if let Ok(dt) = DateTime::parse_from_rfc3339(s.trim()) {
-        dt.with_timezone(&Utc)
-            .to_rfc3339_opts(chrono::SecondsFormat::Millis, true)
-    } else {
-        fallback.to_string()
-    }
+    parse_rfc3339_to_utc_millis(s).unwrap_or_else(|| fallback.to_string())
 }
 
 pub fn build_export_backup(snapshot: &BootstrapPayload) -> AppResult<(String, String)> {
-    let now = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
-    let date_str = Local::now().format("%Y-%m-%d").to_string();
+    let now = now_utc_iso_millis();
+    let date_str = local_date_ymd();
     let payload = json!({
         "exportedAt": now,
         "app": "Agendamea",
@@ -86,6 +115,8 @@ struct PreparedTodo {
 }
 
 pub fn import_backup_tx(conn: &mut Connection, payload: &Value) -> AppResult<()> {
+    ensure_payload_within_byte_limit(payload, MAX_IMPORT_PAYLOAD_BYTES)?;
+
     let Some(obj) = payload.as_object() else {
         return Err(AppError::Validation(
             "Geçersiz yedek dosyası formatı.".to_string(),
@@ -125,7 +156,7 @@ pub fn import_backup_tx(conn: &mut Connection, payload: &Value) -> AppResult<()>
         ));
     }
 
-    let now = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let now = now_utc_iso_millis();
     let mut prepared_cats = Vec::new();
     let mut valid_cat_ids = HashSet::new();
 

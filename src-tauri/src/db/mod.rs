@@ -1087,4 +1087,45 @@ mod tests {
             .unwrap();
         assert_eq!(matched_c, 1);
     }
+
+    #[test]
+    fn import_backup_rejects_payloads_over_5mb_without_modifying_existing_data() {
+        let db = AppDatabase::open_in_memory().unwrap();
+        db.create_todo(CreateTodoInput {
+            id: None,
+            title: "Must Survive Oversized Import".to_string(),
+            notes: None,
+            completed: None,
+            important: None,
+            pinned: None,
+            priority: None,
+            start_date: None,
+            due_date: None,
+            due_time: None,
+            tags: None,
+            category_id: None,
+            subtasks: None,
+        })
+        .unwrap();
+
+        let giant_notes = "A".repeat(5 * 1024 * 1024 + 1024);
+        let oversized = json!({
+            "categories": [],
+            "todos": [{ "title": "Huge", "notes": giant_notes }]
+        });
+
+        let err = db.import_backup(&oversized).unwrap_err();
+        let serialized = serde_json::to_value(&err).unwrap();
+        assert_eq!(serialized["code"], "VALIDATION_ERROR");
+        assert!(
+            serialized["message"]
+                .as_str()
+                .unwrap_or("")
+                .contains("5 MB")
+        );
+
+        let snap = db.get_bootstrap().unwrap();
+        assert_eq!(snap.todos.len(), 1);
+        assert_eq!(snap.todos[0].title, "Must Survive Oversized Import");
+    }
 }

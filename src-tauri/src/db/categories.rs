@@ -1,12 +1,12 @@
 use std::collections::HashSet;
 
-use chrono::Utc;
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use uuid::Uuid;
 
 use crate::db::settings::normalize_hex_color;
 use crate::error::{AppError, AppResult};
 use crate::models::{Category, CreateCategoryInput, UpdateCategoryInput};
+use crate::time_util::now_utc_iso_millis;
 
 pub const MAX_CATEGORY_NAME_LEN: usize = 60;
 pub const MAX_ID_LEN: usize = 128;
@@ -112,7 +112,7 @@ pub fn create_category(conn: &mut Connection, input: CreateCategoryInput) -> App
         |row| row.get(0),
     )?;
     let sort_order = max_order + 1;
-    let now = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let now = now_utc_iso_millis();
 
     tx.execute(
         "INSERT INTO categories (id, name, color, pinned, sort_order, created_at, deleted_at)
@@ -195,7 +195,7 @@ pub fn soft_delete_category(conn: &Connection, id: &str) -> AppResult<Option<Cat
     let Some(mut cat) = existing else {
         return Ok(None);
     };
-    let deleted_at = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let deleted_at = now_utc_iso_millis();
     conn.execute(
         "UPDATE categories SET deleted_at = ?1 WHERE id = ?2",
         params![deleted_at, id],

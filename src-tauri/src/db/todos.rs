@@ -1,6 +1,5 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::{Duration, NaiveDate, Utc};
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use uuid::Uuid;
 
@@ -8,6 +7,7 @@ use crate::db::categories::sanitize_id;
 use crate::db::settings::is_valid_hhmm;
 use crate::error::{AppError, AppResult};
 use crate::models::{CreateTodoInput, Subtask, Todo, UpdateSubtaskInput, UpdateTodoInput};
+use crate::time_util::{is_valid_iso_date, now_utc_iso_millis, utc_iso_millis_days_ago};
 
 pub const MAX_TODO_TITLE_LEN: usize = 300;
 pub const MAX_TODO_NOTES_LEN: usize = 10_000;
@@ -28,10 +28,7 @@ pub fn sanitize_priority(raw: Option<&str>, fallback: &str) -> String {
 
 pub fn sanitize_iso_date(raw: Option<&str>) -> Option<String> {
     let s = raw?.trim();
-    if s.len() != 10 {
-        return None;
-    }
-    if NaiveDate::parse_from_str(s, "%Y-%m-%d").is_ok() {
+    if is_valid_iso_date(s) {
         Some(s.to_string())
     } else {
         None
@@ -300,7 +297,7 @@ pub fn create_todo(conn: &mut Connection, input: CreateTodoInput) -> AppResult<T
         None => None,
     };
 
-    let now = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let now = now_utc_iso_millis();
 
     tx.execute(
         "INSERT INTO todos (
@@ -468,7 +465,7 @@ pub fn update_todo(
         None => existing.category_id.clone(),
     };
 
-    let updated_at = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let updated_at = now_utc_iso_millis();
 
     tx.execute(
         "UPDATE todos SET
@@ -506,7 +503,7 @@ pub fn soft_delete_todo(conn: &Connection, id: &str) -> AppResult<Option<Todo>> 
     if todo.deleted_at.is_some() {
         return Ok(None);
     }
-    let deleted_at = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let deleted_at = now_utc_iso_millis();
     conn.execute(
         "UPDATE todos SET deleted_at = ?1, updated_at = ?1 WHERE id = ?2",
         params![deleted_at, id],
@@ -524,7 +521,7 @@ pub fn restore_todo(conn: &Connection, id: &str) -> AppResult<Option<Todo>> {
     if todo.deleted_at.is_none() {
         return Ok(None);
     }
-    let now = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let now = now_utc_iso_millis();
     conn.execute(
         "UPDATE todos SET deleted_at = NULL, updated_at = ?1 WHERE id = ?2",
         params![now, id],
@@ -562,7 +559,7 @@ pub fn clear_completed(conn: &mut Connection, category_id: Option<&str>) -> AppR
     if ids.is_empty() {
         return Ok(Vec::new());
     }
-    let now = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let now = now_utc_iso_millis();
     let mut trashed = Vec::with_capacity(ids.len());
     for id in &ids {
         tx.execute(
@@ -615,7 +612,7 @@ pub fn restore_all_trash(conn: &mut Connection, scope: &str) -> AppResult<(usize
             "Geçersiz geri yükleme kapsamı.".to_string(),
         ));
     }
-    let now = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let now = now_utc_iso_millis();
     let tx = conn.transaction()?;
     let restored_categories = if scope == "all" || scope == "categories" {
         tx.execute(
@@ -641,8 +638,7 @@ pub fn purge_expired_trash(conn: &mut Connection, max_age_days: i32) -> AppResul
     if max_age_days <= 0 {
         return Ok((0, 0));
     }
-    let cutoff = (Utc::now() - Duration::days(i64::from(max_age_days)))
-        .to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let cutoff = utc_iso_millis_days_ago(i64::from(max_age_days));
     let tx = conn.transaction()?;
     let deleted_todos = tx.execute(
         "DELETE FROM todos WHERE deleted_at IS NOT NULL AND deleted_at < ?1",
@@ -701,7 +697,7 @@ pub fn create_subtask(
     )?;
     let sort_order = max_order + 1;
     let id = Uuid::new_v4().to_string();
-    let now = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let now = now_utc_iso_millis();
 
     tx.execute(
         "INSERT INTO subtasks (id, todo_id, title, completed, sort_order) VALUES (?1, ?2, ?3, 0, ?4)",
@@ -755,7 +751,7 @@ pub fn update_subtask(
         None => existing.title,
     };
     let next_completed = patch.completed.unwrap_or(existing.completed);
-    let now = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let now = now_utc_iso_millis();
 
     tx.execute(
         "UPDATE subtasks SET title = ?1, completed = ?2 WHERE id = ?3",
@@ -793,7 +789,7 @@ pub fn delete_subtask(conn: &mut Connection, id: &str) -> AppResult<bool> {
     };
     let changes = tx.execute("DELETE FROM subtasks WHERE id = ?1", params![id])?;
     if changes > 0 {
-        let now = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+        let now = now_utc_iso_millis();
         tx.execute(
             "UPDATE todos SET updated_at = ?1 WHERE id = ?2",
             params![now, todo_id],

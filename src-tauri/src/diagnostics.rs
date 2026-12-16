@@ -2,9 +2,10 @@ use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+
+use crate::time_util::{crash_filename_stamp_and_iso, now_utc_iso_millis};
 
 const MAX_CRASH_REPORTS: usize = 10;
 const MAX_LOG_BYTES: u64 = 2 * 1024 * 1024;
@@ -53,7 +54,7 @@ pub fn append_log_line(data_dir: &Path, level: &str, message: &str) {
         let _ = fs::rename(&log_file, rotated);
     }
     let line = json!({
-        "ts": Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
+        "ts": now_utc_iso_millis(),
         "level": level,
         "msg": redact_sensitive(message),
     });
@@ -67,14 +68,10 @@ pub fn write_crash_report(data_dir: &Path, input: &CrashReportInput) -> bool {
     if fs::create_dir_all(&dir).is_err() {
         return false;
     }
-    let ts = Utc::now();
-    let file_name = format!(
-        "crash-{}-{}.json",
-        ts.format("%Y%m%d-%H%M%S"),
-        ts.timestamp_subsec_millis()
-    );
+    let (stamp, ts_iso) = crash_filename_stamp_and_iso();
+    let file_name = format!("crash-{stamp}.json");
     let payload = json!({
-        "timestamp": ts.to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
+        "timestamp": ts_iso,
         "source": input.source.trim().chars().take(64).collect::<String>(),
         "name": input.name.as_deref().map(|s| s.chars().take(128).collect::<String>()),
         "message": redact_sensitive(&input.message.chars().take(2000).collect::<String>()),

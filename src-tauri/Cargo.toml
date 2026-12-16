@@ -25,7 +25,7 @@ tauri-plugin-global-shortcut = "2.4"
 rusqlite = { version = "0.44", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-chrono = { version = "0.4", features = ["clock", "serde"] }
+time = { version = "0.3", features = ["formatting", "local-offset", "macros", "parsing"] }
 uuid = { version = "1", features = ["v4"] }
 scrypt = { version = "0.12", default-features = false, features = ["alloc"] }
 subtle = "2"

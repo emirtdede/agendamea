@@ -8,6 +8,7 @@ pub mod models;
 pub mod security;
 pub mod shell_win;
 pub mod shortcuts;
+pub mod time_util;
 pub mod updater;
 
 use std::fs;

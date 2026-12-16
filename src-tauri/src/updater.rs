@@ -7,7 +7,6 @@ use std::time::Duration;
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
-use chrono::Utc;
 use futures_util::StreamExt;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha512};
@@ -18,6 +17,7 @@ use crate::error::{AppError, AppResult};
 use crate::models::UpdateCheckResult;
 use crate::security::allowlist::is_allowed_update_download_url;
 use crate::shell_win;
+use crate::time_util::now_utc_iso_millis;
 
 pub const GITHUB_RELEASES_API: &str =
     "https://api.github.com/repos/emirtdede/agendamea/releases/latest";
@@ -73,7 +73,7 @@ pub fn compare_semver(a: &str, b: &str) -> Ordering {
 }
 
 pub async fn check_for_updates(current_version: &str, state: &UpdaterState) -> UpdateCheckResult {
-    let checked_at = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let checked_at = now_utc_iso_millis();
 
     // Strictly disabled in Microsoft Store MSIX package!
     if shell_win::is_windows_store_runtime() {

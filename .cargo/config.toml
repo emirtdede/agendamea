@@ -1,0 +1,3 @@
+[target.x86_64-pc-windows-msvc]
+# Enable Windows Control Flow Guard (CFG) hardware security mitigation alongside ASLR/High-Entropy VA/DEP
+rustflags = ["-C", "control-flow-guard"]
