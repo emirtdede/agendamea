@@ -189,10 +189,15 @@ afterEach(() => {
 });
 
 describe('Universal AI Core v3.1.0 Settings UI Contract', () => {
-  it('renders strictly 4 main packages, mandatory switch note, read-only models, install confirmation, and closed-by-default Advanced settings', async () => {
+  it('renders 4 main packages, closed-by-default model list & Advanced panel, zero TR language leaks, working Re-detect with anti-spam, and install confirmation', async () => {
     const user = userEvent.setup();
+    const snap = createMockSnapshot();
     vi.spyOn(aiClient, 'isSupported').mockReturnValue(true);
-    vi.spyOn(aiClient, 'getSnapshot').mockResolvedValue(createMockSnapshot());
+    vi.spyOn(aiClient, 'getSnapshot').mockResolvedValue(snap);
+    const redetectSpy = vi.spyOn(aiClient, 'redetectHardware').mockResolvedValue({
+      ...snap,
+      hardware: snap.hardware ? { ...snap.hardware, trigger: 'manual' } : null,
+    });
     vi.spyOn(aiClient, 'onInstallProgress').mockReturnValue(() => {
       /* noop */
     });
@@ -217,17 +222,40 @@ describe('Universal AI Core v3.1.0 Settings UI Contract', () => {
       /Farklı yapay zekâ paketleri farklı modeller içerebilir/i,
     );
 
-    // Read-only model list displays verified 2026 models including African specialist ASR
+    // Model list MUST start collapsed (closed by default) and expand smoothly when clicked
+    const modelsToggle = screen.getByTestId('ai-models-list-toggle');
+    expect(modelsToggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(modelsToggle);
+    expect(modelsToggle).toHaveAttribute('aria-expanded', 'true');
     const roPanel = screen.getByTestId('ai-models-readonly');
     expect(roPanel).toHaveTextContent('Qwen3.5 9B (Q4_K_M)');
     expect(roPanel).toHaveTextContent('Meta Omnilingual ASR 300M (INT8)');
 
-    // Advanced settings MUST be closed by default (Section 14.1)
-    expect(screen.queryByTestId('ai-advanced-panel')).not.toBeInTheDocument();
-    await user.click(screen.getByTestId('ai-advanced-toggle'));
-    expect(screen.getByTestId('ai-advanced-panel')).toBeInTheDocument();
+    // Zero English language leaks in Turkish UI
+    expect(roPanel.textContent).not.toMatch(
+      /201 global languages|1,600\+ languages specialist|Verified within safe device limits/i,
+    );
+
+    // Advanced settings MUST be closed by default (Section 14.1) and open smoothly on click
+    const advToggle = screen.getByTestId('ai-advanced-toggle');
+    expect(advToggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(advToggle);
+    expect(advToggle).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByTestId('ai-readonly-profile-id')).toHaveTextContent('P03-V04');
     expect(screen.getByTestId('ai-ollama-section')).toBeInTheDocument();
+    expect(screen.getByTestId('ai-advanced-panel').textContent).not.toMatch(/first_run|CPU only/i);
+
+    // Re-detect hardware works with visual confirmation AND prevents rapid click spam
+    const redetectBtn = screen.getByTestId('ai-redetect-hardware-btn');
+    await user.click(redetectBtn);
+    await user.click(redetectBtn);
+    await user.click(redetectBtn);
+    await waitFor(() => {
+      expect(screen.getByTestId('ai-status-feedback')).toHaveTextContent(
+        /Donanım profili güncellendi/i,
+      );
+    });
+    expect(redetectSpy).toHaveBeenCalledTimes(1);
 
     // Clicking Install MUST open explicit confirmation dialog before downloading (Section 14 step 6)
     await user.click(screen.getByTestId('ai-install-trigger-btn'));
@@ -235,6 +263,8 @@ describe('Universal AI Core v3.1.0 Settings UI Contract', () => {
     expect(screen.getByTestId('ai-install-confirm-dialog')).toBeInTheDocument();
 
     await user.click(screen.getByTestId('ai-confirm-install-btn'));
-    expect(installSpy).toHaveBeenCalledWith('P03', false);
+    await waitFor(() => {
+      expect(installSpy).toHaveBeenCalledWith('P03', false);
+    });
   });
 });

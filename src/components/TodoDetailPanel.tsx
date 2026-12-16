@@ -1,7 +1,7 @@
 import { Check, Copy, Loader2, Pencil, Pin, Sparkles, Star, Trash2, X } from 'lucide-react';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { aiClient } from '../api/aiClient';
-import { getAiCopy } from '../i18n/core/aiCopy';
+import { getAiCopy, localizeAiError } from '../i18n/core/aiCopy';
 import { useI18n } from '../i18n/I18nContext';
 import { workspaceUiStore } from '../store/workspaceUiStore';
 import type { Category, Subtask, Todo, TodoPatch } from '../types';
@@ -87,6 +87,9 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
   const titleTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const notesTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const isAddingSubtaskRef = useRef(false);
+  const aiSubtaskLockRef = useRef(false);
+  const lastAiSubtaskAtRef = useRef(0);
+  const aiSubtaskSeqRef = useRef(0);
   const skipUnmountFlushRef = useRef(false);
   const isMountedRef = useRef(true);
   const onUpdateRef = useRef(onUpdate);
@@ -156,6 +159,9 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
       setEditingSubtaskId(null);
       setEditingSubtaskTitle('');
       setNewTagInput('');
+      setAiSuggestedSubtasks([]);
+      setAiSubtaskError(null);
+      aiSubtaskSeqRef.current += 1;
       lastSavedRef.current = { id: todo.id, title: todo.title, notes: todo.notes };
       draftRef.current = { id: todo.id, title: todo.title, notes: todo.notes };
       return;
@@ -437,27 +443,33 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
               data-testid="detail-ai-subtasks-btn"
               disabled={aiSubtaskLoading}
               onClick={async () => {
-                setAiSubtaskError(null);
+                const now = Date.now();
+                if (aiSubtaskLockRef.current || now - lastAiSubtaskAtRef.current < 1400) {
+                  return;
+                }
+                lastAiSubtaskAtRef.current = now;
                 setAiSuggestedSubtasks([]);
                 if (!aiClient.isSupported()) {
                   setAiSubtaskError({ text: aiCopy.aiNotInstalledPrompt, needsSetup: true });
                   return;
                 }
+                const reqSeq = ++aiSubtaskSeqRef.current;
+                aiSubtaskLockRef.current = true;
                 setAiSubtaskLoading(true);
                 try {
                   const res = await aiClient.suggestSubtasks(title || todo.title, notes, lang);
+                  if (!isMountedRef.current || aiSubtaskSeqRef.current !== reqSeq) return;
+                  setAiSubtaskError(null);
                   setAiSuggestedSubtasks(res.subtasks.map((s) => ({ text: s, selected: true })));
                 } catch (err) {
-                  const msg = err instanceof Error ? err.message : String(err);
-                  setAiSubtaskError({
-                    text: msg,
-                    needsSetup: /not installed|No Ollama|Settings/i.test(msg),
-                  });
+                  if (!isMountedRef.current || aiSubtaskSeqRef.current !== reqSeq) return;
+                  setAiSubtaskError(localizeAiError(err, aiCopy));
                 } finally {
-                  setAiSubtaskLoading(false);
+                  aiSubtaskLockRef.current = false;
+                  if (isMountedRef.current) setAiSubtaskLoading(false);
                 }
               }}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--app-accent-text)] ag-hover-crisp disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[var(--app-accent-text)] transition-opacity ag-hover-crisp disabled:cursor-not-allowed disabled:opacity-50"
             >
               {aiSubtaskLoading ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -468,71 +480,103 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
             </button>
           </div>
 
-          {aiSubtaskError && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] p-2 text-[11px] text-[var(--app-text-muted)]">
-              <span>{aiSubtaskError.text}</span>
-              {aiSubtaskError.needsSetup && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAiSubtaskError(null);
-                    workspaceUiStore.openSettings('ai');
-                  }}
-                  className="font-semibold text-[var(--app-accent-text)] ag-hover-crisp"
+          <div className="ag-collapse" data-open={aiSubtaskError ? 'true' : 'false'}>
+            <div className="ag-collapse-inner">
+              {aiSubtaskError && (
+                <div
+                  data-gradient-transparent="true"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--app-border)]/75 bg-[var(--app-surface-muted)]/45 p-2.5 text-[11px] text-[var(--app-text-muted)]"
                 >
-                  {aiCopy.openAiSettingsButton}
-                </button>
+                  <span className="min-w-0 flex-1 leading-snug">{aiSubtaskError.text}</span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {aiSubtaskError.needsSetup && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAiSubtaskError(null);
+                          workspaceUiStore.openSettings('ai');
+                        }}
+                        className="cursor-pointer rounded-md border border-[var(--app-accent)]/35 bg-[var(--app-accent)]/12 px-2 py-0.5 text-[11px] font-semibold text-[var(--app-accent-text)] transition-colors ag-hover-crisp"
+                      >
+                        {aiCopy.openAiSettingsButton}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setAiSubtaskError(null)}
+                      aria-label={t.closeMenu}
+                      className="cursor-pointer text-[var(--app-text-muted)] ag-hover-crisp"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
               )}
             </div>
-          )}
+          </div>
 
-          {aiSuggestedSubtasks.length > 0 && (
-            <div
-              data-testid="detail-ai-subtasks-preview"
-              className="space-y-2 rounded-xl border border-[var(--app-accent)]/35 bg-[var(--app-accent)]/8 p-3 text-xs"
-            >
-              <div className="space-y-1.5">
-                {aiSuggestedSubtasks.map((item, idx) => (
-                  <label key={item.text} className="flex items-center gap-2 text-[var(--app-text)]">
-                    <input
-                      type="checkbox"
-                      checked={item.selected}
-                      onChange={(e) => {
-                        const checked = e.target.checked;
-                        setAiSuggestedSubtasks((prev) =>
-                          prev.map((row, i) => (i === idx ? { ...row, selected: checked } : row)),
-                        );
+          <div
+            className="ag-collapse"
+            data-open={aiSuggestedSubtasks.length > 0 ? 'true' : 'false'}
+          >
+            <div className="ag-collapse-inner">
+              {aiSuggestedSubtasks.length > 0 && (
+                <div
+                  data-testid="detail-ai-subtasks-preview"
+                  data-gradient-transparent="true"
+                  className="space-y-2 rounded-xl border border-[var(--app-accent)]/35 bg-[var(--app-accent)]/10 p-3 text-xs"
+                >
+                  <div className="space-y-1.5">
+                    {aiSuggestedSubtasks.map((item, idx) => (
+                      <label
+                        key={item.text}
+                        className="flex items-center gap-2 text-[var(--app-text)]"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={item.selected}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setAiSuggestedSubtasks((prev) =>
+                              prev.map((row, i) =>
+                                i === idx ? { ...row, selected: checked } : row,
+                              ),
+                            );
+                          }}
+                        />
+                        <span className="min-w-0 flex-1">{item.text}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setAiSuggestedSubtasks([])}
+                      className="rounded-md border border-[var(--app-border)] px-2.5 py-1 text-[11px] text-[var(--app-text-muted)]"
+                    >
+                      {aiCopy.cancelButton}
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="detail-ai-apply-subtasks-btn"
+                      onClick={async () => {
+                        const chosen = aiSuggestedSubtasks
+                          .filter((s) => s.selected)
+                          .map((s) => s.text);
+                        setAiSuggestedSubtasks([]);
+                        for (const sub of chosen) {
+                          await onAddSubtask(todo.id, sub);
+                        }
                       }}
-                    />
-                    <span className="min-w-0 flex-1">{item.text}</span>
-                  </label>
-                ))}
-              </div>
-              <div className="flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setAiSuggestedSubtasks([])}
-                  className="rounded-md border border-[var(--app-border)] px-2.5 py-1 text-[11px] text-[var(--app-text-muted)]"
-                >
-                  {aiCopy.cancelButton}
-                </button>
-                <button
-                  type="button"
-                  data-testid="detail-ai-apply-subtasks-btn"
-                  onClick={async () => {
-                    const chosen = aiSuggestedSubtasks.filter((s) => s.selected).map((s) => s.text);
-                    setAiSuggestedSubtasks([]);
-                    for (const sub of chosen) {
-                      await onAddSubtask(todo.id, sub);
-                    }
-                  }}
-                  className="rounded-md bg-[var(--app-accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--app-accent-fg)]"
-                >
-                  {aiCopy.aiApplySubtasksButton}
-                </button>
-              </div>
+                      className="cursor-pointer rounded-md bg-[var(--app-accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--app-accent-fg)] transition-opacity ag-hover-accent-glow"
+                    >
+                      {aiCopy.aiApplySubtasksButton}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
 
         <TodoSubtaskList

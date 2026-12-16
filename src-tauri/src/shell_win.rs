@@ -126,7 +126,8 @@ pub fn is_windows_transparency_enabled() -> bool {
 /// Synchronizes Win32 `WS_CAPTION` with maximized state on our frameless (`decorations: false`)
 /// window while keeping `WS_THICKFRAME | WS_SYSMENU | WS_MAXIMIZEBOX | WS_MINIMIZEBOX`.
 /// - Restored / snapped (`is_maximized == false`): keeps `WS_CAPTION` so Windows 11 DWM renders
-///   modern frameless rounded corners & drop shadow (never falling back to classic Win32 titlebar).
+///   modern frameless rounded corners, Snap Layouts & animations (`tao`'s `WM_NCCALCSIZE` already
+///   keeps the client area full-bleed with 1px top inset).
 /// - Maximized (`is_maximized == true`): strips `WS_CAPTION` so Windows 11 DWM never paints ghost
 ///   native `- [] X` caption buttons over our custom title bar when `DwmExtendFrameIntoClientArea`
 ///   is active.
@@ -171,6 +172,41 @@ pub fn sync_frameless_caption_for_maximized(win: &tauri::WebviewWindow, is_maxim
     #[cfg(not(windows))]
     {
         let _ = (win, is_maximized);
+    }
+}
+
+/// Hardens WebView2 desktop shell UX so accidental browser gestures (two-finger swipe navigation,
+/// pinch-to-zoom viewport shifting, hover URL status bar) never distort the frameless app shell.
+/// Explicit Accessibility Zoom (`set_zoom`) continues to work unaffected.
+pub fn configure_webview2_desktop_ux(win: &tauri::WebviewWindow) {
+    #[cfg(windows)]
+    {
+        use webview2_com::Microsoft::Web::WebView2::Win32::{
+            ICoreWebView2Settings5, ICoreWebView2Settings6,
+        };
+        use windows::core::Interface;
+
+        let _ = win.with_webview(move |webview| unsafe {
+            let controller = webview.controller();
+            let Ok(core) = controller.CoreWebView2() else {
+                return;
+            };
+            let Ok(settings) = core.Settings() else {
+                return;
+            };
+            let _ = settings.SetIsStatusBarEnabled(false);
+            if let Ok(s5) = settings.cast::<ICoreWebView2Settings5>() {
+                let _ = s5.SetIsPinchZoomEnabled(false);
+            }
+            if let Ok(s6) = settings.cast::<ICoreWebView2Settings6>() {
+                let _ = s6.SetIsSwipeNavigationEnabled(false);
+            }
+        });
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = win;
     }
 }
 

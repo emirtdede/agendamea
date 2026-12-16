@@ -17,7 +17,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { createPortal } from 'react-dom';
 import { aiClient } from '../api/aiClient';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
-import { getAiCopy } from '../i18n/core/aiCopy';
+import { getAiCopy, localizeAiError } from '../i18n/core/aiCopy';
 import { useI18n } from '../i18n/I18nContext';
 import { usePreferencesSelector } from '../store/preferencesStore';
 import { workspaceUiStore } from '../store/workspaceUiStore';
@@ -74,6 +74,8 @@ export const QuickAddBar = React.memo(function QuickAddBar({
   const [aiDraft, setAiDraft] = useState<AiParsedTaskDraft | null>(null);
   const [aiNotice, setAiNotice] = useState<{ text: string; needsSetup?: boolean } | null>(null);
   const voiceSessionRef = useRef<VoiceCaptureSession | null>(null);
+  const aiActionLockRef = useRef(false);
+  const lastAiTriggerAtRef = useRef(0);
 
   useEffect(() => {
     setPriority(defaultPriority);
@@ -121,14 +123,21 @@ export const QuickAddBar = React.memo(function QuickAddBar({
   }, []);
 
   const handleToggleVoiceDictation = useCallback(async () => {
-    setAiNotice(null);
+    const now = Date.now();
     if (isRecordingVoice && voiceSessionRef.current) {
+      if (aiActionLockRef.current) return;
+      aiActionLockRef.current = true;
       setIsRecordingVoice(false);
       setIsAiBusy(true);
       try {
         const audio = await voiceSessionRef.current.stop();
         voiceSessionRef.current = null;
-        if (audio.durationMs < 250) return;
+        if (audio.durationMs < 250) {
+          if (isMountedRef.current) {
+            setAiNotice({ text: aiCopy.errAudioTooShort, needsSetup: false });
+          }
+          return;
+        }
         const result = await aiClient.transcribeWav(audio.wavBase64, lang);
         if (!isMountedRef.current) return;
         if (result.text.trim()) {
@@ -138,27 +147,33 @@ export const QuickAddBar = React.memo(function QuickAddBar({
           inputRef.current?.focus();
         }
         if (result.fallbackNotice) {
-          setAiNotice({ text: result.fallbackNotice });
+          setAiNotice({ text: aiCopy.limitationVoiceAfrican, needsSetup: false });
         }
       } catch (err) {
         if (!isMountedRef.current) return;
-        const msg = err instanceof Error ? err.message : String(err);
-        setAiNotice({
-          text: msg,
-          needsSetup: /not installed|requires a managed|Settings/i.test(msg),
-        });
+        setAiNotice(localizeAiError(err, aiCopy));
       } finally {
+        aiActionLockRef.current = false;
         if (isMountedRef.current) setIsAiBusy(false);
       }
       return;
     }
 
+    // Anti-spam guard against rapid mic clicks
+    if (aiActionLockRef.current || now - lastAiTriggerAtRef.current < 1000) {
+      return;
+    }
+    lastAiTriggerAtRef.current = now;
+
     if (!aiClient.isSupported()) {
       setAiNotice({ text: aiCopy.aiNotInstalledPrompt, needsSetup: true });
       return;
     }
+
+    aiActionLockRef.current = true;
     try {
       const snap = await aiClient.getSnapshot(false);
+      if (!isMountedRef.current) return;
       const voiceReady =
         snap.capabilitiesReady.voice_dictation_general ||
         snap.capabilitiesReady.voice_dictation_low_resource;
@@ -166,41 +181,51 @@ export const QuickAddBar = React.memo(function QuickAddBar({
         setAiNotice({ text: aiCopy.aiNotInstalledPrompt, needsSetup: true });
         return;
       }
+      setAiNotice(null);
       const session = await startOfflineVoiceCapture();
+      if (!isMountedRef.current) {
+        session.cancel();
+        return;
+      }
       voiceSessionRef.current = session;
       setIsRecordingVoice(true);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      setAiNotice({ text: msg, needsSetup: /not installed|Settings/i.test(msg) });
+      if (isMountedRef.current) {
+        setAiNotice(localizeAiError(err, aiCopy));
+      }
+    } finally {
+      aiActionLockRef.current = false;
     }
-  }, [isRecordingVoice, lang, inputRef, aiCopy.aiNotInstalledPrompt]);
+  }, [isRecordingVoice, lang, inputRef, aiCopy]);
 
   const handleAiSmartParse = useCallback(async () => {
     const raw = title.trim();
-    if (!raw || isAiBusy) return;
-    setAiNotice(null);
+    const now = Date.now();
+    if (!raw || isAiBusy || aiActionLockRef.current || now - lastAiTriggerAtRef.current < 1200) {
+      return;
+    }
+    lastAiTriggerAtRef.current = now;
     setAiDraft(null);
     if (!aiClient.isSupported()) {
       setAiNotice({ text: aiCopy.aiNotInstalledPrompt, needsSetup: true });
       return;
     }
+    aiActionLockRef.current = true;
     setIsAiBusy(true);
     try {
       const draft = await aiClient.parseTask(raw, lang, todayStr);
       if (isMountedRef.current) {
+        setAiNotice(null);
         setAiDraft(draft);
       }
     } catch (err) {
       if (!isMountedRef.current) return;
-      const msg = err instanceof Error ? err.message : String(err);
-      setAiNotice({
-        text: msg,
-        needsSetup: /not installed|No Ollama|Settings/i.test(msg),
-      });
+      setAiNotice(localizeAiError(err, aiCopy));
     } finally {
+      aiActionLockRef.current = false;
       if (isMountedRef.current) setIsAiBusy(false);
     }
-  }, [title, isAiBusy, lang, todayStr, aiCopy.aiNotInstalledPrompt]);
+  }, [title, isAiBusy, lang, todayStr, aiCopy]);
 
   const effectiveCategoryId = categoryOverride !== undefined ? categoryOverride : defaultCategoryId;
   const effectiveDueDate = dueDateOverride !== undefined ? dueDateOverride : defaultDueDate;
@@ -604,86 +629,111 @@ export const QuickAddBar = React.memo(function QuickAddBar({
         </button>
       </div>
 
-      {aiNotice && (
-        <div
-          data-testid="quickadd-ai-notice"
-          className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--app-border)] bg-[var(--app-bg)]/60 px-3.5 py-2 text-[11px] text-[var(--app-text-muted)]"
-        >
-          <span>{aiNotice.text}</span>
-          <div className="flex items-center gap-2">
-            {aiNotice.needsSetup && (
-              <button
-                type="button"
-                onClick={() => {
-                  setAiNotice(null);
-                  workspaceUiStore.openSettings('ai');
-                }}
-                className="font-semibold text-[var(--app-accent-text)] ag-hover-crisp"
+      {/* Smoothly animated, theme-coherent inset AI notice (matches Glass/Acrylic/Black/Ocean surfaces) */}
+      <div className="ag-collapse" data-open={aiNotice ? 'true' : 'false'}>
+        <div className="ag-collapse-inner">
+          {aiNotice && (
+            <div className="px-3 pb-2.5">
+              <div
+                data-testid="quickadd-ai-notice"
+                data-gradient-transparent="true"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--app-border)]/75 bg-[var(--app-surface-muted)]/45 px-3 py-2 text-[11.5px] text-[var(--app-text-muted)]"
               >
-                {aiCopy.openAiSettingsButton}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setAiNotice(null)}
-              aria-label={t.closeMenu}
-              className="text-[var(--app-text-muted)] ag-hover-crisp"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
+                <span className="inline-flex min-w-0 flex-1 items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
+                  <span className="min-w-0 leading-snug">{aiNotice.text}</span>
+                </span>
+                <div className="flex shrink-0 items-center gap-2">
+                  {aiNotice.needsSetup && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAiNotice(null);
+                        workspaceUiStore.openSettings('ai');
+                      }}
+                      className="cursor-pointer rounded-md border border-[var(--app-accent)]/35 bg-[var(--app-accent)]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--app-accent-text)] transition-colors duration-150 ag-hover-crisp"
+                    >
+                      {aiCopy.openAiSettingsButton}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setAiNotice(null)}
+                    aria-label={t.closeMenu}
+                    className="flex h-5 w-5 cursor-pointer items-center justify-center text-[var(--app-text-muted)] transition-colors ag-hover-crisp"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
-      {aiDraft && (
-        <div
-          data-testid="quickadd-ai-draft-preview"
-          className="space-y-2 border-t border-[var(--app-accent)]/35 bg-[var(--app-accent)]/8 px-3.5 py-2.5 text-xs"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--app-accent-text)]">
-              <Sparkles className="h-3.5 w-3.5" />
-              {aiCopy.aiDraftPreviewTitle} · {aiDraft.modelUsed}
-            </span>
-            <button
-              type="button"
-              onClick={() => setAiDraft(null)}
-              className="text-[var(--app-text-muted)] ag-hover-crisp"
-              aria-label={aiCopy.cancelButton}
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-          <p className="font-semibold text-[var(--app-text)]">{aiDraft.title}</p>
-          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--app-text-muted)]">
-            <span>{aiDraft.priority}</span>
-            {aiDraft.dueDate && <span>· {aiDraft.dueDate}</span>}
-            {aiDraft.dueTime && <span>{aiDraft.dueTime}</span>}
-            {aiDraft.tags.map((tg) => (
-              <span key={tg} className="text-[var(--app-accent-text)]">
-                #{tg}
-              </span>
-            ))}
-          </div>
-          <div className="flex items-center justify-end gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => setAiDraft(null)}
-              className="rounded-md border border-[var(--app-border)] px-2.5 py-1 text-[11px] text-[var(--app-text-muted)]"
-            >
-              {aiCopy.cancelButton}
-            </button>
-            <button
-              type="button"
-              data-testid="quickadd-ai-apply-btn"
-              onClick={() => void handleApplyAiDraft()}
-              className="rounded-md bg-[var(--app-accent)] px-3 py-1 text-[11px] font-semibold text-[var(--app-accent-fg)]"
-            >
-              {aiCopy.aiApplyDraftButton}
-            </button>
-          </div>
+      {/* Smoothly animated, theme-coherent inset AI task draft preview */}
+      <div className="ag-collapse" data-open={aiDraft ? 'true' : 'false'}>
+        <div className="ag-collapse-inner">
+          {aiDraft && (
+            <div className="px-3 pb-2.5">
+              <div
+                data-testid="quickadd-ai-draft-preview"
+                data-gradient-transparent="true"
+                className="space-y-2 rounded-lg border border-[var(--app-accent)]/35 bg-[var(--app-accent)]/10 px-3 py-2.5 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--app-accent-text)]">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    {aiCopy.aiDraftPreviewTitle} · {aiDraft.modelUsed}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setAiDraft(null)}
+                    className="cursor-pointer text-[var(--app-text-muted)] ag-hover-crisp"
+                    aria-label={aiCopy.cancelButton}
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <p className="font-semibold text-[var(--app-text)]">{aiDraft.title}</p>
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--app-text-muted)]">
+                  <span>
+                    {aiDraft.priority === 'high'
+                      ? t.priorityHigh
+                      : aiDraft.priority === 'low'
+                        ? t.priorityLow
+                        : t.priorityNormal}
+                  </span>
+                  {aiDraft.dueDate && <span>· {aiDraft.dueDate}</span>}
+                  {aiDraft.dueTime && <span>{aiDraft.dueTime}</span>}
+                  {aiDraft.tags.map((tg) => (
+                    <span key={tg} className="text-[var(--app-accent-text)]">
+                      #{tg}
+                    </span>
+                  ))}
+                </div>
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setAiDraft(null)}
+                    className="cursor-pointer rounded-md border border-[var(--app-border)] px-2.5 py-1 text-[11px] text-[var(--app-text-muted)] transition-colors ag-hover-crisp"
+                  >
+                    {aiCopy.cancelButton}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="quickadd-ai-apply-btn"
+                    onClick={() => void handleApplyAiDraft()}
+                    className="cursor-pointer rounded-md bg-[var(--app-accent)] px-3 py-1 text-[11px] font-semibold text-[var(--app-accent-fg)] transition-opacity ag-hover-accent-glow"
+                  >
+                    {aiCopy.aiApplyDraftButton}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
       <div
         data-gradient-transparent="true"

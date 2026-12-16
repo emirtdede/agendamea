@@ -141,13 +141,42 @@ export function CommandPalette({
     model: string;
   } | null>(null);
   const [briefLoading, setBriefLoading] = useState(false);
+  const briefInFlightRef = useRef(false);
+  const lastBriefAtRef = useRef(0);
+  const semanticReadyRef = useRef<boolean | null>(null);
+  const semanticSeqRef = useRef(0);
+
+  // Check semantic search availability ONCE per palette open (zero wasted IPC spam on every keystroke)
+  useEffect(() => {
+    if (!open || !aiClient.isSupported()) {
+      semanticReadyRef.current = null;
+      return;
+    }
+    let active = true;
+    void aiClient
+      .getSnapshot(false)
+      .then((snap) => {
+        if (active) {
+          semanticReadyRef.current = Boolean(snap.capabilitiesReady.semantic_search);
+        }
+      })
+      .catch(() => {
+        if (active) semanticReadyRef.current = false;
+      });
+    return () => {
+      active = false;
+    };
+  }, [open]);
 
   const handleGenerateDailyBrief = useCallback(async () => {
-    if (briefLoading) return;
+    const now = Date.now();
+    if (briefInFlightRef.current || now - lastBriefAtRef.current < 2000) return;
+    lastBriefAtRef.current = now;
     if (!aiClient.isSupported()) {
       onOpenSettings('ai');
       return;
     }
+    briefInFlightRef.current = true;
     setBriefLoading(true);
     try {
       const todayIso = new Date().toISOString().slice(0, 10);
@@ -158,30 +187,38 @@ export function CommandPalette({
     } catch {
       onOpenSettings('ai');
     } finally {
+      briefInFlightRef.current = false;
       setBriefLoading(false);
     }
-  }, [briefLoading, lang, onOpenSettings]);
+  }, [lang, onOpenSettings]);
 
   // Debounced optional local semantic search (Qwen3-Embedding-0.6B / Ollama) merged with lexical search
   useEffect(() => {
     const clean = query.trim();
-    if (!open || clean.length < 3 || !aiClient.isSupported()) {
+    if (
+      !open ||
+      clean.length < 3 ||
+      !aiClient.isSupported() ||
+      semanticReadyRef.current === false
+    ) {
       setSemanticMatchIds([]);
       return;
     }
     let cancelled = false;
+    const reqSeq = ++semanticSeqRef.current;
     const timer = window.setTimeout(() => {
+      if (semanticReadyRef.current === false) return;
       void aiClient
         .semanticSearch(clean, 6)
         .then((res) => {
-          if (!cancelled) {
+          if (!cancelled && semanticSeqRef.current === reqSeq) {
             setSemanticMatchIds(res.matches.map((m) => m.todoId));
           }
         })
         .catch(() => {
-          if (!cancelled) setSemanticMatchIds([]);
+          if (!cancelled && semanticSeqRef.current === reqSeq) setSemanticMatchIds([]);
         });
-    }, 240);
+    }, 300);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
@@ -886,45 +923,50 @@ export function CommandPalette({
           </button>
         </div>
 
-        {(briefLoading || dailyBrief) && (
-          <div
-            data-testid="cmd-palette-ai-brief"
-            className="border-b border-[var(--app-border)] bg-[var(--app-accent)]/8 px-3.5 py-2.5 text-xs space-y-1.5"
-          >
-            <div className="flex items-center justify-between gap-2 font-semibold text-[var(--app-accent-text)]">
-              <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5" />
-                {aiCopy.aiDailyBriefTitle}
-                {dailyBrief ? ` · ${dailyBrief.model}` : ''}
-              </span>
-              <button
-                type="button"
-                onClick={() => setDailyBrief(null)}
-                className="text-[11px] text-[var(--app-text-muted)]"
+        <div className="ag-collapse" data-open={briefLoading || dailyBrief ? 'true' : 'false'}>
+          <div className="ag-collapse-inner">
+            {(briefLoading || dailyBrief) && (
+              <div
+                data-testid="cmd-palette-ai-brief"
+                data-gradient-transparent="true"
+                className="border-b border-[var(--app-border)] bg-[var(--app-accent)]/10 px-3.5 py-2.5 text-xs space-y-1.5"
               >
-                {aiCopy.cancelButton}
-              </button>
-            </div>
-            {briefLoading ? (
-              <p className="text-[11px] text-[var(--app-text-muted)]">...</p>
-            ) : (
-              dailyBrief && (
-                <>
-                  <p className="text-[11.5px] leading-relaxed text-[var(--app-text)]">
-                    {dailyBrief.summary}
-                  </p>
-                  {dailyBrief.focusOrder.length > 0 && (
-                    <ol className="list-decimal ps-4 text-[11px] text-[var(--app-text-muted)]">
-                      {dailyBrief.focusOrder.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ol>
-                  )}
-                </>
-              )
+                <div className="flex items-center justify-between gap-2 font-semibold text-[var(--app-accent-text)]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    {aiCopy.aiDailyBriefTitle}
+                    {dailyBrief ? ` · ${dailyBrief.model}` : ''}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setDailyBrief(null)}
+                    className="cursor-pointer text-[11px] text-[var(--app-text-muted)] ag-hover-crisp"
+                  >
+                    {aiCopy.cancelButton}
+                  </button>
+                </div>
+                {briefLoading ? (
+                  <p className="text-[11px] text-[var(--app-text-muted)]">...</p>
+                ) : (
+                  dailyBrief && (
+                    <>
+                      <p className="text-[11.5px] leading-relaxed text-[var(--app-text)]">
+                        {dailyBrief.summary}
+                      </p>
+                      {dailyBrief.focusOrder.length > 0 && (
+                        <ol className="list-decimal ps-4 text-[11px] text-[var(--app-text-muted)]">
+                          {dailyBrief.focusOrder.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ol>
+                      )}
+                    </>
+                  )
+                )}
+              </div>
             )}
           </div>
-        )}
+        </div>
 
         <div
           id="command-palette-listbox"

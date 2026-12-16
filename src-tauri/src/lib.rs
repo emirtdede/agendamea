@@ -497,7 +497,7 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
         // Preserve Wry default disabled features while suppressing Edge/Chromium telemetry,
         // crashpad uploads, extensions CRX cache, variations networking, and idle disk writes.
         win_builder = win_builder.additional_browser_args(
-            "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
+            "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,ElasticOverscroll,OverscrollHistoryNavigation,msEdgeOverscroll \
              --disable-background-networking \
              --disable-component-update \
              --disable-sync \
@@ -513,6 +513,7 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
     }
 
     let main_win = win_builder.build()?;
+    shell_win::configure_webview2_desktop_ux(&main_win);
 
     let effective_dark = match theme_mode.as_str() {
         "dark" => true,

@@ -10,9 +10,11 @@ pub mod types;
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 use tauri::AppHandle;
+use tokio::sync::Semaphore;
 
 use crate::ai_core::downloader::{DownloadControl, run_managed_install};
 use crate::ai_core::hardware::{load_or_detect_hardware, sample_live_resources};
@@ -38,8 +40,11 @@ pub struct AiCoreService {
     pub router: InferenceRouter,
     pub download_control: Arc<DownloadControl>,
     hardware_cache: Mutex<Option<HardwareProfile>>,
+    last_manual_redetect: Mutex<Option<Instant>>,
     install_progress: Mutex<InstallProgressEvent>,
     install_running: std::sync::atomic::AtomicBool,
+    ollama_probing: std::sync::atomic::AtomicBool,
+    inference_gate: Semaphore,
     app_version: String,
 }
 
@@ -51,6 +56,7 @@ impl AiCoreService {
             router: InferenceRouter::new(),
             download_control: Arc::new(DownloadControl::default()),
             hardware_cache: Mutex::new(None),
+            last_manual_redetect: Mutex::new(None),
             install_progress: Mutex::new(InstallProgressEvent {
                 job_id: String::new(),
                 package_id: None,
@@ -67,6 +73,8 @@ impl AiCoreService {
                 error: None,
             }),
             install_running: std::sync::atomic::AtomicBool::new(false),
+            ollama_probing: std::sync::atomic::AtomicBool::new(false),
+            inference_gate: Semaphore::new(1),
             app_version: app_version.to_string(),
         }
     }
@@ -213,7 +221,22 @@ impl AiCoreService {
     }
 
     pub fn redetect_hardware(&self) -> AiCoreSnapshot {
-        let _ = self.ensure_hardware_profile(true);
+        // Anti-spam guard: coalesce rapid clicks within 2 seconds while still refreshing live resources
+        let should_scan = {
+            if let Ok(mut guard) = self.last_manual_redetect.lock() {
+                if guard.is_some_and(|prev| prev.elapsed() < Duration::from_secs(2)) {
+                    false
+                } else {
+                    *guard = Some(Instant::now());
+                    true
+                }
+            } else {
+                true
+            }
+        };
+        if should_scan {
+            let _ = self.ensure_hardware_profile(true);
+        }
         self.snapshot(true)
     }
 
@@ -343,6 +366,15 @@ impl AiCoreService {
         task_assist_model: Option<String>,
         semantic_search_model: Option<String>,
     ) -> AppResult<ProviderBinding> {
+        if self
+            .ollama_probing
+            .swap(true, std::sync::atomic::Ordering::SeqCst)
+        {
+            return Err(AppError::Validation(
+                "AI_RATE_LIMITED: An Ollama connection check is already in progress.".to_string(),
+            ));
+        }
+        let _guard = ResetFlagOnDrop(&self.ollama_probing);
         let validated = validate_ollama_url(&base_url, allow_remote_host)?;
         let mut binding = self.storage.load_provider();
         binding.enabled = true;
@@ -418,6 +450,11 @@ impl AiCoreService {
         locale: &str,
         today_iso: &str,
     ) -> AppResult<AiParsedTaskDraft> {
+        let _permit = self.inference_gate.try_acquire().map_err(|_| {
+            AppError::Validation(
+                "AI_RATE_LIMITED: Local AI is already processing a request.".to_string(),
+            )
+        })?;
         let active = self.storage.load_active_installation();
         let provider = self.storage.load_provider();
         let prefs = self.storage.load_preferences();
@@ -440,6 +477,11 @@ impl AiCoreService {
         notes: &str,
         locale: &str,
     ) -> AppResult<AiSubtaskSuggestionResult> {
+        let _permit = self.inference_gate.try_acquire().map_err(|_| {
+            AppError::Validation(
+                "AI_RATE_LIMITED: Local AI is already processing a request.".to_string(),
+            )
+        })?;
         let active = self.storage.load_active_installation();
         let provider = self.storage.load_provider();
         let prefs = self.storage.load_preferences();
@@ -462,6 +504,11 @@ impl AiCoreService {
         locale: &str,
         today_iso: &str,
     ) -> AppResult<AiDailyBriefResult> {
+        let _permit = self.inference_gate.try_acquire().map_err(|_| {
+            AppError::Validation(
+                "AI_RATE_LIMITED: Local AI is already processing a request.".to_string(),
+            )
+        })?;
         let active = self.storage.load_active_installation();
         let provider = self.storage.load_provider();
         let prefs = self.storage.load_preferences();
@@ -483,6 +530,11 @@ impl AiCoreService {
         wav_bytes: &[u8],
         language: &str,
     ) -> AppResult<AiTranscriptionResult> {
+        let _permit = self.inference_gate.try_acquire().map_err(|_| {
+            AppError::Validation(
+                "AI_RATE_LIMITED: Local AI is already processing a request.".to_string(),
+            )
+        })?;
         let active = self.storage.load_active_installation();
         let prefs = self.storage.load_preferences();
         self.router
@@ -496,6 +548,11 @@ impl AiCoreService {
         todos: &[Todo],
         top_k: usize,
     ) -> AppResult<AiSemanticSearchResult> {
+        let _permit = self.inference_gate.try_acquire().map_err(|_| {
+            AppError::Validation(
+                "AI_RATE_LIMITED: Local AI is already processing a request.".to_string(),
+            )
+        })?;
         let active = self.storage.load_active_installation();
         let provider = self.storage.load_provider();
         let prefs = self.storage.load_preferences();
