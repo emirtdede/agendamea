@@ -1,4 +1,4 @@
-# Release Process & Update Channels (`v1.1.0`)
+# Release Process & Update Channels (`v2.0.0`)
 
 ## 1. Branch & Version Parity Checklist
 
@@ -42,18 +42,18 @@ Two Windows x64 distribution packages are produced under `release/`:
 
 | Target | Command | Output Artifact (`release/`) |
 | :--- | :--- | :--- |
-| Modern 640x420 WPF Setup (`AGM_SFX2`) | `npm run dist:win:setup` | `Agendamea-Setup-1.1.0-win-x64.exe` + `latest.yml` |
-| Microsoft Store MSIX | `npm run dist:win:msix` | `Agendamea-Store-1.1.0-win-x64.msix` |
+| Modern 640x420 WPF Setup (`AGM_SFX2`) | `npm run dist:win:setup` | `Agendamea-Setup-2.0.0-win-x64.exe` + `latest.yml` |
+| Microsoft Store MSIX | `npm run dist:win:msix` | `Agendamea-Store-2.0.0-win-x64.msix` |
 
-Run `node scripts/update-winget-hashes.mjs 1.1.0` after packaging Setup so `winget/manifests/v/Vellium/Agendamea/1.1.0/Vellium.Agendamea.installer.yaml` matches the exact published `InstallerSha256`.
+Run `node scripts/update-winget-hashes.mjs 2.0.0` after packaging Setup so `winget/manifests/v/Vellium/Agendamea/2.0.0/Vellium.Agendamea.installer.yaml` matches the exact published `InstallerSha256`.
 
 ## 4. Publishing a GitHub Release
 
 Push an annotated tag matching `v*`:
 
 ```powershell
-git tag -a v1.1.0 -m "Release v1.1.0"
-git push origin v1.1.0
+git tag -a v2.0.0 -m "Release v2.0.0"
+git push origin v2.0.0
 ```
 
 `.github/workflows/release.yml` runs on `windows-latest`, executes full quality gates, packages the 640x420 WPF Setup `.exe` and Store `.msix`, generates `SHA256SUMS.txt` and `latest.yml`, and publishes all assets to GitHub Releases.

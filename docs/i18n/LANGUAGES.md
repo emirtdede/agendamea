@@ -1,4 +1,4 @@
-# 21-Language Global Localization Architecture (`v1.1.0`)
+# 21-Language Global Localization Architecture (`v2.0.0`)
 
 Agendamea ships with **21 global languages** spanning Europe, the Americas, Asia, Africa, and Oceania across the desktop UI and native .NET 10 WPF Setup/Uninstaller, with zero external translation API calls and **single-locale fast boot**.
 

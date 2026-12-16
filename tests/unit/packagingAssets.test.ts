@@ -120,26 +120,47 @@ test('QA: Tauri v2 + Rust desktop config, Store AppX assets, WPF 640x420 Setup, 
     assert.ok(fs.statSync(assetPath).size > 100, `Empty AppX asset: ${assetName}`);
   }
 
-  // 3. Validate Tauri config, Store MSIX script, and Rust Store Policy 10.2.7 isolation
+  // 3. Validate Tauri config, Store MSIX script, cross-file version parity, and Store Policy isolation
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const tauriConf = JSON.parse(
     fs.readFileSync(path.join(root, 'src-tauri', 'tauri.conf.json'), 'utf8'),
   );
+  const cargoToml = fs.readFileSync(path.join(root, 'src-tauri', 'Cargo.toml'), 'utf8');
+  const setupCsproj = fs.readFileSync(
+    path.join(root, 'installer', 'Agendamea.Setup', 'Agendamea.Setup.csproj'),
+    'utf8',
+  );
+  const installEngineCs = fs.readFileSync(
+    path.join(root, 'installer', 'Agendamea.Setup', 'Engine', 'InstallEngine.cs'),
+    'utf8',
+  );
   assert.equal(tauriConf.identifier, 'dev.vellium.agendamea');
   assert.equal(tauriConf.productName, 'Agendamea');
-  assert.equal(tauriConf.version, '1.1.0');
+  assert.equal(pkg.version, '2.0.0');
+  assert.equal(tauriConf.version, pkg.version);
+  assert.ok(cargoToml.includes(`version = "${pkg.version}"`));
+  assert.ok(setupCsproj.includes(`<Version>${pkg.version}</Version>`));
+  assert.ok(setupCsproj.includes(`<FileVersion>${pkg.version}.0</FileVersion>`));
+  assert.ok(installEngineCs.includes(`AppVersion = "${pkg.version}"`));
   assert.ok(String(tauriConf.app?.security?.csp || '').includes("script-src 'self'"));
 
   const msixScript = fs.readFileSync(path.join(root, 'scripts', 'build-msix.mjs'), 'utf8');
   assert.ok(msixScript.includes('Name="Vellium.Agendamea"'));
   assert.ok(msixScript.includes('CN=1DDB196A-421B-4090-8DC2-62C1AD43C8F0'));
   assert.ok(msixScript.includes('TaskId="AgendameaStartup"'));
+  assert.ok(msixScript.includes('Language="tr-TR"'));
+  assert.ok(msixScript.includes('Language="en-US"'));
 
   const rustUpdater = fs.readFileSync(path.join(root, 'src-tauri', 'src', 'updater.rs'), 'utf8');
   assert.ok(rustUpdater.includes('is_windows_store_runtime()'));
   assert.ok(rustUpdater.includes('store_managed: Some(true)'));
 
-  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '1.1.0');
+  const aboutTab = fs.readFileSync(
+    path.join(root, 'src', 'components', 'settings', 'AboutLegalSettingsTab.tsx'),
+    'utf8',
+  );
+  assert.ok(aboutTab.includes('!window.agendameaWindow?.isWindowsStore'));
+
   assert.equal(pkg.author.name, 'Vellium Teknoloji Anonim Şirketi');
   assert.equal(pkg.author.email, 'support@vellium.dev');
   assert.equal(pkg.homepage, 'https://vellium.dev');

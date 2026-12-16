@@ -1,4 +1,4 @@
-# Agendamea Architecture & Security Reference (`v1.1.0`)
+# Agendamea Architecture & Security Reference (`v2.0.0`)
 
 ## 1. Process Model
 

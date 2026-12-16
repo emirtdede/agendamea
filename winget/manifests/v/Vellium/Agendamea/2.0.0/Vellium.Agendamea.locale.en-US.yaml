@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+PackageIdentifier: Vellium.Agendamea
+PackageVersion: 2.0.0
+PackageLocale: en-US
+Publisher: Vellium
+PublisherUrl: https://vellium.dev
+PublisherSupportUrl: https://github.com/emirtdede/agendamea/issues
+PrivacyUrl: https://vellium.dev/en/legal/privacy
+Author: Vellium
+PackageName: Agendamea
+PackageUrl: https://github.com/emirtdede/agendamea
+License: MIT
+LicenseUrl: https://github.com/emirtdede/agendamea/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Vellium (vellium.dev)
+ShortDescription: Fast, local-first daily task manager built with native Rust and Tauri v2 for Windows 10/11.
+Description: Agendamea is a free, open-source, local-first daily task manager for Windows 10/11 built with native Rust and Tauri v2 featuring bundled SQLite WAL persistence, List, Kanban, and Calendar views with fast Month/Year jumping, Spotlight Command Palette (Ctrl+K), Windows 11 Acrylic and Mica surfaces with customizable colors and multi-stop gradients, customizable priority colors, optional PIN/Password App Lock with Recovery Code, anti-spam Notification Center with Quiet Hours and Daily Digest, customizable keyboard shortcuts, optional user-chosen backup folder sync, 21 global languages, and a native 640x420 WPF installer.
+Moniker: agendamea
+Tags:
+  - todo
+  - tasks
+  - planner
+  - kanban
+  - calendar
+  - productivity
+  - offline
+  - sqlite
+  - rust
+  - tauri
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

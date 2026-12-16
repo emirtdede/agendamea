@@ -9,7 +9,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
-const version = pkg.version || '1.1.0';
+const version = pkg.version || '2.0.0';
 
 const setupProjectDir = path.join(rootDir, 'installer', 'Agendamea.Setup');
 const setupPublishDir = path.join(

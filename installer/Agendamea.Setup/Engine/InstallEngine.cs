@@ -9,7 +9,7 @@ public readonly record struct ProgressUpdate(string StepLabel, double Percent);
 
 public sealed class InstallEngine
 {
-    public const string AppVersion = "1.1.0";
+    public const string AppVersion = "2.0.0";
 
     public async Task InstallAsync(
         CliOptions options,

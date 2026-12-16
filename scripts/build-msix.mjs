@@ -7,7 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
-const version = pkg.version || '1.1.0';
+const version = pkg.version || '2.0.0';
 const msixVersion = `${version.split('.').slice(0, 3).join('.')}.0`;
 
 const tauriReleaseDir = path.join(rootDir, 'src-tauri', 'target', 'release');
@@ -103,8 +103,27 @@ const appxManifest = `<?xml version="1.0" encoding="utf-8"?>
     <Logo>assets\\StoreLogo.png</Logo>
   </Properties>
   <Resources>
-    <Resource Language="tr-TR" />
     <Resource Language="en-US" />
+    <Resource Language="tr-TR" />
+    <Resource Language="de-DE" />
+    <Resource Language="fr-FR" />
+    <Resource Language="es-ES" />
+    <Resource Language="it-IT" />
+    <Resource Language="pt-PT" />
+    <Resource Language="pt-BR" />
+    <Resource Language="nl-NL" />
+    <Resource Language="pl-PL" />
+    <Resource Language="ru-RU" />
+    <Resource Language="ar-SA" />
+    <Resource Language="hi-IN" />
+    <Resource Language="zh-CN" />
+    <Resource Language="zh-TW" />
+    <Resource Language="ja-JP" />
+    <Resource Language="ko-KR" />
+    <Resource Language="id-ID" />
+    <Resource Language="sw-KE" />
+    <Resource Language="af-ZA" />
+    <Resource Language="am-ET" />
   </Resources>
   <Dependencies>
     <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />

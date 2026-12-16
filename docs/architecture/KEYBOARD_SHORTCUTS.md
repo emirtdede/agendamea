@@ -1,4 +1,4 @@
-# Keyboard Shortcuts & Accessibility (`v1.1.0`)
+# Keyboard Shortcuts & Accessibility (`v2.0.0`)
 
 Agendamea supports full keyboard-driven planning and accessible navigation across all views and modals. All global and in-app shortcuts can be customized interactively in **Settings -> Keyboard Shortcuts** (with live key testing and JSON export). All workspace hotkeys are automatically suppressed while **App PIN / Password Lock** is active.
 

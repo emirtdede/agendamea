@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DatePickerField } from '../../src/components/DatePickerField';
+import { AboutLegalSettingsTab } from '../../src/components/settings/AboutLegalSettingsTab';
 import { useNotificationCenter } from '../../src/hooks/useNotificationCenter';
 import { I18nProvider } from '../../src/i18n/I18nContext';
 import { EN_DICTIONARY } from '../../src/i18n/translations';
@@ -119,5 +120,29 @@ describe('Notification Anti-Spam & Theme-Matched DatePickerField', () => {
     await user.click(trigger);
     await user.click(screen.getByTestId('datepicker-clear-btn'));
     expect(onChange).toHaveBeenLastCalledWith('');
+  });
+
+  it('hides GitHub Sponsor link in About tab when running as a Microsoft Store MSIX build', () => {
+    const prevBridge = window.agendameaWindow;
+    try {
+      window.agendameaWindow = { isWindowsStore: true };
+      const { rerender } = render(
+        <I18nProvider lang="en" onChangeLanguage={vi.fn()}>
+          <AboutLegalSettingsTab />
+        </I18nProvider>,
+      );
+      expect(screen.queryByTestId('about-sponsor-link')).toBeNull();
+      expect(screen.getByTestId('about-github-link')).toBeInTheDocument();
+
+      window.agendameaWindow = { isWindowsStore: false };
+      rerender(
+        <I18nProvider lang="en" onChangeLanguage={vi.fn()}>
+          <AboutLegalSettingsTab />
+        </I18nProvider>,
+      );
+      expect(screen.getByTestId('about-sponsor-link')).toBeInTheDocument();
+    } finally {
+      window.agendameaWindow = prevBridge;
+    }
   });
 });
