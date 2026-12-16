@@ -71,6 +71,7 @@ export interface NotificationStore extends SelectorStore<NotificationStoreState>
     todoId?: string;
     variant?: 'info' | 'error';
   }) => void;
+  removeInboxItemsForTodo: (todoId: string, eventType?: NotificationEventType) => void;
   markInboxRead: (id: string) => void;
   markAllInboxRead: () => void;
   clearInbox: () => void;
@@ -79,6 +80,31 @@ export interface NotificationStore extends SelectorStore<NotificationStoreState>
 const NOTIF_INBOX_STORAGE_KEY = 'agendamea-notif-inbox-v1';
 const MAX_INBOX_ITEMS = 30;
 
+function getInboxDedupeKey(item: {
+  eventType: NotificationEventType | 'test';
+  todoId?: string;
+  title: string;
+  body?: string;
+}): string {
+  if (item.todoId) {
+    return `${item.eventType}:todo:${item.todoId}`;
+  }
+  return `${item.eventType}:${item.title.trim().toLowerCase()}:${(item.body ?? '').trim().toLowerCase()}`;
+}
+
+function deduplicateInboxItems(items: NotificationInboxItem[]): NotificationInboxItem[] {
+  const seen = new Set<string>();
+  const unique: NotificationInboxItem[] = [];
+  for (const item of items) {
+    const key = getInboxDedupeKey(item);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(item);
+    if (unique.length >= MAX_INBOX_ITEMS) break;
+  }
+  return unique;
+}
+
 function loadPersistedInbox(): NotificationInboxItem[] {
   if (typeof localStorage === 'undefined') return [];
   try {
@@ -86,15 +112,14 @@ function loadPersistedInbox(): NotificationInboxItem[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter(
-        (item): item is NotificationInboxItem =>
-          Boolean(item) &&
-          typeof item.id === 'string' &&
-          typeof item.title === 'string' &&
-          typeof item.createdAt === 'string',
-      )
-      .slice(0, MAX_INBOX_ITEMS);
+    const valid = parsed.filter(
+      (item): item is NotificationInboxItem =>
+        Boolean(item) &&
+        typeof item.id === 'string' &&
+        typeof item.title === 'string' &&
+        typeof item.createdAt === 'string',
+    );
+    return deduplicateInboxItems(valid);
   } catch {
     return [];
   }
@@ -241,19 +266,41 @@ export function createNotificationStore(
   const pushInboxItem: NotificationStore['pushInboxItem'] = (payload) => {
     const title = payload.title.trim();
     if (!title) return;
+    const cleanBody = payload.body?.trim() || undefined;
     const item: NotificationInboxItem = {
       id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       title,
-      body: payload.body?.trim() || undefined,
+      body: cleanBody,
       eventType: payload.eventType,
       todoId: payload.todoId,
       variant: payload.variant ?? 'info',
       createdAt: new Date().toISOString(),
       read: false,
     };
-    const next = [item, ...base.getState().inbox].slice(0, MAX_INBOX_ITEMS);
+    const nextKey = getInboxDedupeKey(item);
+    const filteredPrev = base
+      .getState()
+      .inbox.filter((existing) => getInboxDedupeKey(existing) !== nextKey);
+    const next = [item, ...filteredPrev].slice(0, MAX_INBOX_ITEMS);
     base.patchState({ inbox: next });
     persistInbox(next);
+  };
+
+  const removeInboxItemsForTodo: NotificationStore['removeInboxItemsForTodo'] = (
+    todoId,
+    eventType,
+  ) => {
+    if (!todoId) return;
+    const prev = base.getState().inbox;
+    const next = prev.filter((item) => {
+      if (item.todoId !== todoId) return true;
+      if (eventType && item.eventType !== eventType) return true;
+      return false;
+    });
+    if (next.length !== prev.length) {
+      base.patchState({ inbox: next });
+      persistInbox(next);
+    }
   };
 
   const markInboxRead = (id: string): void => {
@@ -300,6 +347,7 @@ export function createNotificationStore(
     setDailyDigestTime,
     resetNotifications,
     pushInboxItem,
+    removeInboxItemsForTodo,
     markInboxRead,
     markAllInboxRead,
     clearInbox,

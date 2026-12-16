@@ -5,6 +5,7 @@ import type { Category, Todo, TrashAutoPurgeDays } from '../../types';
 import { matchesLocaleQuery } from '../../utils/todoLogic';
 import { ColorDot } from '../ColorDot';
 import { ConfirmDialog } from '../ConfirmDialog';
+import { DatePickerField } from '../DatePickerField';
 import { InfoTooltip } from '../InfoTooltip';
 import { SelectField } from '../SelectField';
 
@@ -389,28 +390,26 @@ export const TrashSettingsTab = React.memo(function TrashSettingsTab({
                 </fieldset>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--app-text-muted)]">
+                  <div className="inline-flex items-center gap-1.5 text-[11px] text-[var(--app-text-muted)]">
                     <span>{t.trashDateFrom}</span>
-                    <input
-                      type="date"
-                      data-testid="trash-date-from"
+                    <DatePickerField
+                      compact
+                      testId="trash-date-from"
                       value={dateFrom}
-                      onChange={(e) => setDateFrom(e.target.value)}
-                      aria-label={t.trashDateFrom}
-                      className="h-7 rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-2 font-mono-tabular text-[11px] text-[var(--app-text)] focus:border-[var(--app-accent)] focus:outline-none"
+                      onChange={setDateFrom}
+                      ariaLabel={t.trashDateFrom}
                     />
-                  </label>
-                  <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--app-text-muted)]">
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 text-[11px] text-[var(--app-text-muted)]">
                     <span>{t.trashDateTo}</span>
-                    <input
-                      type="date"
-                      data-testid="trash-date-to"
+                    <DatePickerField
+                      compact
+                      testId="trash-date-to"
                       value={dateTo}
-                      onChange={(e) => setDateTo(e.target.value)}
-                      aria-label={t.trashDateTo}
-                      className="h-7 rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-2 font-mono-tabular text-[11px] text-[var(--app-text)] focus:border-[var(--app-accent)] focus:outline-none"
+                      onChange={setDateTo}
+                      ariaLabel={t.trashDateTo}
                     />
-                  </label>
+                  </div>
                   {hasActiveFilter && (
                     <button
                       type="button"

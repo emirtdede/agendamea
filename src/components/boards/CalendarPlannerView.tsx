@@ -1,5 +1,13 @@
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Inbox } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import {
+  Calendar as CalendarIcon,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Inbox,
+} from 'lucide-react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
 import { useI18n } from '../../i18n/I18nContext';
 import { usePreferencesSelector } from '../../store/preferencesStore';
 import type { Todo, WeekStartDay } from '../../types';
@@ -90,6 +98,92 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
   const [dragOverDate, setDragOverDate] = useState<string | null>(null);
   const [showUnscheduled, setShowUnscheduled] = useState(true);
   const [expandedDates, setExpandedDates] = useState<Set<string>>(() => new Set());
+  const [isJumpOpen, setIsJumpOpen] = useState(false);
+  const [jumpMode, setJumpMode] = useState<'months' | 'years'>('months');
+  const [jumpYear, setJumpYear] = useState(() => cursorMonth.year);
+  const [jumpPos, setJumpPos] = useState<{
+    left: number;
+    top: number;
+    origin: 'top-left' | 'top-right';
+  }>({ left: 0, top: 0, origin: 'top-left' });
+  const jumpBtnRef = useRef<HTMLButtonElement>(null);
+  const jumpPortalRef = useRef<HTMLDivElement>(null);
+  const jumpPresence = useAnimatedPresence(isJumpOpen, 140);
+
+  const updateJumpPos = useCallback(() => {
+    const trigger = jumpBtnRef.current;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const pad = 8;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const panelW = jumpPortalRef.current?.offsetWidth || 256;
+    const panelH = jumpPortalRef.current?.offsetHeight || 248;
+    const isRtl = document.documentElement.dir === 'rtl';
+    let left = isRtl ? rect.right - panelW : rect.left;
+    left = Math.min(Math.max(pad, left), Math.max(pad, vw - panelW - pad));
+    const top = Math.min(Math.max(pad, vh - panelH - pad), rect.bottom + 6);
+    setJumpPos({ left, top, origin: isRtl ? 'top-right' : 'top-left' });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!isJumpOpen) return;
+    updateJumpPos();
+    const raf = window.requestAnimationFrame(updateJumpPos);
+    return () => window.cancelAnimationFrame(raf);
+  }, [isJumpOpen, updateJumpPos]);
+
+  useEffect(() => {
+    if (!isJumpOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as Node | null;
+      if (
+        target &&
+        !jumpBtnRef.current?.contains(target) &&
+        !jumpPortalRef.current?.contains(target)
+      ) {
+        setIsJumpOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsJumpOpen(false);
+        window.requestAnimationFrame(() => jumpBtnRef.current?.focus());
+      }
+    };
+    window.addEventListener('mousedown', handleOutside, true);
+    window.addEventListener('keydown', handleKey, true);
+    window.addEventListener('resize', updateJumpPos);
+    window.addEventListener('scroll', updateJumpPos, true);
+    return () => {
+      window.removeEventListener('mousedown', handleOutside, true);
+      window.removeEventListener('keydown', handleKey, true);
+      window.removeEventListener('resize', updateJumpPos);
+      window.removeEventListener('scroll', updateJumpPos, true);
+    };
+  }, [isJumpOpen, updateJumpPos]);
+
+  const shortMonthNames = useMemo(() => {
+    const out: Array<{ monthIndex: number; label: string }> = [];
+    let fmt: Intl.DateTimeFormat | null = null;
+    try {
+      fmt = getCachedDateTimeFormatter(meta.intlLocale, 'calendar-month-short', { month: 'short' });
+    } catch {
+      fmt = null;
+    }
+    for (let m = 0; m < 12; m += 1) {
+      out.push({ monthIndex: m, label: fmt ? fmt.format(new Date(2026, m, 1)) : String(m + 1) });
+    }
+    return out;
+  }, [meta.intlLocale]);
+
+  const jumpDecadeStart = Math.floor(jumpYear / 10) * 10;
+  const jumpYears = useMemo(
+    () => Array.from({ length: 12 }, (_, idx) => jumpDecadeStart + idx),
+    [jumpDecadeStart],
+  );
 
   const toggleExpandDate = (dateStr: string) => {
     setExpandedDates((prev) => {
@@ -235,12 +329,165 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
   return (
     <div data-testid="calendar-view" className="@container space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 @[560px]:px-4 @[560px]:py-3">
-        <div className="flex items-center gap-2">
+        <button
+          ref={jumpBtnRef}
+          type="button"
+          data-testid="calendar-month-year-trigger"
+          aria-haspopup="dialog"
+          aria-expanded={isJumpOpen}
+          onClick={() => {
+            if (isJumpOpen) {
+              setIsJumpOpen(false);
+            } else {
+              setJumpYear(cursorMonth.year);
+              setJumpMode('months');
+              setIsJumpOpen(true);
+            }
+          }}
+          className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-transparent px-2 py-1 -ms-2 transition-colors ag-hover-surface focus:outline-none"
+        >
           <CalendarIcon className="h-4 w-4 text-[var(--app-accent-text)] shrink-0" />
           <h2 className="font-display text-sm font-bold capitalize text-[var(--text-primary)]">
             {monthHeading}
           </h2>
-        </div>
+          <ChevronDown
+            className={`h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition-transform duration-150 ${
+              isJumpOpen ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        {jumpPresence.shouldRender &&
+          typeof document !== 'undefined' &&
+          createPortal(
+            <div
+              ref={jumpPortalRef}
+              role="dialog"
+              aria-label={monthHeading}
+              data-testid="calendar-month-year-popover"
+              data-menu-origin={jumpPos.origin}
+              style={{
+                position: 'fixed',
+                left: `${jumpPos.left}px`,
+                top: `${jumpPos.top}px`,
+                zIndex: 115,
+              }}
+              className={`app-menu-surface ag-menu-panel w-[256px] max-w-[calc(100vw-16px)] select-none p-3 space-y-2.5 ${
+                jumpPresence.isClosing
+                  ? 'animate-context-menu-out pointer-events-none'
+                  : 'animate-context-menu'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1">
+                <button
+                  type="button"
+                  data-testid="calendar-jump-prev"
+                  onClick={() =>
+                    setJumpYear((y) => Math.max(1900, y - (jumpMode === 'years' ? 10 : 1)))
+                  }
+                  aria-label={t.calendarPrevMonth}
+                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)] ag-hover-card-glow hover:text-[var(--app-text)]"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+                </button>
+                <button
+                  type="button"
+                  data-testid="calendar-jump-mode-toggle"
+                  onClick={() => setJumpMode((m) => (m === 'months' ? 'years' : 'months'))}
+                  className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-[var(--app-accent)]/45 bg-[var(--app-accent-soft)] px-2.5 font-mono-tabular text-xs font-semibold text-[var(--app-text)] transition-colors"
+                >
+                  <span>
+                    {jumpMode === 'years'
+                      ? `${jumpDecadeStart} - ${jumpDecadeStart + 11}`
+                      : jumpYear}
+                  </span>
+                  <ChevronDown
+                    className={`h-3 w-3 text-[var(--app-accent-text)] transition-transform duration-150 ${
+                      jumpMode === 'years' ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                <button
+                  type="button"
+                  data-testid="calendar-jump-next"
+                  onClick={() =>
+                    setJumpYear((y) => Math.min(2200, y + (jumpMode === 'years' ? 10 : 1)))
+                  }
+                  aria-label={t.calendarNextMonth}
+                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)] ag-hover-card-glow hover:text-[var(--app-text)]"
+                >
+                  <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                </button>
+              </div>
+
+              {jumpMode === 'months' ? (
+                <div className="grid grid-cols-3 gap-1.5">
+                  {shortMonthNames.map(({ monthIndex, label }) => {
+                    const active =
+                      cursorMonth.year === jumpYear && cursorMonth.month === monthIndex;
+                    return (
+                      <button
+                        key={`cal-jump-month-${monthIndex}`}
+                        type="button"
+                        data-testid={`calendar-jump-month-${monthIndex}`}
+                        aria-pressed={active}
+                        onClick={() => {
+                          setCursorMonth({ year: jumpYear, month: monthIndex });
+                          setIsJumpOpen(false);
+                        }}
+                        className={`h-8.5 cursor-pointer rounded-lg border px-2 text-xs font-medium capitalize transition-colors ${
+                          active
+                            ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] font-semibold text-[var(--app-text)]'
+                            : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)] ag-hover-card-glow'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="grid grid-cols-3 gap-1.5">
+                  {jumpYears.map((yr) => {
+                    const active = cursorMonth.year === yr;
+                    return (
+                      <button
+                        key={yr}
+                        type="button"
+                        data-testid={`calendar-jump-year-${yr}`}
+                        aria-pressed={active}
+                        onClick={() => {
+                          setJumpYear(yr);
+                          setJumpMode('months');
+                        }}
+                        className={`h-8.5 cursor-pointer rounded-lg border px-2 font-mono-tabular text-xs font-medium transition-colors ${
+                          active
+                            ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] font-semibold text-[var(--app-text)]'
+                            : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)] ag-hover-card-glow'
+                        }`}
+                      >
+                        {yr}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end border-t border-[var(--app-border)] pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    jumpToToday();
+                    setIsJumpOpen(false);
+                  }}
+                  className="cursor-pointer rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-[11px] font-medium text-[var(--app-text)] ag-hover-card-glow"
+                >
+                  {t.today}
+                </button>
+              </div>
+            </div>,
+            document.body,
+          )}
 
         <div className="flex flex-wrap items-center gap-1.5">
           <button

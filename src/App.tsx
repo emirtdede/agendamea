@@ -37,6 +37,7 @@ import { localizeErrorMessage } from './i18n/core/errorLocalizer';
 import { I18nProvider } from './i18n/I18nContext';
 import type { LanguageCode } from './i18n/languages';
 import { appLockStore, useAppLockSelector } from './store/appLockStore';
+import { notificationStore } from './store/notificationStore';
 import { preferencesStore, usePreferencesSelector } from './store/preferencesStore';
 import { setStoreErrorReporter } from './store/storeErrorBus';
 import { workspaceSnapshotStore } from './store/workspaceSnapshotStore';
@@ -528,13 +529,17 @@ export default function App() {
   const handleToggleTodoComplete = useCallback(
     (id: string, completed: boolean) => {
       const target = workspaceTodosRef.current.find((item) => item.id === id);
+      const wasCompleted = Boolean(target?.completed);
       void workspaceHandleUpdateTodo(id, { completed }).then((ok) => {
-        if (ok && completed && target) {
+        if (!ok || !target) return;
+        if (completed && !wasCompleted) {
           dispatchNotification('taskCompleted', {
             title: tRef.current.markCompletedDone,
             body: target.title,
             todoId: target.id,
           });
+        } else if (!completed) {
+          notificationStore.removeInboxItemsForTodo(target.id, 'taskCompleted');
         }
       });
     },

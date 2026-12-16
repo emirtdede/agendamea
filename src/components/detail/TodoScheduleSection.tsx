@@ -1,8 +1,9 @@
-import { Calendar, Clock, X } from 'lucide-react';
+import { Clock, X } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
 import { usePreferencesSelector } from '../../store/preferencesStore';
 import type { Category, Priority, Todo, TodoPatch } from '../../types';
 import { ColorDot } from '../ColorDot';
+import { DatePickerField } from '../DatePickerField';
 import { SelectField } from '../SelectField';
 
 interface TodoScheduleSectionProps {
@@ -149,16 +150,14 @@ export function TodoScheduleSection({
             >
               {t.startDateLabel}
             </label>
-            <div className="relative flex items-center">
-              <Calendar className="pointer-events-none absolute start-2.5 h-3.5 w-3.5 text-[var(--text-muted)]" />
-              <input
-                id="detail-start-date"
-                type="date"
-                value={todo.startDate ?? ''}
-                onChange={(e) => void onUpdate(todo.id, { startDate: e.target.value || null })}
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--canvas)] ps-8 pe-2 py-1.5 text-xs text-[var(--text-primary)] transition-colors focus:border-[var(--border-strong)] focus:outline-none"
-              />
-            </div>
+            <DatePickerField
+              id="detail-start-date"
+              testId="detail-start-date"
+              value={todo.startDate ?? ''}
+              onChange={(val) => void onUpdate(todo.id, { startDate: val || null })}
+              ariaLabel={t.startDateLabel}
+              hideInlineClear
+            />
           </div>
 
           <div className="space-y-1">
@@ -168,16 +167,14 @@ export function TodoScheduleSection({
             >
               {t.dueDateLabel}
             </label>
-            <div className="relative flex items-center">
-              <Calendar className="pointer-events-none absolute start-2.5 h-3.5 w-3.5 text-[var(--text-muted)]" />
-              <input
-                id="detail-due-date"
-                type="date"
-                value={todo.dueDate ?? ''}
-                onChange={(e) => void onUpdate(todo.id, { dueDate: e.target.value || null })}
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--canvas)] ps-8 pe-2 py-1.5 text-xs text-[var(--text-primary)] transition-colors focus:border-[var(--border-strong)] focus:outline-none"
-              />
-            </div>
+            <DatePickerField
+              id="detail-due-date"
+              testId="detail-due-date"
+              value={todo.dueDate ?? ''}
+              onChange={(val) => void onUpdate(todo.id, { dueDate: val || null })}
+              ariaLabel={t.dueDateLabel}
+              hideInlineClear
+            />
           </div>
         </div>
 

@@ -14,6 +14,7 @@ import { createPortal } from 'react-dom';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { useI18n } from '../i18n/I18nContext';
 import type { LayoutMode, SortOption, StatusFilter } from '../types';
+import { DatePickerField } from './DatePickerField';
 
 interface WorkspaceToolbarProps {
   isCompletedView: boolean;
@@ -454,28 +455,26 @@ export const WorkspaceToolbar = React.memo(function WorkspaceToolbar({
               <CalendarIcon className="h-3.5 w-3.5 text-[var(--app-accent-text)]" />
               <span>{t.taskDateRangeFilterButton}</span>
             </span>
-            <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+            <div className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
               <span>{t.trashDateFrom}</span>
-              <input
-                type="date"
-                data-testid="tasks-date-from"
+              <DatePickerField
+                compact
+                testId="tasks-date-from"
                 value={searchDateFrom}
-                onChange={(e) => onChangeDateFrom(e.target.value)}
-                aria-label={t.trashDateFrom}
-                className="h-7 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-2 font-mono-tabular text-[11px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                onChange={onChangeDateFrom}
+                ariaLabel={t.trashDateFrom}
               />
-            </label>
-            <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+            </div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
               <span>{t.trashDateTo}</span>
-              <input
-                type="date"
-                data-testid="tasks-date-to"
+              <DatePickerField
+                compact
+                testId="tasks-date-to"
                 value={searchDateTo}
-                onChange={(e) => onChangeDateTo(e.target.value)}
-                aria-label={t.trashDateTo}
-                className="h-7 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-2 font-mono-tabular text-[11px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                onChange={onChangeDateTo}
+                ariaLabel={t.trashDateTo}
               />
-            </label>
+            </div>
           </div>
 
           <div className="flex items-center gap-1.5">

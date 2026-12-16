@@ -13,6 +13,14 @@ import { isTodoScheduledForToday } from '../utils/todoLogic';
 
 const SENT_REMINDERS_STORAGE_ID = 'agendamea-sent-reminders-v1';
 const MAX_PERSISTED_REMINDER_KEYS = 300;
+const DISPATCH_COOLDOWN_MS: Record<NotificationEventType | 'test', number> = {
+  taskCompleted: 15_000,
+  taskUpcoming: 15_000,
+  taskDue: 15_000,
+  cloudSync: 8_000,
+  appUpdates: 8_000,
+  test: 2_500,
+};
 
 function loadPersistedSentReminderKeys(): Set<string> {
   try {
@@ -124,6 +132,27 @@ export function useNotificationCenter({
   const onFocusTodoRef = useRef(onFocusTodo);
   onFocusTodoRef.current = onFocusTodo;
   const sentKeysRef = useRef<Set<string>>(loadPersistedSentReminderKeys());
+  const recentDispatchRef = useRef<Map<string, number>>(new Map());
+
+  const consumeDispatchCooldown = useCallback(
+    (eventType: NotificationEventType | 'test', key: string): boolean => {
+      const now = Date.now();
+      const cooldownMs = DISPATCH_COOLDOWN_MS[eventType] ?? 8_000;
+      const map = recentDispatchRef.current;
+      const last = map.get(key);
+      if (last !== undefined && now - last < cooldownMs) {
+        return false;
+      }
+      map.set(key, now);
+      if (map.size > 200) {
+        for (const [entryKey, ts] of map.entries()) {
+          if (now - ts > 60_000) map.delete(entryKey);
+        }
+      }
+      return true;
+    },
+    [],
+  );
 
   const hydrateNotificationSettings = useCallback((settings: AppSettings) => {
     notificationStore.hydrate(settings);
@@ -139,6 +168,11 @@ export function useNotificationCenter({
         notifState.quietHoursStart,
         notifState.quietHoursEnd,
       );
+      const dispatchKey = payload.todoId
+        ? `${eventType}:todo:${payload.todoId}`
+        : `${eventType}:${payload.title.trim().toLowerCase()}:${(payload.body ?? '').trim().toLowerCase()}`;
+      const allowAlert = consumeDispatchCooldown(eventType, dispatchKey);
+
       if (delivery.inApp || (delivery.desktop && !quietNow)) {
         notificationStore.pushInboxItem({
           title: payload.title,
@@ -148,6 +182,8 @@ export function useNotificationCenter({
           variant: payload.variant ?? 'info',
         });
       }
+      if (!allowAlert) return;
+
       if (delivery.inApp) {
         const message = payload.body ? `${payload.title}: ${payload.body}` : payload.title;
         showInfoToast(message, payload.variant ?? 'info');
@@ -187,10 +223,13 @@ export function useNotificationCenter({
         }
       }
     },
-    [showInfoToast],
+    [consumeDispatchCooldown, showInfoToast],
   );
 
   const sendTestNotification = useCallback(() => {
+    if (!consumeDispatchCooldown('test', 'test:manual')) {
+      return;
+    }
     const dict = tRef.current;
     const channels = notificationStore.getState().channels;
     const anyDesktop = Object.values(channels).some((m) => m === 'both' || m === 'desktop');
@@ -257,7 +296,7 @@ export function useNotificationCenter({
         showInfoToast(`${dict.notificationsTestTitle}: ${dict.notificationsTestBody}`, 'info');
       }
     }
-  }, [showInfoToast, tRef]);
+  }, [consumeDispatchCooldown, showInfoToast, tRef]);
 
   // Event-driven reminder bridge:
   // 1) Tauri desktop runtime: Rust `ReminderScheduler` owns all scheduling & native Toasts

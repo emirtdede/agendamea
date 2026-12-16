@@ -12,6 +12,7 @@ import {
   normalizeDateRange,
 } from '../utils/todoLogic';
 import { ColorDot } from './ColorDot';
+import { DatePickerField } from './DatePickerField';
 
 interface QuickAddBarProps {
   inputRef: React.RefObject<HTMLInputElement | null>;
@@ -222,6 +223,9 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     if (!isCatMenuOpen && !isDatePopoverOpen) return;
     const handleOutside = (e: MouseEvent) => {
       const target = e.target as Node | null;
+      const inDatePickerPortal =
+        target instanceof Element && Boolean(target.closest('[data-ag-datepicker-portal="true"]'));
+      if (inDatePickerPortal) return;
       if (
         isCatMenuOpen &&
         target &&
@@ -241,6 +245,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (document.querySelector('[data-ag-datepicker-portal="true"]')) return;
         e.preventDefault();
         e.stopPropagation();
         if (isCatMenuOpen) {
@@ -554,13 +559,13 @@ export const QuickAddBar = React.memo(function QuickAddBar({
                     >
                       {t.startDateLabel}
                     </label>
-                    <input
+                    <DatePickerField
                       id="quick-add-start-date"
-                      type="date"
+                      testId="quick-add-start-date"
                       value={startDate ?? ''}
-                      onChange={(e) => setStartDate(e.target.value || null)}
-                      aria-label={t.startDateLabel}
-                      className="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1.5 text-xs text-[var(--app-text)] focus:border-[var(--app-border-strong)]"
+                      onChange={(val) => setStartDate(val || null)}
+                      ariaLabel={t.startDateLabel}
+                      hideInlineClear
                     />
                   </div>
                   <div>
@@ -570,17 +575,17 @@ export const QuickAddBar = React.memo(function QuickAddBar({
                     >
                       {t.dueDateLabel}
                     </label>
-                    <input
+                    <DatePickerField
                       id="quick-add-due-date"
-                      type="date"
+                      testId="quick-add-due-date"
                       value={effectiveDueDate ?? ''}
-                      onChange={(e) => {
-                        const val = e.target.value || null;
-                        setDueDateOverride(val);
-                        if (!val && !startDate) setDueTime(null);
+                      onChange={(val) => {
+                        const nextVal = val || null;
+                        setDueDateOverride(nextVal);
+                        if (!nextVal && !startDate) setDueTime(null);
                       }}
-                      aria-label={t.dueDateLabel}
-                      className="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1.5 text-xs text-[var(--app-text)] focus:border-[var(--app-border-strong)]"
+                      ariaLabel={t.dueDateLabel}
+                      hideInlineClear
                     />
                   </div>
                   <div>
