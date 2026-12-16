@@ -110,7 +110,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
     labelKey: 'languageSectionTitle',
     descKeys: ['welcomeLanguageDesc', 'generalLanguageChangeButton'],
     keywords:
-      'language locale rtl 21 global dil turkce english deutsch francais kiswahili afrikaans',
+      'language locale rtl 73 global dil turkce english deutsch francais kiswahili afrikaans',
   },
   {
     id: 'general-calendar-time',

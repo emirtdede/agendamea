@@ -1,4 +1,6 @@
-import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../translations';
+import type { AboutTabCopy, ShortcutsTabCopy } from '../core/aboutAndShortcutsCopy';
+import type { AiCopyDictionary } from '../core/aiCopy';
+import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../core/types';
 
 export const dict: UiDictionary = {
   "appTitleSuffix": "Gestionnaire de tâches",
@@ -566,7 +568,7 @@ export const dict: UiDictionary = {
   "aiHardwareIgpuCpuLabel": "GPU intégré / CPU",
   "aiHardwareDiskLabel": "Disque",
   "aiHardwareMemoryWarningBadge": "RAM/VRAM faible !",
-  "aboutBadgeLanguagesCount": "21 langues",
+  "aboutBadgeLanguagesCount": "73 langues",
   "aboutBadgeLocalFirst": "100 % local d'abord",
   "aboutBadgeMitLicense": "Open Source MIT",
   "aboutBadgeZeroTelemetry": "Zéro télémétrie",
@@ -818,12 +820,12 @@ export const dict: UiDictionary = {
   "changelogV110Item3": "Centre de notifications avec profils prédéfinis, Heures silencieuses, Résumé quotidien, délais d'alerte et canaux par événement.",
   "changelogV110Item4": "Personnalisation complète des raccourcis clavier avec détection de conflits, statut d'enregistrement OS et recherche approfondie.",
   "changelogV110Item5": "Menus contextuels universels, export/import multiformat (JSON, CSV, Markdown, iCalendar, sauvegardes chiffrées AES-256-GCM) et historique d'instantanés.",
-  "changelogV110Item6": "Installateur et désinstallateur Windows monochrome sans bordure 640x420 prenant en charge 21 langues avec miroir RTL.",
+  "changelogV110Item6": "Configuration et programme de désinstallation monochrome Windows sans cadre 640 x 420 prenant en charge les 73 langues avec la mise en miroir RTL.",
   "changelogV100Item1": "4 vues de travail : Liste, Tableau Kanban, Agenda Calendrier et Matrice d'Eisenhower avec glisser-déposer.",
   "changelogV100Item2": "CLI terminal sans interface (ag / agenda / agendamea) et serveur MCP 2025-11-25 à 23 outils pour Claude, Cursor, Windsurf et VS Code.",
   "changelogV100Item3": "Démon webhook sans interface (ag serve), webhooks bidirectionnels HMAC-SHA256 et mise à jour SSE en direct.",
   "changelogV100Item4": "Synchronisation gratuite multi-cloud par dossier (OneDrive, Google Drive, iCloud Drive, Dropbox) avec instantanés sur 15 jours.",
-  "changelogV100Item5": "Stockage SQLite WAL auto-réparateur, Corbeille consultable avec annulation, 28+ thèmes, créateur HEX, icônes dynamiques et 21 langues.",
+  "changelogV100Item5": "Stockage SQLite WAL auto-réparateur, corbeille avec annulation de pain grillé, 20 couleurs unies, 24 dégradés, créateur HEX personnalisé, icônes d'application dynamiques et 73 langues.",
   "colorHueLabel": "Teinte",
   "cloudCustomFolderLabel": "Dossier personnalisé",
   "docsCliEmptyOutput": "(sortie vide)",
@@ -1176,7 +1178,7 @@ export const dict: UiDictionary = {
   "sponsorModalDesc": "Agendamea est gratuit, sans publicité et sans télémétrie. Le sponsoring est facultatif et soutient son développement indépendant.",
   "sponsorModalItem1": "Aide à garder cette application gratuite, sans publicité et sans compte.",
   "sponsorModalItem2": "Couvre les certificats de signature Windows et le packaging Microsoft Store.",
-  "sponsorModalItem3": "Soutient les mises à jour Windows 11, les 21 langues et la maintenance continue.",
+  "sponsorModalItem3": "Prend en charge les mises à jour continues de Windows 11, la localisation en 73 langues et les soins continus.",
   "sponsorModalOpenButton": "Aller sur Sponsor",
   "externalModalTargetAddressLabel": "ADRESSE CIBLE",
   "externalModalBrowserHint": "Le lien s’ouvrira dans un nouvel onglet de votre navigateur par défaut ; vérifiez l’adresse ci-dessus.",
@@ -1192,7 +1194,18 @@ export const dict: UiDictionary = {
   "resetSettingsOnlyConfirmButton": "Oui, réinitialiser",
   "resetSettingsOnlyDoneToast": "Tous les paramètres ont été réinitialisés. Vos données ont été conservées.",
   "priorityColorsTitle": "Couleurs de priorité",
-  "priorityColorsDesc": "Personnalisez les couleurs des priorités Haute, Normale et Basse dans la liste des tâches, le tableau Kanban et le panneau de détails."
+  "priorityColorsDesc": "Personnalisez les couleurs des priorités Haute, Normale et Basse dans la liste des tâches, le tableau Kanban et le panneau de détails.",
+  "colorBlack": "Noir",
+  "colorGray": "Gris",
+  "colorAnthracite": "Gris anthracite",
+  "colorBurgundy": "Bordeaux",
+  "colorKhaki": "Kaki",
+  "colorTurquoise": "Turquoise",
+  "colorLilac": "Lilas violet",
+  "colorBrown": "Marron",
+  "colorBeige": "Beige",
+  "colorCream": "Blanc crème",
+  "colorGold": "Or"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {
@@ -1309,9 +1322,9 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
         ]
       },
       {
-        "heading": "2. Prise en charge de 21 langues et du sens d'écriture droite à gauche (RTL)",
+        "heading": "2. 73 langues et prise en charge de droite à gauche (RTL)",
         "paragraphs": [
-          "L'interface prend en charge 21 langues du monde avec basculement automatique de la direction du document pour les écritures de droite à gauche (RTL), notamment l'arabe, le persan, l'hébreu et l'ourdou."
+          "L'interface prend en charge 73 langues du monde couvrant l'Europe, les Amériques, l'Asie, l'Afrique et l'Océanie avec un changement automatique de direction des documents pour les écritures de droite à gauche (RTL), notamment l'arabe, le persan, l'hébreu et l'ourdou."
         ]
       },
       {
@@ -1323,4 +1336,468 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       }
     ]
   }
+};
+
+export const ai: AiCopyDictionary = {
+  "tabLabel": "IA locale",
+  "pageTitle": "IA locale",
+  "pageSubtitle": "Planification des tâches hors ligne, dictée vocale et recherche sémantique.",
+  "setupButton": "Configurer l'IA",
+  "switchPackageButton": "Forfait Switch",
+  "installButton": "Installer",
+  "reverifyButton": "Revérifier",
+  "confirmInstallTitle": "Confirmer l'installation du package AI",
+  "selectedPackageLabel": "Forfait sélectionné",
+  "confirmInstallButton": "Confirmer et installer",
+  "uninstallConfirmTitle": "Supprimer le package IA local ?",
+  "uninstallConfirmDesc": "Les modèles téléchargés et les environnements d'exécution AI seront supprimés de cet appareil pour libérer de l'espace disque. Vos tâches, catégories et paramètres ne seront pas affectés.",
+  "uninstallConfirmButton": "Supprimer le paquet",
+  "whatCanAiDoButton": "Que peut faire l’IA ?",
+  "infoModalTitle": "Que pouvez-vous faire avec l’IA locale ?",
+  "infoModalSubtitle": "Cinq outils hors ligne facultatifs intégrés directement à votre flux de travail quotidien.",
+  "infoWhereLabel": "Où",
+  "infoExampleLabel": "Exemple",
+  "infoDictationTitle": "Dictée vocale",
+  "infoDictationWhere": "Ajout rapide › microphone",
+  "infoDictationDesc": "Parlez au lieu de taper. Votre voix est retranscrite directement sur votre ordinateur dans la boîte des tâches dans 73 langues.",
+  "infoDictationExample": "\"Appelle maman demain à 18h et récupère du lait\"",
+  "infoSmartParseTitle": "Analyse intelligente des tâches",
+  "infoSmartParseWhere": "Ajout rapide › icône étoile",
+  "infoSmartParseDesc": "Écrivez ou dictez une phrase naturelle et laissez l'IA extraire automatiquement le titre clair, la date d'échéance, l'heure, la priorité, les balises et les sous-tâches.",
+  "infoSmartParseExample": "\"Envoyer la facture client urgente vendredi à 14h30 #finance\"",
+  "infoSubtasksTitle": "Répartition des sous-tâches",
+  "infoSubtasksWhere": "Détail de la tâche › suggérer des sous-tâches",
+  "infoSubtasksDesc": "Transformez une tâche volumineuse en 3 à 5 étapes de liste de contrôle concrètes, puis choisissez celles que vous souhaitez ajouter en un seul clic.",
+  "infoSubtasksExample": "« Préparer la liste de contrôle de déménagement » : emballer les éléments essentiels, mettre à jour l'adresse, réserver les déménageurs",
+  "infoDailyBriefTitle": "Résumé des priorités quotidiennes",
+  "infoDailyBriefWhere": "Palette de commandes (Ctrl+K) › résumé du focus",
+  "infoDailyBriefDesc": "Passez en revue vos tâches actives et à venir pour donner un résumé calme et une suggestion d'ordre pour commencer votre journée.",
+  "infoDailyBriefExample": "Ouvrez Ctrl+K le matin pour voir ce qui compte en premier aujourd'hui.",
+  "infoSemanticTitle": "Recherche de tâches sémantiques",
+  "infoSemanticWhere": "Palette de commandes (Ctrl+K) › rechercher",
+  "infoSemanticDesc": "Recherchez des tâches par leur sens même lorsque vous ne vous souvenez pas des mots exacts que vous avez tapés.",
+  "infoSemanticExample": "Recherchez « médecin » ou « santé » pour trouver « Rendez-vous chez le dentiste ».",
+  "infoPrivacyNote": "Fonctionne 100 % hors ligne sur votre ordinateur. Aucun téléchargement dans le cloud, totalement facultatif et amovible à tout moment sans affecter vos tâches.",
+  "infoGotItButton": "Je l'ai compris",
+  "cancelButton": "Annuler",
+  "pauseButton": "Pause",
+  "resumeButton": "Continuer",
+  "repairButton": "Réparer les fichiers manquants",
+  "redetectHardwareButton": "Re-détecter le matériel",
+  "redetectingHardwareButton": "Détection...",
+  "hardwareRedetectedNotice": "Profil matériel mis à jour",
+  "recommendedBadge": "Recommandé",
+  "activeBadge": "Actif",
+  "statusNotInstalled": "L'IA locale n'est pas encore installée. Les fonctionnalités des tâches principales fonctionnent sans IA.",
+  "statusReady": "L'IA est prête. Vous pouvez utiliser les fonctionnalités prises en charge complètement hors ligne.",
+  "statusRepairNeeded": "Certains fichiers AI sont manquants ou endommagés. La réparation restaure uniquement les actifs manquants.",
+  "statusCustomProvider": "Connecté à vos propres modèles Ollama locaux.",
+  "offlineReadyNote": "Les modèles adaptés à votre appareil fonctionnent à 100 % localement sans aucun frais cloud.",
+  "packagesSectionTitle": "Forfaits IA",
+  "packagesSectionDesc": "Choisissez une politique de package. Agendamea sélectionne automatiquement les modèles vérifiés et les paramètres d'exécution pour votre matériel.",
+  "packageP01Name": "Léger",
+  "packageP01Desc": "Empreinte de mémoire, de disque et de latence la plus faible tout en conservant la qualité essentielle.",
+  "packageP02Name": "Équilibré",
+  "packageP02Desc": "Meilleur équilibre quotidien entre réponses rapides et sortie multilingue précise.",
+  "packageP03Name": "Puissant",
+  "packageP03Desc": "Donne la priorité à une qualité de sortie supérieure avec une mémoire et un temps supplémentaires modérés.",
+  "packageP04Name": "Maximale",
+  "packageP04Desc": "Qualité de tâche vérifiée la plus élevée possible en toute sécurité sur cet ordinateur.",
+  "packageSwitchNote": "Différents packages d'IA peuvent inclure différents modèles. Le changement de package peut nécessiter le téléchargement de modèles supplémentaires qui ne sont pas encore sur votre appareil.",
+  "compatCompatible": "Compatible",
+  "compatPerformanceRisk": "Risque de performance",
+  "compatTemporaryBlock": "Blocage temporaire",
+  "compatLimitedFeature": "Fonctionnalités limitées",
+  "compatUnverified": "Non vérifié",
+  "compatIncompatible": "Incompatible",
+  "modelsReadOnlyTitle": "Modèles vérifiés inclus (lecture seule)",
+  "modelsReadOnlyHint": "La composition des packages gérés est vérifiée automatiquement et ne peut pas être modifiée.",
+  "modelsListToggleLabel": "Modèles vérifiés dans ce package",
+  "modelsCountUnit": "modèles",
+  "incrementalDownloadLabel": "Nouveau téléchargement",
+  "reusedAssetsLabel": "Déjà sur l'appareil",
+  "totalDiskLabel": "Stockage total",
+  "tempDiskLabel": "Espace temporaire nécessaire",
+  "peakRamLabel": "Mémoire maximale",
+  "equivalentNotice": "Sur cet appareil, ce package résout les mêmes modèles vérifiés et paramètres d'exécution que",
+  "performanceRiskAck": "Je comprends que ce package peut fonctionner plus lentement sur mon matériel actuel et je souhaite quand même l'installer.",
+  "capTaskAssist": "Planification intelligente des tâches et des sous-tâches (73 langues)",
+  "capVoiceGeneral": "Dictée vocale hors ligne (Whisper)",
+  "capVoiceSpecialist": "Dictée vocale spécialisée mondiale (Meta Omnilingual ASR)",
+  "capSemanticSearch": "Recherche de tâches sémantiques (Ctrl+K)",
+  "coverageQwen35": "201 langues mondiales, dont les 73 paramètres régionaux Agendamea",
+  "coverageQwen35Flagship": "201 langues mondiales avec une qualité de planification proche de celle de FP16",
+  "coverageGemma4": "Plus de 140 langues mondiales pré-entraînées avec une forte précision multilingue",
+  "coverageWhisperCompact": "99 langues, dictée vocale hors ligne rapide et compacte",
+  "coverageWhisperTurbo": "Décodeur turbo 99 langues (dictée hors ligne 6 à 8 fois plus rapide)",
+  "coverageWhisperTurboQ8": "Dictée vocale hors ligne de haute précision en 99 langues",
+  "coverageOmnilingual": "ASR spécialisé dans plus de 1 600 langues couvrant les 73 paramètres régionaux Agendamea",
+  "coverageEmbeddingQ8": "Recherche sémantique de haute précision dans plus de 100 langues (runtime partagé)",
+  "coverageEmbeddingF16": "Recherche sémantique de haute précision dans plus de 100 langues (environnement d'exécution partagé)",
+  "reasonAllVerified": "Toutes les fonctionnalités d’IA requises et facultatives vérifiées dans les limites de l’appareil.",
+  "reasonPerformanceRisk": "Les modèles de qualité supérieure s'adaptent aux limites physiques mais peuvent répondre plus lentement sur ce matériel.",
+  "reasonDirNotWritable": "Le répertoire de stockage du modèle n'est pas accessible en écriture pour le moment.",
+  "reasonDiskInsufficient": "Espace disque disponible insuffisant pour ce package.",
+  "reasonOptionalOmitted": "Certaines fonctionnalités facultatives de l'IA ont été omises pour rester dans les limites de l'appareil.",
+  "reasonIncompatible": "Aucune combinaison de modèles vérifiés ne respecte les limites de mémoire de ce package sur cet appareil.",
+  "warningLowFreeRam": "Le RAM disponible est temporairement faible ; la fermeture d'applications lourdes améliorera la vitesse de réponse de l'IA.",
+  "limitationCompact": "Le modèle compact favorise une analyse rapide des tâches plutôt qu'un long raisonnement en plusieurs étapes.",
+  "limitationEveryday": "Optimisé pour une analyse réactive des tâches quotidiennes et une répartition des sous-tâches.",
+  "limitationTextOnly": "Le profil texte uniquement réduit l’utilisation de la mémoire.",
+  "limitationGpuFaster": "Fonctionne le plus rapidement avec un GPU dédié ; plus lent sur les appareils CPU uniquement.",
+  "limitationHighRam": "Nécessite un système RAM de plus de 16 Go pour un fonctionnement fluide.",
+  "limitationVoiceAfrican": "S'associe au spécialiste Meta Omnilingual ASR du kirghize, de l'amharique, du swahili et d'autres langues mondiales.",
+  "limitationVoiceShortMemo": "Optimisé pour les notes vocales hors ligne jusqu'à 30 secondes par capture.",
+  "limitationReindexEmbed": "Réindexe automatiquement les vecteurs de tâches locaux lorsqu'ils sont modifiés.",
+  "limitationUseLighter": "Choisissez un package compatible plus léger ou connectez plutôt le Ollama local.",
+  "stageIdle": "Prêt",
+  "stagePreparing": "Préparation de l'installation...",
+  "stageDownloading": "Téléchargement des fichiers de modèle...",
+  "stagePaused": "Téléchargement interrompu",
+  "stageVerifying": "Vérification de l'intégrité des fichiers...",
+  "stageInstalling": "Installation des fichiers vérifiés...",
+  "stageTesting": "Effectuer des contrôles de santé locaux...",
+  "stageReady": "Package AI vérifié et prêt pour une utilisation hors ligne.",
+  "stageCancelled": "Installation annulée. Dossiers partiels conservés pour CV.",
+  "stageError": "L'installation n'a pas pu être terminée.",
+  "advancedSettingsTitle": "Paramètres avancés",
+  "advancedSettingsHint": "Diagnostics matériels, limites de calcul, nettoyage du stockage et mode Ollama.",
+  "hardwareProfileTitle": "Profil matériel enregistré",
+  "hardwareCpuLabel": "Processeur",
+  "hardwareRamLabel": "Mémoire",
+  "hardwareGpuLabel": "Graphiques",
+  "hardwareCpuOnlyValue": "CPU uniquement",
+  "hardwareCoresShort": "C",
+  "hardwareThreadsShort": "T",
+  "hardwareDetectedAtLabel": "Dernière détection",
+  "hardwareTriggerFirstRun": "Analyse initiale",
+  "hardwareTriggerManual": "Analyse manuelle",
+  "hardwareTriggerAppUpdate": "Mise à jour de l'application",
+  "hardwareTriggerCorrupted": "Analyse de récupération",
+  "hardwareUnknown": "Inconnu",
+  "internalProfileReadOnlyLabel": "Profil de référence interne (lecture seule)",
+  "computePrefLabel": "Préférence de calcul",
+  "computeAuto": "Automatique",
+  "computeCpuOnly": "CPU uniquement",
+  "computeGpuPreferred": "Préférez GPU",
+  "storageTitle": "Stockage et maintenance des modèles",
+  "cleanupUnusedButton": "Nettoyer les modèles inutilisés",
+  "cleanupCompletedPrefix": "Fichiers inutilisés nettoyés :",
+  "uninstallManagedButton": "Supprimer le package géré",
+  "uninstalledManagedNotice": "Package d’IA géré supprimé.",
+  "exportDiagnosticsButton": "Copier les diagnostics expurgés",
+  "copiedDiagnosticsToast": "Rapport de diagnostic IA expurgé copié.",
+  "modeManagedTitle": "Mode A : packages gérés",
+  "modeCustomTitle": "Mode B : mes propres modèles locaux (Ollama)",
+  "returnToManagedButton": "Revenir aux packages gérés",
+  "ollamaUrlLabel": "URL locale Ollama",
+  "ollamaConnectButton": "Testez et découvrez des modèles",
+  "ollamaRemoteConsentLabel": "Autoriser le serveur HTTPS non local (nécessite un consentement explicite)",
+  "ollamaBlockCloudLabel": "Bloquer les modèles proxy cloud en mode local uniquement",
+  "ollamaNoAsrNotice": "Ollama ne fournit pas de dictée audio locale. La capture vocale utilise Whisper / ASR omnilingue hors ligne lorsqu'elle est installée.",
+  "ollamaTaskModelLabel": "Modèle d'assistant de tâches (capacité de discussion vérifiée)",
+  "ollamaEmbedModelLabel": "Modèle de recherche sémantique (capacité vectorielle vérifiée)",
+  "ollamaHealthTestButton": "Exécuter un test de santé",
+  "ollamaHealthOkLabel": "Sain",
+  "ollamaConnectedLabel": "Connecté",
+  "ollamaDisconnectedLabel": "Non connecté",
+  "ollamaCapChat": "Discuter",
+  "ollamaCapEmbedding": "Recherche sémantique",
+  "ollamaCapVision": "Vision",
+  "ollamaCapTools": "Outils",
+  "errInstallInProgress": "Une installation du package AI est déjà en cours.",
+  "errInstallCancelled": "L'installation a été annulée.",
+  "errRateLimited": "Veuillez patienter un moment avant de répéter cette action.",
+  "errNetworkDownload": "Impossible de télécharger les fichiers de modèle. Vérifiez votre connexion Internet et réessayez.",
+  "errDiskOrStorage": "Espace disque libre insuffisant ou accès en écriture insuffisant dans le dossier de stockage du modèle.",
+  "errOllamaUnreachable": "Impossible de se connecter à Ollama à cette adresse. Assurez-vous que Ollama est en cours d'exécution.",
+  "errOllamaRemoteBlocked": "Hôte Ollama non local bloqué. Activez le consentement explicite à distance HTTPS pour l'autoriser.",
+  "errOllamaHttpsRequired": "Les serveurs Ollama distants nécessitent HTTPS pour la sécurité.",
+  "errOllamaInvalidUrl": "Saisissez une adresse de serveur Ollama http:// ou https:// valide.",
+  "errMicPermission": "L'accès au microphone a été refusé ou aucun microphone n'a été détecté.",
+  "errAudioTooShort": "L'enregistrement était trop court. Parlez clairement et réessayez.",
+  "errNoSpeechDetected": "Aucune parole n'a été détectée. Parlez clairement près de votre microphone et réessayez.",
+  "errDesktopOnly": "L'IA locale nécessite l'application de bureau Agendamea.",
+  "errGeneric": "L'IA locale n'a pas pu répondre à la demande. Veuillez réessayer.",
+  "quickAddMicTitle": "Dictée vocale hors ligne",
+  "quickAddMicListening": "Écoute... cliquez pour arrêter",
+  "quickAddAiParseTitle": "Analyse intelligente avec l'IA locale",
+  "aiDraftPreviewTitle": "Aperçu des tâches d'IA locales",
+  "aiApplyDraftButton": "Ajouter une tâche",
+  "aiSuggestSubtasksButton": "Proposer des sous-tâches (IA)",
+  "aiApplySubtasksButton": "Ajouter des sous-tâches sélectionnées",
+  "aiDailyBriefTitle": "Briefing quotidien sur l'IA",
+  "aiDailyBriefAction": "Générer un briefing quotidien hors ligne",
+  "aiDailyBriefLoading": "Préparer votre briefing quotidien hors ligne...",
+  "aiDailyBriefEmpty": "Il n’y a aucune tâche active à résumer pour le moment.",
+  "semanticMatchBadge": "Sémantique",
+  "aiNotInstalledPrompt": "Configurez l'IA locale dans Paramètres pour utiliser la voix hors ligne et la planification intelligente des tâches.",
+  "openAiSettingsButton": "Configurer l'IA"
+};
+
+export const about: AboutTabCopy = {
+  "pageTitle": "À propos et mentions légales",
+  "pageSubtitle": "Identité d'entreprise officielle, liens juridiques et engagement local en matière de sécurité des données de Vellium Teknoloji Anonim Şirketi",
+  "companyNameLabel": "Nom de l'entreprise",
+  "officialWebsiteLabel": "Site officiel",
+  "sourceRepositoryLabel": "Dépôt source",
+  "supportProjectLabel": "Soutenir le projet",
+  "msixPublisherLabel": "Windows MSIX Éditeur",
+  "appVersionLabel": "Version de l'application",
+  "copyLabel": "Copier",
+  "copiedLabel": "Copié",
+  "privacyCardAria": "Confidentialité et sécurité locale",
+  "privacyCardTitle": "Architecture de confidentialité et de sécurité locale",
+  "privacyCardBody": "Cette application fonctionne d'abord à 100 % localement et hors ligne. Il ne contient aucun compte d'utilisateur, publicité, analyse tierce ou télémétrie. Vos tâches, catégories, paramètres de verrouillage d'application et sauvegardes restent strictement sur votre propre appareil.",
+  "storeSourceTitle": "Microsoft Store et source légale officielle",
+  "storeSourceLinkLabel": "Informations sur l'entreprise (source officielle) ->",
+  "companyInfoUrl": "https://vellium.dev/en/legal/company-information",
+  "emailsSectionTitle": "E-mails des contacts officiels de l'entreprise",
+  "legalDocsSectionTitle": "Documents juridiques en direct (vellium.dev)",
+  "socialSectionTitle": "Médias sociaux et communauté officiels",
+  "openSourceTitle": "Licences open source tierces",
+  "openSourceSubtitle": "Toutes les dépendances open source et attributions de licence utilisées dans cette application",
+  "corporateEmailDescs": {
+    "contact@vellium.dev": "Demandes générales d'entreprise et partenariats",
+    "support@vellium.dev": "Support utilisateur et demandes d’aide",
+    "privacy@vellium.dev": "Politique de confidentialité, demandes de données KVKK et GDPR",
+    "legal@vellium.dev": "Conditions d'utilisation, EULA, avis de droits d'auteur et de marque déposée",
+    "security@vellium.dev": "Politique de sécurité et divulgation des vulnérabilités",
+    "billing@vellium.dev": "Demandes de facturation, de paiement et d’abonnement"
+  },
+  "liveLegalLinkTitles": {
+    "legal-center": "Centre juridique",
+    "company-info": "Informations sur l'entreprise (source officielle)",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d'utilisation (termes / EULA)",
+    "support": "Politique d'assistance",
+    "security": "Approche de sécurité",
+    "security-disclosure": "Divulgation de sécurité",
+    "kvkk": "KVKK Avis de confidentialité",
+    "cookies": "Politique de cookies",
+    "acceptable-use": "Politique d'utilisation acceptable",
+    "ai-usage": "Divulgation de l'utilisation de l'IA",
+    "trademark": "Politique de marque",
+    "data-requests": "Demandes de données personnelles",
+    "products-legal": "Centre juridique des produits",
+    "contact": "Contacter"
+  }
+};
+
+export const shortcuts: ShortcutsTabCopy = {
+  "pageTitle": "Raccourcis clavier et commandes globales",
+  "pageSubtitle": "Raccourcis globaux disponibles n'importe où dans l'application, navigation rapide avec les accords G, testeur de touches en direct et liaisons personnalisées.",
+  "totalLabel": "Nombre total de raccourcis",
+  "activeLabel": "Actif",
+  "customizedLabel": "Personnalisé",
+  "exportJsonLabel": "Exporter JSON",
+  "resetDefaultsLabel": "Réinitialiser les valeurs par défaut",
+  "globalToggleTitle": "Raccourcis globaux activés",
+  "globalToggleDesc": "Exécutez les commandes immédiatement avec les combinaisons Ctrl/Alt depuis n'importe quelle vue.",
+  "chordToggleTitle": "Accords de navigation rapide (touche G +)",
+  "chordToggleDesc": "Appuyez sur G suivi d'une touche cible en dehors des saisies de texte pour accéder aux vues.",
+  "liveTesterTitle": "Testeur de clé en direct",
+  "stopListeningLabel": "Arrêtez d'écouter",
+  "startListeningLabel": "Commencez à écouter",
+  "liveTesterHint": "Appuyez sur n’importe quelle combinaison de touches pour inspecter immédiatement sa commande et sa portée liées.",
+  "noBoundCommandLabel": "Aucune commande liée",
+  "listeningPrompt": "Écoute... appuyez sur n'importe quel raccourci",
+  "autoResolveLabel": "Résolution automatique",
+  "searchInputPlaceholder": "Rechercher un raccourci, une action ou une combinaison de touches (par exemple Ctrl+K, Kanban)...",
+  "scopeFilterAria": "Filtre de portée",
+  "allScopesOption": "Toutes les portées",
+  "colCommand": "Commande et description",
+  "colScope": "Portée",
+  "colBinding": "Reliure à clé",
+  "colAction": "Action",
+  "systemFixedKeyLabel": "Clé fixe du système",
+  "runLabel": "Courir",
+  "cancelLabel": "Annuler",
+  "editLabel": "Modifier",
+  "scopeLabels": {
+    "all": "Tout",
+    "global": "Mondial",
+    "navigation": "Navigation",
+    "tasks": "Tâches",
+    "view": "Voir",
+    "accessibility": "Accessibilité",
+    "notifications": "Notifications",
+    "settings": "Paramètres",
+    "contextual": "Contextuel"
+  },
+  "configurableDefs": {
+    "commandPalette": {
+      "desc": "Recherchez instantanément dans toutes les tâches, catégories et commandes.",
+      "scope": "global",
+      "title": "Palette de commandes Ouvrir/Fermer"
+    },
+    "openSettings": {
+      "desc": "Ouvrez les paramètres d’apparence, d’accessibilité, de notification et de confidentialité.",
+      "scope": "global",
+      "title": "Ouvrir/fermer la fenêtre contextuelle des paramètres"
+    },
+    "openNotifications": {
+      "desc": "Affichez les rappels dans l'application et l'historique des notifications.",
+      "scope": "notifications",
+      "title": "Ouvrir/fermer le centre de notifications"
+    },
+    "toggleSidebar": {
+      "desc": "Réduisez ou développez la barre latérale de navigation de gauche.",
+      "scope": "global",
+      "title": "Basculer la barre latérale gauche"
+    },
+    "navBack": {
+      "desc": "Reculez dans l’historique des vues de l’espace de travail.",
+      "scope": "navigation",
+      "title": "Naviguer en arrière"
+    },
+    "navForward": {
+      "desc": "Avancez dans l’historique des vues de l’espace de travail.",
+      "scope": "navigation",
+      "title": "Naviguer vers l'avant"
+    },
+    "newTask": {
+      "desc": "Concentrez la barre d'ajout rapide pour créer une tâche immédiatement.",
+      "scope": "tasks"
+    },
+    "search": {
+      "desc": "Concentrez le champ de recherche des tâches de la barre latérale.",
+      "scope": "global"
+    },
+    "toggleThemeMode": {
+      "desc": "Basculez instantanément entre les modes de thème clair et sombre.",
+      "scope": "settings",
+      "title": "Basculer le thème clair/sombre"
+    },
+    "viewList": {
+      "desc": "Basculez l’espace de travail vers la liste de tâches verticale standard.",
+      "scope": "view"
+    },
+    "viewKanban": {
+      "desc": "Affichez les tâches dans un tableau Kanban regroupées par priorité ou statut.",
+      "scope": "view"
+    },
+    "viewCalendar": {
+      "desc": "Affichez les tâches planifiées dans le planificateur de calendrier mensuel.",
+      "scope": "view"
+    },
+    "reorderUp": {
+      "desc": "Déplacez la tâche sélectionnée d'un emplacement vers le haut dans l'ordre manuel.",
+      "scope": "tasks",
+      "title": "Déplacer la tâche sélectionnée vers le haut"
+    },
+    "reorderDown": {
+      "desc": "Déplacez la tâche sélectionnée vers le bas d’un emplacement dans l’ordre manuel.",
+      "scope": "tasks",
+      "title": "Déplacer la tâche sélectionnée vers le bas"
+    },
+    "zoomIn": {
+      "desc": "Augmentez le zoom de l'interface de l'application d'une étape prédéfinie.",
+      "scope": "accessibility",
+      "title": "Zoomer sur l'interface"
+    },
+    "zoomOut": {
+      "desc": "Diminuez le zoom de l’interface de l’application d’une étape prédéfinie.",
+      "scope": "accessibility",
+      "title": "Interface de zoom arrière"
+    },
+    "zoomReset": {
+      "desc": "Réinitialisez le zoom de l'interface à 100 %.",
+      "scope": "accessibility",
+      "title": "Réinitialiser le zoom (100%)"
+    },
+    "toggleHighContrast": {
+      "desc": "Améliorez le contraste des bordures et du texte pour une meilleure lisibilité.",
+      "scope": "accessibility",
+      "title": "Activer le mode contraste élevé"
+    }
+  },
+  "chordDescs": {
+    "chordAll": "Accédez à la vue de toutes les tâches.",
+    "chordToday": "Accédez à la vue d'aujourd'hui.",
+    "chordImportant": "Accédez à la vue Tâches importantes.",
+    "chordCompleted": "Accédez à la vue Tâches terminées.",
+    "chordSettings": "Ouvrez la fenêtre contextuelle des paramètres sur l'apparence et le thème.",
+    "chordShortcuts": "Ouvrez les raccourcis clavier et le testeur de touches en direct.",
+    "chordData": "Données ouvertes, paramètres de sauvegarde JSON et de synchronisation des dossiers.",
+    "chordTrash": "Ouvrez les paramètres de la corbeille et de la stratégie de rétention."
+  },
+  "fixedRows": [
+    {
+      "id": "fixed-esc",
+      "title": "Fermer le modal ou le menu actif",
+      "desc": "Fermez en toute sécurité les paramètres, la palette de commandes, le centre de notification ou les fenêtres contextuelles.",
+      "scope": "global",
+      "tokens": [
+        "Esc"
+      ]
+    },
+    {
+      "id": "fixed-arrows",
+      "title": "Naviguer dans les listes et les menus",
+      "desc": "Déplacez-vous entre les éléments des listes de tâches, de la palette de commandes et des bandes d'onglets.",
+      "scope": "contextual",
+      "tokens": [
+        "↑ / ↓"
+      ]
+    },
+    {
+      "id": "fixed-enter",
+      "title": "Ouvrir ou exécuter un élément ciblé",
+      "desc": "Activez la tâche, la commande ou le bouton actuellement ciblé.",
+      "scope": "contextual",
+      "tokens": [
+        "Enter"
+      ]
+    },
+    {
+      "id": "fixed-select-all",
+      "title": "Sélectionnez toutes les tâches visibles",
+      "desc": "Sélectionnez toutes les tâches visibles pour les actions groupées.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "A"
+      ]
+    },
+    {
+      "id": "fixed-clipboard",
+      "title": "Copier/couper/coller des tâches",
+      "desc": "Copiez, coupez ou collez les tâches sélectionnées dans les vues.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "C / X / V"
+      ]
+    },
+    {
+      "id": "fixed-undo",
+      "title": "Annuler la dernière suppression",
+      "desc": "Restaurez la tâche la plus récemment supprimée de manière logicielle.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "Z"
+      ]
+    },
+    {
+      "id": "fixed-delete",
+      "title": "Déplacer la tâche sélectionnée vers la corbeille",
+      "desc": "Déplacez la ou les tâches sélectionnées dans la corbeille.",
+      "scope": "contextual",
+      "tokens": [
+        "Delete"
+      ]
+    },
+    {
+      "id": "fixed-tab",
+      "title": "Focus sur le contrôle suivant/précédent",
+      "desc": "Faites défiler la mise au point du clavier en toute sécurité sur les commandes interactives.",
+      "scope": "contextual",
+      "tokens": [
+        "Tab",
+        "Shift+Tab"
+      ]
+    }
+  ]
 };

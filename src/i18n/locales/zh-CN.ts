@@ -1,4 +1,6 @@
-import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../translations';
+import type { AboutTabCopy, ShortcutsTabCopy } from '../core/aboutAndShortcutsCopy';
+import type { AiCopyDictionary } from '../core/aiCopy';
+import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../core/types';
 
 export const dict: UiDictionary = {
   "appTitleSuffix": "任务管理器",
@@ -566,7 +568,7 @@ export const dict: UiDictionary = {
   "aiHardwareIgpuCpuLabel": "核显 / CPU",
   "aiHardwareDiskLabel": "磁盘",
   "aiHardwareMemoryWarningBadge": "内存/显存不足!",
-  "aboutBadgeLanguagesCount": "21种语言",
+  "aboutBadgeLanguagesCount": "73 种语言",
   "aboutBadgeLocalFirst": "100% 本地优先",
   "aboutBadgeMitLicense": "MIT 开源协议",
   "aboutBadgeZeroTelemetry": "零遥测数据",
@@ -818,12 +820,12 @@ export const dict: UiDictionary = {
   "changelogV110Item3": "通知中心支持预设模式、免打扰时段、每日摘要、提前提醒与按事件分通道控制。",
   "changelogV110Item4": "完整的快捷键自定义功能，支持实时冲突检测、系统注册状态和设置深度搜索。",
   "changelogV110Item5": "全局右键菜单、多格式导入导出 (JSON、CSV、Markdown、iCalendar、AES-256-GCM 加密备份) 与快照历史。",
-  "changelogV110Item6": "支持全部 21 种语言及 RTL 镜像的无边框 640x420 黑白 Windows 安装与卸载程序。",
+  "changelogV110Item6": "无框 640x420 单色 Windows 安装和卸载程序，通过 RTL 镜像支持所有 73 种语言。",
   "changelogV100Item1": "4种工作视图: 列表、看板、日历规划和艾森豪威尔矩阵，支持拖放操作。",
   "changelogV100Item2": "无界面终端 CLI (ag / agenda / agendamea) 与含23个工具的 MCP 2025-11-25 服务器，支持 Claude、Cursor、Windsurf 和 VS Code。",
   "changelogV100Item3": "无界面 Webhook 后台服务 (ag serve)、双向 HMAC-SHA256 Webhook 和实时 SSE 刷新。",
   "changelogV100Item4": "零成本多云文件夹同步 (OneDrive、Google Drive、iCloud Drive、Dropbox)，支持15天滚动快照。",
-  "changelogV100Item5": "自修复 SQLite WAL 存储、可搜索可撤销回收站、28+ 主题、自定义 HEX 配色、动态图标及 21 种语言。",
+  "changelogV100Item5": "自愈 SQLite WAL 存储、带撤消吐司的垃圾箱、20 种纯色、24 种渐变、自定义 HEX 创建器、动态应用程序图标和 73 种语言。",
   "colorHueLabel": "色相",
   "cloudCustomFolderLabel": "自定义文件夹",
   "docsCliEmptyOutput": "(无输出)",
@@ -1176,7 +1178,7 @@ export const dict: UiDictionary = {
   "sponsorModalDesc": "Agendamea 完全免费、无广告且无遥测。赞助完全自愿，用于支持项目的长期独立维护。",
   "sponsorModalItem1": "助力应用始终保持免费、无广告、免账号。",
   "sponsorModalItem2": "用于 Windows 代码签名证书及 Microsoft Store 打包维护。",
-  "sponsorModalItem3": "支持 Windows 11 适配更新、21 种语言和持续维护。",
+  "sponsorModalItem3": "支持持续的 Windows 11 更新、73 种语言本地化和持续维护。",
   "sponsorModalOpenButton": "前往赞助页面",
   "externalModalTargetAddressLabel": "目标地址",
   "externalModalBrowserHint": "继续后将在默认浏览器的新标签页中打开链接，请先核对上方地址。",
@@ -1192,7 +1194,18 @@ export const dict: UiDictionary = {
   "resetSettingsOnlyConfirmButton": "是，重置设置",
   "resetSettingsOnlyDoneToast": "所有设置已恢复为默认值，您的数据已完整保留。",
   "priorityColorsTitle": "优先级颜色",
-  "priorityColorsDesc": "自定义任务列表、看板和详情面板中的高、普通与低优先级颜色。"
+  "priorityColorsDesc": "自定义任务列表、看板和详情面板中的高、普通与低优先级颜色。",
+  "colorBlack": "黑色",
+  "colorGray": "灰色",
+  "colorAnthracite": "无烟煤灰色",
+  "colorBurgundy": "勃艮第",
+  "colorKhaki": "卡其色",
+  "colorTurquoise": "绿松石",
+  "colorLilac": "淡紫色",
+  "colorBrown": "棕色",
+  "colorBeige": "米色",
+  "colorCream": "乳白色",
+  "colorGold": "黄金"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {
@@ -1309,9 +1322,9 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
         ]
       },
       {
-        "heading": "2. 支持 21 种语言与从右到左 (RTL) 排版",
+        "heading": "2. 73 种语言和从右到左 (RTL) 支持",
         "paragraphs": [
-          "应用界面支持全球 21 种语言，并支持为阿拉伯语、波斯语、希伯来语和乌尔都语等从右到左 (RTL) 书写的文字自动切换文档排版方向。"
+          "该界面支持跨越欧洲、美洲、亚洲、非洲和大洋洲的 73 种世界语言，并具有从右到左 (RTL) 脚本的自动文档方向切换功能，包括阿拉伯语、波斯语、希伯来语和乌尔都语。"
         ]
       },
       {
@@ -1323,4 +1336,468 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       }
     ]
   }
+};
+
+export const ai: AiCopyDictionary = {
+  "tabLabel": "本地人工智能",
+  "pageTitle": "本地人工智能",
+  "pageSubtitle": "离线任务规划、语音听写和语义搜索。",
+  "setupButton": "设置人工智能",
+  "switchPackageButton": "开关包",
+  "installButton": "安装",
+  "reverifyButton": "重新验证",
+  "confirmInstallTitle": "确认AI包安装",
+  "selectedPackageLabel": "已选套餐",
+  "confirmInstallButton": "确认并安装",
+  "uninstallConfirmTitle": "删除本地AI包？",
+  "uninstallConfirmDesc": "下载的模型和 AI 运行时将从该设备中删除，以释放磁盘空间。您的任务、类别和设置不会受到影响。",
+  "uninstallConfirmButton": "移除包装",
+  "whatCanAiDoButton": "人工智能能做什么？",
+  "infoModalTitle": "本地人工智能可以做什么？",
+  "infoModalSubtitle": "五种可选的离线工具内置于您的日常工作流程中。",
+  "infoWhereLabel": "在哪里",
+  "infoExampleLabel": "示例",
+  "infoDictationTitle": "语音听写",
+  "infoDictationWhere": "快速添加 › 麦克风",
+  "infoDictationDesc": "说话而不是打字。您的声音会在计算机上直接转录到 73 种语言的任务框中。",
+  "infoDictationExample": "“明天下午六点给妈妈打电话，去拿牛奶”",
+  "infoSmartParseTitle": "智能任务解析",
+  "infoSmartParseWhere": "快速添加 › 星形图标",
+  "infoSmartParseDesc": "写下或听写一个自然的句子，让人工智能自动提取干净的标题、截止日期、时间、优先级、标签和子任务。",
+  "infoSmartParseExample": "“周五 14:30 发送紧急客户发票#finance”",
+  "infoSubtasksTitle": "子任务分解",
+  "infoSubtasksWhere": "任务详细信息 › 建议子任务",
+  "infoSubtasksDesc": "将一项大型任务分解为 3 到 5 个具体清单步骤，然后一键选择要添加的步骤。",
+  "infoSubtasksExample": "“准备搬家清单” › 打包必需品、更新地址、搬家公司",
+  "infoDailyBriefTitle": "每日焦点总结",
+  "infoDailyBriefWhere": "命令调色板 (Ctrl+K) › 焦点摘要",
+  "infoDailyBriefDesc": "查看您正在执行的任务和即将执行的任务，以提供冷静的总结和建议的顺序来开始新的一天。",
+  "infoDailyBriefExample": "早上打开Ctrl+K，看看今天先要做什么。",
+  "infoSemanticTitle": "语义任务搜索",
+  "infoSemanticWhere": "命令面板 (Ctrl+K) › 搜索",
+  "infoSemanticDesc": "即使您不记得输入的确切单词，也可以根据含义查找任务。",
+  "infoSemanticExample": "搜索“医生”或“健康”找到“牙医预约”。",
+  "infoPrivacyNote": "在您的计算机上 100% 离线运行。零云上传，完全可选，可随时删除，不会影响您的任务。",
+  "infoGotItButton": "明白了",
+  "cancelButton": "取消",
+  "pauseButton": "暂停",
+  "resumeButton": "继续",
+  "repairButton": "修复丢失的文件",
+  "redetectHardwareButton": "重新检测硬件",
+  "redetectingHardwareButton": "检测...",
+  "hardwareRedetectedNotice": "硬件配置文件已更新",
+  "recommendedBadge": "推荐",
+  "activeBadge": "活跃",
+  "statusNotInstalled": "本地AI尚未安装。核心任务功能无需人工智能即可工作。",
+  "statusReady": "人工智能已经准备好了。您可以完全离线使用支持的功能。",
+  "statusRepairNeeded": "某些 AI 文件丢失或损坏。修复仅恢复丢失的资产。",
+  "statusCustomProvider": "连接到您自己的本地 Ollama 型号。",
+  "offlineReadyNote": "与您的设备匹配的模型 100% 在本地运行，云费用为零。",
+  "packagesSectionTitle": "人工智能套餐",
+  "packagesSectionDesc": "选择套餐政策。 Agendamea 会自动为您的硬件选择经过验证的型号和运行时设置。",
+  "packageP01Name": "轻量级",
+  "packageP01Desc": "最低的内存、磁盘和延迟占用，同时保持基本质量。",
+  "packageP02Name": "平衡",
+  "packageP02Desc": "快速响应和准确的多语言输出之间的最佳日常平衡。",
+  "packageP03Name": "强大",
+  "packageP03Desc": "优先考虑更高的输出质量和适度的额外内存和时间。",
+  "packageP04Name": "最大",
+  "packageP04Desc": "在此计算机上可安全实现最高的经过验证的任务质量。",
+  "packageSwitchNote": "不同的AI包可能包含不同的模型。切换软件包可能需要下载您的设备上尚未提供的其他模型。",
+  "compatCompatible": "兼容",
+  "compatPerformanceRisk": "绩效风险",
+  "compatTemporaryBlock": "临时区块",
+  "compatLimitedFeature": "功能有限",
+  "compatUnverified": "未验证",
+  "compatIncompatible": "不兼容",
+  "modelsReadOnlyTitle": "包含已验证的模型（只读）",
+  "modelsReadOnlyHint": "托管包的组成会自动验证并且无法更改。",
+  "modelsListToggleLabel": "此包中经过验证的型号",
+  "modelsCountUnit": "型号",
+  "incrementalDownloadLabel": "新下载",
+  "reusedAssetsLabel": "已在设备上",
+  "totalDiskLabel": "总存储量",
+  "tempDiskLabel": "需要临时空间",
+  "peakRamLabel": "峰值内存",
+  "equivalentNotice": "在此设备上，此包解析为与以下相同的经过验证的模型和运行时设置",
+  "performanceRiskAck": "我知道这个软件包在我当前的硬件上可能运行速度较慢，并且无论如何都想安装它。",
+  "capTaskAssist": "智能任务和子任务规划（73 种语言）",
+  "capVoiceGeneral": "离线语音听写（Whisper）",
+  "capVoiceSpecialist": "全球专家语音听写（Meta Omnilingual ASR）",
+  "capSemanticSearch": "语义任务搜索（Ctrl+K）",
+  "coverageQwen35": "201 种全球语言，包括所有 73 种 Agendamea 语言环境",
+  "coverageQwen35Flagship": "201种全球语言，近乎FP16的旗舰规划质量",
+  "coverageGemma4": "140 多种预先训练的全球语言，具有很强的多语言准确性",
+  "coverageWhisperCompact": "99种语言紧凑快速离线语音听写",
+  "coverageWhisperTurbo": "99 种语言 Turbo 解码器（离线听写速度加快 6 至 8 倍）",
+  "coverageWhisperTurboQ8": "99种语言高精度离线语音听写",
+  "coverageOmnilingual": "1,600 多种语言专业 ASR，涵盖所有 73 个 Agendamea 语言环境",
+  "coverageEmbeddingQ8": "100+语言高精度语义搜索（共享运行时）",
+  "coverageEmbeddingF16": "100多种语言全精度语义搜索（共享运行时）",
+  "reasonAllVerified": "所有必需和可选的人工智能功能均在设备限制内得到验证。",
+  "reasonPerformanceRisk": "更高质量的模型适合物理边界，但在此硬件上的响应速度可能较慢。",
+  "reasonDirNotWritable": "模型存储目录目前不可写。",
+  "reasonDiskInsufficient": "此软件包的可用磁盘空间不足。",
+  "reasonOptionalOmitted": "为了不超出设备限制，一些可选的人工智能功能被省略。",
+  "reasonIncompatible": "没有经过验证的型号组合符合此设备上的此封装内存限制。",
+  "warningLowFreeRam": "可用RAM暂时偏低；关闭重型应用程序将提高AI响应速度。",
+  "limitationCompact": "紧凑模型有利于快速任务解析而不是长时间的多步骤推理。",
+  "limitationEveryday": "针对响应式日常任务解析和子任务分解进行了优化。",
+  "limitationTextOnly": "纯文本配置文件可降低内存使用量。",
+  "limitationGpuFaster": "使用专用GPU运行速度最快；在仅 CPU 的设备上速度较慢。",
+  "limitationHighRam": "需要 16+ GB 系统 RAM 才能顺利运行。",
+  "limitationVoiceAfrican": "与 Meta Omnilingual ASR 吉尔吉斯语、阿姆哈拉语、斯瓦希里语和其他全球语言专家配对。",
+  "limitationVoiceShortMemo": "针对每次捕获长达 30 秒的离线语音注释进行了优化。",
+  "limitationReindexEmbed": "更改时自动重新索引本地任务向量。",
+  "limitationUseLighter": "选择更轻的兼容包或连接本地 Ollama。",
+  "stageIdle": "准备好",
+  "stagePreparing": "正在准备安装...",
+  "stageDownloading": "正在下载模型文件...",
+  "stagePaused": "下载已暂停",
+  "stageVerifying": "正在验证文件完整性...",
+  "stageInstalling": "正在安装经过验证的文件...",
+  "stageTesting": "运行本地健康检查...",
+  "stageReady": "AI 包已验证并可供离线使用。",
+  "stageCancelled": "安装已取消。保留部分文件以供简历使用。",
+  "stageError": "安装无法完成。",
+  "advancedSettingsTitle": "高级设置",
+  "advancedSettingsHint": "硬件诊断、计算限制、存储清理和 Ollama 模式。",
+  "hardwareProfileTitle": "记录的硬件配置文件",
+  "hardwareCpuLabel": "处理器",
+  "hardwareRamLabel": "内存",
+  "hardwareGpuLabel": "图形",
+  "hardwareCpuOnlyValue": "仅CPU",
+  "hardwareCoresShort": "C",
+  "hardwareThreadsShort": "时间",
+  "hardwareDetectedAtLabel": "最后检测到的",
+  "hardwareTriggerFirstRun": "初始扫描",
+  "hardwareTriggerManual": "手动扫描",
+  "hardwareTriggerAppUpdate": "应用程序更新",
+  "hardwareTriggerCorrupted": "恢复扫描",
+  "hardwareUnknown": "未知",
+  "internalProfileReadOnlyLabel": "内部参考配置文件（只读）",
+  "computePrefLabel": "计算偏好",
+  "computeAuto": "自动",
+  "computeCpuOnly": "仅CPU",
+  "computeGpuPreferred": "更喜欢GPU",
+  "storageTitle": "模型存储与维护",
+  "cleanupUnusedButton": "清理未使用的模型",
+  "cleanupCompletedPrefix": "清理未使用的文件：",
+  "uninstallManagedButton": "删除托管包",
+  "uninstalledManagedNotice": "托管 AI 包已删除。",
+  "exportDiagnosticsButton": "复制编辑的诊断信息",
+  "copiedDiagnosticsToast": "已编辑的 AI 诊断报告已复制。",
+  "modeManagedTitle": "模式A：托管包",
+  "modeCustomTitle": "模式B：我自己的本地模型（Ollama）",
+  "returnToManagedButton": "返回受管理的包",
+  "ollamaUrlLabel": "本地 Ollama URL",
+  "ollamaConnectButton": "测试和发现模型",
+  "ollamaRemoteConsentLabel": "允许非本地 HTTPS 服务器（需要明确同意）",
+  "ollamaBlockCloudLabel": "在仅限本地模式下阻止云代理模型",
+  "ollamaNoAsrNotice": "Ollama不提供本地音频听写功能。安装后，语音捕获使用托管离线 Whisper/全语言 ASR。",
+  "ollamaTaskModelLabel": "任务助手模型（已验证聊天功能）",
+  "ollamaEmbedModelLabel": "语义搜索模型（经过验证的矢量能力）",
+  "ollamaHealthTestButton": "运行健康测试",
+  "ollamaHealthOkLabel": "健康",
+  "ollamaConnectedLabel": "已连接",
+  "ollamaDisconnectedLabel": "未连接",
+  "ollamaCapChat": "聊天",
+  "ollamaCapEmbedding": "语义搜索",
+  "ollamaCapVision": "愿景",
+  "ollamaCapTools": "工具",
+  "errInstallInProgress": "AI 软件包安装已在进行中。",
+  "errInstallCancelled": "安装被取消。",
+  "errRateLimited": "请稍等片刻，然后再重复此操作。",
+  "errNetworkDownload": "无法下载模型文件。检查您的互联网连接并重试。",
+  "errDiskOrStorage": "模型存储文件夹中没有足够的可用磁盘空间或写入权限。",
+  "errOllamaUnreachable": "无法连接到此地址的 Ollama。确保 Ollama 正在运行。",
+  "errOllamaRemoteBlocked": "非本地 Ollama 主机被阻止。启用显式远程 HTTPS 同意以允许它。",
+  "errOllamaHttpsRequired": "远程 Ollama 服务器需要 HTTPS 以确保安全。",
+  "errOllamaInvalidUrl": "请输入有效的 http:// 或 https:// Ollama 服务器地址。",
+  "errMicPermission": "麦克风访问被拒绝或未检测到麦克风。",
+  "errAudioTooShort": "录音太短了。说清楚然后再试一次。",
+  "errNoSpeechDetected": "未检测到任何语音。在麦克风附近清晰说话，然后重试。",
+  "errDesktopOnly": "本地AI需要Agendamea桌面应用程序。",
+  "errGeneric": "本地 AI 无法完成请求。请再试一次。",
+  "quickAddMicTitle": "离线语音听写",
+  "quickAddMicListening": "正在听...点击停止",
+  "quickAddAiParseTitle": "本地AI智能解析",
+  "aiDraftPreviewTitle": "本地AI任务预览",
+  "aiApplyDraftButton": "添加任务",
+  "aiSuggestSubtasksButton": "建议子任务 (AI)",
+  "aiApplySubtasksButton": "添加选定的子任务",
+  "aiDailyBriefTitle": "每日人工智能焦点简报",
+  "aiDailyBriefAction": "生成离线每日焦点简报",
+  "aiDailyBriefLoading": "正在准备您的线下每日焦点简报...",
+  "aiDailyBriefEmpty": "目前没有要总结的活动任务。",
+  "semanticMatchBadge": "语义学",
+  "aiNotInstalledPrompt": "在“设置”中设置本地 AI，以使用离线语音和智能任务规划。",
+  "openAiSettingsButton": "设置人工智能"
+};
+
+export const about: AboutTabCopy = {
+  "pageTitle": "关于和法律",
+  "pageSubtitle": "Vellium Teknoloji Anonim Şirketi的官方企业标识、法律链接及本地数据安全承诺",
+  "companyNameLabel": "公司名称",
+  "officialWebsiteLabel": "官方网站",
+  "sourceRepositoryLabel": "源代码库",
+  "supportProjectLabel": "支持项目",
+  "msixPublisherLabel": "Windows MSIX 发布者",
+  "appVersionLabel": "应用版本",
+  "copyLabel": "复制",
+  "copiedLabel": "已复制",
+  "privacyCardAria": "隐私和本地安全",
+  "privacyCardTitle": "隐私和本地安全架构",
+  "privacyCardBody": "该应用程序 100% 在本地运行，并且离线优先。它不包含用户帐户、广告、第三方分析或遥测。您的任务、类别、应用程序锁定设置和备份严格保留在您自己的设备上。",
+  "storeSourceTitle": "Microsoft Store & 官方合法来源",
+  "storeSourceLinkLabel": "公司信息（官方来源）->",
+  "companyInfoUrl": "https://vellium.dev/en/legal/company-information",
+  "emailsSectionTitle": "官方公司联系电子邮件",
+  "legalDocsSectionTitle": "实时法律文件（vellium.dev）",
+  "socialSectionTitle": "官方社交媒体和社区",
+  "openSourceTitle": "第三方开源许可证",
+  "openSourceSubtitle": "此应用程序中使用的所有开源依赖项和许可证属性",
+  "corporateEmailDescs": {
+    "contact@vellium.dev": "一般公司查询和合作伙伴关系",
+    "support@vellium.dev": "用户支持和帮助请求",
+    "privacy@vellium.dev": "隐私政策、KVKK 和 GDPR 数据请求",
+    "legal@vellium.dev": "使用条款、EULA、版权和商标声明",
+    "security@vellium.dev": "安全政策和漏洞披露",
+    "billing@vellium.dev": "账单、付款和订阅查询"
+  },
+  "liveLegalLinkTitles": {
+    "legal-center": "法律中心",
+    "company-info": "公司信息（官方来源）",
+    "privacy": "隐私政策",
+    "terms": "服务条款（条款/EULA）",
+    "support": "支持政策",
+    "security": "安全措施",
+    "security-disclosure": "安全披露",
+    "kvkk": "KVKK 隐私声明",
+    "cookies": "Cookie 政策",
+    "acceptable-use": "可接受的使用政策",
+    "ai-usage": "人工智能使用披露",
+    "trademark": "商标政策",
+    "data-requests": "个人数据请求",
+    "products-legal": "产品法律中心",
+    "contact": "联系方式"
+  }
+};
+
+export const shortcuts: ShortcutsTabCopy = {
+  "pageTitle": "键盘快捷键和全局命令",
+  "pageSubtitle": "应用程序中任何位置都可以使用全局快捷键、G 和弦快速导航、实时键测试器和自定义绑定。",
+  "totalLabel": "快捷键总数",
+  "activeLabel": "活跃",
+  "customizedLabel": "定制",
+  "exportJsonLabel": "出口JSON",
+  "resetDefaultsLabel": "重置默认值",
+  "globalToggleTitle": "启用全局快捷键",
+  "globalToggleDesc": "从任何视图下使用 Ctrl/Alt 组合立即运行命令。",
+  "chordToggleTitle": "快速导航和弦（G + 键）",
+  "chordToggleDesc": "按 G，然后在文本输入之外按目标键可跳转视图。",
+  "liveTesterTitle": "实时按键测试仪",
+  "stopListeningLabel": "停止聆听",
+  "startListeningLabel": "开始聆听",
+  "liveTesterHint": "按任意组合键即可立即检查其绑定的命令和范围。",
+  "noBoundCommandLabel": "无绑定命令",
+  "listeningPrompt": "正在听...按任意快捷键",
+  "autoResolveLabel": "自动解析",
+  "searchInputPlaceholder": "搜索快捷方式、操作或组合键（例如 Ctrl+K、Kanban）...",
+  "scopeFilterAria": "范围过滤器",
+  "allScopesOption": "所有范围",
+  "colCommand": "命令及说明",
+  "colScope": "适用范围",
+  "colBinding": "按键绑定",
+  "colAction": "行动",
+  "systemFixedKeyLabel": "系统固定键",
+  "runLabel": "运行",
+  "cancelLabel": "取消",
+  "editLabel": "编辑",
+  "scopeLabels": {
+    "all": "全部",
+    "global": "全球",
+    "navigation": "导航",
+    "tasks": "任务",
+    "view": "查看",
+    "accessibility": "无障碍",
+    "notifications": "通知",
+    "settings": "设置",
+    "contextual": "语境性"
+  },
+  "configurableDefs": {
+    "commandPalette": {
+      "desc": "立即搜索所有任务、类别和命令。",
+      "scope": "global",
+      "title": "打开/关闭命令面板"
+    },
+    "openSettings": {
+      "desc": "打开外观、辅助功能、通知和隐私设置。",
+      "scope": "global",
+      "title": "打开/关闭设置弹出窗口"
+    },
+    "openNotifications": {
+      "desc": "查看应用内提醒和通知历史记录。",
+      "scope": "notifications",
+      "title": "打开/关闭通知中心"
+    },
+    "toggleSidebar": {
+      "desc": "折叠或展开左侧导航边栏。",
+      "scope": "global",
+      "title": "切换左侧边栏"
+    },
+    "navBack": {
+      "desc": "在工作区视图历史记录中向后退一步。",
+      "scope": "navigation",
+      "title": "返回"
+    },
+    "navForward": {
+      "desc": "在工作区视图历史记录中前进。",
+      "scope": "navigation",
+      "title": "向前导航"
+    },
+    "newTask": {
+      "desc": "聚焦快速添加栏即可立即创建任务。",
+      "scope": "tasks"
+    },
+    "search": {
+      "desc": "聚焦侧边栏任务搜索字段。",
+      "scope": "global"
+    },
+    "toggleThemeMode": {
+      "desc": "立即在浅色和深色主题模式之间切换。",
+      "scope": "settings",
+      "title": "切换浅色/深色主题"
+    },
+    "viewList": {
+      "desc": "将工作区切换到标准垂直任务列表。",
+      "scope": "view"
+    },
+    "viewKanban": {
+      "desc": "显示 Kanban 板上按优先级或状态分组的任务。",
+      "scope": "view"
+    },
+    "viewCalendar": {
+      "desc": "查看跨月度日历计划器的计划任务。",
+      "scope": "view"
+    },
+    "reorderUp": {
+      "desc": "按手动顺序将所选任务上移一位。",
+      "scope": "tasks",
+      "title": "上移选定的任务"
+    },
+    "reorderDown": {
+      "desc": "按手动顺序将所选任务下移一位。",
+      "scope": "tasks",
+      "title": "下移选定的任务"
+    },
+    "zoomIn": {
+      "desc": "将应用程序界面缩放增加一预设级别。",
+      "scope": "accessibility",
+      "title": "放大界面"
+    },
+    "zoomOut": {
+      "desc": "将应用程序界面缩放比例减小一级。",
+      "scope": "accessibility",
+      "title": "缩小界面"
+    },
+    "zoomReset": {
+      "desc": "将界面缩放重置回 100%。",
+      "scope": "accessibility",
+      "title": "重置缩放（100%）"
+    },
+    "toggleHighContrast": {
+      "desc": "增强边框和文本对比度以增强可读性。",
+      "scope": "accessibility",
+      "title": "切换高对比度模式"
+    }
+  },
+  "chordDescs": {
+    "chordAll": "跳转到所有任务视图。",
+    "chordToday": "跳转至今日视图。",
+    "chordImportant": "跳转到重要任务视图。",
+    "chordCompleted": "跳转到已完成的任务视图。",
+    "chordSettings": "打开外观和主题的设置弹出窗口。",
+    "chordShortcuts": "打开键盘快捷键和实时按键测试器。",
+    "chordData": "打开数据、JSON备份和文件夹同步设置。",
+    "chordTrash": "打开垃圾箱和保留策略设置。"
+  },
+  "fixedRows": [
+    {
+      "id": "fixed-esc",
+      "title": "关闭活动模式或菜单",
+      "desc": "安全关闭设置、命令面板、通知中心或弹出窗口。",
+      "scope": "global",
+      "tokens": [
+        "Esc"
+      ]
+    },
+    {
+      "id": "fixed-arrows",
+      "title": "导航列表和菜单",
+      "desc": "在任务列表、命令选项板和选项卡条中的项目之间移动。",
+      "scope": "contextual",
+      "tokens": [
+        "↑ / ↓"
+      ]
+    },
+    {
+      "id": "fixed-enter",
+      "title": "打开或运行焦点项目",
+      "desc": "激活当前关注的任务、命令或按钮。",
+      "scope": "contextual",
+      "tokens": [
+        "Enter"
+      ]
+    },
+    {
+      "id": "fixed-select-all",
+      "title": "选择所有可见任务",
+      "desc": "选择批量操作的所有可见任务。",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "A"
+      ]
+    },
+    {
+      "id": "fixed-clipboard",
+      "title": "复制/剪切/粘贴任务",
+      "desc": "跨视图复制、剪切或粘贴选定的任务。",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "C / X / V"
+      ]
+    },
+    {
+      "id": "fixed-undo",
+      "title": "撤销上次删除",
+      "desc": "恢复最近软删除的任务。",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "Z"
+      ]
+    },
+    {
+      "id": "fixed-delete",
+      "title": "将选定的任务移至垃圾箱",
+      "desc": "将选定的任务移至废纸篓中。",
+      "scope": "contextual",
+      "tokens": [
+        "Delete"
+      ]
+    },
+    {
+      "id": "fixed-tab",
+      "title": "聚焦下一个/上一个控制",
+      "desc": "在交互式控件之间安全地循环键盘焦点。",
+      "scope": "contextual",
+      "tokens": [
+        "Tab",
+        "Shift+Tab"
+      ]
+    }
+  ]
 };

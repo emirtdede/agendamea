@@ -17,7 +17,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { createPortal } from 'react-dom';
 import { aiClient } from '../api/aiClient';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
-import { getAiCopy, localizeAiError } from '../i18n/core/aiCopy';
+import { localizeAiError } from '../i18n/core/aiCopy';
 import { useI18n } from '../i18n/I18nContext';
 import { usePreferencesSelector } from '../store/preferencesStore';
 import { workspaceUiStore } from '../store/workspaceUiStore';
@@ -66,8 +66,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
   defaultDueDate,
   onAdd,
 }: QuickAddBarProps) {
-  const { t, lang, meta } = useI18n();
-  const aiCopy = useMemo(() => getAiCopy(lang), [lang]);
+  const { t, lang, meta, aiCopy } = useI18n();
   const defaultPriority = usePreferencesSelector((s) => s.defaultPriority, Object.is);
   const timeFormat = usePreferencesSelector((s) => s.timeFormat, Object.is);
   const [title, setTitle] = useState('');

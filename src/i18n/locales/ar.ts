@@ -1,4 +1,6 @@
-import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../translations';
+import type { AboutTabCopy, ShortcutsTabCopy } from '../core/aboutAndShortcutsCopy';
+import type { AiCopyDictionary } from '../core/aiCopy';
+import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../core/types';
 
 export const dict: UiDictionary = {
   "appTitleSuffix": "إدارة المهام",
@@ -566,7 +568,7 @@ export const dict: UiDictionary = {
   "aiHardwareIgpuCpuLabel": "معالج رسومي مدمج / CPU",
   "aiHardwareDiskLabel": "القرص",
   "aiHardwareMemoryWarningBadge": "ذاكرة RAM/VRAM منخفضة!",
-  "aboutBadgeLanguagesCount": "21 لغة",
+  "aboutBadgeLanguagesCount": "73 لغة",
   "aboutBadgeLocalFirst": "محلي بنسبة 100%",
   "aboutBadgeMitLicense": "مفتوح المصدر MIT",
   "aboutBadgeZeroTelemetry": "بدون قياس عن بعد",
@@ -818,12 +820,12 @@ export const dict: UiDictionary = {
   "changelogV110Item3": "مركز إشعارات بملفات جاهزة وساعات هدوء وملخص يومي وتنبيهات مسبقة وتحكم بالقنوات لكل حدث.",
   "changelogV110Item4": "تخصيص كامل لاختصارات لوحة المفاتيح مع اكتشاف التعارض وحالة التسجيل في النظام وبحث عميق في الإعدادات.",
   "changelogV110Item5": "قوائم سياق شاملة، تصدير واستيراد متعدد الصيغ (JSON وCSV وMarkdown وiCalendar ونسخ مشفرة AES-256-GCM) وسجل اللقطات.",
-  "changelogV110Item6": "مثبت ومزيل تثبيت Windows أحادي اللون بدون إطار 640x420 يدعم جميع اللغات الـ 21 مع انعكاس RTL.",
+  "changelogV110Item6": "بدون إطار 640x420 أحادي اللون Windows إعداد وإلغاء التثبيت يدعم جميع اللغات الـ 73 مع النسخ المتطابق RTL.",
   "changelogV100Item1": "4 طرق عرض: القائمة، لوحة كانبان، مخطط التقويم ومصفوفة أيزنهاور مع السحب والإفلات.",
   "changelogV100Item2": "واجهة سطر أوامر بدون نافذة (ag / agenda / agendamea) وخادم MCP 2025-11-25 بـ 23 أداة لـ Claude وCursor وWindsurf وVS Code.",
   "changelogV100Item3": "خدمة webhook خلفية (ag serve) وwebhooks ثنائية الاتجاه HMAC-SHA256 وتحديث مباشر عبر SSE.",
   "changelogV100Item4": "مزامنة مجانية متعددة السحابات عبر المجلدات (OneDrive وGoogle Drive وiCloud Drive وDropbox) مع لقطات 15 يوما.",
-  "changelogV100Item5": "تخزين SQLite WAL ذاتي الإصلاح، سلة مهملات قابلة للبحث مع التراجع، أكثر من 28 سمة، أداة HEX، أيقونات ديناميكية و21 لغة.",
+  "changelogV100Item5": "تخزين SQLite WAL ذاتي الإصلاح، سلة المهملات مع نخب التراجع، 20 لونًا ثابتًا، 24 تدرجًا، منشئ HEX المخصص، أيقونات التطبيقات الديناميكية، و73 لغة.",
   "colorHueLabel": "درجة اللون",
   "cloudCustomFolderLabel": "مجلد مخصص",
   "docsCliEmptyOutput": "(إخراج فارغ)",
@@ -1176,7 +1178,7 @@ export const dict: UiDictionary = {
   "sponsorModalDesc": "يُطوَّر Agendamea مجاناً دون إعلانات أو تتبع. الرعاية اختيارية وتدعم استمرارية الصيانة المستقلة.",
   "sponsorModalItem1": "يساعد في بقاء التطبيق مجانياً وبلا إعلانات أو حسابات دائماً.",
   "sponsorModalItem2": "يغطي شهادات توقيع Windows وتجهيز حزم Microsoft Store.",
-  "sponsorModalItem3": "يدعم تحديثات Windows 11 ودعم 21 لغة والصيانة المستمرة.",
+  "sponsorModalItem3": "يدعم تحديثات Windows 11 المستمرة وتوطين 73 لغة والرعاية المستمرة.",
   "sponsorModalOpenButton": "الانتقال لصفحة الدعم",
   "externalModalTargetAddressLabel": "العنوان المستهدف",
   "externalModalBrowserHint": "سيُفتح الرابط في تبويب جديد بمتصفحك الافتراضي؛ يمكنك التحقق من العنوان أعلاه أولاً.",
@@ -1192,7 +1194,18 @@ export const dict: UiDictionary = {
   "resetSettingsOnlyConfirmButton": "نعم، أعد ضبط الإعدادات",
   "resetSettingsOnlyDoneToast": "تمت استعادة جميع الإعدادات الافتراضية مع الحفاظ على بياناتك.",
   "priorityColorsTitle": "ألوان الأولوية",
-  "priorityColorsDesc": "خصّص ألوان الأولوية العالية والعادية والمنخفضة في قائمة المهام ولوحة كانبان ولوحة التفاصيل."
+  "priorityColorsDesc": "خصّص ألوان الأولوية العالية والعادية والمنخفضة في قائمة المهام ولوحة كانبان ولوحة التفاصيل.",
+  "colorBlack": "أسود",
+  "colorGray": "رمادي",
+  "colorAnthracite": "أنثراسيت رمادي",
+  "colorBurgundy": "بورجوندي",
+  "colorKhaki": "الكاكي",
+  "colorTurquoise": "الفيروز",
+  "colorLilac": "أرجواني أرجواني",
+  "colorBrown": "بني",
+  "colorBeige": "البيج",
+  "colorCream": "كريم أبيض",
+  "colorGold": "ذهب"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {
@@ -1309,9 +1322,9 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
         ]
       },
       {
-        "heading": "2. دعم 21 لغة والكتابة من اليمين إلى اليسار (RTL)",
+        "heading": "2. 73 لغة ودعم من اليمين إلى اليسار (RTL).",
         "paragraphs": [
-          "تدعم الواجهة 21 لغة عالمية مع تبديل تلقائي لاتجاه المستند للنصوص المكتوبة من اليمين إلى اليسار (RTL) بما في ذلك العربية والفارسية والعبرية والأردية."
+          "تدعم الواجهة 73 لغة عالمية تمتد عبر أوروبا والأمريكتين وآسيا وأفريقيا وأوقيانوسيا مع التبديل التلقائي لاتجاه المستند للنصوص من اليمين إلى اليسار (RTL) بما في ذلك العربية والفارسية والعبرية والأردية."
         ]
       },
       {
@@ -1323,4 +1336,468 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       }
     ]
   }
+};
+
+export const ai: AiCopyDictionary = {
+  "tabLabel": "الذكاء الاصطناعي المحلي",
+  "pageTitle": "الذكاء الاصطناعي المحلي",
+  "pageSubtitle": "تخطيط المهام دون اتصال بالإنترنت، والإملاء الصوتي، والبحث الدلالي.",
+  "setupButton": "قم بإعداد الذكاء الاصطناعي",
+  "switchPackageButton": "حزمة التبديل",
+  "installButton": "تثبيت",
+  "reverifyButton": "إعادة التحقق",
+  "confirmInstallTitle": "تأكيد تثبيت حزمة AI",
+  "selectedPackageLabel": "الحزمة المختارة",
+  "confirmInstallButton": "تأكيد وتثبيت",
+  "uninstallConfirmTitle": "هل تريد إزالة حزمة الذكاء الاصطناعي المحلية؟",
+  "uninstallConfirmDesc": "سيتم حذف النماذج التي تم تنزيلها وأوقات تشغيل الذكاء الاصطناعي من هذا الجهاز لتحرير مساحة على القرص. لن تتأثر المهام والفئات والإعدادات الخاصة بك.",
+  "uninstallConfirmButton": "إزالة الحزمة",
+  "whatCanAiDoButton": "ماذا يمكن أن يفعل الذكاء الاصطناعي؟",
+  "infoModalTitle": "ماذا يمكنك أن تفعل مع الذكاء الاصطناعي المحلي؟",
+  "infoModalSubtitle": "خمس أدوات اختيارية غير متصلة بالإنترنت مدمجة في سير عملك اليومي.",
+  "infoWhereLabel": "أين",
+  "infoExampleLabel": "مثال",
+  "infoDictationTitle": "الإملاء الصوتي",
+  "infoDictationWhere": "إضافة سريعة › ميكروفون",
+  "infoDictationDesc": "تحدث بدلاً من الكتابة. يتم نسخ صوتك مباشرة على جهاز الكمبيوتر الخاص بك إلى مربع المهام عبر 73 لغة.",
+  "infoDictationExample": "\"اتصل بأمي غدًا الساعة 6 مساءً واحضر الحليب\"",
+  "infoSmartParseTitle": "تحليل المهام الذكية",
+  "infoSmartParseWhere": "إضافة سريعة › أيقونة النجمة",
+  "infoSmartParseDesc": "اكتب أو أملي جملة طبيعية ودع الذكاء الاصطناعي يستخرج تلقائيًا العنوان النظيف وتاريخ التسليم والوقت والأولوية والعلامات والمهام الفرعية.",
+  "infoSmartParseExample": "\"أرسل فاتورة العميل العاجلة يوم الجمعة الساعة 14:30 #finance\"",
+  "infoSubtasksTitle": "انهيار المهام الفرعية",
+  "infoSubtasksWhere": "تفاصيل المهمة › اقتراح مهام فرعية",
+  "infoSubtasksDesc": "قم بتحويل مهمة كبيرة إلى 3 إلى 5 خطوات محددة في قائمة التحقق، ثم اختر الخطوات التي تريد إضافتها بنقرة واحدة.",
+  "infoSubtasksExample": "\"إعداد قائمة مرجعية للنقل\" › أساسيات الحزمة وتحديث العنوان وشركات نقل الكتب",
+  "infoDailyBriefTitle": "ملخص التركيز اليومي",
+  "infoDailyBriefWhere": "لوحة الأوامر (Ctrl+K) › ملخص التركيز",
+  "infoDailyBriefDesc": "قم بمراجعة مهامك النشطة والقادمة لتعطي ملخصًا هادئًا وترتيبًا مقترحًا لبدء يومك.",
+  "infoDailyBriefExample": "افتح Ctrl+K في الصباح لترى ما يهم أولاً اليوم.",
+  "infoSemanticTitle": "البحث عن المهام الدلالية",
+  "infoSemanticWhere": "لوحة الأوامر (Ctrl+K) › بحث",
+  "infoSemanticDesc": "ابحث عن المهام حسب المعنى حتى عندما لا تتذكر الكلمات التي كتبتها بالضبط.",
+  "infoSemanticExample": "ابحث عن \"طبيب\" أو \"صحة\" للعثور على \"موعد طبيب أسنان\".",
+  "infoPrivacyNote": "يعمل بنسبة 100% دون الاتصال بالإنترنت على جهاز الكمبيوتر الخاص بك. لا يوجد أي تحميلات سحابية، وهي اختيارية تمامًا وقابلة للإزالة في أي وقت دون التأثير على مهامك.",
+  "infoGotItButton": "حصلت عليه",
+  "cancelButton": "إلغاء",
+  "pauseButton": "وقفة",
+  "resumeButton": "متابعة",
+  "repairButton": "إصلاح الملفات المفقودة",
+  "redetectHardwareButton": "إعادة الكشف عن الأجهزة",
+  "redetectingHardwareButton": "جارٍ الكشف...",
+  "hardwareRedetectedNotice": "تم تحديث ملف تعريف الأجهزة",
+  "recommendedBadge": "موصى به",
+  "activeBadge": "نشط",
+  "statusNotInstalled": "لم يتم تثبيت الذكاء الاصطناعي المحلي بعد. تعمل ميزات المهمة الأساسية بدون الذكاء الاصطناعي.",
+  "statusReady": "الذكاء الاصطناعي جاهز. يمكنك استخدام الميزات المدعومة دون الاتصال بالإنترنت تمامًا.",
+  "statusRepairNeeded": "بعض ملفات AI مفقودة أو تالفة. يعمل الإصلاح على استعادة الأصول المفقودة فقط.",
+  "statusCustomProvider": "متصل بموديلات Ollama المحلية الخاصة بك.",
+  "offlineReadyNote": "تعمل النماذج المطابقة لجهازك محليًا بنسبة 100% بدون أي رسوم سحابية.",
+  "packagesSectionTitle": "حزم الذكاء الاصطناعي",
+  "packagesSectionDesc": "اختر سياسة الحزمة. يقوم Agendamea تلقائيًا بتحديد النماذج التي تم التحقق منها وإعدادات وقت التشغيل لجهازك.",
+  "packageP01Name": "خفيف الوزن",
+  "packageP01Desc": "أقل مساحة للذاكرة والقرص وزمن الوصول مع الحفاظ على الجودة الأساسية.",
+  "packageP02Name": "متوازن",
+  "packageP02Desc": "أفضل توازن يومي بين الاستجابات السريعة والإخراج الدقيق متعدد اللغات.",
+  "packageP03Name": "قوية",
+  "packageP03Desc": "يعطي الأولوية لجودة إخراج أعلى مع ذاكرة ووقت إضافيين معتدلين.",
+  "packageP04Name": "الحد الأقصى",
+  "packageP04Desc": "أعلى جودة مهمة تم التحقق منها ويمكن تحقيقها بأمان على هذا الكمبيوتر.",
+  "packageSwitchNote": "قد تتضمن حزم الذكاء الاصطناعي المختلفة نماذج مختلفة. قد يتطلب تبديل الحزم تنزيل نماذج إضافية غير موجودة على جهازك بعد.",
+  "compatCompatible": "متوافق",
+  "compatPerformanceRisk": "مخاطر الأداء",
+  "compatTemporaryBlock": "كتلة مؤقتة",
+  "compatLimitedFeature": "ميزات محدودة",
+  "compatUnverified": "لم يتم التحقق منها",
+  "compatIncompatible": "غير متوافق",
+  "modelsReadOnlyTitle": "النماذج المضمنة التي تم التحقق منها (للقراءة فقط)",
+  "modelsReadOnlyHint": "يتم التحقق من تكوين الحزمة المُدارة تلقائيًا ولا يمكن تغييرها.",
+  "modelsListToggleLabel": "نماذج تم التحقق منها في هذه الحزمة",
+  "modelsCountUnit": "نماذج",
+  "incrementalDownloadLabel": "تحميل جديد",
+  "reusedAssetsLabel": "بالفعل على الجهاز",
+  "totalDiskLabel": "إجمالي التخزين",
+  "tempDiskLabel": "المساحة المؤقتة اللازمة",
+  "peakRamLabel": "ذروة الذاكرة",
+  "equivalentNotice": "على هذا الجهاز، تتوافق هذه الحزمة مع نفس النماذج وإعدادات وقت التشغيل التي تم التحقق منها",
+  "performanceRiskAck": "أدرك أن هذه الحزمة قد تعمل بشكل أبطأ على أجهزتي الحالية وأريد تثبيتها على أي حال.",
+  "capTaskAssist": "تخطيط المهام الذكية والمهام الفرعية (73 لغة)",
+  "capVoiceGeneral": "الإملاء الصوتي دون اتصال (Whisper)",
+  "capVoiceSpecialist": "الإملاء الصوتي المتخصص العالمي (Meta Omnilingual ASR)",
+  "capSemanticSearch": "البحث عن المهام الدلالية (Ctrl+K)",
+  "coverageQwen35": "201 لغة عالمية بما في ذلك جميع لغات Agendamea البالغ عددها 73 لغة",
+  "coverageQwen35Flagship": "201 لغة عالمية بجودة تخطيط رائدة تقترب من FP16",
+  "coverageGemma4": "أكثر من 140 لغة عالمية مدربة مسبقًا بدقة قوية متعددة اللغات",
+  "coverageWhisperCompact": "99 لغة للإملاء الصوتي المدمج والسريع دون اتصال بالإنترنت",
+  "coverageWhisperTurbo": "وحدة فك ترميز توربو بـ 99 لغة (إملاء أسرع بمعدل 6 إلى 8 مرات دون الاتصال بالإنترنت)",
+  "coverageWhisperTurboQ8": "99 لغة إملاء صوتي عالي الدقة دون اتصال بالإنترنت",
+  "coverageOmnilingual": "أكثر من 1600 لغة ASR متخصصة تغطي جميع لغات Agendamea البالغ عددها 73 لغة",
+  "coverageEmbeddingQ8": "أكثر من 100 لغة بحث دلالي عالي الدقة (وقت تشغيل مشترك)",
+  "coverageEmbeddingF16": "أكثر من 100 لغة بحث دلالي كامل الدقة (وقت تشغيل مشترك)",
+  "reasonAllVerified": "تم التحقق من جميع إمكانيات الذكاء الاصطناعي المطلوبة والاختيارية ضمن حدود الجهاز.",
+  "reasonPerformanceRisk": "تناسب النماذج عالية الجودة الحدود المادية ولكنها قد تستجيب بشكل أبطأ على هذا الجهاز.",
+  "reasonDirNotWritable": "دليل تخزين النموذج غير قابل للكتابة الآن.",
+  "reasonDiskInsufficient": "مساحة القرص الحرة غير كافية لهذه الحزمة.",
+  "reasonOptionalOmitted": "تم حذف بعض ميزات الذكاء الاصطناعي الاختيارية للبقاء ضمن حدود الجهاز.",
+  "reasonIncompatible": "لا توجد مجموعة نماذج تم التحقق منها تفي بحدود ذاكرة الحزمة على هذا الجهاز.",
+  "warningLowFreeRam": "RAM المتوفر منخفض مؤقتًا؛ سيؤدي إغلاق التطبيقات الثقيلة إلى تحسين سرعة استجابة الذكاء الاصطناعي.",
+  "limitationCompact": "يفضل النموذج المدمج التحليل السريع للمهام بدلاً من التفكير الطويل متعدد الخطوات.",
+  "limitationEveryday": "مُحسّن لتحليل المهام اليومية سريعة الاستجابة وتقسيم المهام الفرعية.",
+  "limitationTextOnly": "ملف التعريف النصي فقط يبقي استخدام الذاكرة أقل.",
+  "limitationGpuFaster": "يعمل بشكل أسرع مع GPU المخصص؛ أبطأ على أجهزة CPU فقط.",
+  "limitationHighRam": "يتطلب نظام RAM بسعة 16+ جيجابايت للتشغيل السلس.",
+  "limitationVoiceAfrican": "يقترن مع متخصص Meta Omnilingual ASR في اللغات القيرغيزية والأمهرية والسواحيلية واللغات العالمية الأخرى.",
+  "limitationVoiceShortMemo": "مُحسّن للملاحظات الصوتية في وضع عدم الاتصال لمدة تصل إلى 30 ثانية لكل لقطة.",
+  "limitationReindexEmbed": "إعادة فهرسة متجهات المهام المحلية تلقائيًا عند تغييرها.",
+  "limitationUseLighter": "اختر حزمة متوافقة أخف أو قم بتوصيل Ollama المحلي بدلاً من ذلك.",
+  "stageIdle": "جاهز",
+  "stagePreparing": "جارٍ التحضير للتثبيت...",
+  "stageDownloading": "تحميل ملفات النماذج...",
+  "stagePaused": "تم إيقاف التنزيل مؤقتًا",
+  "stageVerifying": "التحقق من سلامة الملف...",
+  "stageInstalling": "جارٍ تثبيت الملفات التي تم التحقق منها...",
+  "stageTesting": "جارٍ إجراء فحوصات الصحة المحلية...",
+  "stageReady": "تم التحقق من حزمة الذكاء الاصطناعي وجاهزة للاستخدام دون اتصال بالإنترنت.",
+  "stageCancelled": "تم إلغاء التثبيت. يتم الاحتفاظ بالملفات الجزئية للسيرة الذاتية.",
+  "stageError": "تعذر إكمال التثبيت.",
+  "advancedSettingsTitle": "الإعدادات المتقدمة",
+  "advancedSettingsHint": "تشخيصات الأجهزة وحدود الحوسبة وتنظيف التخزين ووضع Ollama.",
+  "hardwareProfileTitle": "ملف تعريف الأجهزة المسجلة",
+  "hardwareCpuLabel": "المعالج",
+  "hardwareRamLabel": "الذاكرة",
+  "hardwareGpuLabel": "الرسومات",
+  "hardwareCpuOnlyValue": "CPU فقط",
+  "hardwareCoresShort": "ج",
+  "hardwareThreadsShort": "ت",
+  "hardwareDetectedAtLabel": "آخر اكتشاف",
+  "hardwareTriggerFirstRun": "المسح الأولي",
+  "hardwareTriggerManual": "المسح اليدوي",
+  "hardwareTriggerAppUpdate": "تحديث التطبيق",
+  "hardwareTriggerCorrupted": "مسح الاسترداد",
+  "hardwareUnknown": "غير معروف",
+  "internalProfileReadOnlyLabel": "ملف التعريف المرجعي الداخلي (للقراءة فقط)",
+  "computePrefLabel": "حساب التفضيل",
+  "computeAuto": "تلقائي",
+  "computeCpuOnly": "CPU فقط",
+  "computeGpuPreferred": "تفضل GPU",
+  "storageTitle": "تخزين وصيانة النماذج",
+  "cleanupUnusedButton": "تنظيف النماذج غير المستخدمة",
+  "cleanupCompletedPrefix": "تنظيف الملفات غير المستخدمة:",
+  "uninstallManagedButton": "قم بإزالة الحزمة المُدارة",
+  "uninstalledManagedNotice": "تمت إزالة حزمة الذكاء الاصطناعي المُدارة.",
+  "exportDiagnosticsButton": "انسخ التشخيصات المنقحة",
+  "copiedDiagnosticsToast": "تم نسخ التقرير التشخيصي المنقح للذكاء الاصطناعي.",
+  "modeManagedTitle": "الوضع أ: الحزم المُدارة",
+  "modeCustomTitle": "الوضع ب: نماذجي المحلية (Ollama)",
+  "returnToManagedButton": "العودة إلى الحزم المدارة",
+  "ollamaUrlLabel": "عنوان URL المحلي لـ Ollama",
+  "ollamaConnectButton": "اختبار واكتشاف النماذج",
+  "ollamaRemoteConsentLabel": "السماح بخادم HTTPS غير المحلي (يتطلب موافقة صريحة)",
+  "ollamaBlockCloudLabel": "حظر نماذج الوكيل السحابي في الوضع المحلي فقط",
+  "ollamaNoAsrNotice": "لا يوفر Ollama الإملاء الصوتي المحلي. يستخدم التقاط الصوت Whisper / Omnilingual ASR المُدار دون اتصال بالإنترنت عند تثبيته.",
+  "ollamaTaskModelLabel": "نموذج مساعد المهام (إمكانية الدردشة التي تم التحقق منها)",
+  "ollamaEmbedModelLabel": "نموذج البحث الدلالي (قدرة المتجهات التي تم التحقق منها)",
+  "ollamaHealthTestButton": "تشغيل اختبار الصحة",
+  "ollamaHealthOkLabel": "صحي",
+  "ollamaConnectedLabel": "متصل",
+  "ollamaDisconnectedLabel": "غير متصل",
+  "ollamaCapChat": "الدردشة",
+  "ollamaCapEmbedding": "البحث الدلالي",
+  "ollamaCapVision": "الرؤية",
+  "ollamaCapTools": "أدوات",
+  "errInstallInProgress": "تثبيت حزمة AI قيد التقدم بالفعل.",
+  "errInstallCancelled": "تم إلغاء التثبيت.",
+  "errRateLimited": "يرجى الانتظار لحظة قبل تكرار هذا الإجراء.",
+  "errNetworkDownload": "لا يمكن تحميل ملفات النموذج. تحقق من اتصالك بالإنترنت وأعد المحاولة.",
+  "errDiskOrStorage": "لا توجد مساحة كافية على القرص أو إمكانية الوصول للكتابة في مجلد تخزين النموذج.",
+  "errOllamaUnreachable": "تعذر الاتصال بـ Ollama على هذا العنوان. تأكد من تشغيل Ollama.",
+  "errOllamaRemoteBlocked": "تم حظر مضيف Ollama غير المحلي. تمكين موافقة HTTPS الصريحة عن بعد للسماح بذلك.",
+  "errOllamaHttpsRequired": "تتطلب خوادم Ollama البعيدة HTTPS للأمان.",
+  "errOllamaInvalidUrl": "أدخل عنوان خادم Ollama صالحاً يبدأ بـ http:// أو https://.",
+  "errMicPermission": "تم رفض الوصول إلى الميكروفون أو لم يتم اكتشاف أي ميكروفون.",
+  "errAudioTooShort": "كان التسجيل قصيرًا جدًا. تحدث بوضوح وحاول مرة أخرى.",
+  "errNoSpeechDetected": "لم يتم الكشف عن أي كلام. تحدث بوضوح بالقرب من الميكروفون وحاول مرة أخرى.",
+  "errDesktopOnly": "يتطلب الذكاء الاصطناعي المحلي تطبيق سطح المكتب Agendamea.",
+  "errGeneric": "تعذر على الذكاء الاصطناعي المحلي إكمال الطلب. يرجى المحاولة مرة أخرى.",
+  "quickAddMicTitle": "الإملاء الصوتي دون اتصال",
+  "quickAddMicListening": "جاري الاستماع...انقر للتوقف",
+  "quickAddAiParseTitle": "التحليل الذكي باستخدام الذكاء الاصطناعي المحلي",
+  "aiDraftPreviewTitle": "معاينة مهمة الذكاء الاصطناعي المحلية",
+  "aiApplyDraftButton": "أضف مهمة",
+  "aiSuggestSubtasksButton": "اقتراح مهام فرعية (AI)",
+  "aiApplySubtasksButton": "إضافة المهام الفرعية المحددة",
+  "aiDailyBriefTitle": "موجز التركيز اليومي على الذكاء الاصطناعي",
+  "aiDailyBriefAction": "إنشاء موجز التركيز اليومي دون اتصال بالإنترنت",
+  "aiDailyBriefLoading": "جارٍ إعداد ملخص التركيز اليومي دون الاتصال بالإنترنت...",
+  "aiDailyBriefEmpty": "لا توجد مهام نشطة لتلخيصها الآن.",
+  "semanticMatchBadge": "الدلالي",
+  "aiNotInstalledPrompt": "قم بإعداد الذكاء الاصطناعي المحلي في الإعدادات لاستخدام الصوت دون اتصال بالإنترنت والتخطيط الذكي للمهام.",
+  "openAiSettingsButton": "قم بإعداد الذكاء الاصطناعي"
+};
+
+export const about: AboutTabCopy = {
+  "pageTitle": "حول والقانونية",
+  "pageSubtitle": "هوية الشركة الرسمية والروابط القانونية والتزام أمان البيانات المحلي لشركة Vellium Teknoloji Anonim Şirketi",
+  "companyNameLabel": "اسم الشركة",
+  "officialWebsiteLabel": "الموقع الرسمي",
+  "sourceRepositoryLabel": "مستودع المصدر",
+  "supportProjectLabel": "دعم المشروع",
+  "msixPublisherLabel": "Windows MSIX الناشر",
+  "appVersionLabel": "نسخة التطبيق",
+  "copyLabel": "نسخ",
+  "copiedLabel": "منقول",
+  "privacyCardAria": "الخصوصية والأمن المحلي",
+  "privacyCardTitle": "الخصوصية وهندسة الأمن المحلي",
+  "privacyCardBody": "يعمل هذا التطبيق بنسبة 100% محليًا وبدون اتصال بالإنترنت أولاً. ولا يحتوي على حسابات مستخدمين أو إعلانات أو تحليلات تابعة لجهات خارجية أو قياس عن بعد. تظل المهام والفئات وإعدادات قفل التطبيقات والنسخ الاحتياطية على جهازك بشكل صارم.",
+  "storeSourceTitle": "Microsoft Store والمصدر القانوني الرسمي",
+  "storeSourceLinkLabel": "معلومات الشركة (المصدر الرسمي) ->",
+  "companyInfoUrl": "https://vellium.dev/en/legal/company-information",
+  "emailsSectionTitle": "رسائل البريد الإلكتروني الرسمية للاتصال بالشركة",
+  "legalDocsSectionTitle": "المستندات القانونية الحية (vellium.dev)",
+  "socialSectionTitle": "وسائل التواصل الاجتماعي الرسمية والمجتمع",
+  "openSourceTitle": "تراخيص مفتوحة المصدر لجهة خارجية",
+  "openSourceSubtitle": "جميع التبعيات مفتوحة المصدر ونسب الترخيص المستخدمة في هذا التطبيق",
+  "corporateEmailDescs": {
+    "contact@vellium.dev": "الاستفسارات العامة للشركات والشراكات",
+    "support@vellium.dev": "دعم المستخدم وطلبات المساعدة",
+    "privacy@vellium.dev": "سياسة الخصوصية وطلبات البيانات KVKK وGDPR",
+    "legal@vellium.dev": "شروط الاستخدام، EULA، حقوق النشر، وإشعارات العلامات التجارية",
+    "security@vellium.dev": "سياسة الأمن والكشف عن نقاط الضعف",
+    "billing@vellium.dev": "الاستفسارات المتعلقة بالفواتير والدفع والاشتراك"
+  },
+  "liveLegalLinkTitles": {
+    "legal-center": "المركز القانوني",
+    "company-info": "معلومات الشركة (المصدر الرسمي)",
+    "privacy": "سياسة الخصوصية",
+    "terms": "شروط الخدمة (الشروط / EULA)",
+    "support": "سياسة الدعم",
+    "security": "النهج الأمني",
+    "security-disclosure": "الكشف الأمني",
+    "kvkk": "إشعار الخصوصية KVKK",
+    "cookies": "سياسة ملفات تعريف الارتباط",
+    "acceptable-use": "سياسة الاستخدام المقبول",
+    "ai-usage": "الكشف عن استخدام الذكاء الاصطناعي",
+    "trademark": "سياسة العلامات التجارية",
+    "data-requests": "طلبات البيانات الشخصية",
+    "products-legal": "المركز القانوني للمنتج",
+    "contact": "الاتصال"
+  }
+};
+
+export const shortcuts: ShortcutsTabCopy = {
+  "pageTitle": "اختصارات لوحة المفاتيح والأوامر العالمية",
+  "pageSubtitle": "تتوفر الاختصارات العالمية في أي مكان في التطبيق، والتنقل السريع G-chord، واختبار المفاتيح المباشرة، والارتباطات المخصصة.",
+  "totalLabel": "مجموع الاختصارات",
+  "activeLabel": "نشط",
+  "customizedLabel": "حسب الطلب",
+  "exportJsonLabel": "تصدير JSON",
+  "resetDefaultsLabel": "إعادة تعيين الإعدادات الافتراضية",
+  "globalToggleTitle": "تم تمكين الاختصارات العالمية",
+  "globalToggleDesc": "قم بتشغيل الأوامر على الفور باستخدام مجموعات Ctrl/Alt من أي عرض.",
+  "chordToggleTitle": "أوتار التنقل السريع (مفتاح G +)",
+  "chordToggleDesc": "اضغط على G متبوعًا بالمفتاح المستهدف خارج مدخلات النص للانتقال السريع إلى طرق العرض.",
+  "liveTesterTitle": "اختبار المفتاح المباشر",
+  "stopListeningLabel": "توقف عن الاستماع",
+  "startListeningLabel": "ابدأ بالاستماع",
+  "liveTesterHint": "اضغط على أي مجموعة مفاتيح لفحص الأمر والنطاق المرتبطين بها على الفور.",
+  "noBoundCommandLabel": "لا يوجد أمر ملزم",
+  "listeningPrompt": "جاري الاستماع... اضغط على أي اختصار",
+  "autoResolveLabel": "حل تلقائي",
+  "searchInputPlaceholder": "اختصار البحث أو الإجراء أو مجموعة المفاتيح (على سبيل المثال، Ctrl+K، Kanban)...",
+  "scopeFilterAria": "مرشح النطاق",
+  "allScopesOption": "جميع النطاقات",
+  "colCommand": "الأمر والوصف",
+  "colScope": "النطاق",
+  "colBinding": "ربط المفتاح",
+  "colAction": "العمل",
+  "systemFixedKeyLabel": "مفتاح ثابت للنظام",
+  "runLabel": "تشغيل",
+  "cancelLabel": "إلغاء",
+  "editLabel": "تحرير",
+  "scopeLabels": {
+    "all": "الكل",
+    "global": "عالمي",
+    "navigation": "الملاحة",
+    "tasks": "المهام",
+    "view": "عرض",
+    "accessibility": "إمكانية الوصول",
+    "notifications": "الإخطارات",
+    "settings": "الإعدادات",
+    "contextual": "سياقية"
+  },
+  "configurableDefs": {
+    "commandPalette": {
+      "desc": "البحث على الفور عبر جميع المهام والفئات والأوامر.",
+      "scope": "global",
+      "title": "فتح / إغلاق لوحة الأوامر"
+    },
+    "openSettings": {
+      "desc": "افتح إعدادات المظهر وإمكانية الوصول والإشعارات والخصوصية.",
+      "scope": "global",
+      "title": "فتح / إغلاق النافذة المنبثقة للإعدادات"
+    },
+    "openNotifications": {
+      "desc": "عرض التذكيرات داخل التطبيق وسجل الإشعارات.",
+      "scope": "notifications",
+      "title": "فتح / إغلاق مركز الإشعارات"
+    },
+    "toggleSidebar": {
+      "desc": "قم بطي شريط التنقل الجانبي الأيسر أو توسيعه.",
+      "scope": "global",
+      "title": "تبديل الشريط الجانبي الأيسر"
+    },
+    "navBack": {
+      "desc": "الرجوع للخلف في عرض محفوظات مساحة العمل.",
+      "scope": "navigation",
+      "title": "انتقل مرة أخرى"
+    },
+    "navForward": {
+      "desc": "خطوة للأمام في عرض محفوظات مساحة العمل.",
+      "scope": "navigation",
+      "title": "انتقل إلى الأمام"
+    },
+    "newTask": {
+      "desc": "قم بالتركيز على شريط الإضافة السريعة لإنشاء مهمة على الفور.",
+      "scope": "tasks"
+    },
+    "search": {
+      "desc": "ركز على حقل البحث عن مهمة الشريط الجانبي.",
+      "scope": "global"
+    },
+    "toggleThemeMode": {
+      "desc": "قم بالتبديل على الفور بين أوضاع السمة الفاتحة والداكنة.",
+      "scope": "settings",
+      "title": "تبديل المظهر الفاتح / الداكن"
+    },
+    "viewList": {
+      "desc": "قم بتبديل مساحة العمل إلى قائمة المهام الرأسية القياسية.",
+      "scope": "view"
+    },
+    "viewKanban": {
+      "desc": "عرض المهام في لوحة Kanban مجمعة حسب الأولوية أو الحالة.",
+      "scope": "view"
+    },
+    "viewCalendar": {
+      "desc": "عرض المهام المجدولة عبر مخطط التقويم الشهري.",
+      "scope": "view"
+    },
+    "reorderUp": {
+      "desc": "انقل المهمة المحددة لأعلى فتحة واحدة بالترتيب اليدوي.",
+      "scope": "tasks",
+      "title": "نقل المهمة المحددة لأعلى"
+    },
+    "reorderDown": {
+      "desc": "انقل المهمة المحددة لأسفل فتحة واحدة بالترتيب اليدوي.",
+      "scope": "tasks",
+      "title": "نقل المهمة المحددة لأسفل"
+    },
+    "zoomIn": {
+      "desc": "زيادة تكبير واجهة التطبيق بخطوة واحدة محددة مسبقًا.",
+      "scope": "accessibility",
+      "title": "تكبير الواجهة"
+    },
+    "zoomOut": {
+      "desc": "تقليل تكبير واجهة التطبيق بخطوة واحدة محددة مسبقًا.",
+      "scope": "accessibility",
+      "title": "تصغير الواجهة"
+    },
+    "zoomReset": {
+      "desc": "إعادة ضبط تكبير الواجهة مرة أخرى إلى 100%.",
+      "scope": "accessibility",
+      "title": "إعادة ضبط التكبير/التصغير (100%)"
+    },
+    "toggleHighContrast": {
+      "desc": "تعزيز تباين الحدود والنص لتحسين إمكانية القراءة.",
+      "scope": "accessibility",
+      "title": "تبديل وضع التباين العالي"
+    }
+  },
+  "chordDescs": {
+    "chordAll": "انتقل إلى عرض كافة المهام.",
+    "chordToday": "انتقل إلى عرض اليوم.",
+    "chordImportant": "انتقل إلى عرض المهام المهمة.",
+    "chordCompleted": "انتقل إلى عرض المهام المكتملة.",
+    "chordSettings": "افتح نافذة الإعدادات المنبثقة على المظهر والموضوع.",
+    "chordShortcuts": "افتح اختصارات لوحة المفاتيح واختبار المفاتيح المباشر.",
+    "chordData": "فتح البيانات وإعدادات النسخ الاحتياطي ومزامنة المجلدات JSON.",
+    "chordTrash": "افتح إعدادات سلة المهملات وسياسة الاحتفاظ."
+  },
+  "fixedRows": [
+    {
+      "id": "fixed-esc",
+      "title": "إغلاق الوسائط أو القائمة النشطة",
+      "desc": "أغلق الإعدادات أو لوحة الأوامر أو مركز الإشعارات أو النوافذ المنبثقة بأمان.",
+      "scope": "global",
+      "tokens": [
+        "Esc"
+      ]
+    },
+    {
+      "id": "fixed-arrows",
+      "title": "التنقل في القوائم والقوائم",
+      "desc": "التنقل بين العناصر الموجودة في قوائم المهام ولوحة الأوامر وشرائط علامات التبويب.",
+      "scope": "contextual",
+      "tokens": [
+        "↑ / ↓"
+      ]
+    },
+    {
+      "id": "fixed-enter",
+      "title": "فتح أو تشغيل العنصر الذي تم التركيز عليه",
+      "desc": "قم بتنشيط المهمة أو الأمر أو الزر الذي يتم التركيز عليه حاليًا.",
+      "scope": "contextual",
+      "tokens": [
+        "Enter"
+      ]
+    },
+    {
+      "id": "fixed-select-all",
+      "title": "حدد جميع المهام المرئية",
+      "desc": "حدد جميع المهام المرئية للإجراءات المجمعة.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "A"
+      ]
+    },
+    {
+      "id": "fixed-clipboard",
+      "title": "مهام النسخ/القص/اللصق",
+      "desc": "نسخ المهام المحددة أو قصها أو لصقها عبر طرق العرض.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "C / X / V"
+      ]
+    },
+    {
+      "id": "fixed-undo",
+      "title": "التراجع عن آخر حذف",
+      "desc": "استعادة أحدث مهمة تم حذفها بشكل بسيط.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "Z"
+      ]
+    },
+    {
+      "id": "fixed-delete",
+      "title": "نقل المهمة المحددة إلى سلة المهملات",
+      "desc": "انقل المهمة (المهام) المحددة إلى سلة المهملات.",
+      "scope": "contextual",
+      "tokens": [
+        "Delete"
+      ]
+    },
+    {
+      "id": "fixed-tab",
+      "title": "التركيز على التحكم التالي/السابق",
+      "desc": "قم بتدوير التركيز على لوحة المفاتيح بأمان عبر عناصر التحكم التفاعلية.",
+      "scope": "contextual",
+      "tokens": [
+        "Tab",
+        "Shift+Tab"
+      ]
+    }
+  ]
 };

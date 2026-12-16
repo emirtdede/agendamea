@@ -29,7 +29,6 @@ import { createPortal } from 'react-dom';
 import { aiClient } from '../../api/aiClient';
 import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
 import {
-  getAiCopy,
   localizeAiError,
   localizeCapabilityLabel,
   localizeCompatibilityReason,
@@ -93,8 +92,7 @@ function formatDetectedAt(iso: string, intlLocale: string): string {
 export const AiSettingsTab = React.memo(function AiSettingsTab({
   onNotifyInfo,
 }: AiSettingsTabProps) {
-  const { lang, meta } = useI18n();
-  const copy = useMemo(() => getAiCopy(lang), [lang]);
+  const { meta, aiCopy: copy } = useI18n();
 
   const [snapshot, setSnapshot] = useState<AiCoreSnapshot | null>(null);
   const [loading, setLoading] = useState(true);

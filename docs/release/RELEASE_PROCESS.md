@@ -26,9 +26,9 @@ cargo fmt --manifest-path src-tauri/Cargo.toml --check
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo deny --manifest-path src-tauri/Cargo.toml check
 npm run test:rust      # Rust SQLite WAL, concurrency, App Lock, cloud sync & IPC contract tests
-npm test               # Frontend unit, 21-language i18n, dash-policy & packaging asset tests
+npm test               # Frontend unit, 73-language i18n, dash-policy & packaging asset tests
 npm run test:ui        # React 19 + Vitest + official @tauri-apps/api/mocks UI tests
-npm run test:setup     # .NET 10 WPF 640x420 Setup, AGM_SFX2, Zip-Slip & 21-locale tests
+npm run test:setup     # .NET 10 WPF 640x420 Setup, AGM_SFX2, Zip-Slip & 73-locale tests
 npm run build          # Production Vite frontend build
 cargo build --release --locked --features custom-protocol --manifest-path src-tauri/Cargo.toml
 npm run check:budget   # Verify frontend chunk & release binary size budgets

@@ -1,4 +1,6 @@
-import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../translations';
+import type { AboutTabCopy, ShortcutsTabCopy } from '../core/aboutAndShortcutsCopy';
+import type { AiCopyDictionary } from '../core/aiCopy';
+import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../core/types';
 
 export const dict: UiDictionary = {
   "appTitleSuffix": "Gestione attività",
@@ -566,7 +568,7 @@ export const dict: UiDictionary = {
   "aiHardwareIgpuCpuLabel": "GPU integrata / CPU",
   "aiHardwareDiskLabel": "Disco",
   "aiHardwareMemoryWarningBadge": "RAM/VRAM bassa!",
-  "aboutBadgeLanguagesCount": "21 lingue",
+  "aboutBadgeLanguagesCount": "73 lingue",
   "aboutBadgeLocalFirst": "100% locale prima di tutto",
   "aboutBadgeMitLicense": "Open Source MIT",
   "aboutBadgeZeroTelemetry": "Zero telemetria",
@@ -818,12 +820,12 @@ export const dict: UiDictionary = {
   "changelogV110Item3": "Centro notifiche con profili, Ore di silenzio, Riepilogo giornaliero, anticipi e controlli per canale ed evento.",
   "changelogV110Item4": "Personalizzazione completa delle scorciatoie da tastiera con rilevamento conflitti, stato OS e ricerca profonda nelle Impostazioni.",
   "changelogV110Item5": "Menu contestuali universali, esportazione/importazione multiformato (JSON, CSV, Markdown, iCalendar, backup cifrati AES-256-GCM) e cronologia snapshot.",
-  "changelogV110Item6": "Programma di installazione e disinstallazione Windows monocromatico 640x420 senza bordi con 21 lingue e supporto RTL.",
+  "changelogV110Item6": "Programma di installazione e disinstallazione Windows monocromatico 640x420 senza cornice che supporta tutte le 73 lingue con mirroring RTL.",
   "changelogV100Item1": "4 viste di lavoro: Elenco, Bacheca Kanban, Calendario e Matrice di Eisenhower con trascinamento.",
   "changelogV100Item2": "CLI da terminale headless (ag / agenda / agendamea) e server MCP 2025-11-25 con 23 strumenti per Claude, Cursor, Windsurf e VS Code.",
   "changelogV100Item3": "Demone webhook headless (ag serve), webhook bidirezionali HMAC-SHA256 e aggiornamento SSE live.",
   "changelogV100Item4": "Sincronizzazione multi-cloud gratuita su cartella (OneDrive, Google Drive, iCloud Drive, Dropbox) con snapshot di 15 giorni.",
-  "changelogV100Item5": "Archiviazione SQLite WAL autoriparante, Cestino ricercabile con annulla, 28+ temi, creatore HEX, icone dinamiche e 21 lingue.",
+  "changelogV100Item5": "Spazio di archiviazione SQLite WAL con autoriparazione, cestino con annullamento toast, 20 colori solidi, 24 sfumature, creatore HEX personalizzato, icone app dinamiche e 73 lingue.",
   "colorHueLabel": "Tonalità",
   "cloudCustomFolderLabel": "Cartella personalizzata",
   "docsCliEmptyOutput": "(output vuoto)",
@@ -1176,7 +1178,7 @@ export const dict: UiDictionary = {
   "sponsorModalDesc": "Agendamea è gratuito, senza pubblicità e senza telemetria. La sponsorizzazione è facoltativa e sostiene lo sviluppo indipendente.",
   "sponsorModalItem1": "Aiuta a mantenere questa app sempre gratuita, senza pubblicità e senza account.",
   "sponsorModalItem2": "Copre i certificati di firma Windows e il packaging per Microsoft Store.",
-  "sponsorModalItem3": "Supporta aggiornamenti Windows 11, 21 lingue e manutenzione costante.",
+  "sponsorModalItem3": "Supporta aggiornamenti Windows 11 continui, localizzazione in 73 lingue e assistenza continua.",
   "sponsorModalOpenButton": "Vai alla pagina Sponsor",
   "externalModalTargetAddressLabel": "INDIRIZZO DI DESTINAZIONE",
   "externalModalBrowserHint": "Continuando il collegamento si aprirà in una nuova scheda del browser predefinito; verifica prima l’indirizzo.",
@@ -1192,7 +1194,18 @@ export const dict: UiDictionary = {
   "resetSettingsOnlyConfirmButton": "Sì, ripristina impostazioni",
   "resetSettingsOnlyDoneToast": "Tutte le impostazioni sono state ripristinate. I tuoi dati sono al sicuro.",
   "priorityColorsTitle": "Colori di priorità",
-  "priorityColorsDesc": "Personalizza i colori delle priorità Alta, Normale e Bassa nell'elenco attività, nella bacheca Kanban e nel pannello dettagli."
+  "priorityColorsDesc": "Personalizza i colori delle priorità Alta, Normale e Bassa nell'elenco attività, nella bacheca Kanban e nel pannello dettagli.",
+  "colorBlack": "Nero",
+  "colorGray": "Grigio",
+  "colorAnthracite": "Grigio antracite",
+  "colorBurgundy": "Bordeaux",
+  "colorKhaki": "Kaki",
+  "colorTurquoise": "Turchese",
+  "colorLilac": "Lilla viola",
+  "colorBrown": "Marrone",
+  "colorBeige": "Beige",
+  "colorCream": "Bianco crema",
+  "colorGold": "Oro"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {
@@ -1309,9 +1322,9 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
         ]
       },
       {
-        "heading": "2. Supporto per 21 lingue e scrittura da destra a sinistra (RTL)",
+        "heading": "2. Supporto per 73 lingue e da destra a sinistra (RTL).",
         "paragraphs": [
-          "L'interfaccia supporta 21 lingue internazionali con cambio automatico della direzione del documento per i sistemi di scrittura da destra a sinistra (RTL), inclusi arabo, persiano, ebraico e urdu."
+          "L'interfaccia supporta 73 lingue del mondo in Europa, America, Asia, Africa e Oceania con cambio automatico della direzione del documento per gli script da destra a sinistra (RTL) tra cui arabo, persiano, ebraico e urdu."
         ]
       },
       {
@@ -1323,4 +1336,468 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       }
     ]
   }
+};
+
+export const ai: AiCopyDictionary = {
+  "tabLabel": "IA locale",
+  "pageTitle": "IA locale",
+  "pageSubtitle": "Pianificazione delle attività offline, dettatura vocale e ricerca semantica.",
+  "setupButton": "Configura l'intelligenza artificiale",
+  "switchPackageButton": "Cambia pacchetto",
+  "installButton": "Installa",
+  "reverifyButton": "Verifica nuovamente",
+  "confirmInstallTitle": "Conferma l'installazione del pacchetto AI",
+  "selectedPackageLabel": "Pacchetto selezionato",
+  "confirmInstallButton": "Conferma e installa",
+  "uninstallConfirmTitle": "Rimuovere il pacchetto AI locale?",
+  "uninstallConfirmDesc": "I modelli scaricati e i runtime AI verranno eliminati da questo dispositivo per liberare spazio su disco. Le tue attività, categorie e impostazioni non saranno influenzate.",
+  "uninstallConfirmButton": "Rimuovere il pacchetto",
+  "whatCanAiDoButton": "Cosa può fare l’IA?",
+  "infoModalTitle": "Cosa puoi fare con l’IA locale?",
+  "infoModalSubtitle": "Cinque strumenti offline opzionali integrati direttamente nel tuo flusso di lavoro quotidiano.",
+  "infoWhereLabel": "Dove",
+  "infoExampleLabel": "Esempio",
+  "infoDictationTitle": "Dettatura vocale",
+  "infoDictationWhere": "Aggiunta rapida › microfono",
+  "infoDictationDesc": "Parla invece di scrivere. La tua voce viene trascritta direttamente sul tuo computer nella casella delle attività in 73 lingue.",
+  "infoDictationExample": "\"Chiama la mamma domani alle 18 e passa a prendere il latte\"",
+  "infoSmartParseTitle": "Analisi intelligente delle attività",
+  "infoSmartParseWhere": "Aggiunta rapida ›icona a forma di stella",
+  "infoSmartParseDesc": "Scrivi o detta una frase naturale e lascia che l'intelligenza artificiale estragga automaticamente il titolo pulito, la data di scadenza, l'ora, la priorità, i tag e le attività secondarie.",
+  "infoSmartParseExample": "\"Invia fattura cliente urgente venerdì alle 14:30 #finanza\"",
+  "infoSubtasksTitle": "Suddivisione delle sottoattività",
+  "infoSubtasksWhere": "Dettagli attività › suggerisci attività secondarie",
+  "infoSubtasksDesc": "Trasforma un'attività di grandi dimensioni in 3-5 passaggi concreti della lista di controllo, quindi scegli quelli che desideri aggiungere con un clic.",
+  "infoSubtasksExample": "\"Preparare la checklist per il trasloco\" › Preparare gli elementi essenziali, aggiornare l'indirizzo, traslocare i libri",
+  "infoDailyBriefTitle": "Riepilogo del focus quotidiano",
+  "infoDailyBriefWhere": "Tavolozza dei comandi (Ctrl+K) › riepilogo del focus",
+  "infoDailyBriefDesc": "Rivedi le tue attività attive e future per fornire un riepilogo calmo e un ordine suggerito per iniziare la giornata.",
+  "infoDailyBriefExample": "Apri Ctrl+K al mattino per vedere cosa conta per primo oggi.",
+  "infoSemanticTitle": "Ricerca semantica di compiti",
+  "infoSemanticWhere": "Tavolozza dei comandi (Ctrl+K) › cerca",
+  "infoSemanticDesc": "Trova le attività in base al significato anche quando non ricordi le parole esatte che hai digitato.",
+  "infoSemanticExample": "Cerca \"medico\" o \"salute\" per trovare \"Appuntamento dal dentista\".",
+  "infoPrivacyNote": "Funziona offline al 100% sul tuo computer. Zero caricamenti nel cloud, completamente opzionali e rimovibili in qualsiasi momento senza influire sulle tue attività.",
+  "infoGotItButton": "Capito",
+  "cancelButton": "Annulla",
+  "pauseButton": "Pausa",
+  "resumeButton": "Continua",
+  "repairButton": "Ripara i file mancanti",
+  "redetectHardwareButton": "Rilevare nuovamente l'hardware",
+  "redetectingHardwareButton": "Rilevamento...",
+  "hardwareRedetectedNotice": "Profilo hardware aggiornato",
+  "recommendedBadge": "Consigliato",
+  "activeBadge": "Attivo",
+  "statusNotInstalled": "L'intelligenza artificiale locale non è ancora installata. Le funzionalità principali delle attività funzionano senza l'intelligenza artificiale.",
+  "statusReady": "L'intelligenza artificiale è pronta. Puoi utilizzare le funzionalità supportate completamente offline.",
+  "statusRepairNeeded": "Alcuni file AI mancano o sono danneggiati. La riparazione ripristina solo le risorse mancanti.",
+  "statusCustomProvider": "Collegato ai tuoi modelli Ollama locali.",
+  "offlineReadyNote": "I modelli abbinati al tuo dispositivo funzionano al 100% a livello locale senza costi cloud.",
+  "packagesSectionTitle": "Pacchetti IA",
+  "packagesSectionDesc": "Scegli una politica del pacchetto. Agendamea seleziona automaticamente i modelli verificati e le impostazioni di runtime per il tuo hardware.",
+  "packageP01Name": "Leggero",
+  "packageP01Desc": "Minimo ingombro di memoria, disco e latenza mantenendo la qualità essenziale.",
+  "packageP02Name": "Equilibrato",
+  "packageP02Desc": "Il miglior equilibrio quotidiano tra risposte rapide e output multilingue accurato.",
+  "packageP03Name": "Potente",
+  "packageP03Desc": "Dà la priorità a una qualità di output più elevata con memoria e tempo aggiuntivi moderati.",
+  "packageP04Name": "Massimo",
+  "packageP04Desc": "La massima qualità di attività verificata ottenibile in modo sicuro su questo computer.",
+  "packageSwitchNote": "Diversi pacchetti AI possono includere modelli diversi. Il cambio di pacchetto potrebbe richiedere il download di modelli aggiuntivi che non sono ancora presenti sul tuo dispositivo.",
+  "compatCompatible": "Compatibile",
+  "compatPerformanceRisk": "Rischio di prestazione",
+  "compatTemporaryBlock": "Blocco temporaneo",
+  "compatLimitedFeature": "Funzionalità limitate",
+  "compatUnverified": "Non verificato",
+  "compatIncompatible": "Incompatibile",
+  "modelsReadOnlyTitle": "Modelli verificati inclusi (sola lettura)",
+  "modelsReadOnlyHint": "La composizione del pacchetto gestito viene verificata automaticamente e non può essere modificata.",
+  "modelsListToggleLabel": "Modelli verificati in questo pacchetto",
+  "modelsCountUnit": "modelli",
+  "incrementalDownloadLabel": "Nuovo download",
+  "reusedAssetsLabel": "Già sul dispositivo",
+  "totalDiskLabel": "Spazio di archiviazione totale",
+  "tempDiskLabel": "Necessario spazio temporaneo",
+  "peakRamLabel": "Memoria di punta",
+  "equivalentNotice": "Su questo dispositivo questo pacchetto si risolve negli stessi modelli verificati e impostazioni di runtime di",
+  "performanceRiskAck": "Capisco che questo pacchetto potrebbe funzionare più lentamente sul mio hardware attuale e desidero installarlo comunque.",
+  "capTaskAssist": "Pianificazione intelligente di attività e sottoattività (73 lingue)",
+  "capVoiceGeneral": "Dettatura vocale offline (Whisper)",
+  "capVoiceSpecialist": "Dettatura vocale specialistica globale (Meta Omnilingual ASR)",
+  "capSemanticSearch": "Ricerca semantica delle attività (Ctrl+K)",
+  "coverageQwen35": "201 lingue globali incluse tutte le 73 versioni locali Agendamea",
+  "coverageQwen35Flagship": "201 lingue globali con una qualità di pianificazione quasi pari a FP16",
+  "coverageGemma4": "Oltre 140 lingue globali pre-addestrate con forte precisione multilingue",
+  "coverageWhisperCompact": "Dettatura vocale offline veloce e compatta in 99 lingue",
+  "coverageWhisperTurbo": "Decoder turbo 99 lingue (dettatura offline da 6 a 8 volte più veloce)",
+  "coverageWhisperTurboQ8": "Dettatura vocale offline ad alta precisione in 99 lingue",
+  "coverageOmnilingual": "ASR specializzato in oltre 1.600 lingue che copre tutte le 73 lingue Agendamea",
+  "coverageEmbeddingQ8": "Ricerca semantica ad alta precisione in oltre 100 lingue (runtime condiviso)",
+  "coverageEmbeddingF16": "Ricerca semantica di precisione completa in oltre 100 lingue (runtime condiviso)",
+  "reasonAllVerified": "Tutte le funzionalità AI richieste e opzionali verificate entro i limiti del dispositivo.",
+  "reasonPerformanceRisk": "I modelli di qualità superiore rientrano nei limiti fisici ma potrebbero rispondere più lentamente su questo hardware.",
+  "reasonDirNotWritable": "La directory di archiviazione del modello non è scrivibile al momento.",
+  "reasonDiskInsufficient": "Spazio libero su disco insufficiente per questo pacchetto.",
+  "reasonOptionalOmitted": "Alcune funzionalità AI opzionali sono state omesse per rimanere entro i limiti del dispositivo.",
+  "reasonIncompatible": "Nessuna combinazione di modelli verificati soddisfa i limiti di memoria del pacchetto su questo dispositivo.",
+  "warningLowFreeRam": "RAM disponibile è temporaneamente basso; la chiusura di app pesanti migliorerà la velocità di risposta dell'IA.",
+  "limitationCompact": "Il modello compatto favorisce l'analisi rapida delle attività rispetto a un lungo ragionamento in più fasi.",
+  "limitationEveryday": "Ottimizzato per l'analisi reattiva delle attività quotidiane e la suddivisione delle sottoattività.",
+  "limitationTextOnly": "Il profilo di solo testo riduce l'utilizzo della memoria.",
+  "limitationGpuFaster": "Funziona più velocemente con uno GPU dedicato; più lento sui dispositivi solo CPU.",
+  "limitationHighRam": "Richiede il sistema RAM da 16+ GB per un funzionamento regolare.",
+  "limitationVoiceAfrican": "Si abbina allo specialista Meta Omnilingual ASR per kirghiso, amarico, swahili e altre lingue globali.",
+  "limitationVoiceShortMemo": "Ottimizzato per note vocali offline fino a 30 secondi per acquisizione.",
+  "limitationReindexEmbed": "Reindicizza automaticamente i vettori delle attività locali quando vengono modificati.",
+  "limitationUseLighter": "Scegli un pacchetto compatibile più leggero o collega invece Ollama locale.",
+  "stageIdle": "Pronto",
+  "stagePreparing": "Preparazione dell'installazione...",
+  "stageDownloading": "Download dei file del modello...",
+  "stagePaused": "Download in pausa",
+  "stageVerifying": "Verifica dell'integrità del file...",
+  "stageInstalling": "Installazione dei file verificati...",
+  "stageTesting": "Esecuzione di controlli sanitari locali...",
+  "stageReady": "Pacchetto AI verificato e pronto per l'uso offline.",
+  "stageCancelled": "Installazione annullata. File parziali conservati per il curriculum.",
+  "stageError": "Impossibile completare l'installazione.",
+  "advancedSettingsTitle": "Impostazioni avanzate",
+  "advancedSettingsHint": "Diagnostica hardware, limiti di calcolo, pulizia dello spazio di archiviazione e modalità Ollama.",
+  "hardwareProfileTitle": "Profilo hardware registrato",
+  "hardwareCpuLabel": "Processore",
+  "hardwareRamLabel": "Memoria",
+  "hardwareGpuLabel": "Grafica",
+  "hardwareCpuOnlyValue": "Solo CPU",
+  "hardwareCoresShort": "C",
+  "hardwareThreadsShort": "t",
+  "hardwareDetectedAtLabel": "Ultimo rilevato",
+  "hardwareTriggerFirstRun": "Scansione iniziale",
+  "hardwareTriggerManual": "Scansione manuale",
+  "hardwareTriggerAppUpdate": "Aggiornamento dell'app",
+  "hardwareTriggerCorrupted": "Scansione di recupero",
+  "hardwareUnknown": "Sconosciuto",
+  "internalProfileReadOnlyLabel": "Profilo di riferimento interno (sola lettura)",
+  "computePrefLabel": "Calcola la preferenza",
+  "computeAuto": "Automatico",
+  "computeCpuOnly": "Solo CPU",
+  "computeGpuPreferred": "Preferisco GPU",
+  "storageTitle": "Conservazione e manutenzione del modello",
+  "cleanupUnusedButton": "Pulisci i modelli non utilizzati",
+  "cleanupCompletedPrefix": "File inutilizzati puliti:",
+  "uninstallManagedButton": "Rimuovi il pacchetto gestito",
+  "uninstalledManagedNotice": "Pacchetto AI gestito rimosso.",
+  "exportDiagnosticsButton": "Copia la diagnostica oscurata",
+  "copiedDiagnosticsToast": "Rapporto diagnostico AI redatto copiato.",
+  "modeManagedTitle": "Modalità A: pacchetti gestiti",
+  "modeCustomTitle": "Modalità B: i miei modelli locali (Ollama)",
+  "returnToManagedButton": "Ritorno ai pacchetti gestiti",
+  "ollamaUrlLabel": "URL Ollama locale",
+  "ollamaConnectButton": "Testa e scopri modelli",
+  "ollamaRemoteConsentLabel": "Consenti server HTTPS non locale (richiede il consenso esplicito)",
+  "ollamaBlockCloudLabel": "Blocca i modelli con proxy cloud in modalità solo locale",
+  "ollamaNoAsrNotice": "Ollama non fornisce dettatura audio locale. L'acquisizione vocale utilizza Whisper/Omnilingual ASR offline gestito quando installato.",
+  "ollamaTaskModelLabel": "Modello assistente attività (capacità di chat verificata)",
+  "ollamaEmbedModelLabel": "Modello di ricerca semantica (capacità vettoriale verificata)",
+  "ollamaHealthTestButton": "Esegui il test di salute",
+  "ollamaHealthOkLabel": "Sano",
+  "ollamaConnectedLabel": "Connesso",
+  "ollamaDisconnectedLabel": "Non connesso",
+  "ollamaCapChat": "Chatta",
+  "ollamaCapEmbedding": "Ricerca semantica",
+  "ollamaCapVision": "Visione",
+  "ollamaCapTools": "Strumenti",
+  "errInstallInProgress": "È già in corso l'installazione del pacchetto AI.",
+  "errInstallCancelled": "L'installazione è stata annullata.",
+  "errRateLimited": "Attendi qualche istante prima di ripetere questa azione.",
+  "errNetworkDownload": "Impossibile scaricare i file del modello. Controlla la connessione Internet e riprova.",
+  "errDiskOrStorage": "Spazio libero su disco o accesso in scrittura insufficiente nella cartella di archiviazione del modello.",
+  "errOllamaUnreachable": "Impossibile connettersi a Ollama a questo indirizzo. Assicurati che Ollama sia in esecuzione.",
+  "errOllamaRemoteBlocked": "Host Ollama non locale bloccato. Abilitare il consenso esplicito HTTPS remoto per consentirlo.",
+  "errOllamaHttpsRequired": "I server Ollama remoti richiedono HTTPS per motivi di sicurezza.",
+  "errOllamaInvalidUrl": "Inserisci un indirizzo server Ollama http:// o https:// valido.",
+  "errMicPermission": "L'accesso al microfono è stato negato oppure non è stato rilevato alcun microfono.",
+  "errAudioTooShort": "La registrazione è stata troppo breve. Parla chiaramente e riprova.",
+  "errNoSpeechDetected": "Non è stato rilevato alcun parlato. Parla chiaramente vicino al microfono e riprova.",
+  "errDesktopOnly": "L'intelligenza artificiale locale richiede l'applicazione desktop Agendamea.",
+  "errGeneric": "L'IA locale non ha potuto completare la richiesta. Per favore riprova.",
+  "quickAddMicTitle": "Dettatura vocale offline",
+  "quickAddMicListening": "Ascolto... clicca per fermare",
+  "quickAddAiParseTitle": "Analisi intelligente con intelligenza artificiale locale",
+  "aiDraftPreviewTitle": "Anteprima dell'attività AI locale",
+  "aiApplyDraftButton": "Aggiungi attività",
+  "aiSuggestSubtasksButton": "Suggerisci attività secondarie (AI)",
+  "aiApplySubtasksButton": "Aggiungi le attività secondarie selezionate",
+  "aiDailyBriefTitle": "Brief quotidiano sull'intelligenza artificiale",
+  "aiDailyBriefAction": "Genera un brief di focus quotidiano offline",
+  "aiDailyBriefLoading": "Preparazione del briefing quotidiano offline incentrato...",
+  "aiDailyBriefEmpty": "Non ci sono attività attive da riepilogare in questo momento.",
+  "semanticMatchBadge": "Semantico",
+  "aiNotInstalledPrompt": "Configura l'IA locale nelle Impostazioni per utilizzare la voce offline e la pianificazione intelligente delle attività.",
+  "openAiSettingsButton": "Configura l'intelligenza artificiale"
+};
+
+export const about: AboutTabCopy = {
+  "pageTitle": "Informazioni e legale",
+  "pageSubtitle": "Identità aziendale ufficiale, collegamenti legali e impegno locale in materia di sicurezza dei dati di Vellium Teknoloji Anonim Şirketi",
+  "companyNameLabel": "Nome dell'azienda",
+  "officialWebsiteLabel": "Sito ufficiale",
+  "sourceRepositoryLabel": "Archivio di origine",
+  "supportProjectLabel": "Sostieni il progetto",
+  "msixPublisherLabel": "Windows MSIX Editore",
+  "appVersionLabel": "Versione dell'applicazione",
+  "copyLabel": "Copia",
+  "copiedLabel": "Copiato",
+  "privacyCardAria": "Privacy e sicurezza locale",
+  "privacyCardTitle": "Privacy e architettura di sicurezza locale",
+  "privacyCardBody": "Questa applicazione funziona al 100% localmente e prima offline. Non contiene account utente, annunci, analisi di terze parti o telemetria. Le tue attività, categorie, impostazioni di blocco delle app e backup rimangono rigorosamente sul tuo dispositivo.",
+  "storeSourceTitle": "Microsoft Store e fonte legale ufficiale",
+  "storeSourceLinkLabel": "Informazioni aziendali (fonte ufficiale) ->",
+  "companyInfoUrl": "https://vellium.dev/en/legal/company-information",
+  "emailsSectionTitle": "E-mail di contatto aziendali ufficiali",
+  "legalDocsSectionTitle": "Documenti legali in tempo reale (vellium.dev)",
+  "socialSectionTitle": "Social media e community ufficiali",
+  "openSourceTitle": "Licenze open source di terze parti",
+  "openSourceSubtitle": "Tutte le dipendenze open source e le attribuzioni di licenza utilizzate in questa applicazione",
+  "corporateEmailDescs": {
+    "contact@vellium.dev": "Richieste aziendali generali e partnership",
+    "support@vellium.dev": "Supporto utente e richieste di aiuto",
+    "privacy@vellium.dev": "Informativa sulla privacy, richieste di dati KVKK e GDPR",
+    "legal@vellium.dev": "Condizioni d'uso, EULA, avvisi sul copyright e sui marchi",
+    "security@vellium.dev": "Politica di sicurezza e divulgazione delle vulnerabilità",
+    "billing@vellium.dev": "Richieste di fatturazione, pagamento e abbonamento"
+  },
+  "liveLegalLinkTitles": {
+    "legal-center": "Centro legale",
+    "company-info": "Informazioni aziendali (fonte ufficiale)",
+    "privacy": "Informativa sulla privacy",
+    "terms": "Termini di servizio (termini / EULA)",
+    "support": "Politica di sostegno",
+    "security": "Approccio alla sicurezza",
+    "security-disclosure": "Informativa sulla sicurezza",
+    "kvkk": "KVKK Informativa sulla privacy",
+    "cookies": "Politica sui cookie",
+    "acceptable-use": "Politica di utilizzo accettabile",
+    "ai-usage": "Informativa sull'utilizzo dell'IA",
+    "trademark": "Politica dei marchi",
+    "data-requests": "Richieste di dati personali",
+    "products-legal": "Polo legale del prodotto",
+    "contact": "Contatto"
+  }
+};
+
+export const shortcuts: ShortcutsTabCopy = {
+  "pageTitle": "Scorciatoie da tastiera e comandi globali",
+  "pageSubtitle": "Scorciatoie globali disponibili ovunque nell'app, navigazione rapida G-chord, tester dei tasti dal vivo e associazioni personalizzate.",
+  "totalLabel": "Scorciatoie totali",
+  "activeLabel": "Attivo",
+  "customizedLabel": "Personalizzato",
+  "exportJsonLabel": "Esporta JSON",
+  "resetDefaultsLabel": "Ripristina le impostazioni predefinite",
+  "globalToggleTitle": "Scorciatoie globali abilitate",
+  "globalToggleDesc": "Esegui immediatamente i comandi con le combinazioni Ctrl/Alt da qualsiasi vista.",
+  "chordToggleTitle": "Accordi di navigazione rapida (sol + tasto)",
+  "chordToggleDesc": "Premi G seguito da un tasto di destinazione al di fuori degli input di testo per passare da una visualizzazione all'altra.",
+  "liveTesterTitle": "Tester chiave dal vivo",
+  "stopListeningLabel": "Smetti di ascoltare",
+  "startListeningLabel": "Inizia ad ascoltare",
+  "liveTesterHint": "Premi qualsiasi combinazione di tasti per ispezionare immediatamente il comando e l'ambito associati.",
+  "noBoundCommandLabel": "Nessun comando vincolato",
+  "listeningPrompt": "Ascolto... premi una scorciatoia qualsiasi",
+  "autoResolveLabel": "Risoluzione automatica",
+  "searchInputPlaceholder": "Cerca scorciatoia, azione o combinazione di tasti (ad esempio Ctrl+K, Kanban)...",
+  "scopeFilterAria": "Filtro ambito",
+  "allScopesOption": "Tutti gli ambiti",
+  "colCommand": "Comando e descrizione",
+  "colScope": "Ambito",
+  "colBinding": "Rilegatura chiave",
+  "colAction": "Azione",
+  "systemFixedKeyLabel": "Chiave fissa del sistema",
+  "runLabel": "Corri",
+  "cancelLabel": "Annulla",
+  "editLabel": "Modifica",
+  "scopeLabels": {
+    "all": "Tutto",
+    "global": "Globale",
+    "navigation": "Navigazione",
+    "tasks": "Compiti",
+    "view": "Visualizza",
+    "accessibility": "Accessibilità",
+    "notifications": "Notifiche",
+    "settings": "Impostazioni",
+    "contextual": "Contestuale"
+  },
+  "configurableDefs": {
+    "commandPalette": {
+      "desc": "Cerca istantaneamente tra tutte le attività, categorie e comandi.",
+      "scope": "global",
+      "title": "Apri/chiudi la tavolozza dei comandi"
+    },
+    "openSettings": {
+      "desc": "Apri le impostazioni di aspetto, accessibilità, notifica e privacy.",
+      "scope": "global",
+      "title": "Apri/chiudi il popup delle impostazioni"
+    },
+    "openNotifications": {
+      "desc": "Visualizza promemoria in-app e cronologia delle notifiche.",
+      "scope": "notifications",
+      "title": "Apri/chiudi centro notifiche"
+    },
+    "toggleSidebar": {
+      "desc": "Comprimi o espandi la barra laterale di navigazione sinistra.",
+      "scope": "global",
+      "title": "Attiva/disattiva la barra laterale sinistra"
+    },
+    "navBack": {
+      "desc": "Torna indietro nella cronologia delle visualizzazioni dell'area di lavoro.",
+      "scope": "navigation",
+      "title": "Torna indietro"
+    },
+    "navForward": {
+      "desc": "Fai un passo avanti nella cronologia delle visualizzazioni dell'area di lavoro.",
+      "scope": "navigation",
+      "title": "Andare avanti"
+    },
+    "newTask": {
+      "desc": "Evidenzia la barra di aggiunta rapida per creare immediatamente un'attività.",
+      "scope": "tasks"
+    },
+    "search": {
+      "desc": "Evidenzia il campo di ricerca delle attività della barra laterale.",
+      "scope": "global"
+    },
+    "toggleThemeMode": {
+      "desc": "Passa istantaneamente dalla modalità tema chiaro a quella scura.",
+      "scope": "settings",
+      "title": "Attiva/disattiva il tema chiaro/scuro"
+    },
+    "viewList": {
+      "desc": "Passa dall'area di lavoro all'elenco delle attività verticali standard.",
+      "scope": "view"
+    },
+    "viewKanban": {
+      "desc": "Visualizza le attività in una scheda Kanban raggruppate per priorità o stato.",
+      "scope": "view"
+    },
+    "viewCalendar": {
+      "desc": "Visualizza le attività pianificate nel pianificatore del calendario mensile.",
+      "scope": "view"
+    },
+    "reorderUp": {
+      "desc": "Sposta l'attività selezionata in alto di uno slot nell'ordine manuale.",
+      "scope": "tasks",
+      "title": "Sposta l'attività selezionata verso l'alto"
+    },
+    "reorderDown": {
+      "desc": "Sposta l'attività selezionata più in basso di uno slot nell'ordine manuale.",
+      "scope": "tasks",
+      "title": "Sposta l'attività selezionata verso il basso"
+    },
+    "zoomIn": {
+      "desc": "Aumenta lo zoom dell'interfaccia dell'applicazione di un passaggio preimpostato.",
+      "scope": "accessibility",
+      "title": "Ingrandisci l'interfaccia"
+    },
+    "zoomOut": {
+      "desc": "Diminuisce lo zoom dell'interfaccia dell'applicazione di un passaggio preimpostato.",
+      "scope": "accessibility",
+      "title": "Rimpicciolisci l'interfaccia"
+    },
+    "zoomReset": {
+      "desc": "Ripristina lo zoom dell'interfaccia al 100%.",
+      "scope": "accessibility",
+      "title": "Reimposta zoom (100%)"
+    },
+    "toggleHighContrast": {
+      "desc": "Aumenta il contrasto dei bordi e del testo per una migliore leggibilità.",
+      "scope": "accessibility",
+      "title": "Attiva/disattiva la modalità ad alto contrasto"
+    }
+  },
+  "chordDescs": {
+    "chordAll": "Passa alla visualizzazione di tutte le attività.",
+    "chordToday": "Vai alla vista oggi.",
+    "chordImportant": "Passa alla visualizzazione Attività importanti.",
+    "chordCompleted": "Passa alla visualizzazione delle attività completate.",
+    "chordSettings": "Apri il popup delle impostazioni su aspetto e tema.",
+    "chordShortcuts": "Apri le scorciatoie da tastiera e il tester dei tasti live.",
+    "chordData": "Apri dati, backup JSON e impostazioni di sincronizzazione delle cartelle.",
+    "chordTrash": "Apri le impostazioni del Cestino e dei criteri di conservazione."
+  },
+  "fixedRows": [
+    {
+      "id": "fixed-esc",
+      "title": "Chiude la modalità o il menu attivo",
+      "desc": "Chiudi in modo sicuro le impostazioni, la tavolozza dei comandi, il centro notifiche o i popup.",
+      "scope": "global",
+      "tokens": [
+        "Esc"
+      ]
+    },
+    {
+      "id": "fixed-arrows",
+      "title": "Naviga negli elenchi e nei menu",
+      "desc": "Spostarsi tra gli elementi negli elenchi di attività, nella tavolozza dei comandi e nelle schede.",
+      "scope": "contextual",
+      "tokens": [
+        "↑ / ↓"
+      ]
+    },
+    {
+      "id": "fixed-enter",
+      "title": "Apri o esegui l'elemento focalizzato",
+      "desc": "Attiva l'attività, il comando o il pulsante attualmente selezionato.",
+      "scope": "contextual",
+      "tokens": [
+        "Enter"
+      ]
+    },
+    {
+      "id": "fixed-select-all",
+      "title": "Seleziona tutte le attività visibili",
+      "desc": "Seleziona tutte le attività visibili per le azioni collettive.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "A"
+      ]
+    },
+    {
+      "id": "fixed-clipboard",
+      "title": "Copia/taglia/incolla attività",
+      "desc": "Copia, taglia o incolla le attività selezionate tra le visualizzazioni.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "C / X / V"
+      ]
+    },
+    {
+      "id": "fixed-undo",
+      "title": "Annulla l'ultima eliminazione",
+      "desc": "Ripristina l'attività eliminata temporaneamente più recentemente.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "Z"
+      ]
+    },
+    {
+      "id": "fixed-delete",
+      "title": "Sposta l'attività selezionata nel cestino",
+      "desc": "Sposta le attività selezionate nel Cestino.",
+      "scope": "contextual",
+      "tokens": [
+        "Delete"
+      ]
+    },
+    {
+      "id": "fixed-tab",
+      "title": "Mettere a fuoco il controllo successivo/precedente",
+      "desc": "Scorri la messa a fuoco della tastiera in modo sicuro tra i controlli interattivi.",
+      "scope": "contextual",
+      "tokens": [
+        "Tab",
+        "Shift+Tab"
+      ]
+    }
+  ]
 };

@@ -1,4 +1,6 @@
-import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../translations';
+import type { AboutTabCopy, ShortcutsTabCopy } from '../core/aboutAndShortcutsCopy';
+import type { AiCopyDictionary } from '../core/aiCopy';
+import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../core/types';
 
 export const dict: UiDictionary = {
   "appTitleSuffix": "Kidhibiti Kazi",
@@ -566,7 +568,7 @@ export const dict: UiDictionary = {
   "aiHardwareIgpuCpuLabel": "GPU Iliyojengewa Ndani / CPU",
   "aiHardwareDiskLabel": "Diski",
   "aiHardwareMemoryWarningBadge": "RAM/VRAM chini!",
-  "aboutBadgeLanguagesCount": "Lugha 21",
+  "aboutBadgeLanguagesCount": "73 Lugha",
   "aboutBadgeLocalFirst": "100% Ndani Kwanza",
   "aboutBadgeMitLicense": "Chanzo Huria MIT",
   "aboutBadgeZeroTelemetry": "Hakuna Ufuatiliaji",
@@ -818,12 +820,12 @@ export const dict: UiDictionary = {
   "changelogV110Item3": "Kituo cha Arifa chenye wasifu, Saa za Utulivu, Muhtasari wa Kila Siku, vikumbusho vya mapema, na udhibiti wa njia.",
   "changelogV110Item4": "Ubinafsishaji kamili wa njia za mkato kwa ugunduzi wa migongano, hali ya OS, na utafutaji wa kina wa mipangilio.",
   "changelogV110Item5": "Menyu za kubofya kulia, uhamishaji/uagizaji wa miundo mingi (JSON, CSV, Markdown, iCalendar, nakala zilizosimbwa AES-256-GCM), na historia.",
-  "changelogV110Item6": "Kisakinishi na kiondoaji cha Windows cha rangi moja 640x420 bila fremu kwa lugha zote 21 na usaidizi wa RTL.",
+  "changelogV110Item6": "Frameless 640x420 monochrome Windows Mipangilio na Kiondoa Kinasaidia lugha zote 73 kwa uakisi wa RTL.",
   "changelogV100Item1": "Mionekano 4 ya kazi: Orodha, Bodi ya Kanban, Kalenda, na Matriki ya Eisenhower kwa kuburuta.",
   "changelogV100Item2": "CLI ya terminal (ag / agenda / agendamea) na seva ya MCP 2025-11-25 yenye zana 23 kwa Claude, Cursor, Windsurf, na VS Code.",
   "changelogV100Item3": "Huduma ya webhook ya nyuma (ag serve), webhooks za njia mbili HMAC-SHA256, na usasishaji wa SSE moja kwa moja.",
   "changelogV100Item4": "Usawazishaji wa bure wa folda za wingu (OneDrive, Google Drive, iCloud Drive, Dropbox) wenye nakala za siku 15.",
-  "changelogV100Item5": "Hifadhi ya SQLite WAL inayojitengeneza, Tupio linalotafutika, mandhari 28+, kiunda HEX, aikoni zinazobadilika, na lugha 21.",
+  "changelogV100Item5": "Hifadhi ya SQLite WAL ya kujiponya, Tupio iliyo na toast ya kutendua, rangi 20 thabiti, gradients 24, kiunda maalum cha HEX, aikoni za programu zinazobadilika na lugha 73.",
   "colorHueLabel": "Kivuli cha Rangi",
   "cloudCustomFolderLabel": "Folda Maalum",
   "docsCliEmptyOutput": "(hakuna matokeo)",
@@ -1152,7 +1154,7 @@ export const dict: UiDictionary = {
   "sponsorModalDesc": "Agendamea ni bure kabisa, bila matangazo na bila ufuatiliaji. Ufadhili ni wa hiari na husaidia maendeleo huru.",
   "sponsorModalItem1": "Husaidia kuweka programu bure milele, bila matangazo na bila kuhitaji akaunti.",
   "sponsorModalItem2": "Hulipia vyeti vya kusaini msimbo wa Windows na gharama za ufungashaji wa Microsoft Store.",
-  "sponsorModalItem3": "Huunga mkono masasisho ya Windows 11, lugha 21 za kimataifa na matengenezo endelevu.",
+  "sponsorModalItem3": "Inaauni masasisho yanayoendelea ya Windows 11, ujanibishaji wa lugha 73, na utunzaji endelevu.",
   "sponsorModalOpenButton": "Nenda Kwenye Ukurasa wa Ufadhili",
   "externalModalTargetAddressLabel": "ANWANI LENGWA",
   "externalModalBrowserHint": "Kiungo kitafunguka kwenye kivinjari chako chaguomsingi. Thibitisha anwani hapo juu kabla ya kuendelea.",
@@ -1192,7 +1194,18 @@ export const dict: UiDictionary = {
   "resetSettingsOnlyConfirmButton": "Ndiyo, Weka Upya Mipangilio",
   "resetSettingsOnlyDoneToast": "Mipangilio yote imerejeshwa kwa chaguo-msingi. Data yako imehifadhiwa.",
   "priorityColorsTitle": "Rangi za Kipaumbele",
-  "priorityColorsDesc": "Badilisha rangi za kipaumbele cha Juu, Kawaida na Chini kwenye orodha ya kazi, ubao wa Kanban na paneli ya maelezo."
+  "priorityColorsDesc": "Badilisha rangi za kipaumbele cha Juu, Kawaida na Chini kwenye orodha ya kazi, ubao wa Kanban na paneli ya maelezo.",
+  "colorBlack": "Nyeusi",
+  "colorGray": "Kijivu",
+  "colorAnthracite": "Anthracite kijivu",
+  "colorBurgundy": "Burgundy",
+  "colorKhaki": "Khaki",
+  "colorTurquoise": "Turquoise",
+  "colorLilac": "Lilac zambarau",
+  "colorBrown": "Kahawia",
+  "colorBeige": "Beige",
+  "colorCream": "Cream nyeupe",
+  "colorGold": "Dhahabu"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {
@@ -1309,9 +1322,9 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
         ]
       },
       {
-        "heading": "2. Usaidizi wa Lugha 21 na Kulia-kwenda-Kushoto (RTL)",
+        "heading": "2. Usaidizi wa Lugha 73 na kulia kwenda kushoto (RTL).",
         "paragraphs": [
-          "Kiolesura kinasaidia lugha 21 za dunia pamoja na kubadilisha mwelekeo wa hati kiotomatiki kwa maandishi ya kulia-kwenda-kushoto (RTL) ikiwemo Kiarabu, Kiajemi, Kiebrania na Kiurdu."
+          "Kiolesura hiki kinaweza kutumia lugha 73 za dunia zinazotumia Ulaya, Amerika, Asia, Afrika na Oceania kwa kubadilisha mwelekeo wa hati kiotomatiki kwa hati kutoka kulia kwenda kushoto (RTL) ikijumuisha Kiarabu, Kiajemi, Kiebrania na Kiurdu."
         ]
       },
       {
@@ -1323,4 +1336,468 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       }
     ]
   }
+};
+
+export const ai: AiCopyDictionary = {
+  "tabLabel": "AI ya ndani",
+  "pageTitle": "AI ya ndani",
+  "pageSubtitle": "Kupanga kazi nje ya mtandao, imla ya sauti na utafutaji wa kimaana.",
+  "setupButton": "Weka AI",
+  "switchPackageButton": "Badilisha kifurushi",
+  "installButton": "Sakinisha",
+  "reverifyButton": "Thibitisha upya",
+  "confirmInstallTitle": "Thibitisha usakinishaji wa kifurushi cha AI",
+  "selectedPackageLabel": "Kifurushi kilichochaguliwa",
+  "confirmInstallButton": "Thibitisha na usakinishe",
+  "uninstallConfirmTitle": "Ungependa kuondoa kifurushi cha ndani cha AI?",
+  "uninstallConfirmDesc": "Miundo iliyopakuliwa na saa za uendeshaji za AI zitafutwa kwenye kifaa hiki ili kupata nafasi ya diski. Kazi, kategoria na mipangilio yako haitaathiriwa.",
+  "uninstallConfirmButton": "Ondoa kifurushi",
+  "whatCanAiDoButton": "AI inaweza kufanya nini?",
+  "infoModalTitle": "Unaweza kufanya nini na Local AI?",
+  "infoModalSubtitle": "Zana tano za hiari za nje ya mtandao zilizojumuishwa katika utendakazi wako wa kila siku.",
+  "infoWhereLabel": "Wapi",
+  "infoExampleLabel": "Mfano",
+  "infoDictationTitle": "Maagizo ya sauti",
+  "infoDictationWhere": "Ongeza kwa haraka › maikrofoni",
+  "infoDictationDesc": "Ongea badala ya kuandika. Sauti yako inanakiliwa moja kwa moja kwenye kompyuta yako hadi kwenye kisanduku cha kazi katika lugha 73.",
+  "infoDictationExample": "\"Mpigie mama kesho saa 6 mchana uchukue maziwa\"",
+  "infoSmartParseTitle": "Uchanganuzi wa kazi mahiri",
+  "infoSmartParseWhere": "Ongeza kwa haraka › ikoni ya nyota",
+  "infoSmartParseDesc": "Andika au uagize sentensi asilia na uruhusu AI itoe kiotomatiki kichwa safi, tarehe ya kukamilisha, wakati, kipaumbele, vitambulisho na kazi ndogo ndogo.",
+  "infoSmartParseExample": "\"Tuma ankara ya dharura ya mteja Ijumaa saa 14:30 #fedha\"",
+  "infoSubtasksTitle": "Uchanganuzi wa kazi ndogo",
+  "infoSubtasksWhere": "Maelezo ya kazi › pendekeza majukumu madogo",
+  "infoSubtasksDesc": "Geuza jukumu kubwa liwe hatua 3 hadi 5 za orodha hakiki, kisha uchague zile unazotaka kuongeza kwa mbofyo mmoja.",
+  "infoSubtasksExample": "\"Andaa orodha hakiki inayosonga\" › Pakia vitu muhimu, sasisha anwani, vihamisha vitabu",
+  "infoDailyBriefTitle": "Muhtasari wa umakini wa kila siku",
+  "infoDailyBriefWhere": "Paleti ya amri (Ctrl+K) › muhtasari wa kuzingatia",
+  "infoDailyBriefDesc": "Hukagua kazi zako zinazoendelea na zijazo ili kutoa muhtasari tulivu na agizo la kuanza siku yako.",
+  "infoDailyBriefExample": "Fungua Ctrl+K asubuhi ili kuona ni nini muhimu kwanza leo.",
+  "infoSemanticTitle": "Utafutaji wa kazi ya kisemantiki",
+  "infoSemanticWhere": "Paleti ya amri (Ctrl+K) › tafuta",
+  "infoSemanticDesc": "Tafuta kazi kwa kumaanisha hata wakati hukumbuki maneno kamili uliyoandika.",
+  "infoSemanticExample": "Tafuta \"daktari\" au \"afya\" ili kupata \" miadi ya daktari wa meno\".",
+  "infoPrivacyNote": "Huendesha 100% nje ya mtandao kwenye kompyuta yako. Upakiaji wa wingu sifuri, ni hiari kabisa, na unaweza kuondolewa wakati wowote bila kuathiri kazi zako.",
+  "infoGotItButton": "Nimeipata",
+  "cancelButton": "Ghairi",
+  "pauseButton": "Sitisha",
+  "resumeButton": "Endelea",
+  "repairButton": "Rekebisha faili ambazo hazipo",
+  "redetectHardwareButton": "Gundua tena maunzi",
+  "redetectingHardwareButton": "Inagundua...",
+  "hardwareRedetectedNotice": "Wasifu wa maunzi umesasishwa",
+  "recommendedBadge": "Imependekezwa",
+  "activeBadge": "Inayotumika",
+  "statusNotInstalled": "AI ya ndani bado haijasakinishwa. Vipengele vya kazi kuu hufanya kazi bila AI.",
+  "statusReady": "AI iko tayari. Unaweza kutumia vipengele vinavyotumika nje ya mtandao kabisa.",
+  "statusRepairNeeded": "Baadhi ya faili za AI hazipo au zimeharibika. Urekebishaji hurejesha tu vipengee vilivyokosekana.",
+  "statusCustomProvider": "Imeunganishwa kwa miundo yako ya ndani ya Ollama.",
+  "offlineReadyNote": "Miundo inayolingana na kifaa chako hutumika 100% ndani ya nchi bila ada sifuri za wingu.",
+  "packagesSectionTitle": "Vifurushi vya AI",
+  "packagesSectionDesc": "Chagua sera ya kifurushi. Agendamea huchagua kiotomatiki miundo iliyoidhinishwa na mipangilio ya wakati wa utekelezaji wa maunzi yako.",
+  "packageP01Name": "Nyepesi",
+  "packageP01Desc": "Kumbukumbu ya chini zaidi, diski, na alama ya muda wa kusubiri huku ukihifadhi ubora muhimu.",
+  "packageP02Name": "Imesawazishwa",
+  "packageP02Desc": "Usawa bora wa kila siku kati ya majibu ya haraka na matokeo sahihi ya lugha nyingi.",
+  "packageP03Name": "Yenye nguvu",
+  "packageP03Desc": "Hutanguliza ubora wa juu wa pato kwa kumbukumbu ya wastani ya ziada na wakati.",
+  "packageP04Name": "Upeo wa juu",
+  "packageP04Desc": "Ubora wa juu wa kazi ulioidhinishwa unaoweza kufikiwa kwa usalama kwenye kompyuta hii.",
+  "packageSwitchNote": "Vifurushi tofauti vya AI vinaweza kujumuisha mifano tofauti. Kubadilisha vifurushi kunaweza kuhitaji kupakua miundo ya ziada ambayo bado haipo kwenye kifaa chako.",
+  "compatCompatible": "Sambamba",
+  "compatPerformanceRisk": "Hatari ya utendaji",
+  "compatTemporaryBlock": "Kizuizi cha muda",
+  "compatLimitedFeature": "Vipengele vichache",
+  "compatUnverified": "Haijathibitishwa",
+  "compatIncompatible": "Haioani",
+  "modelsReadOnlyTitle": "Imejumuisha miundo iliyoidhinishwa (kusoma pekee)",
+  "modelsReadOnlyHint": "Muundo wa kifurushi kinachodhibitiwa huthibitishwa kiotomatiki na hauwezi kubadilishwa.",
+  "modelsListToggleLabel": "Mifano zilizothibitishwa kwenye kifurushi hiki",
+  "modelsCountUnit": "mifano",
+  "incrementalDownloadLabel": "Upakuaji mpya",
+  "reusedAssetsLabel": "Tayari kwenye kifaa",
+  "totalDiskLabel": "Jumla ya hifadhi",
+  "tempDiskLabel": "Nafasi ya muda inahitajika",
+  "peakRamLabel": "Kumbukumbu ya kilele",
+  "equivalentNotice": "Kwenye kifaa hiki kifurushi hiki hutatuliwa kwa miundo sawa iliyoidhinishwa na mipangilio ya wakati wa utekelezaji kama",
+  "performanceRiskAck": "Ninaelewa kuwa kifurushi hiki kinaweza kufanya kazi polepole kwenye vifaa vyangu vya sasa na ninataka kukisakinisha.",
+  "capTaskAssist": "Kazi mahiri na kupanga kazi ndogo (lugha 73)",
+  "capVoiceGeneral": "Maagizo ya sauti ya nje ya mtandao (Whisper)",
+  "capVoiceSpecialist": "Maagizo ya sauti ya kitaalam ya kimataifa (Meta Omnilingual ASR)",
+  "capSemanticSearch": "Utafutaji wa kazi ya kisemantiki (Ctrl+K)",
+  "coverageQwen35": "Lugha 201 za kimataifa zikiwemo lugha zote 73 za Agendamea",
+  "coverageQwen35Flagship": "Lugha 201 za kimataifa zilizo na ubora wa karibu wa upangaji wa FP16",
+  "coverageGemma4": "Lugha 140+ za kimataifa zilizofunzwa mapema na usahihi mkubwa wa lugha nyingi",
+  "coverageWhisperCompact": "Lugha 99 huunganishwa kwa haraka kwa sauti ya nje ya mtandao",
+  "coverageWhisperTurbo": "avkodare turbo ya lugha 99 (6 hadi 8x kasi ya kuandika nje ya mtandao)",
+  "coverageWhisperTurboQ8": "Lugha 99 za usahihi wa hali ya juu za kuamuru kwa sauti nje ya mtandao",
+  "coverageOmnilingual": "Mtaalamu wa lugha 1,600+ katika ASR inayojumuisha lugha zote 73 za Agendamea",
+  "coverageEmbeddingQ8": "Utafutaji wa kisemantiki wa usahihi wa juu wa lugha 100+ (wakati wa utekelezaji ulioshirikiwa)",
+  "coverageEmbeddingF16": "Lugha 100+ zaidi ya utafutaji wa kisemantiki wa usahihi kamili (wakati wa utekelezaji ulioshirikiwa)",
+  "reasonAllVerified": "Uwezo wote unaohitajika na wa hiari wa AI umethibitishwa ndani ya mipaka ya kifaa.",
+  "reasonPerformanceRisk": "Miundo ya ubora wa juu inafaa mipaka ya kimwili lakini inaweza kujibu polepole kwenye maunzi haya.",
+  "reasonDirNotWritable": "Saraka ya hifadhi ya muundo haiwezi kuandikwa kwa sasa.",
+  "reasonDiskInsufficient": "Nafasi ya diski haitoshi kwa kifurushi hiki.",
+  "reasonOptionalOmitted": "Baadhi ya vipengele vya hiari vya AI viliachwa ili kukaa ndani ya vikomo vya kifaa.",
+  "reasonIncompatible": "Hakuna mchanganyiko wa muundo ulioidhinishwa unaotimiza vikomo vya kumbukumbu vya kifurushi hiki kwenye kifaa hiki.",
+  "warningLowFreeRam": "Inapatikana RAM iko chini kwa muda; kufunga programu nzito kutaboresha kasi ya majibu ya AI.",
+  "limitationCompact": "Muundo thabiti hupendelea uchanganuzi wa haraka wa kazi badala ya hoja ndefu za hatua nyingi.",
+  "limitationEveryday": "Imeboreshwa kwa uchanganuzi wa kazi ya kila siku unaojibu na uchanganuzi wa kazi ndogo.",
+  "limitationTextOnly": "Wasifu wa maandishi pekee huweka matumizi ya kumbukumbu kuwa chini.",
+  "limitationGpuFaster": "Hukimbia kwa kasi zaidi na GPU iliyojitolea; polepole kwenye vifaa vya CPU-pekee.",
+  "limitationHighRam": "Inahitaji mfumo wa GB 16+ RAM kwa uendeshaji mzuri.",
+  "limitationVoiceAfrican": "Inaoanishwa na mtaalamu wa Meta Omnilingual ASR wa Kirigizi, Kiamhari, Kiswahili na lugha nyingine za kimataifa.",
+  "limitationVoiceShortMemo": "Imeboreshwa kwa madokezo ya sauti ya nje ya mtandao hadi sekunde 30 kwa kila kunasa.",
+  "limitationReindexEmbed": "Huorodhesha tena vekta za kazi za ndani kiotomatiki zinapobadilishwa.",
+  "limitationUseLighter": "Chagua kifurushi chepesi kinachooana au unganisha Ollama ya ndani badala yake.",
+  "stageIdle": "Tayari",
+  "stagePreparing": "Inatayarisha usakinishaji...",
+  "stageDownloading": "Inapakua faili za muundo...",
+  "stagePaused": "Upakuaji umesitishwa",
+  "stageVerifying": "Inathibitisha uadilifu wa faili...",
+  "stageInstalling": "Inasakinisha faili zilizoidhinishwa...",
+  "stageTesting": "Inaendesha ukaguzi wa afya wa ndani...",
+  "stageReady": "Kifurushi cha AI kimethibitishwa na tayari kwa matumizi ya nje ya mtandao.",
+  "stageCancelled": "Usakinishaji umeghairiwa. Baadhi ya faili zimehifadhiwa kwa ajili ya kuendelea.",
+  "stageError": "Usakinishaji haukuweza kukamilika.",
+  "advancedSettingsTitle": "Mipangilio ya hali ya juu",
+  "advancedSettingsHint": "Uchunguzi wa maunzi, vikomo vya kukokotoa, kusafisha hifadhi, na hali ya Ollama.",
+  "hardwareProfileTitle": "Wasifu wa maunzi uliorekodiwa",
+  "hardwareCpuLabel": "Kichakataji",
+  "hardwareRamLabel": "Kumbukumbu",
+  "hardwareGpuLabel": "Michoro",
+  "hardwareCpuOnlyValue": "CPU pekee",
+  "hardwareCoresShort": "C",
+  "hardwareThreadsShort": "T",
+  "hardwareDetectedAtLabel": "Iligunduliwa mwisho",
+  "hardwareTriggerFirstRun": "Uchanganuzi wa awali",
+  "hardwareTriggerManual": "Scan kwa mikono",
+  "hardwareTriggerAppUpdate": "Sasisho la programu",
+  "hardwareTriggerCorrupted": "Utafutaji wa urejeshaji",
+  "hardwareUnknown": "Haijulikani",
+  "internalProfileReadOnlyLabel": "Wasifu wa marejeleo ya ndani (kusoma tu)",
+  "computePrefLabel": "Kokotoa upendeleo",
+  "computeAuto": "Otomatiki",
+  "computeCpuOnly": "CPU pekee",
+  "computeGpuPreferred": "Pendelea GPU",
+  "storageTitle": "Uhifadhi na matengenezo ya mfano",
+  "cleanupUnusedButton": "Safisha mifano isiyotumika",
+  "cleanupCompletedPrefix": "Faili ambazo hazijatumiwa zimesafishwa:",
+  "uninstallManagedButton": "Ondoa kifurushi kinachodhibitiwa",
+  "uninstalledManagedNotice": "Kifurushi cha AI kinachodhibitiwa kimeondolewa.",
+  "exportDiagnosticsButton": "Nakili uchunguzi uliorekebishwa",
+  "copiedDiagnosticsToast": "Ripoti ya uchunguzi wa AI iliyorekebishwa imenakiliwa.",
+  "modeManagedTitle": "Njia A: vifurushi vinavyosimamiwa",
+  "modeCustomTitle": "Njia B: mifano yangu ya ndani (Ollama)",
+  "returnToManagedButton": "Rudi kwa vifurushi vinavyodhibitiwa",
+  "ollamaUrlLabel": "URL ya ndani ya Ollama",
+  "ollamaConnectButton": "Jaribu na ugundue miundo",
+  "ollamaRemoteConsentLabel": "Ruhusu seva ya HTTPS isiyo ya karibu nawe (inahitaji idhini iliyo wazi)",
+  "ollamaBlockCloudLabel": "Zuia miundo iliyounganishwa na wingu katika hali ya ndani pekee",
+  "ollamaNoAsrNotice": "Ollama haitoi maagizo ya sauti ya ndani. Kinasa sauti hutumia Whisper / Omnilingual ASR inayodhibitiwa nje ya mtandao inaposakinishwa.",
+  "ollamaTaskModelLabel": "Muundo wa Mratibu wa Kazi (uwezo uliothibitishwa wa gumzo)",
+  "ollamaEmbedModelLabel": "Muundo wa Utafutaji wa Semantiki (uwezo wa vekta uliothibitishwa)",
+  "ollamaHealthTestButton": "Fanya mtihani wa afya",
+  "ollamaHealthOkLabel": "Mwenye afya",
+  "ollamaConnectedLabel": "Imeunganishwa",
+  "ollamaDisconnectedLabel": "Haijaunganishwa",
+  "ollamaCapChat": "Soga",
+  "ollamaCapEmbedding": "Utafutaji wa kimantiki",
+  "ollamaCapVision": "Maono",
+  "ollamaCapTools": "Zana",
+  "errInstallInProgress": "Usakinishaji wa kifurushi cha AI tayari unaendelea.",
+  "errInstallCancelled": "Usakinishaji umeghairiwa.",
+  "errRateLimited": "Tafadhali subiri kidogo kabla ya kurudia kitendo hiki.",
+  "errNetworkDownload": "Haikuweza kupakua faili za muundo. Angalia muunganisho wako wa mtandao na ujaribu tena.",
+  "errDiskOrStorage": "Hakuna nafasi ya kutosha ya diski au ufikiaji wa kuandika katika folda ya hifadhi ya mfano.",
+  "errOllamaUnreachable": "Haikuweza kuunganisha kwa Ollama kwa anwani hii. Hakikisha Ollama inaendeshwa.",
+  "errOllamaRemoteBlocked": "Mpangishi wa Ollama ambaye si mwenyeji amezuiwa. Washa idhini ya wazi ya mbali ya HTTPS ili kuiruhusu.",
+  "errOllamaHttpsRequired": "Seva za mbali za Ollama zinahitaji HTTPS kwa usalama.",
+  "errOllamaInvalidUrl": "Weka anwani halali ya seva ya Ollama ya http:// au https://.",
+  "errMicPermission": "Ufikiaji wa maikrofoni ulikataliwa au hakuna maikrofoni iliyogunduliwa.",
+  "errAudioTooShort": "Rekodi ilikuwa fupi sana. Ongea kwa uwazi na ujaribu tena.",
+  "errNoSpeechDetected": "Hakuna hotuba iliyotambuliwa. Ongea kwa uwazi karibu na maikrofoni yako na ujaribu tena.",
+  "errDesktopOnly": "AI ya ndani inahitaji programu ya mezani ya Agendamea.",
+  "errGeneric": "AI ya ndani haikuweza kukamilisha ombi. Tafadhali jaribu tena.",
+  "quickAddMicTitle": "Maagizo ya sauti nje ya mtandao",
+  "quickAddMicListening": "Inasikiliza... bofya ili kuacha",
+  "quickAddAiParseTitle": "Uchanganuzi mzuri na AI ya ndani",
+  "aiDraftPreviewTitle": "Onyesho la kukagua kazi ya ndani ya AI",
+  "aiApplyDraftButton": "Ongeza jukumu",
+  "aiSuggestSubtasksButton": "Pendekeza kazi ndogo (AI)",
+  "aiApplySubtasksButton": "Ongeza kazi ndogo ulizochagua",
+  "aiDailyBriefTitle": "Muhtasari wa kila siku wa AI",
+  "aiDailyBriefAction": "Tengeneza muhtasari wa umakini wa kila siku nje ya mtandao",
+  "aiDailyBriefLoading": "Inatayarisha muhtasari wako wa kila siku wa kutazama nje ya mtandao...",
+  "aiDailyBriefEmpty": "Hakuna kazi zinazoendelea za kufanya muhtasari kwa sasa.",
+  "semanticMatchBadge": "Semantiki",
+  "aiNotInstalledPrompt": "Sanidi AI ya Ndani katika Mipangilio ili kutumia sauti ya nje ya mtandao na kupanga kazi mahiri.",
+  "openAiSettingsButton": "Weka AI"
+};
+
+export const about: AboutTabCopy = {
+  "pageTitle": "Kuhusu & kisheria",
+  "pageSubtitle": "Utambulisho rasmi wa shirika, viungo vya kisheria, na ahadi ya usalama wa data ya ndani ya Vellium Teknoloji Anonim Şirketi",
+  "companyNameLabel": "Jina la kampuni",
+  "officialWebsiteLabel": "Tovuti rasmi",
+  "sourceRepositoryLabel": "Hifadhi ya chanzo",
+  "supportProjectLabel": "Saidia mradi",
+  "msixPublisherLabel": "Mchapishaji wa Windows MSIX",
+  "appVersionLabel": "Toleo la maombi",
+  "copyLabel": "Nakili",
+  "copiedLabel": "Imenakiliwa",
+  "privacyCardAria": "Faragha na usalama wa ndani",
+  "privacyCardTitle": "Usanifu wa faragha na usalama wa ndani",
+  "privacyCardBody": "Programu hii inaendesha 100% ndani na nje ya mtandao kwanza. Haina akaunti za mtumiaji, matangazo, takwimu za wahusika wengine au telemetry. Kazi zako, kategoria, mipangilio ya kufunga programu na nakala rudufu hukaa kwenye kifaa chako mwenyewe.",
+  "storeSourceTitle": "Microsoft Store & Chanzo Rasmi cha kisheria",
+  "storeSourceLinkLabel": "Taarifa za kampuni (chanzo rasmi) ->",
+  "companyInfoUrl": "https://vellium.dev/en/legal/company-information",
+  "emailsSectionTitle": "Barua pepe rasmi za mawasiliano za kampuni",
+  "legalDocsSectionTitle": "Hati za kisheria za moja kwa moja (vellium.dev)",
+  "socialSectionTitle": "Mitandao ya kijamii na jumuiya rasmi",
+  "openSourceTitle": "Leseni za programu huria za watu wengine",
+  "openSourceSubtitle": "Mategemeo yote ya chanzo huria na sifa za leseni zinazotumika katika programu hii",
+  "corporateEmailDescs": {
+    "contact@vellium.dev": "Maswali ya jumla ya ushirika na ushirika",
+    "support@vellium.dev": "Usaidizi wa mtumiaji na maombi ya usaidizi",
+    "privacy@vellium.dev": "Maombi ya data ya Sera ya Faragha, KVKK na GDPR",
+    "legal@vellium.dev": "Sheria na Masharti, EULA, hakimiliki, na notisi za chapa ya biashara",
+    "security@vellium.dev": "Sera ya usalama na ufichuaji wa uwezekano wa kuathiriwa",
+    "billing@vellium.dev": "Maswali ya bili, malipo na usajili"
+  },
+  "liveLegalLinkTitles": {
+    "legal-center": "Kituo cha kisheria",
+    "company-info": "Taarifa za kampuni (chanzo rasmi)",
+    "privacy": "Sera ya faragha",
+    "terms": "Masharti ya huduma (masharti / EULA)",
+    "support": "Sera ya usaidizi",
+    "security": "Mbinu ya usalama",
+    "security-disclosure": "Ufichuzi wa usalama",
+    "kvkk": "Notisi ya Faragha ya KVKK",
+    "cookies": "Sera ya kuki",
+    "acceptable-use": "Sera ya matumizi inayokubalika",
+    "ai-usage": "Ufichuzi wa matumizi ya AI",
+    "trademark": "Sera ya alama ya biashara",
+    "data-requests": "Maombi ya data ya kibinafsi",
+    "products-legal": "Kitovu cha kisheria cha bidhaa",
+    "contact": "Wasiliana"
+  }
+};
+
+export const shortcuts: ShortcutsTabCopy = {
+  "pageTitle": "Njia za mkato za kibodi na amri za kimataifa",
+  "pageSubtitle": "Njia za mkato za kimataifa zinapatikana popote kwenye programu, urambazaji wa haraka wa G-chord, kijaribu ufunguo wa moja kwa moja na vifungo maalum.",
+  "totalLabel": "Jumla ya njia za mkato",
+  "activeLabel": "Inayotumika",
+  "customizedLabel": "Imebinafsishwa",
+  "exportJsonLabel": "Hamisha JSON",
+  "resetDefaultsLabel": "Weka upya chaguomsingi",
+  "globalToggleTitle": "Njia za mkato za kimataifa zimewashwa",
+  "globalToggleDesc": "Endesha amri mara moja ukitumia mchanganyiko wa Ctrl/Alt kutoka kwa mwonekano wowote.",
+  "chordToggleTitle": "Nyimbo za usogezaji haraka (ufunguo wa G +)",
+  "chordToggleDesc": "Bonyeza G ikifuatwa na kitufe lengwa nje ya maandishi ili kuruka mionekano.",
+  "liveTesterTitle": "Kijaribu cha ufunguo wa moja kwa moja",
+  "stopListeningLabel": "Acha kusikiliza",
+  "startListeningLabel": "Anza kusikiliza",
+  "liveTesterHint": "Bonyeza mchanganyiko wowote wa vitufe ili kukagua amri na upeo wake mara moja.",
+  "noBoundCommandLabel": "Hakuna amri iliyofungwa",
+  "listeningPrompt": "Inasikiliza... bonyeza njia yoyote ya mkato",
+  "autoResolveLabel": "Suluhisho otomatiki",
+  "searchInputPlaceholder": "Njia ya mkato ya utafutaji, kitendo, au mchanganyiko wa vitufe (k.m. Ctrl+K, Kanban)...",
+  "scopeFilterAria": "Kichujio cha upeo",
+  "allScopesOption": "Mawanda yote",
+  "colCommand": "Amri na maelezo",
+  "colScope": "Upeo",
+  "colBinding": "Kufunga muhimu",
+  "colAction": "Kitendo",
+  "systemFixedKeyLabel": "Kitufe cha kudumu cha mfumo",
+  "runLabel": "Kimbia",
+  "cancelLabel": "Ghairi",
+  "editLabel": "Hariri",
+  "scopeLabels": {
+    "all": "Wote",
+    "global": "Ulimwenguni",
+    "navigation": "Urambazaji",
+    "tasks": "Kazi",
+    "view": "Tazama",
+    "accessibility": "Ufikivu",
+    "notifications": "Arifa",
+    "settings": "Mipangilio",
+    "contextual": "Muktadha"
+  },
+  "configurableDefs": {
+    "commandPalette": {
+      "desc": "Tafuta mara moja kwenye kazi zote, kategoria na amri.",
+      "scope": "global",
+      "title": "Fungua / funga palette ya amri"
+    },
+    "openSettings": {
+      "desc": "Fungua mwonekano, ufikiaji, arifa na mipangilio ya faragha.",
+      "scope": "global",
+      "title": "Fungua/funga dirisha ibukizi la mipangilio"
+    },
+    "openNotifications": {
+      "desc": "Tazama vikumbusho vya ndani ya programu na historia ya arifa.",
+      "scope": "notifications",
+      "title": "Fungua / funga kituo cha arifa"
+    },
+    "toggleSidebar": {
+      "desc": "Kunja au panua utepe wa kusogeza wa kushoto.",
+      "scope": "global",
+      "title": "Geuza utepe wa kushoto"
+    },
+    "navBack": {
+      "desc": "Rudi nyuma katika historia ya mwonekano wa nafasi ya kazi.",
+      "scope": "navigation",
+      "title": "Nenda nyuma"
+    },
+    "navForward": {
+      "desc": "Songa mbele katika historia ya mwonekano wa nafasi ya kazi.",
+      "scope": "navigation",
+      "title": "Sogeza mbele"
+    },
+    "newTask": {
+      "desc": "Lenga upau wa Ongeza Haraka ili kuunda jukumu mara moja.",
+      "scope": "tasks"
+    },
+    "search": {
+      "desc": "Lenga uga wa utafutaji wa kazi ya utepe.",
+      "scope": "global"
+    },
+    "toggleThemeMode": {
+      "desc": "Badilisha moja kwa moja kati ya modi nyepesi na nyeusi.",
+      "scope": "settings",
+      "title": "Geuza mandhari meusi / meusi"
+    },
+    "viewList": {
+      "desc": "Badilisha nafasi ya kazi hadi orodha ya kawaida ya kazi wima.",
+      "scope": "view"
+    },
+    "viewKanban": {
+      "desc": "Onyesha kazi katika ubao wa Kanban zilizopangwa kulingana na kipaumbele au hali.",
+      "scope": "view"
+    },
+    "viewCalendar": {
+      "desc": "Tazama kazi zilizoratibiwa kwenye kipanga kalenda cha kila mwezi.",
+      "scope": "view"
+    },
+    "reorderUp": {
+      "desc": "Sogeza kazi iliyochaguliwa hadi nafasi moja kwa mpangilio wa mikono.",
+      "scope": "tasks",
+      "title": "Sogeza jukumu ulilochagua juu"
+    },
+    "reorderDown": {
+      "desc": "Sogeza kazi iliyochaguliwa chini ya nafasi moja kwa mpangilio wa mikono.",
+      "scope": "tasks",
+      "title": "Sogeza kazi iliyochaguliwa chini"
+    },
+    "zoomIn": {
+      "desc": "Ongeza kukuza kiolesura cha programu kwa hatua moja iliyowekwa mapema.",
+      "scope": "accessibility",
+      "title": "Kuza kiolesura"
+    },
+    "zoomOut": {
+      "desc": "Punguza ukuzaji wa kiolesura cha programu kwa hatua moja iliyowekwa mapema.",
+      "scope": "accessibility",
+      "title": "Kuza kiolesura cha nje"
+    },
+    "zoomReset": {
+      "desc": "Weka upya kiolesura kukuza nyuma hadi 100%.",
+      "scope": "accessibility",
+      "title": "Weka upya ukuzaji (100%)"
+    },
+    "toggleHighContrast": {
+      "desc": "Ongeza utofautishaji wa mpaka na maandishi kwa usomaji ulioimarishwa.",
+      "scope": "accessibility",
+      "title": "Geuza hali ya juu ya utofautishaji"
+    }
+  },
+  "chordDescs": {
+    "chordAll": "Ruka hadi kwenye mwonekano wa majukumu yote.",
+    "chordToday": "Rukia kwenye mwonekano wa leo.",
+    "chordImportant": "Rukia kwenye mwonekano wa Majukumu Muhimu.",
+    "chordCompleted": "Rukia kwenye mwonekano wa Kazi Zilizokamilika.",
+    "chordSettings": "Fungua dirisha ibukizi la mipangilio kwenye mwonekano na mandhari.",
+    "chordShortcuts": "Fungua mikato ya kibodi na kijaribu kitufe cha moja kwa moja.",
+    "chordData": "Fungua data, chelezo ya JSON na mipangilio ya kusawazisha folda.",
+    "chordTrash": "Fungua mipangilio ya sera ya Tupio na uhifadhi."
+  },
+  "fixedRows": [
+    {
+      "id": "fixed-esc",
+      "title": "Funga modali amilifu au menyu",
+      "desc": "Funga mipangilio, ubao wa amri, kituo cha arifa, au madirisha ibukizi kwa usalama.",
+      "scope": "global",
+      "tokens": [
+        "Esc"
+      ]
+    },
+    {
+      "id": "fixed-arrows",
+      "title": "Abiri orodha na menyu",
+      "desc": "Sogeza kati ya vipengee katika orodha za kazi, palette ya amri, na vipande vya vichupo.",
+      "scope": "contextual",
+      "tokens": [
+        "↑ / ↓"
+      ]
+    },
+    {
+      "id": "fixed-enter",
+      "title": "Fungua au endesha kipengee kilicholengwa",
+      "desc": "Washa kazi inayolengwa kwa sasa, amri au kitufe.",
+      "scope": "contextual",
+      "tokens": [
+        "Enter"
+      ]
+    },
+    {
+      "id": "fixed-select-all",
+      "title": "Chagua kazi zote zinazoonekana",
+      "desc": "Chagua kazi zote zinazoonekana kwa vitendo vingi.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "A"
+      ]
+    },
+    {
+      "id": "fixed-clipboard",
+      "title": "Nakili / kata / ubandike kazi",
+      "desc": "Nakili, kata, au ubandike kazi zilizochaguliwa kwenye mionekano yote.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "C / X / V"
+      ]
+    },
+    {
+      "id": "fixed-undo",
+      "title": "Tendua ufutaji wa mwisho",
+      "desc": "Rejesha kazi iliyofutwa hivi karibuni.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "Z"
+      ]
+    },
+    {
+      "id": "fixed-delete",
+      "title": "Hamisha kazi uliyochagua hadi kwenye tupio",
+      "desc": "Hamisha kazi iliyochaguliwa hadi kwenye Tupio.",
+      "scope": "contextual",
+      "tokens": [
+        "Delete"
+      ]
+    },
+    {
+      "id": "fixed-tab",
+      "title": "Zingatia udhibiti unaofuata / uliopita",
+      "desc": "Kibodi ya mzunguko inalenga kwa usalama katika vidhibiti shirikishi.",
+      "scope": "contextual",
+      "tokens": [
+        "Tab",
+        "Shift+Tab"
+      ]
+    }
+  ]
 };

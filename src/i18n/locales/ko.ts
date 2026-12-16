@@ -1,4 +1,6 @@
-import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../translations';
+import type { AboutTabCopy, ShortcutsTabCopy } from '../core/aboutAndShortcutsCopy';
+import type { AiCopyDictionary } from '../core/aiCopy';
+import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../core/types';
 
 export const dict: UiDictionary = {
   "appTitleSuffix": "할 일 관리",
@@ -566,7 +568,7 @@ export const dict: UiDictionary = {
   "aiHardwareIgpuCpuLabel": "내장 GPU / CPU",
   "aiHardwareDiskLabel": "디스크",
   "aiHardwareMemoryWarningBadge": "RAM/VRAM 부족!",
-  "aboutBadgeLanguagesCount": "21개 언어",
+  "aboutBadgeLanguagesCount": "73개 언어",
   "aboutBadgeLocalFirst": "100% 로컬 우선",
   "aboutBadgeMitLicense": "MIT 오픈 소스",
   "aboutBadgeZeroTelemetry": "원격 분석 없음",
@@ -818,12 +820,12 @@ export const dict: UiDictionary = {
   "changelogV110Item3": "사전 설정 프로필, 방해 금지 시간, 일일 요약, 미리 알림 시간, 이벤트별 채널 제어를 갖춘 알림 센터.",
   "changelogV110Item4": "실시간 충돌 감지, OS 등록 상태 확인 및 설정 내 심층 검색을 지원하는 전체 단축키 사용자 지정.",
   "changelogV110Item5": "범용 우클릭 컨텍스트 메뉴, 다중 형식 내보내기/가져오기 (JSON, CSV, Markdown, iCalendar, AES-256-GCM 암호화 백업) 및 백업 기록.",
-  "changelogV110Item6": "21개 언어 및 RTL 미러링을 지원하는 프레임리스 640x420 모노크롬 Windows 설치 및 제거 프로그램.",
+  "changelogV110Item6": "RTL 미러링을 통해 73개 언어를 모두 지원하는 프레임리스 640x420 흑백 Windows 설치 및 제거 프로그램입니다.",
   "changelogV100Item1": "드래그 앤 드롭을 지원하는 4가지 보기: 목록, 칸반 보드, 캘린더 플래너, 아이젠하워 매트릭스.",
   "changelogV100Item2": "헤드리스 터미널 CLI (ag / agenda / agendamea) 및 Claude, Cursor, Windsurf, VS Code용 23개 도구 MCP 2025-11-25 서버.",
   "changelogV100Item3": "헤드리스 웹훅 데몬 (ag serve), 양방향 HMAC-SHA256 웹훅 및 실시간 SSE 새로 고침.",
   "changelogV100Item4": "15일 롤링 스냅샷이 포함된 무료 멀티 클라우드 폴더 동기화 (OneDrive, Google Drive, iCloud Drive, Dropbox).",
-  "changelogV100Item5": "자가 복구 SQLite WAL 저장소, 실행 취소가 가능한 검색형 휴지통, 28개 이상 테마, HEX 색상 생성기, 동적 앱 아이콘 및 21개 언어.",
+  "changelogV100Item5": "자가 복구 SQLite WAL 저장소, 실행 취소 토스트가 포함된 휴지통, 20가지 단색, 24가지 그라데이션, 사용자 정의 HEX 생성기, 동적 앱 아이콘 및 73개 언어.",
   "colorHueLabel": "색조",
   "cloudCustomFolderLabel": "사용자 지정 폴더",
   "docsCliEmptyOutput": "(출력 없음)",
@@ -1176,7 +1178,7 @@ export const dict: UiDictionary = {
   "sponsorModalDesc": "Agendamea는 무료이며 광고와 텔레메트리가 없습니다. 후원은 선택 사항이며 독립적인 유지 관리를 돕습니다.",
   "sponsorModalItem1": "앱을 계속 무료, 무광고, 무계정으로 유지하는 데 도움이 됩니다.",
   "sponsorModalItem2": "Windows 코드 서명 인증서 및 Microsoft Store 패키징 비용을 지원합니다.",
-  "sponsorModalItem3": "Windows 11 업데이트, 21개 언어 지원 및 지속적인 관리를 돕습니다.",
+  "sponsorModalItem3": "지속적인 Windows 11 업데이트, 73개 언어 현지화 및 지속적인 관리를 지원합니다.",
   "sponsorModalOpenButton": "후원 페이지로 이동",
   "externalModalTargetAddressLabel": "대상 주소",
   "externalModalBrowserHint": "계속하면 기본 브라우저의 새 탭에서 링크가 열립니다. 위 주소를 먼저 확인하세요.",
@@ -1192,7 +1194,18 @@ export const dict: UiDictionary = {
   "resetSettingsOnlyConfirmButton": "예, 설정 초기화",
   "resetSettingsOnlyDoneToast": "모든 설정이 기본값으로 복원되었습니다. 데이터는 안전하게 유지되었습니다.",
   "priorityColorsTitle": "우선순위 색상",
-  "priorityColorsDesc": "작업 목록, 칸반 보드 및 세부 정보 패널에서 높음, 보통, 낮음 우선순위 색상을 사용자 지정합니다."
+  "priorityColorsDesc": "작업 목록, 칸반 보드 및 세부 정보 패널에서 높음, 보통, 낮음 우선순위 색상을 사용자 지정합니다.",
+  "colorBlack": "검정색",
+  "colorGray": "회색",
+  "colorAnthracite": "무연탄 회색",
+  "colorBurgundy": "부르고뉴",
+  "colorKhaki": "카키색",
+  "colorTurquoise": "청록색",
+  "colorLilac": "라일락 보라색",
+  "colorBrown": "갈색",
+  "colorBeige": "베이지색",
+  "colorCream": "크림 화이트",
+  "colorGold": "금"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {
@@ -1309,9 +1322,9 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
         ]
       },
       {
-        "heading": "2. 21개 언어 및 오른쪽에서 왼쪽(RTL) 쓰기 지원",
+        "heading": "2. 73개 언어 및 오른쪽에서 왼쪽(RTL) 지원",
         "paragraphs": [
-          "인터페이스는 전 세계 21개 언어를 지원하며 아랍어, 페르시아어, 히브리어, 우르두어와 같은 오른쪽에서 왼쪽(RTL) 문자의 경우 문서 방향을 자동으로 전환합니다."
+          "인터페이스는 아랍어, 페르시아어, 히브리어 및 우르두어를 포함한 오른쪽에서 왼쪽(RTL) 스크립트에 대한 자동 문서 방향 전환을 통해 유럽, 아메리카, 아시아, 아프리카 및 오세아니아에 걸쳐 73개 세계 언어를 지원합니다."
         ]
       },
       {
@@ -1323,4 +1336,468 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       }
     ]
   }
+};
+
+export const ai: AiCopyDictionary = {
+  "tabLabel": "로컬 AI",
+  "pageTitle": "로컬 AI",
+  "pageSubtitle": "오프라인 작업 계획, 음성 받아쓰기 및 의미 검색.",
+  "setupButton": "AI 설정",
+  "switchPackageButton": "스위치 패키지",
+  "installButton": "설치",
+  "reverifyButton": "재인증",
+  "confirmInstallTitle": "AI 패키지 설치 확인",
+  "selectedPackageLabel": "선택한 패키지",
+  "confirmInstallButton": "확인 및 설치",
+  "uninstallConfirmTitle": "로컬 AI 패키지를 삭제하시겠습니까?",
+  "uninstallConfirmDesc": "디스크 공간 확보를 위해 다운로드한 모델과 AI 런타임이 이 기기에서 삭제됩니다. 작업, 카테고리 및 설정은 영향을 받지 않습니다.",
+  "uninstallConfirmButton": "패키지 제거",
+  "whatCanAiDoButton": "AI는 무엇을 할 수 있나요?",
+  "infoModalTitle": "로컬 AI로 무엇을 할 수 있나요?",
+  "infoModalSubtitle": "일상적인 작업 흐름에 내장된 5가지 선택적 오프라인 도구입니다.",
+  "infoWhereLabel": "어디",
+  "infoExampleLabel": "예",
+  "infoDictationTitle": "음성 받아쓰기",
+  "infoDictationWhere": "빠른 추가 › 마이크",
+  "infoDictationDesc": "입력하는 대신 말하세요. 귀하의 음성은 컴퓨터에서 73개 언어로 작업 상자에 직접 복사됩니다.",
+  "infoDictationExample": "\"내일 오후 6시에 엄마한테 전화해서 우유 사오세요\"",
+  "infoSmartParseTitle": "스마트 작업 구문 분석",
+  "infoSmartParseWhere": "빠른 추가 › 별표 아이콘",
+  "infoSmartParseDesc": "자연스러운 문장을 쓰거나 받아쓰기하면 AI가 깨끗한 제목, 마감일, 시간, 우선순위, 태그, 하위 작업을 자동으로 추출합니다.",
+  "infoSmartParseExample": "\"금요일 14시 30분에 긴급 고객 송장 보내기 #금융\"",
+  "infoSubtasksTitle": "하위 작업 분석",
+  "infoSubtasksWhere": "작업 세부정보 › 하위 작업 제안",
+  "infoSubtasksDesc": "대규모 작업을 3~5개의 구체적인 체크리스트 단계로 나눈 다음 클릭 한 번으로 추가하고 싶은 단계를 선택하세요.",
+  "infoSubtasksExample": "\"이사 체크리스트 준비\" › 필수품 포장, 주소 업데이트, 도서 이사업체",
+  "infoDailyBriefTitle": "일일 초점 요약",
+  "infoDailyBriefWhere": "명령 팔레트(Ctrl+K) › 포커스 요약",
+  "infoDailyBriefDesc": "활성 작업과 예정된 작업을 검토하여 차분한 요약과 하루를 시작하기 위한 권장 순서를 제공합니다.",
+  "infoDailyBriefExample": "아침에 Ctrl+K를 열어 오늘 가장 중요한 것이 무엇인지 확인하세요.",
+  "infoSemanticTitle": "의미론적 작업 검색",
+  "infoSemanticWhere": "명령 팔레트(Ctrl+K) › 검색",
+  "infoSemanticDesc": "입력한 정확한 단어가 기억나지 않는 경우에도 의미로 작업을 찾으세요.",
+  "infoSemanticExample": "\"의사\" 또는 \"건강\"을 검색하여 \"치과 예약\"을 찾으세요.",
+  "infoPrivacyNote": "컴퓨터에서 100% 오프라인으로 실행됩니다. 클라우드 업로드가 필요 없으며 완전히 선택 사항이며 작업에 영향을 주지 않고 언제든지 제거할 수 있습니다.",
+  "infoGotItButton": "알았어요",
+  "cancelButton": "취소",
+  "pauseButton": "일시중지",
+  "resumeButton": "계속",
+  "repairButton": "누락된 파일 복구",
+  "redetectHardwareButton": "하드웨어 재검색",
+  "redetectingHardwareButton": "감지 중...",
+  "hardwareRedetectedNotice": "하드웨어 프로필이 업데이트되었습니다.",
+  "recommendedBadge": "추천",
+  "activeBadge": "활성",
+  "statusNotInstalled": "로컬 AI는 아직 설치되지 않았습니다. 핵심 작업 기능은 AI 없이 작동합니다.",
+  "statusReady": "AI가 준비되었습니다. 지원되는 기능을 완전히 오프라인으로 사용할 수 있습니다.",
+  "statusRepairNeeded": "일부 AI 파일이 없거나 손상되었습니다. 수리는 누락된 자산만 복원합니다.",
+  "statusCustomProvider": "자신의 로컬 Ollama 모델에 연결됩니다.",
+  "offlineReadyNote": "귀하의 장치와 일치하는 모델은 클라우드 비용 없이 100% 로컬에서 실행됩니다.",
+  "packagesSectionTitle": "AI 패키지",
+  "packagesSectionDesc": "패키지 정책을 선택하세요. Agendamea는 하드웨어에 대해 검증된 모델과 런타임 설정을 자동으로 선택합니다.",
+  "packageP01Name": "경량",
+  "packageP01Desc": "필수 품질을 유지하면서 메모리, 디스크 및 대기 시간 공간을 최소화합니다.",
+  "packageP02Name": "균형 잡힌",
+  "packageP02Desc": "빠른 응답과 정확한 다국어 출력 간의 최상의 균형을 유지하세요.",
+  "packageP03Name": "강력함",
+  "packageP03Desc": "적당한 추가 메모리와 시간으로 더 높은 출력 품질을 우선시합니다.",
+  "packageP04Name": "최대",
+  "packageP04Desc": "이 컴퓨터에서 안전하게 달성할 수 있는 최고 수준의 검증된 작업 품질입니다.",
+  "packageSwitchNote": "다양한 AI 패키지에는 다양한 모델이 포함될 수 있습니다. 패키지를 전환하려면 아직 장치에 없는 추가 모델을 다운로드해야 할 수도 있습니다.",
+  "compatCompatible": "호환 가능",
+  "compatPerformanceRisk": "성능 위험",
+  "compatTemporaryBlock": "임시 차단",
+  "compatLimitedFeature": "제한된 기능",
+  "compatUnverified": "확인되지 않음",
+  "compatIncompatible": "호환되지 않음",
+  "modelsReadOnlyTitle": "검증된 모델 포함(읽기 전용)",
+  "modelsReadOnlyHint": "관리형 패키지 구성은 자동으로 확인되며 변경할 수 없습니다.",
+  "modelsListToggleLabel": "이 패키지의 검증된 모델",
+  "modelsCountUnit": "모델",
+  "incrementalDownloadLabel": "새로운 다운로드",
+  "reusedAssetsLabel": "이미 기기에 있음",
+  "totalDiskLabel": "총 저장용량",
+  "tempDiskLabel": "임시 공간이 필요함",
+  "peakRamLabel": "최대 메모리",
+  "equivalentNotice": "이 장치에서 이 패키지는 다음과 동일한 검증된 모델 및 런타임 설정을 확인합니다.",
+  "performanceRiskAck": "이 패키지가 현재 하드웨어에서 느리게 실행될 수 있다는 점을 이해하고 어쨌든 설치하고 싶습니다.",
+  "capTaskAssist": "스마트 작업 및 하위 작업 계획(73개 언어)",
+  "capVoiceGeneral": "오프라인 음성 받아쓰기(Whisper)",
+  "capVoiceSpecialist": "글로벌 전문가 음성 받아쓰기(Meta Omnilingual ASR)",
+  "capSemanticSearch": "의미론적 작업 검색(Ctrl+K)",
+  "coverageQwen35": "73개의 Agendamea 로케일을 모두 포함한 201개의 글로벌 언어",
+  "coverageQwen35Flagship": "FP16에 가까운 플래그십 기획 품질을 갖춘 201개 글로벌 언어",
+  "coverageGemma4": "강력한 다국어 정확성을 갖춘 사전 훈련된 140개 이상의 글로벌 언어",
+  "coverageWhisperCompact": "99개 언어 컴팩트하고 빠른 오프라인 음성 받아쓰기",
+  "coverageWhisperTurbo": "99개 언어 터보 디코더(6~8배 빠른 오프라인 받아쓰기)",
+  "coverageWhisperTurboQ8": "99개 언어 고정밀 오프라인 음성 받아쓰기",
+  "coverageOmnilingual": "73개의 Agendamea 로케일을 모두 포괄하는 1,600개 이상의 언어 전문 ASR",
+  "coverageEmbeddingQ8": "100개 이상의 언어 고정밀 의미 검색(공유 런타임)",
+  "coverageEmbeddingF16": "100개 이상의 언어 완전 정밀도 의미 검색(공유 런타임)",
+  "reasonAllVerified": "모든 필수 및 선택적 AI 기능은 장치 제한 내에서 검증되었습니다.",
+  "reasonPerformanceRisk": "고품질 모델은 물리적 한계에 맞지만 이 하드웨어에서는 더 느리게 반응할 수 있습니다.",
+  "reasonDirNotWritable": "지금은 모델 저장소 디렉터리에 쓸 수 없습니다.",
+  "reasonDiskInsufficient": "이 패키지에 대한 여유 디스크 공간이 부족합니다.",
+  "reasonOptionalOmitted": "장치 제한 내에서 유지하기 위해 일부 선택적 AI 기능이 생략되었습니다.",
+  "reasonIncompatible": "이 장치에서 이 패키지 메모리 제한을 충족하는 확인된 모델 조합이 없습니다.",
+  "warningLowFreeRam": "사용 가능한 RAM가 일시적으로 낮습니다. 무거운 앱을 닫으면 AI 응답 속도가 향상됩니다.",
+  "limitationCompact": "컴팩트 모델은 긴 다단계 추론보다 빠른 작업 구문 분석을 선호합니다.",
+  "limitationEveryday": "반응이 빠른 일상 작업 구문 분석 및 하위 작업 분류에 최적화되었습니다.",
+  "limitationTextOnly": "텍스트 전용 프로필은 메모리 사용량을 낮게 유지합니다.",
+  "limitationGpuFaster": "전용 GPU로 가장 빠르게 실행됩니다. CPU 전용 장치에서는 속도가 느려집니다.",
+  "limitationHighRam": "원활한 작동을 위해서는 16GB 이상의 시스템 RAM가 필요합니다.",
+  "limitationVoiceAfrican": "키르기스어, 암하라어, 스와힐리어 및 기타 글로벌 언어에 대한 Meta Omnilingual ASR 전문가와 페어링됩니다.",
+  "limitationVoiceShortMemo": "캡처당 최대 30초의 오프라인 음성 메모에 최적화되었습니다.",
+  "limitationReindexEmbed": "변경되면 로컬 작업 벡터를 자동으로 다시 인덱싱합니다.",
+  "limitationUseLighter": "더 가벼운 호환 패키지를 선택하거나 대신 로컬 Ollama를 연결하세요.",
+  "stageIdle": "준비",
+  "stagePreparing": "설치 준비 중...",
+  "stageDownloading": "모델 파일 다운로드 중...",
+  "stagePaused": "다운로드가 일시중지되었습니다.",
+  "stageVerifying": "파일 무결성 확인 중...",
+  "stageInstalling": "확인된 파일을 설치하는 중...",
+  "stageTesting": "로컬 상태 확인 실행 중...",
+  "stageReady": "AI 패키지가 검증되었으며 오프라인 사용 준비가 완료되었습니다.",
+  "stageCancelled": "설치가 취소되었습니다. 재개를 위해 부분 파일이 보관됩니다.",
+  "stageError": "설치를 완료할 수 없습니다.",
+  "advancedSettingsTitle": "고급 설정",
+  "advancedSettingsHint": "하드웨어 진단, 컴퓨팅 제한, 스토리지 정리 및 Ollama 모드.",
+  "hardwareProfileTitle": "기록된 하드웨어 프로필",
+  "hardwareCpuLabel": "프로세서",
+  "hardwareRamLabel": "메모리",
+  "hardwareGpuLabel": "그래픽",
+  "hardwareCpuOnlyValue": "CPU 전용",
+  "hardwareCoresShort": "C",
+  "hardwareThreadsShort": "티",
+  "hardwareDetectedAtLabel": "마지막으로 감지됨",
+  "hardwareTriggerFirstRun": "초기 스캔",
+  "hardwareTriggerManual": "수동 검사",
+  "hardwareTriggerAppUpdate": "앱 업데이트",
+  "hardwareTriggerCorrupted": "복구 스캔",
+  "hardwareUnknown": "알 수 없음",
+  "internalProfileReadOnlyLabel": "내부 참조 프로필(읽기 전용)",
+  "computePrefLabel": "컴퓨팅 기본 설정",
+  "computeAuto": "자동",
+  "computeCpuOnly": "CPU 전용",
+  "computeGpuPreferred": "GPU 선호",
+  "storageTitle": "모델 저장 및 유지 관리",
+  "cleanupUnusedButton": "사용하지 않는 모델 청소",
+  "cleanupCompletedPrefix": "사용하지 않는 파일을 정리했습니다.",
+  "uninstallManagedButton": "관리 패키지 제거",
+  "uninstalledManagedNotice": "관리형 AI 패키지가 제거되었습니다.",
+  "exportDiagnosticsButton": "수정된 진단 복사",
+  "copiedDiagnosticsToast": "수정된 AI 진단 보고서가 복사되었습니다.",
+  "modeManagedTitle": "모드 A: 관리 패키지",
+  "modeCustomTitle": "모드 B: 나만의 로컬 모델(Ollama)",
+  "returnToManagedButton": "관리 패키지로 돌아가기",
+  "ollamaUrlLabel": "로컬 Ollama URL",
+  "ollamaConnectButton": "모델 테스트 및 검색",
+  "ollamaRemoteConsentLabel": "로컬이 아닌 HTTPS 서버 허용(명시적 동의 필요)",
+  "ollamaBlockCloudLabel": "로컬 전용 모드에서 클라우드 프록시 모델 차단",
+  "ollamaNoAsrNotice": "Ollama는 로컬 오디오 받아쓰기를 제공하지 않습니다. 음성 캡처는 설치 시 관리형 오프라인 Whisper/다국어 ASR을 사용합니다.",
+  "ollamaTaskModelLabel": "작업 도우미 모델(검증된 채팅 기능)",
+  "ollamaEmbedModelLabel": "의미 검색 모델(검증된 벡터 기능)",
+  "ollamaHealthTestButton": "상태 테스트 실행",
+  "ollamaHealthOkLabel": "건강하다",
+  "ollamaConnectedLabel": "연결됨",
+  "ollamaDisconnectedLabel": "연결되지 않음",
+  "ollamaCapChat": "채팅",
+  "ollamaCapEmbedding": "의미 검색",
+  "ollamaCapVision": "비전",
+  "ollamaCapTools": "도구",
+  "errInstallInProgress": "AI 패키지 설치가 이미 진행 중입니다.",
+  "errInstallCancelled": "설치가 취소되었습니다.",
+  "errRateLimited": "이 작업을 반복하기 전에 잠시 기다려 주십시오.",
+  "errNetworkDownload": "모델 파일을 다운로드할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
+  "errDiskOrStorage": "여유 디스크 공간이 부족하거나 모델 저장 폴더에 쓰기 권한이 없습니다.",
+  "errOllamaUnreachable": "이 주소에서는 Ollama에 연결할 수 없습니다. Ollama가 실행 중인지 확인하세요.",
+  "errOllamaRemoteBlocked": "비로컬 Ollama 호스트가 차단되었습니다. 이를 허용하려면 명시적인 원격 HTTPS 동의를 활성화하세요.",
+  "errOllamaHttpsRequired": "원격 Ollama 서버에는 보안을 위해 HTTPS가 필요합니다.",
+  "errOllamaInvalidUrl": "유효한 http:// 또는 https:// Ollama 서버 주소를 입력하세요.",
+  "errMicPermission": "마이크 액세스가 거부되었거나 마이크가 감지되지 않았습니다.",
+  "errAudioTooShort": "녹음 시간이 너무 짧았습니다. 명확하게 말하고 다시 시도해 보세요.",
+  "errNoSpeechDetected": "음성이 감지되지 않았습니다. 마이크 근처에서 명확하게 말하고 다시 시도해 보세요.",
+  "errDesktopOnly": "로컬 AI에는 Agendamea 데스크톱 애플리케이션이 필요합니다.",
+  "errGeneric": "로컬 AI가 요청을 완료할 수 없습니다. 다시 시도해 주세요.",
+  "quickAddMicTitle": "오프라인 음성 받아쓰기",
+  "quickAddMicListening": "듣는 중입니다... 중지하려면 클릭하세요",
+  "quickAddAiParseTitle": "로컬 AI를 통한 스마트 구문 분석",
+  "aiDraftPreviewTitle": "로컬 AI 작업 미리보기",
+  "aiApplyDraftButton": "작업 추가",
+  "aiSuggestSubtasksButton": "하위 작업 제안(AI)",
+  "aiApplySubtasksButton": "선택한 하위 작업 추가",
+  "aiDailyBriefTitle": "일일 AI 포커스 브리핑",
+  "aiDailyBriefAction": "오프라인 일일 포커스 브리핑 생성",
+  "aiDailyBriefLoading": "오프라인 일일 포커스 브리핑 준비 중...",
+  "aiDailyBriefEmpty": "지금은 요약할 활성 작업이 없습니다.",
+  "semanticMatchBadge": "의미론적",
+  "aiNotInstalledPrompt": "오프라인 음성 및 스마트 작업 계획을 사용하려면 설정에서 로컬 AI를 설정하세요.",
+  "openAiSettingsButton": "AI 설정"
+};
+
+export const about: AboutTabCopy = {
+  "pageTitle": "정보 및 법률",
+  "pageSubtitle": "Vellium Teknoloji Anonim Şirketi의 공식 기업 정체성, 법적 링크 및 로컬 데이터 보안 약속",
+  "companyNameLabel": "회사명",
+  "officialWebsiteLabel": "공식 홈페이지",
+  "sourceRepositoryLabel": "소스 저장소",
+  "supportProjectLabel": "프로젝트를 지원하세요",
+  "msixPublisherLabel": "Windows MSIX 출판사",
+  "appVersionLabel": "애플리케이션 버전",
+  "copyLabel": "복사",
+  "copiedLabel": "복사됨",
+  "privacyCardAria": "개인 정보 보호 및 로컬 보안",
+  "privacyCardTitle": "개인정보 보호 및 로컬 보안 아키텍처",
+  "privacyCardBody": "이 애플리케이션은 100% 로컬 및 오프라인 우선으로 실행됩니다. 여기에는 사용자 계정, 광고, 타사 분석 또는 원격 측정이 포함되어 있지 않습니다. 작업, 카테고리, 앱 잠금 설정 및 백업은 엄격하게 귀하의 기기에만 유지됩니다.",
+  "storeSourceTitle": "Microsoft Store 및 공식 법률 소스",
+  "storeSourceLinkLabel": "회사정보(공식출처) ->",
+  "companyInfoUrl": "https://vellium.dev/en/legal/company-information",
+  "emailsSectionTitle": "공식 회사 연락처 이메일",
+  "legalDocsSectionTitle": "실시간 법률 문서(vellium.dev)",
+  "socialSectionTitle": "공식 소셜 미디어 및 커뮤니티",
+  "openSourceTitle": "타사 오픈 소스 라이선스",
+  "openSourceSubtitle": "이 애플리케이션에 사용된 모든 오픈 소스 종속성 및 라이선스 속성",
+  "corporateEmailDescs": {
+    "contact@vellium.dev": "일반 기업 문의 및 파트너십",
+    "support@vellium.dev": "사용자 지원 및 도움 요청",
+    "privacy@vellium.dev": "개인정보 보호정책, KVKK 및 GDPR 데이터 요청",
+    "legal@vellium.dev": "이용 약관, EULA, 저작권 및 상표권 고지",
+    "security@vellium.dev": "보안 정책 및 취약점 공개",
+    "billing@vellium.dev": "청구, 결제, 구독 문의"
+  },
+  "liveLegalLinkTitles": {
+    "legal-center": "법률센터",
+    "company-info": "회사 정보(공식 출처)",
+    "privacy": "개인 정보 보호 정책",
+    "terms": "서비스 약관(약관/EULA)",
+    "support": "지원 정책",
+    "security": "보안 접근 방식",
+    "security-disclosure": "보안 공개",
+    "kvkk": "KVKK 개인정보 보호정책",
+    "cookies": "쿠키 정책",
+    "acceptable-use": "허용되는 사용 정책",
+    "ai-usage": "AI 사용 공개",
+    "trademark": "상표 정책",
+    "data-requests": "개인 데이터 요청",
+    "products-legal": "제품 법률 허브",
+    "contact": "연락처"
+  }
+};
+
+export const shortcuts: ShortcutsTabCopy = {
+  "pageTitle": "키보드 단축키 및 전역 명령",
+  "pageSubtitle": "앱 어디에서나 사용할 수 있는 글로벌 단축키, G 코드 빠른 탐색, 라이브 키 테스터 및 사용자 정의 바인딩.",
+  "totalLabel": "총 단축키",
+  "activeLabel": "활성",
+  "customizedLabel": "맞춤형",
+  "exportJsonLabel": "JSON 내보내기",
+  "resetDefaultsLabel": "기본값 재설정",
+  "globalToggleTitle": "전역 단축키 활성화됨",
+  "globalToggleDesc": "모든 보기에서 Ctrl/Alt 조합으로 명령을 즉시 실행하세요.",
+  "chordToggleTitle": "빠른 탐색 코드(G + 키)",
+  "chordToggleDesc": "보기를 이동하려면 G를 누른 다음 텍스트 입력 외부에 대상 키를 누르세요.",
+  "liveTesterTitle": "라이브 키 테스터",
+  "stopListeningLabel": "듣기 중지",
+  "startListeningLabel": "듣기 시작",
+  "liveTesterHint": "아무 키 조합이나 누르면 바인딩된 명령과 범위를 즉시 검사할 수 있습니다.",
+  "noBoundCommandLabel": "바인딩된 명령 없음",
+  "listeningPrompt": "듣고 있어요... 아무 단축키나 누르세요",
+  "autoResolveLabel": "자동 해결",
+  "searchInputPlaceholder": "검색 단축키, 작업 또는 키 조합(예: Ctrl+K, Kanban)...",
+  "scopeFilterAria": "범위 필터",
+  "allScopesOption": "모든 범위",
+  "colCommand": "명령 및 설명",
+  "colScope": "범위",
+  "colBinding": "키 바인딩",
+  "colAction": "액션",
+  "systemFixedKeyLabel": "시스템 고정 키",
+  "runLabel": "실행",
+  "cancelLabel": "취소",
+  "editLabel": "편집",
+  "scopeLabels": {
+    "all": "모두",
+    "global": "글로벌",
+    "navigation": "네비게이션",
+    "tasks": "작업",
+    "view": "보기",
+    "accessibility": "접근성",
+    "notifications": "알림",
+    "settings": "설정",
+    "contextual": "상황에 맞는"
+  },
+  "configurableDefs": {
+    "commandPalette": {
+      "desc": "모든 작업, 카테고리, 명령을 즉시 검색하세요.",
+      "scope": "global",
+      "title": "열기/닫기 명령 팔레트"
+    },
+    "openSettings": {
+      "desc": "모양, 접근성, 알림, 개인 정보 보호 설정을 엽니다.",
+      "scope": "global",
+      "title": "설정 팝업 열기/닫기"
+    },
+    "openNotifications": {
+      "desc": "인앱 알림 및 알림 기록을 봅니다.",
+      "scope": "notifications",
+      "title": "알림센터 열기/닫기"
+    },
+    "toggleSidebar": {
+      "desc": "왼쪽 탐색 사이드바를 축소하거나 확장합니다.",
+      "scope": "global",
+      "title": "왼쪽 사이드바 전환"
+    },
+    "navBack": {
+      "desc": "작업공간 보기 기록에서 뒤로 이동합니다.",
+      "scope": "navigation",
+      "title": "뒤로 탐색"
+    },
+    "navForward": {
+      "desc": "작업공간 보기 기록을 한 단계 더 발전시켜 보세요.",
+      "scope": "navigation",
+      "title": "앞으로 탐색"
+    },
+    "newTask": {
+      "desc": "작업을 즉시 생성하려면 빠른 추가 막대에 초점을 맞추세요.",
+      "scope": "tasks"
+    },
+    "search": {
+      "desc": "사이드바 작업 검색 필드에 초점을 맞춥니다.",
+      "scope": "global"
+    },
+    "toggleThemeMode": {
+      "desc": "밝은 테마 모드와 어두운 테마 모드 사이를 즉시 전환하세요.",
+      "scope": "settings",
+      "title": "밝은 테마/어두운 테마 전환"
+    },
+    "viewList": {
+      "desc": "작업 공간을 표준 수직 작업 목록으로 전환합니다.",
+      "scope": "view"
+    },
+    "viewKanban": {
+      "desc": "우선 순위 또는 상태별로 그룹화된 Kanban 보드에 작업을 표시합니다.",
+      "scope": "view"
+    },
+    "viewCalendar": {
+      "desc": "월간 캘린더 플래너에서 예약된 작업을 확인하세요.",
+      "scope": "view"
+    },
+    "reorderUp": {
+      "desc": "선택한 작업을 수동 순서로 한 슬롯 위로 이동합니다.",
+      "scope": "tasks",
+      "title": "선택한 작업을 위로 이동"
+    },
+    "reorderDown": {
+      "desc": "선택한 작업을 수동 순서로 한 슬롯 아래로 이동합니다.",
+      "scope": "tasks",
+      "title": "선택한 작업을 아래로 이동"
+    },
+    "zoomIn": {
+      "desc": "미리 설정된 한 단계씩 애플리케이션 인터페이스 확대/축소를 늘립니다.",
+      "scope": "accessibility",
+      "title": "인터페이스 확대"
+    },
+    "zoomOut": {
+      "desc": "사전 설정된 단계만큼 애플리케이션 인터페이스 확대/축소를 줄입니다.",
+      "scope": "accessibility",
+      "title": "축소 인터페이스"
+    },
+    "zoomReset": {
+      "desc": "인터페이스 확대/축소를 100%로 재설정합니다.",
+      "scope": "accessibility",
+      "title": "확대/축소 재설정(100%)"
+    },
+    "toggleHighContrast": {
+      "desc": "가독성을 높이기 위해 테두리와 텍스트 대비를 강화합니다.",
+      "scope": "accessibility",
+      "title": "고대비 모드 전환"
+    }
+  },
+  "chordDescs": {
+    "chordAll": "모든 작업 보기로 이동합니다.",
+    "chordToday": "오늘 보기로 이동합니다.",
+    "chordImportant": "중요한 작업 보기로 이동합니다.",
+    "chordCompleted": "완료된 작업 보기로 이동합니다.",
+    "chordSettings": "모양 및 테마에 대한 설정 팝업을 엽니다.",
+    "chordShortcuts": "키보드 단축키와 라이브 키 테스터를 엽니다.",
+    "chordData": "데이터 열기, JSON 백업 및 폴더 동기화 설정.",
+    "chordTrash": "휴지통 및 보존 정책 설정을 엽니다."
+  },
+  "fixedRows": [
+    {
+      "id": "fixed-esc",
+      "title": "활성 모달 또는 메뉴 닫기",
+      "desc": "설정, 명령 팔레트, 알림 센터 또는 팝업을 안전하게 닫습니다.",
+      "scope": "global",
+      "tokens": [
+        "Esc"
+      ]
+    },
+    {
+      "id": "fixed-arrows",
+      "title": "목록 및 메뉴 탐색",
+      "desc": "작업 목록, 명령 팔레트 및 탭 표시줄의 항목 간을 이동합니다.",
+      "scope": "contextual",
+      "tokens": [
+        "↑ / ↓"
+      ]
+    },
+    {
+      "id": "fixed-enter",
+      "title": "포커스가 있는 항목 열기 또는 실행",
+      "desc": "현재 집중된 작업, 명령 또는 버튼을 활성화합니다.",
+      "scope": "contextual",
+      "tokens": [
+        "Enter"
+      ]
+    },
+    {
+      "id": "fixed-select-all",
+      "title": "표시되는 작업을 모두 선택하세요.",
+      "desc": "대량 작업을 위해 표시되는 모든 작업을 선택하세요.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "A"
+      ]
+    },
+    {
+      "id": "fixed-clipboard",
+      "title": "작업 복사/잘라내기/붙여넣기",
+      "desc": "여러 보기에서 선택한 작업을 복사하거나 잘라내거나 붙여넣습니다.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "C / X / V"
+      ]
+    },
+    {
+      "id": "fixed-undo",
+      "title": "마지막 삭제 실행 취소",
+      "desc": "가장 최근에 일시 삭제된 작업을 복원합니다.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "Z"
+      ]
+    },
+    {
+      "id": "fixed-delete",
+      "title": "선택한 작업을 휴지통으로 이동",
+      "desc": "선택한 작업을 휴지통으로 이동합니다.",
+      "scope": "contextual",
+      "tokens": [
+        "Delete"
+      ]
+    },
+    {
+      "id": "fixed-tab",
+      "title": "다음/이전 컨트롤에 집중",
+      "desc": "대화형 컨트롤 전체에서 키보드 포커스를 안전하게 순환합니다.",
+      "scope": "contextual",
+      "tokens": [
+        "Tab",
+        "Shift+Tab"
+      ]
+    }
+  ]
 };

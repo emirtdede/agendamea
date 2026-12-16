@@ -1,4 +1,6 @@
-import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../translations';
+import type { AboutTabCopy, ShortcutsTabCopy } from '../core/aboutAndShortcutsCopy';
+import type { AiCopyDictionary } from '../core/aiCopy';
+import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../core/types';
 
 export const dict: UiDictionary = {
   "appTitleSuffix": "タスク管理",
@@ -566,7 +568,7 @@ export const dict: UiDictionary = {
   "aiHardwareIgpuCpuLabel": "内蔵GPU / CPU",
   "aiHardwareDiskLabel": "ディスク",
   "aiHardwareMemoryWarningBadge": "RAM/VRAM不足!",
-  "aboutBadgeLanguagesCount": "21言語対応",
+  "aboutBadgeLanguagesCount": "73の言語",
   "aboutBadgeLocalFirst": "100%ローカル優先",
   "aboutBadgeMitLicense": "MITオープンソース",
   "aboutBadgeZeroTelemetry": "テレメトリ一切なし",
@@ -818,12 +820,12 @@ export const dict: UiDictionary = {
   "changelogV110Item3": "プリセットプロファイル、おやすみ時間、デイリーダイジェスト、事前通知、イベント別チャンネル制御を備えた通知センター。",
   "changelogV110Item4": "重複検出、OS登録状況の確認、設定内の詳細検索に対応したキーボードショートカット完全カスタマイズ。",
   "changelogV110Item5": "共通右クリックメニュー、多形式入出力 (JSON、CSV、Markdown、iCalendar、AES-256-GCM暗号化バックアップ) と履歴管理。",
-  "changelogV110Item6": "全21言語とRTL反転に対応したフレームレス640x420モノクロWindowsインストーラーおよびアンインストーラー。",
+  "changelogV110Item6": "フレームレス 640x420 モノクロ Windows セットアップおよびアンインストーラーは、RTL ミラーリングで 73 言語すべてをサポートします。",
   "changelogV100Item1": "ドラッグ＆ドロップ対応の4画面: リスト、カンバンボード、カレンダープランナー、アイゼンハワーマトリクス。",
   "changelogV100Item2": "ヘッドレス端末CLI (ag / agenda / agendamea) と Claude、Cursor、Windsurf、VS Code 向け23ツールMCP 2025-11-25サーバー。",
   "changelogV100Item3": "ヘッドレスWebhookデーモン (ag serve)、双方向HMAC-SHA256 Webhook、ライブSSE更新。",
   "changelogV100Item4": "15日間の履歴スナップショット付き無料マルチクラウドフォルダ同期 (OneDrive、Google Drive、iCloud Drive、Dropbox)。",
-  "changelogV100Item5": "自己修復SQLite WAL保存、元に戻せる検索可能なゴミ箱、28種類以上のテーマ、カスタムHEX、動的アイコン、21言語対応。",
+  "changelogV100Item5": "自己修復 SQLite WAL ストレージ、元に戻すトースト付きのゴミ箱、20 の単色、24 のグラデーション、カスタム HEX クリエーター、動的なアプリ アイコン、および 73 の言語。",
   "colorHueLabel": "色相",
   "cloudCustomFolderLabel": "カスタムフォルダ",
   "docsCliEmptyOutput": "(出力なし)",
@@ -1176,7 +1178,7 @@ export const dict: UiDictionary = {
   "sponsorModalDesc": "Agendameaは無料・広告なし・テレメトリなしで開発されています。支援は任意で継続的な保守を支えます。",
   "sponsorModalItem1": "無料・広告なし・アカウント不要の維持に役立ちます。",
   "sponsorModalItem2": "Windowsコード署名証明書とMicrosoft Store配布費用を支援します。",
-  "sponsorModalItem3": "Windows 11対応、21言語サポート、継続的な保守を支えます。",
+  "sponsorModalItem3": "継続的な Windows 11 アップデート、73 言語のローカリゼーション、継続的なケアをサポートします。",
   "sponsorModalOpenButton": "スポンサーページへ",
   "externalModalTargetAddressLabel": "移動先アドレス",
   "externalModalBrowserHint": "続行すると既定のブラウザの新しいタブで開きます。上のURLを確認してください。",
@@ -1192,7 +1194,18 @@ export const dict: UiDictionary = {
   "resetSettingsOnlyConfirmButton": "はい、設定をリセット",
   "resetSettingsOnlyDoneToast": "すべての設定をデフォルトに戻しました。データは保持されています。",
   "priorityColorsTitle": "優先度の色",
-  "priorityColorsDesc": "タスクリスト、カンバンボード、詳細パネルで使われる高・通常・低の優先度カラーをカスタマイズします。"
+  "priorityColorsDesc": "タスクリスト、カンバンボード、詳細パネルで使われる高・通常・低の優先度カラーをカスタマイズします。",
+  "colorBlack": "黒",
+  "colorGray": "グレー",
+  "colorAnthracite": "無煙炭グレー",
+  "colorBurgundy": "バーガンディ",
+  "colorKhaki": "カーキ",
+  "colorTurquoise": "ターコイズ",
+  "colorLilac": "ライラックパープル",
+  "colorBrown": "茶色の",
+  "colorBeige": "ベージュ",
+  "colorCream": "クリームホワイト",
+  "colorGold": "ゴールド"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {
@@ -1309,9 +1322,9 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
         ]
       },
       {
-        "heading": "2. 21言語および右書き (RTL) のサポート",
+        "heading": "2. 73 言語と右から左へ (RTL) のサポート",
         "paragraphs": [
-          "インターフェースは世界21言語に対応しており、アラビア語、ペルシア語、ヘブライ語、ウルドゥー語などの右から左へ書く (RTL) 文字体系に対して自動的に文書方向を切り替えます。"
+          "このインターフェイスは、アラビア語、ペルシア語、ヘブライ語、ウルドゥー語を含む右から左へのスクリプト (RTL) の自動ドキュメント方向切り替え機能を備え、ヨーロッパ、南北アメリカ、アジア、アフリカ、オセアニアにわたる 73 の世界言語をサポートします。"
         ]
       },
       {
@@ -1323,4 +1336,468 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       }
     ]
   }
+};
+
+export const ai: AiCopyDictionary = {
+  "tabLabel": "ローカルAI",
+  "pageTitle": "ローカルAI",
+  "pageSubtitle": "オフラインのタスク計画、音声ディクテーション、セマンティック検索。",
+  "setupButton": "AIをセットアップする",
+  "switchPackageButton": "スイッチパッケージ",
+  "installButton": "インストール",
+  "reverifyButton": "再検証",
+  "confirmInstallTitle": "AIパッケージのインストールを確認する",
+  "selectedPackageLabel": "選択したパッケージ",
+  "confirmInstallButton": "確認してインストールする",
+  "uninstallConfirmTitle": "ローカル AI パッケージを削除しますか?",
+  "uninstallConfirmDesc": "ダウンロードされたモデルと AI ランタイムは、ディスク領域を解放するためにこのデバイスから削除されます。タスク、カテゴリ、設定は影響を受けません。",
+  "uninstallConfirmButton": "パッケージを削除する",
+  "whatCanAiDoButton": "AIには何ができるのでしょうか？",
+  "infoModalTitle": "ローカル AI で何ができるでしょうか?",
+  "infoModalSubtitle": "日常のワークフローに組み込まれた 5 つのオプションのオフライン ツール。",
+  "infoWhereLabel": "どこ",
+  "infoExampleLabel": "例",
+  "infoDictationTitle": "音声ディクテーション",
+  "infoDictationWhere": "クイック追加 › マイク",
+  "infoDictationDesc": "入力する代わりに話してください。あなたの音声は、73 の言語にわたってコンピュータ上のタスク ボックスに直接転写されます。",
+  "infoDictationExample": "「明日の午後6時にお母さんに電話して、牛乳を取りに来てください。」",
+  "infoSmartParseTitle": "スマートなタスク解析",
+  "infoSmartParseWhere": "クイック追加 › スターアイコン",
+  "infoSmartParseDesc": "自然な文章を書くか口述筆記すると、AI がきれいなタイトル、期日、時刻、優先度、タグ、サブタスクを自動的に抽出します。",
+  "infoSmartParseExample": "「金曜日の 14:30 に緊急の顧客請求書を送信 #finance」",
+  "infoSubtasksTitle": "サブタスクの内訳",
+  "infoSubtasksWhere": "タスクの詳細 › サブタスクの提案",
+  "infoSubtasksDesc": "大きなタスクを 3 ～ 5 つの具体的なチェックリスト ステップに変換し、追加したいものをワンクリックで選択します。",
+  "infoSubtasksExample": "「引越しチェックリストの準備」 › 必需品の梱包、住所の更新、引越し業者の手配",
+  "infoDailyBriefTitle": "毎日の焦点のまとめ",
+  "infoDailyBriefWhere": "コマンド パレット (Ctrl+K) › フォーカスの概要",
+  "infoDailyBriefDesc": "現在進行中のタスクと今後のタスクを確認して、冷静な要約と 1 日の始まりに推奨される順序を提示します。",
+  "infoDailyBriefExample": "朝、Ctrl+K を開いて、今日最初に重要なことを確認します。",
+  "infoSemanticTitle": "セマンティックタスク検索",
+  "infoSemanticWhere": "コマンドパレット (Ctrl+K) › 検索",
+  "infoSemanticDesc": "入力した単語を正確に覚えていない場合でも、意味によってタスクを検索できます。",
+  "infoSemanticExample": "「医師」または「健康」を検索して「歯医者の予約」を見つけます。",
+  "infoPrivacyNote": "コンピューター上で 100% オフラインで実行します。クラウドへのアップロードはゼロで、完全にオプションであり、タスクに影響を与えることなくいつでも削除できます。",
+  "infoGotItButton": "わかりました",
+  "cancelButton": "キャンセル",
+  "pauseButton": "一時停止",
+  "resumeButton": "続ける",
+  "repairButton": "不足しているファイルを修復する",
+  "redetectHardwareButton": "ハードウェアを再検出する",
+  "redetectingHardwareButton": "検出中...",
+  "hardwareRedetectedNotice": "ハードウェアプロファイルが更新されました",
+  "recommendedBadge": "おすすめ",
+  "activeBadge": "アクティブ",
+  "statusNotInstalled": "ローカル AI はまだインストールされていません。コアタスク機能は AI なしで動作します。",
+  "statusReady": "AIは準備ができています。サポートされている機能を完全にオフラインで使用できます。",
+  "statusRepairNeeded": "一部の AI ファイルが見つからないか破損しています。修復では、失われた資産のみが復元されます。",
+  "statusCustomProvider": "独自のローカル Ollama モデルに接続されています。",
+  "offlineReadyNote": "お使いのデバイスに適合するモデルは、クラウド料金なしで 100% ローカルで実行されます。",
+  "packagesSectionTitle": "AIパッケージ",
+  "packagesSectionDesc": "パッケージポリシーを選択します。 Agendamea は、ハードウェアの検証済みモデルとランタイム設定を自動的に選択します。",
+  "packageP01Name": "軽量",
+  "packageP01Desc": "重要な品質を維持しながら、メモリ、ディスク、レイテンシーのフットプリントを最小限に抑えます。",
+  "packageP02Name": "バランスの取れた",
+  "packageP02Desc": "迅速な応答と正確な多言語出力の間の最適な日常バランス。",
+  "packageP03Name": "強力な",
+  "packageP03Desc": "メモリと時間を適度に追加して、より高い出力品質を優先します。",
+  "packageP04Name": "最大値",
+  "packageP04Desc": "このコンピュータで安全に達成できる、検証済みの最高のタスク品質。",
+  "packageSwitchNote": "異なる AI パッケージには異なるモデルが含まれる場合があります。パッケージを切り替えるには、まだデバイスにない追加モデルのダウンロードが必要になる場合があります。",
+  "compatCompatible": "互換性のある",
+  "compatPerformanceRisk": "パフォーマンスのリスク",
+  "compatTemporaryBlock": "一時ブロック",
+  "compatLimitedFeature": "機能が制限されている",
+  "compatUnverified": "未検証",
+  "compatIncompatible": "互換性がありません",
+  "modelsReadOnlyTitle": "含まれる検証済みモデル (読み取り専用)",
+  "modelsReadOnlyHint": "管理パッケージの構成は自動的に検証され、変更することはできません。",
+  "modelsListToggleLabel": "このパッケージの検証済みモデル",
+  "modelsCountUnit": "モデル",
+  "incrementalDownloadLabel": "新規ダウンロード",
+  "reusedAssetsLabel": "すでにデバイス上にあります",
+  "totalDiskLabel": "合計ストレージ",
+  "tempDiskLabel": "一時的なスペースが必要",
+  "peakRamLabel": "ピークメモリ",
+  "equivalentNotice": "このデバイスでは、このパッケージは同じ検証済みモデルとランタイム設定に解決されます。",
+  "performanceRiskAck": "現在のハードウェアではこのパッケージの実行が遅くなる可能性があることを理解しており、とにかくインストールしたいと考えています。",
+  "capTaskAssist": "スマートなタスクとサブタスクの計画 (73 言語)",
+  "capVoiceGeneral": "オフライン音声ディクテーション (Whisper)",
+  "capVoiceSpecialist": "グローバルスペシャリストによる音声ディクテーション (Meta Omnilingual ASR)",
+  "capSemanticSearch": "セマンティックタスク検索 (Ctrl+K)",
+  "coverageQwen35": "73 のすべての Agendamea ロケールを含む 201 のグローバル言語",
+  "coverageQwen35Flagship": "ほぼ FP16 のフラッグシップ プランニング品質を備えた 201 のグローバル言語",
+  "coverageGemma4": "強力な多言語精度を備えた 140 以上の事前トレーニング済みグローバル言語",
+  "coverageWhisperCompact": "99 言語のコンパクトで高速なオフライン音声ディクテーション",
+  "coverageWhisperTurbo": "99 言語のターボ デコーダ (6 ～ 8 倍高速なオフライン ディクテーション)",
+  "coverageWhisperTurboQ8": "99言語の高精度オフライン音声ディクテーション",
+  "coverageOmnilingual": "73 の Agendamea ロケールすべてをカバーする 1,600 以上の言語スペシャリスト ASR",
+  "coverageEmbeddingQ8": "100 以上の言語の高精度セマンティック検索 (共有ランタイム)",
+  "coverageEmbeddingF16": "100 以上の言語の完全精度セマンティック検索 (共有ランタイム)",
+  "reasonAllVerified": "すべての必須およびオプションの AI 機能はデバイスの制限内で検証されています。",
+  "reasonPerformanceRisk": "高品質のモデルは物理的な境界に適合しますが、このハードウェアでは応答が遅くなる可能性があります。",
+  "reasonDirNotWritable": "モデル保存ディレクトリは現在書き込み可能ではありません。",
+  "reasonDiskInsufficient": "このパッケージにはディスクの空き容量が不十分です。",
+  "reasonOptionalOmitted": "デバイスの制限内に収まるように、一部のオプションの AI 機能は省略されました。",
+  "reasonIncompatible": "このデバイスでは、このパッケージのメモリ制限を満たす検証済みのモデルの組み合わせがありません。",
+  "warningLowFreeRam": "利用可能な RAM が一時的に少なくなっています。重いアプリを閉じるとAIの応答速度が向上します。",
+  "limitationCompact": "コンパクトなモデルは、長い複数ステップの推論よりも高速なタスク解析を優先します。",
+  "limitationEveryday": "応答性の高い日常タスクの解析とサブタスクの内訳のために最適化されています。",
+  "limitationTextOnly": "テキスト専用プロファイルにより、メモリ使用量が低く抑えられます。",
+  "limitationGpuFaster": "専用の GPU を使用すると最速で実行されます。 CPU のみのデバイスでは遅くなります。",
+  "limitationHighRam": "スムーズな動作には 16 GB 以上のシステム RAM が必要です。",
+  "limitationVoiceAfrican": "キルギス語、アムハラ語、スワヒリ語、その他の世界言語の Meta Omnilingual ASR スペシャリストとペアになります。",
+  "limitationVoiceShortMemo": "キャプチャごとに最大 30 秒のオフライン音声メモ用に最適化されています。",
+  "limitationReindexEmbed": "ローカル タスク ベクトルが変更されると、インデックスが自動的に再作成されます。",
+  "limitationUseLighter": "より軽量な互換性のあるパッケージを選択するか、代わりにローカルの Ollama を接続してください。",
+  "stageIdle": "準備完了",
+  "stagePreparing": "インストールを準備しています...",
+  "stageDownloading": "モデル ファイルをダウンロードしています...",
+  "stagePaused": "ダウンロードが一時停止されました",
+  "stageVerifying": "ファイルの整合性を確認しています...",
+  "stageInstalling": "検証済みのファイルをインストールしています...",
+  "stageTesting": "ローカルのヘルスチェックを実行しています...",
+  "stageReady": "AI パッケージは検証され、オフラインで使用できるようになりました。",
+  "stageCancelled": "インストールがキャンセルされました。部分ファイルは再開用に保存されます。",
+  "stageError": "インストールを完了できませんでした。",
+  "advancedSettingsTitle": "詳細設定",
+  "advancedSettingsHint": "ハードウェア診断、コンピューティング制限、ストレージ クリーンアップ、および Ollama モード。",
+  "hardwareProfileTitle": "記録されたハードウェア プロファイル",
+  "hardwareCpuLabel": "プロセッサー",
+  "hardwareRamLabel": "記憶",
+  "hardwareGpuLabel": "グラフィックス",
+  "hardwareCpuOnlyValue": "CPUのみ",
+  "hardwareCoresShort": "C",
+  "hardwareThreadsShort": "T",
+  "hardwareDetectedAtLabel": "最後に検出された",
+  "hardwareTriggerFirstRun": "初期スキャン",
+  "hardwareTriggerManual": "手動スキャン",
+  "hardwareTriggerAppUpdate": "アプリのアップデート",
+  "hardwareTriggerCorrupted": "リカバリスキャン",
+  "hardwareUnknown": "不明",
+  "internalProfileReadOnlyLabel": "内部参照プロファイル (読み取り専用)",
+  "computePrefLabel": "コンピューティング設定",
+  "computeAuto": "自動",
+  "computeCpuOnly": "CPUのみ",
+  "computeGpuPreferred": "GPUを好む",
+  "storageTitle": "モデルの保管とメンテナンス",
+  "cleanupUnusedButton": "未使用のモデルをきれいにする",
+  "cleanupCompletedPrefix": "クリーンアップされた未使用のファイル:",
+  "uninstallManagedButton": "管理パッケージを削除する",
+  "uninstalledManagedNotice": "マネージド AI パッケージが削除されました。",
+  "exportDiagnosticsButton": "編集された診断をコピーする",
+  "copiedDiagnosticsToast": "編集された AI 診断レポートがコピーされました。",
+  "modeManagedTitle": "モード A: 管理パッケージ",
+  "modeCustomTitle": "モード B: 自分のローカル モデル (Ollama)",
+  "returnToManagedButton": "管理パッケージに戻る",
+  "ollamaUrlLabel": "ローカル Ollama URL",
+  "ollamaConnectButton": "モデルのテストと発見",
+  "ollamaRemoteConsentLabel": "非ローカル HTTPS サーバーを許可します (明示的な同意が必要です)",
+  "ollamaBlockCloudLabel": "ローカル専用モードでクラウドプロキシモデルをブロックする",
+  "ollamaNoAsrNotice": "Ollama はローカル音声ディクテーションを提供しません。音声キャプチャは、インストール時に管理されたオフライン Whisper / オムニリンガル ASR を使用します。",
+  "ollamaTaskModelLabel": "タスクアシスタントモデル (チャット機能を検証済み)",
+  "ollamaEmbedModelLabel": "セマンティック検索モデル (検証済みのベクトル機能)",
+  "ollamaHealthTestButton": "ヘルステストを実行する",
+  "ollamaHealthOkLabel": "健康",
+  "ollamaConnectedLabel": "接続済み",
+  "ollamaDisconnectedLabel": "接続されていません",
+  "ollamaCapChat": "チャット",
+  "ollamaCapEmbedding": "セマンティック検索",
+  "ollamaCapVision": "ビジョン",
+  "ollamaCapTools": "ツール",
+  "errInstallInProgress": "AI パッケージのインストールはすでに進行中です。",
+  "errInstallCancelled": "インストールがキャンセルされました。",
+  "errRateLimited": "この操作を繰り返す前に、少し待ってください。",
+  "errNetworkDownload": "モデルファイルをダウンロードできませんでした。インターネット接続を確認して、再試行してください。",
+  "errDiskOrStorage": "モデル保存フォルダーに十分な空きディスク容量または書き込みアクセスがありません。",
+  "errOllamaUnreachable": "このアドレスでは Ollama に接続できませんでした。 Ollama が実行されていることを確認してください。",
+  "errOllamaRemoteBlocked": "非ローカル Ollama ホストがブロックされました。明示的なリモート HTTPS 同意を有効にして許可します。",
+  "errOllamaHttpsRequired": "リモート Ollama サーバーには、セキュリティのために HTTPS が必要です。",
+  "errOllamaInvalidUrl": "有効な http:// または https:// の Ollama サーバーアドレスを入力してください。",
+  "errMicPermission": "マイクへのアクセスが拒否されたか、マイクが検出されませんでした。",
+  "errAudioTooShort": "録音が短すぎました。はっきりと話して、もう一度試してください。",
+  "errNoSpeechDetected": "音声は検出されませんでした。マイクの近くではっきりと話して、もう一度試してください。",
+  "errDesktopOnly": "ローカル AI には、Agendamea デスクトップ アプリケーションが必要です。",
+  "errGeneric": "ローカル AI はリクエストを完了できませんでした。もう一度試してください。",
+  "quickAddMicTitle": "オフライン音声ディクテーション",
+  "quickAddMicListening": "聞いています...クリックして停止します",
+  "quickAddAiParseTitle": "ローカル AI によるスマートな解析",
+  "aiDraftPreviewTitle": "ローカル AI タスクのプレビュー",
+  "aiApplyDraftButton": "タスクの追加",
+  "aiSuggestSubtasksButton": "サブタスクの提案 (AI)",
+  "aiApplySubtasksButton": "選択したサブタスクを追加します",
+  "aiDailyBriefTitle": "毎日の AI フォーカスの概要",
+  "aiDailyBriefAction": "オフラインで毎日の焦点を絞ったブリーフを生成する",
+  "aiDailyBriefLoading": "オフラインの毎日のフォーカスブリーフを準備中...",
+  "aiDailyBriefEmpty": "現在、要約するアクティブなタスクはありません。",
+  "semanticMatchBadge": "セマンティック",
+  "aiNotInstalledPrompt": "オフライン音声とスマート タスク プランニングを使用するには、[設定] でローカル AI をセットアップします。",
+  "openAiSettingsButton": "AIをセットアップする"
+};
+
+export const about: AboutTabCopy = {
+  "pageTitle": "概要と法的事項",
+  "pageSubtitle": "Vellium Teknoloji Anonim Şirketi の公式企業アイデンティティ、法的関係、およびローカル データ セキュリティへの取り組み",
+  "companyNameLabel": "会社名",
+  "officialWebsiteLabel": "公式サイト",
+  "sourceRepositoryLabel": "ソースリポジトリ",
+  "supportProjectLabel": "プロジェクトをサポートする",
+  "msixPublisherLabel": "Windows MSIX パブリッシャー",
+  "appVersionLabel": "アプリケーションのバージョン",
+  "copyLabel": "コピー",
+  "copiedLabel": "コピーされました",
+  "privacyCardAria": "プライバシーとローカルセキュリティ",
+  "privacyCardTitle": "プライバシーとローカル セキュリティのアーキテクチャ",
+  "privacyCardBody": "このアプリケーションは 100% ローカルでオフラインファーストで実行されます。ユーザー アカウント、広告、サードパーティの分析、テレメトリは含まれません。タスク、カテゴリ、アプリのロック設定、バックアップは、厳密に自分のデバイスに保存されます。",
+  "storeSourceTitle": "Microsoft Store & 公式法的情報源",
+  "storeSourceLinkLabel": "会社情報（公式ソース）→",
+  "companyInfoUrl": "https://vellium.dev/en/legal/company-information",
+  "emailsSectionTitle": "企業の公式連絡先メールアドレス",
+  "legalDocsSectionTitle": "ライブ法的文書 (vellium.dev)",
+  "socialSectionTitle": "公式ソーシャルメディアとコミュニティ",
+  "openSourceTitle": "サードパーティのオープンソースライセンス",
+  "openSourceSubtitle": "このアプリケーションで使用されるすべてのオープンソースの依存関係とライセンスの帰属",
+  "corporateEmailDescs": {
+    "contact@vellium.dev": "企業に関する一般的なお問い合わせおよびパートナーシップ",
+    "support@vellium.dev": "ユーザーサポートとヘルプリクエスト",
+    "privacy@vellium.dev": "プライバシー ポリシー、KVKK、および GDPR データ リクエスト",
+    "legal@vellium.dev": "利用規約、EULA、著作権、および商標に関する通知",
+    "security@vellium.dev": "セキュリティポリシーと脆弱性の開示",
+    "billing@vellium.dev": "請求、支払い、サブスクリプションに関するお問い合わせ"
+  },
+  "liveLegalLinkTitles": {
+    "legal-center": "法務センター",
+    "company-info": "会社情報（公式ソース）",
+    "privacy": "プライバシーポリシー",
+    "terms": "利用規約（規約/EULA）",
+    "support": "サポートポリシー",
+    "security": "セキュリティアプローチ",
+    "security-disclosure": "セキュリティ開示",
+    "kvkk": "KVKK プライバシーに関する通知",
+    "cookies": "クッキーポリシー",
+    "acceptable-use": "利用規約",
+    "ai-usage": "AI利用状況の開示",
+    "trademark": "商標ポリシー",
+    "data-requests": "個人データのリクエスト",
+    "products-legal": "製品法務ハブ",
+    "contact": "お問い合わせ"
+  }
+};
+
+export const shortcuts: ShortcutsTabCopy = {
+  "pageTitle": "キーボード ショートカットとグローバル コマンド",
+  "pageSubtitle": "アプリ内のどこでも利用できるグローバル ショートカット、G コード クイック ナビゲーション、ライブ キー テスター、カスタム バインディング。",
+  "totalLabel": "ショートカットの総数",
+  "activeLabel": "アクティブ",
+  "customizedLabel": "カスタマイズされた",
+  "exportJsonLabel": "JSONをエクスポート",
+  "resetDefaultsLabel": "デフォルトにリセットする",
+  "globalToggleTitle": "グローバルショートカットが有効になりました",
+  "globalToggleDesc": "どのビューからでも、Ctrl/Alt の組み合わせでコマンドをすぐに実行できます。",
+  "chordToggleTitle": "クイック ナビゲーション コード (G + キー)",
+  "chordToggleDesc": "ビューをジャンプするには、G を押してからテキスト入力の外側でターゲット キーを押します。",
+  "liveTesterTitle": "ライブキーテスター",
+  "stopListeningLabel": "聞くのをやめる",
+  "startListeningLabel": "聞き始める",
+  "liveTesterHint": "任意のキーの組み合わせを押すと、バインドされたコマンドとスコープがすぐに検査されます。",
+  "noBoundCommandLabel": "バインドされたコマンドがありません",
+  "listeningPrompt": "聞いています... ショートカットを押してください",
+  "autoResolveLabel": "自動解決",
+  "searchInputPlaceholder": "ショートカット、アクション、またはキーの組み合わせを検索します (例: Ctrl+K、Kanban)...",
+  "scopeFilterAria": "スコープフィルター",
+  "allScopesOption": "すべてのスコープ",
+  "colCommand": "コマンドと説明",
+  "colScope": "範囲",
+  "colBinding": "キーバインド",
+  "colAction": "アクション",
+  "systemFixedKeyLabel": "システム固定キー",
+  "runLabel": "走る",
+  "cancelLabel": "キャンセル",
+  "editLabel": "編集",
+  "scopeLabels": {
+    "all": "すべて",
+    "global": "グローバル",
+    "navigation": "ナビゲーション",
+    "tasks": "タスク",
+    "view": "見る",
+    "accessibility": "アクセシビリティ",
+    "notifications": "通知",
+    "settings": "設定",
+    "contextual": "文脈に応じた"
+  },
+  "configurableDefs": {
+    "commandPalette": {
+      "desc": "すべてのタスク、カテゴリ、コマンドを瞬時に検索します。",
+      "scope": "global",
+      "title": "コマンドパレットを開く/閉じる"
+    },
+    "openSettings": {
+      "desc": "外観、アクセシビリティ、通知、プライバシーの設定を開きます。",
+      "scope": "global",
+      "title": "設定ポップアップを開く/閉じる"
+    },
+    "openNotifications": {
+      "desc": "アプリ内のリマインダーと通知履歴を表示します。",
+      "scope": "notifications",
+      "title": "通知センターを開く/閉じる"
+    },
+    "toggleSidebar": {
+      "desc": "左側のナビゲーション サイドバーを折りたたむか展開します。",
+      "scope": "global",
+      "title": "左側のサイドバーを切り替えます"
+    },
+    "navBack": {
+      "desc": "ワークスペースのビュー履歴を前に戻ります。",
+      "scope": "navigation",
+      "title": "戻る"
+    },
+    "navForward": {
+      "desc": "ワークスペースのビュー履歴を 1 つ進みます。",
+      "scope": "navigation",
+      "title": "前に進む"
+    },
+    "newTask": {
+      "desc": "クイック追加バーにフォーカスすると、すぐにタスクを作成できます。",
+      "scope": "tasks"
+    },
+    "search": {
+      "desc": "サイドバーのタスク検索フィールドにフォーカスします。",
+      "scope": "global"
+    },
+    "toggleThemeMode": {
+      "desc": "ライトテーマモードとダークテーマモードを瞬時に切り替えます。",
+      "scope": "settings",
+      "title": "ライト/ダークテーマの切り替え"
+    },
+    "viewList": {
+      "desc": "ワークスペースを標準の垂直タスク リストに切り替えます。",
+      "scope": "view"
+    },
+    "viewKanban": {
+      "desc": "Kanban ボード内のタスクを優先度またはステータス別にグループ化して表示します。",
+      "scope": "view"
+    },
+    "viewCalendar": {
+      "desc": "月間カレンダー プランナー全体でスケジュールされたタスクを表示します。",
+      "scope": "view"
+    },
+    "reorderUp": {
+      "desc": "選択したタスクを手動の順序で 1 スロット上に移動します。",
+      "scope": "tasks",
+      "title": "選択したタスクを上に移動します"
+    },
+    "reorderDown": {
+      "desc": "選択したタスクを手動の順序で 1 スロット下に移動します。",
+      "scope": "tasks",
+      "title": "選択したタスクを下に移動します"
+    },
+    "zoomIn": {
+      "desc": "アプリケーション インターフェイスのズームを事前設定された 1 ステップ分増加します。",
+      "scope": "accessibility",
+      "title": "インターフェースを拡大する"
+    },
+    "zoomOut": {
+      "desc": "アプリケーション インターフェイスのズームを事前に設定された 1 ステップずつ縮小します。",
+      "scope": "accessibility",
+      "title": "インターフェースをズームアウトする"
+    },
+    "zoomReset": {
+      "desc": "インターフェイスのズームを 100% にリセットします。",
+      "scope": "accessibility",
+      "title": "ズームをリセット (100%)"
+    },
+    "toggleHighContrast": {
+      "desc": "境界線とテキストのコントラストを高めて読みやすさを高めます。",
+      "scope": "accessibility",
+      "title": "ハイコントラストモードを切り替える"
+    }
+  },
+  "chordDescs": {
+    "chordAll": "すべてのタスク ビューにジャンプします。",
+    "chordToday": "今日のビューにジャンプします。",
+    "chordImportant": "重要なタスク ビューに移動します。",
+    "chordCompleted": "完了したタスクビューに移動します。",
+    "chordSettings": "外観とテーマの設定ポップアップを開きます。",
+    "chordShortcuts": "キーボード ショートカットとライブ キー テスターを開きます。",
+    "chordData": "データ、JSON バックアップ、フォルダー同期設定を開きます。",
+    "chordTrash": "ゴミ箱と保持ポリシーの設定を開きます。"
+  },
+  "fixedRows": [
+    {
+      "id": "fixed-esc",
+      "title": "アクティブなモーダルまたはメニューを閉じます",
+      "desc": "設定、コマンド パレット、通知センター、またはポップアップを安全に閉じます。",
+      "scope": "global",
+      "tokens": [
+        "Esc"
+      ]
+    },
+    {
+      "id": "fixed-arrows",
+      "title": "リストとメニューをナビゲートする",
+      "desc": "タスク リスト、コマンド パレット、タブ ストリップ内の項目間を移動します。",
+      "scope": "contextual",
+      "tokens": [
+        "↑ / ↓"
+      ]
+    },
+    {
+      "id": "fixed-enter",
+      "title": "フォーカスされたアイテムを開くか実行します",
+      "desc": "現在フォーカスされているタスク、コマンド、またはボタンをアクティブにします。",
+      "scope": "contextual",
+      "tokens": [
+        "Enter"
+      ]
+    },
+    {
+      "id": "fixed-select-all",
+      "title": "表示されているタスクをすべて選択します",
+      "desc": "一括アクション用に表示されているタスクをすべて選択します。",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "A"
+      ]
+    },
+    {
+      "id": "fixed-clipboard",
+      "title": "タスクのコピー/切り取り/貼り付け",
+      "desc": "選択したタスクをビュー間でコピー、切り取り、または貼り付けます。",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "C / X / V"
+      ]
+    },
+    {
+      "id": "fixed-undo",
+      "title": "最後の削除を元に戻す",
+      "desc": "最後に論理的に削除されたタスクを復元します。",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "Z"
+      ]
+    },
+    {
+      "id": "fixed-delete",
+      "title": "選択したタスクをゴミ箱に移動します",
+      "desc": "選択したタスクをゴミ箱に移動します。",
+      "scope": "contextual",
+      "tokens": [
+        "Delete"
+      ]
+    },
+    {
+      "id": "fixed-tab",
+      "title": "次のフォーカス/前のコントロールにフォーカス",
+      "desc": "インタラクティブなコントロール間でキーボード フォーカスを安全に切り替えます。",
+      "scope": "contextual",
+      "tokens": [
+        "Tab",
+        "Shift+Tab"
+      ]
+    }
+  ]
 };

@@ -36,8 +36,7 @@ export function WelcomeThemeStep({
   onChangeTheme,
   onChangeCustomThemeColor,
 }: WelcomeThemeStepProps) {
-  const { t, lang } = useI18n();
-  const isTr = lang === 'tr';
+  const { t, getThemeDisplayName } = useI18n();
 
   const featuredPresets = COLOR_THEME_PRESETS.filter((p) =>
     (FEATURED_PRESET_IDS as readonly string[]).includes(p.id),
@@ -91,7 +90,7 @@ export function WelcomeThemeStep({
             const selected = themeId === presetThemeId;
             const swatchHex =
               preset.id === 'black' && effectiveMode === 'dark' ? '#18181b' : preset.hex;
-            const label = isTr ? preset.labelTr : preset.labelEn;
+            const label = getThemeDisplayName(preset.id, preset.labelEn);
             return (
               <button
                 key={preset.id}

@@ -1,10 +1,9 @@
 import { Check, Copy, ExternalLink, Heart, Info, Mail, ShieldCheck } from 'lucide-react';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { OPEN_SOURCE_COMPONENTS } from '../../data/openSourceLicenses';
 import {
   CORPORATE_EMAILS,
   GITHUB_SPONSORS_URL,
-  getAboutTabCopy,
   LIVE_LEGAL_LINKS,
   OFFICIAL_SOCIAL_LINKS,
   VELLIUM_COMPANY_NAME,
@@ -36,9 +35,8 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
   onOpenGithubModal,
   onOpenSponsorModal,
 }: AboutLegalSettingsTabProps) {
-  const { lang } = useI18n();
-  const isTr = lang === 'tr';
-  const copy = useMemo(() => getAboutTabCopy(lang), [lang]);
+  const { lang, aboutCopy: copy } = useI18n();
+  const isTrRoute = lang === 'tr';
 
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const copyTimerRef = useRef<number | null>(null);
@@ -292,7 +290,7 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
                 </button>
               </div>
               <p className="text-[11px] leading-snug text-[var(--app-text-muted)]">
-                {isTr ? item.descTr : item.descEn}
+                {copy.corporateEmailDescs[item.email] ?? item.descEn}
               </p>
             </div>
           ))}
@@ -310,8 +308,8 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
         </h3>
         <div className="grid grid-cols-1 gap-2 @[440px]:grid-cols-2 @[620px]:grid-cols-3">
           {LIVE_LEGAL_LINKS.map((link) => {
-            const title = isTr ? link.titleTr : link.titleEn;
-            const url = isTr ? link.urlTr : link.urlEn;
+            const title = copy.liveLegalLinkTitles[link.id] ?? link.titleEn;
+            const url = isTrRoute ? link.urlTr : link.urlEn;
             return (
               <button
                 key={link.id}

@@ -57,7 +57,7 @@
 <div align="center">
   <img src="assets/agendamea-logo.svg" alt="Agendamea Logo" width="108" height="108" />
   <h3>Agendamea - Fast, Local-First Daily Task Manager for Windows</h3>
-  <p><em>Tauri v2 + Rust Core + Optional Local AI (Universal AI Core v3.1.0) + List / Kanban / Calendar + 21 Global Languages + Windows Acrylic / Mica</em></p>
+  <p><em>Tauri v2 + Rust Core + Optional Local AI (Universal AI Core v3.1.0) + List / Kanban / Calendar + 73 Languages + Windows Acrylic / Mica</em></p>
   <p><strong>Windows Desktop &amp; Microsoft Store &bull; Engineered &amp; Published by <a href="https://vellium.dev">Vellium</a></strong></p>
 </div>
 
@@ -69,7 +69,7 @@
 
 There are no mandatory accounts, no telemetry beacons, no ads, and no cloud lock-in. Optional JSON backup export/import and user-chosen backup folder sync with atomic writes and 15-day rolling snapshots keep data portable under your direct control.
 
-Every surface follows strict accessibility, localization, and security boundaries: 21 global UI and installer locales spanning Europe, the Americas, Asia, Africa, and Oceania with automatic RTL layout switching, WCAG 2.2 AA contrast enforcement across 20 solid palettes and 24 multi-stop gradients, optional salted `scrypt` PIN/password app locking, and a dedicated native .NET 10 WPF 640x420 monochrome Setup and Uninstaller.
+Every surface follows strict accessibility, localization, and security boundaries: 73 UI and installer locales spanning Europe, the Americas, Asia, Africa, and Oceania with automatic RTL layout switching (Arabic, Persian, Hebrew, Urdu), WCAG 2.2 AA contrast enforcement across 20 solid palettes and 24 multi-stop gradients, optional salted `scrypt` PIN/password app locking, and a dedicated native .NET 10 WPF 640x420 monochrome Setup and Uninstaller.
 
 ---
 
@@ -87,16 +87,16 @@ Every surface follows strict accessibility, localization, and security boundarie
 - **Multi-Stop Gradient Studio & 2D HSV Picker:** Build custom 2-to-6 stop gradients (`45° / 90° / 135° / 180°`) or pick exact HEX colors for both the workspace theme and the pure-Rust SDF live app icon (`match-theme`, preset, gradient, or custom HEX).
 - **Accessibility & Ergonomics:** Interface zoom (`80%` to `150%`), High Contrast mode, Strong Focus Ring, Reduced Motion, menu count badge toggle, and List Density controls.
 
-### <img src="assets/icons/templates.svg" width="18" height="18" align="absmiddle" alt="" /> Notifications, Keyboard Shortcuts & 21 Global Languages
+### <img src="assets/icons/templates.svg" width="18" height="18" align="absmiddle" alt="" /> Notifications, Keyboard Shortcuts & 73 Languages
 
 - **Notification Matrix:** Five preset profiles (Balanced, All, Focus, Silent In-App, Custom), side-by-side event and channel controls (Desktop, In-App, Both, Off), reminder lead time, Quiet Hours, Daily Digest, and an in-app Notification Center backed by native Windows WinRT Toast notifications.
 - **Interactive Shortcuts & Live Key Tester:** Rebind in-app shortcuts and Windows-wide Quick Add (`Ctrl+Alt+N` with conflict auto-resolution), inspect live key combinations in the built-in Key Tester, execute commands directly, or export bindings to JSON.
-- **21 Global Languages & 10-Step Welcome Wizard:** Native all-continent coverage across Europe, the Americas, Asia, Africa, and Oceania (TR, EN, DE, FR, ES, IT, PT, PT-BR, NL, PL, RU, ZH-CN, ZH-TW, JA, KO, HI, ID, AR with RTL, SW, AM, AF) across the desktop UI and Windows Setup/Uninstaller, paired with a replayable 10-step first-run wizard.
+- **73 Languages & 10-Step Welcome Wizard:** Complete native zero-leak localization across 73 world languages (Europe, the Americas, Asia, Africa, and Oceania, including 4 RTL scripts: Arabic, Persian, Hebrew, and Urdu) covering the desktop UI, Local AI, About & Legal, Keyboard Shortcuts, Legal Documents, and Windows Setup/Uninstaller, paired with a replayable 10-step first-run wizard.
 
 ### <img src="assets/icons/ai.svg" width="18" height="18" align="absmiddle" alt="" /> Optional Local-First AI (Universal AI Core v3.1.0)
 
 - **4 Simple User Packages, 24 Internal Profiles:** Automatic Win32 DXGI/CPUID/RAM hardware profiling recommends **Light**, **Balanced**, **Powerful**, or **Maximum** without exposing VRAM or quantization jargon. Zero models are loaded at startup; lazy loading and idle unload keep idle RAM minimal.
-- **2026 Commercial-Safe Multilingual Models (All 21 Global Languages):** Uses Apache 2.0 / MIT local models (**Qwen3.5** `0.8B/2B/4B/9B` and **Gemma 4** `E2B/E4B/12B` via `llama.cpp`, **Whisper Large-v3-Turbo** via `whisper.cpp`, specialist **Meta Omnilingual ASR 300M INT8** via `sherpa-onnx` for Amharic/Swahili/Afrikaans, and **Qwen3-Embedding 0.6B** for optional hybrid semantic search in `Ctrl+K`), plus Mode B **Ollama** loopback support.
+- **2026 Commercial-Safe Multilingual Models (All 73 Languages):** Uses Apache 2.0 / MIT local models (**Qwen3.5** `0.8B/2B/4B/9B` and **Gemma 4** `E2B/E4B/12B` via `llama.cpp`, **Whisper Large-v3-Turbo** via `whisper.cpp`, specialist **Meta Omnilingual ASR 300M INT8** via `sherpa-onnx` for low-resource and non-Whisper languages, and **Qwen3-Embedding 0.6B** for optional hybrid semantic search in `Ctrl+K`), plus Mode B **Ollama** loopback support.
 - **Zero Cloud Cost & Safe Previews:** Resumable SHA-256 verified downloads with atomic package rollback; natural-language task parsing, subtask suggestions, and offline daily focus briefs always preview before applying.
 
 ### <img src="assets/icons/shield.svg" width="18" height="18" align="absmiddle" alt="" /> Local Privacy, App Lock & Safe Backups
@@ -134,7 +134,7 @@ Every surface follows strict accessibility, localization, and security boundarie
 
 ### Installer & Quality Assurance
 
-- **Native .NET 10 WPF Setup (`installer/Agendamea.Setup`):** 640x420 monochrome dark frameless installer/uninstaller with parallel Brotli `AGM_SFX2` payload extraction and 21 embedded global locales.
+- **Native .NET 10 WPF Setup (`installer/Agendamea.Setup`):** 640x420 monochrome dark frameless installer/uninstaller with parallel Brotli `AGM_SFX2` payload extraction and 73 embedded locales.
 - **Automated Verification:** `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`, TypeScript strict checks (`tsc --noEmit`), Biome lint/format, Vitest + Testing Library UI suites, and .NET Setup tests.
 
 ---
@@ -146,7 +146,7 @@ Agendamea/
 ├── assets/                          # Canonical Vellium banner, 19 README icons, black logo, Store AppX PNGs
 ├── docs/architecture/               # Architecture reference & ADR-001 (Tauri v2 + Rust migration)
 ├── installer/
-│   ├── Agendamea.Setup/             # .NET 10 WPF 640x420 frameless Setup & Uninstaller (21 global locales)
+│   ├── Agendamea.Setup/             # .NET 10 WPF 640x420 frameless Setup & Uninstaller (73 locales)
 │   └── Agendamea.Setup.Tests/       # .NET SFX, Zip-Slip, AUMID, and locale verification tests
 ├── scripts/                         # Icon generators, WPF Setup builder, Store MSIX builder, budget checks
 ├── src-tauri/                       # Native Rust + Tauri v2 desktop core
@@ -170,7 +170,7 @@ Agendamea/
 │   │   ├── settings/                # 12 organized Settings tabs (Appearance, Accessibility, General, Security, ...)
 │   │   └── welcome/                 # 10-step Welcome Wizard slides
 │   ├── hooks/                       # Workspace data, live event sync, theme/icon application, hotkeys
-│   ├── i18n/                        # 21-language global localization core & locale dictionaries
+│   ├── i18n/                        # 73-language localization core & lazy per-language bundles
 │   ├── store/                       # External selector stores (preferences, shortcuts, notifications, UI)
 │   └── utils/                       # Theme/gradient/WCAG engine, shortcuts, notifications, todo logic
 └── tests/                           # Unit, i18n, and Vitest UI regression tests
@@ -240,11 +240,11 @@ npm run test:rust
 npm run lint
 npm run check:biome
 
-# Unit, i18n (21 global locales), and React UI tests (Vitest)
+# Unit, i18n (73 locales), and React UI tests (Vitest)
 npm test
 npm run test:ui
 
-# .NET 10 WPF Setup/Uninstaller tests (21 installer locales, SFX, Zip-Slip, AUMID)
+# .NET 10 WPF Setup/Uninstaller tests (73 installer locales, SFX, Zip-Slip, AUMID)
 npm run test:setup
 
 # Production frontend & Tauri release binary build + bundle budget check
@@ -293,7 +293,7 @@ Licensed under the **MIT License**. See [LICENSE](LICENSE) for details.
 <div align="center">
   <img src="assets/agendamea-logo.svg" alt="Agendamea Logo" width="108" height="108" />
   <h3>Agendamea - Windows İçin Hızlı, Yerel Öncelikli Günlük Görev Yöneticisi</h3>
-  <p><em>Tauri v2 + Rust Çekirdek + İsteğe Bağlı Yerel Yapay Zekâ (Universal AI Core v3.1.0) + Liste / Kanban / Takvim + 21 Küresel Dil + Windows Cam / Mica</em></p>
+  <p><em>Tauri v2 + Rust Çekirdek + İsteğe Bağlı Yerel Yapay Zekâ (Universal AI Core v3.1.0) + Liste / Kanban / Takvim + 73 Dil + Windows Cam / Mica</em></p>
   <p><strong>Windows Masaüstü &amp; Microsoft Store &bull; Geliştiren ve Yayınlayan: <a href="https://vellium.dev">Vellium</a></strong></p>
 </div>
 
@@ -305,7 +305,7 @@ Licensed under the **MIT License**. See [LICENSE](LICENSE) for details.
 
 Zorunlu hesap, telemetri, reklam veya zorla bulut bağımlılığı bulunmaz. İsteğe bağlı JSON yedekleme/geri yükleme ve kullanıcının kendi seçtiği klasöre 15 günlük anlık görüntü (snapshot) geçmişiyle atomik eşitleme sayesinde verileriniz her zaman tam kontrolünüzde kalır.
 
-Uygulama genelinde Avrupa, Amerika, Asya, Afrika ve Okyanusya kıtalarını kapsayan 21 küresel dil desteği (otomatik RTL yönü dahil), 20 sabit renk ve 24 çok duraklı gradyan için WCAG 2.2 AA kontrast koruması, isteğe bağlı tuzlu `scrypt` PIN/parola kilidi ve yerel .NET 10 WPF 640x420 monokrom kurulum/kaldırma aracı yer alır.
+Uygulama genelinde Avrupa, Amerika, Asya, Afrika ve Okyanusya kıtalarını kapsayan 73 dil desteği (Arapça, Farsça, İbranice ve Urduca için otomatik RTL yönü dahil), 20 sabit renk ve 24 çok duraklı gradyan için WCAG 2.2 AA kontrast koruması, isteğe bağlı tuzlu `scrypt` PIN/parola kilidi ve yerel .NET 10 WPF 640x420 monokrom kurulum/kaldırma aracı yer alır.
 
 ---
 
@@ -323,16 +323,16 @@ Uygulama genelinde Avrupa, Amerika, Asya, Afrika ve Okyanusya kıtalarını kaps
 - **Gradyan Stüdyosu & 2D HSV Renk Seçici:** 2 ila 6 duraklı özel gradyanlar (`45° / 90° / 135° / 180°`) oluşturun veya hem tema hem saf Rust SDF canlı uygulama ikonu için özel HEX renk belirleyin.
 - **Erişilebilirlik:** `%80` - `%150` arayüz ölçeği, Yüksek Kontrast, Güçlü Odak Halkası, Azaltılmış Hareket, menü sayaçlarını açıp kapatma ve Liste Yoğunluğu seçenekleri.
 
-### <img src="assets/icons/templates.svg" width="18" height="18" align="absmiddle" alt="" /> Bildirim Matrisi, Klavye Kısayolları ve 21 Küresel Dil
+### <img src="assets/icons/templates.svg" width="18" height="18" align="absmiddle" alt="" /> Bildirim Matrisi, Klavye Kısayolları ve 73 Dil
 
 - **Esnek Bildirim Matrisi:** 5 hazır profil, yan yana Bildirim Türleri ve Kanallar kontrolü (Masaüstü, Uygulama İçi, Her İkisi, Kapalı), ön hatırlatma süresi, Sessiz Saatler, Günlük Özet ve yerel Windows WinRT Toast bildirimleri.
 - **Etkileşimli Kısayollar & Canlı Tuş Testi:** Uygulama içi ve Windows geneli hızlı ekleme (`Ctrl+Alt+N`, otomatik çakışma çözücülü) kısayollarını özelleştirin, Canlı Tuş Test Alanı ile tuşları anında doğrulayın veya JSON olarak dışa aktarın.
-- **21 Küresel Dil ve 10 Adımlı Hoş Geldiniz Sihirbazı:** Tüm yerleşik kıtaları kapsayan ana dillerde (TR, EN, DE, FR, ES, IT, PT, PT-BR, NL, PL, RU, ZH-CN, ZH-TW, JA, KO, HI, ID, AR/RTL, SW, AM, AF) masaüstü arayüzü ve kurulum sihirbazı desteği.
+- **73 Dil ve 10 Adımlı Hoş Geldiniz Sihirbazı:** Tüm yerleşik kıtaları kapsayan 73 dilde (4 RTL dil dahil: Arapça, Farsça, İbranice, Urduca) masaüstü arayüzü, Yerel Yapay Zekâ, Hakkında & Yasal, Klavye Kısayolları ve Windows kurulum sihirbazı için sıfır dil sızıntılı tam yerelleştirme.
 
 ### <img src="assets/icons/ai.svg" width="18" height="18" align="absmiddle" alt="" /> İsteğe Bağlı Yerel Yapay Zekâ (Universal AI Core v3.1.0)
 
 - **4 Sade Ana Paket, 24 Dahili Referans Profili:** Yerel Win32 DXGI/CPUID/RAM donanım tespiti cihazınız için **Hafif**, **Dengeli**, **Güçlü** veya **Maksimum** paketlerinden en uygununu otomatik önerir. Açılışta hiçbir model belleğe yüklenmez; isteğe bağlı yükleme ve boşta boşaltma ile RAM tüketimi minimumda kalır.
-- **21 Küresel Dil İçin 2026 Güncel Modeller (Apache 2.0 / MIT):** **Qwen3.5** (`0.8B/2B/4B/9B`) ve **Gemma 4** (`E2B/E4B/12B`) görev planlama, **Whisper Large-v3-Turbo** sesli dikte, Amharca/Svahili/Afrikaans için uzman **Meta Omnilingual ASR 300M INT8** (`sherpa-onnx`), `Ctrl+K` anlamsal arama için **Qwen3-Embedding 0.6B** ve Mod B yerel **Ollama** desteği.
+- **73 Dil İçin 2026 Güncel Modeller (Apache 2.0 / MIT):** **Qwen3.5** (`0.8B/2B/4B/9B`) ve **Gemma 4** (`E2B/E4B/12B`) görev planlama, **Whisper Large-v3-Turbo** sesli dikte, düşük kaynaklı diller için uzman **Meta Omnilingual ASR 300M INT8** (`sherpa-onnx`), `Ctrl+K` anlamsal arama için **Qwen3-Embedding 0.6B** ve Mod B yerel **Ollama** desteği.
 - **Sıfır Bulut Ücreti ve Güvenli Önizleme:** Kesintiye dayanıklı SHA-256 doğrulamalı kurulum, atomik geri alma ve tüm AI görev/alt görev önerilerinde kaydetmeden önce kullanıcı önizlemesi.
 
 ### <img src="assets/icons/shield.svg" width="18" height="18" align="absmiddle" alt="" /> Yerel Gizlilik, Uygulama Kilidi ve Güvenli Yedekleme

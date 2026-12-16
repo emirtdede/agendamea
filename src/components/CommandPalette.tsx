@@ -32,7 +32,7 @@ import {
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { aiClient } from '../api/aiClient';
-import { getAiCopy, localizeAiError } from '../i18n/core/aiCopy';
+import { localizeAiError } from '../i18n/core/aiCopy';
 import { useI18n } from '../i18n/I18nContext';
 import { preferencesStore, usePreferencesSelector } from '../store/preferencesStore';
 import { shortcutStore } from '../store/shortcutStore';
@@ -122,8 +122,7 @@ export function CommandPalette({
   appLockEnabled = false,
   onLockAppNow,
 }: CommandPaletteProps) {
-  const { t, lang } = useI18n();
-  const aiCopy = useMemo(() => getAiCopy(lang), [lang]);
+  const { t, lang, aiCopy, getThemeDisplayName } = useI18n();
   const prefs = usePreferencesSelector((s) => ({
     themeMode: s.themeMode,
     themeId: s.themeId,
@@ -699,13 +698,13 @@ export function CommandPalette({
       ...COLOR_THEME_PRESETS.map((preset) => {
         const tid = `palette-${preset.id}` as ThemeId;
         const isCurrent = prefs.themeId === tid;
-        const label = lang === 'tr' ? preset.labelTr : preset.labelEn;
+        const label = getThemeDisplayName(preset.id, preset.labelEn);
         return {
           id: `theme-color-${preset.id}`,
           group: 'themes' as const,
           title: label,
           subtitle: t.colorThemeTitle,
-          keywords: `theme color palette renk tema ${preset.id} ${preset.labelTr} ${preset.labelEn}`,
+          keywords: `theme color palette renk tema ${preset.id} ${label} ${preset.labelTr} ${preset.labelEn}`,
           badge: isCurrent ? t.cmdPaletteActiveBadge : undefined,
           icon: isCurrent ? (
             <Check className="h-[15px] w-[15px]" />
@@ -739,7 +738,7 @@ export function CommandPalette({
     counts.smart.important,
     counts.smart.today,
     handleGenerateDailyBrief,
-    lang,
+    getThemeDisplayName,
     mounted,
     appLockEnabled,
     onLockAppNow,

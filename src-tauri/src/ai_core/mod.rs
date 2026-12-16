@@ -593,14 +593,14 @@ mod tests {
     use tempfile::tempdir;
 
     use super::catalog::{
-        AGENDAMEA_21_LANGUAGES, is_allowed_download_url, model_catalog, package_policies,
+        AGENDAMEA_73_LANGUAGES, is_allowed_download_url, model_catalog, package_policies,
         reference_profiles,
     };
     use super::hardware::load_or_detect_hardware;
     use super::provider_ollama::validate_ollama_url;
     use super::resolver::{
         hard_eliminate, resolve_packages, resolve_packages_with_catalog,
-        verify_21_language_coverage,
+        verify_73_language_coverage,
     };
     use super::runtime::{
         clean_whisper_transcript, cosine_similarity, extract_json_object, sanitize_parsed_task_json,
@@ -705,16 +705,17 @@ mod tests {
     }
 
     #[test]
-    fn catalog_covers_all_21_global_languages_including_specialist_am_sw_af() {
+    fn catalog_covers_all_73_global_languages_including_specialist_asr_languages() {
         let cat = model_catalog();
-        assert_eq!(AGENDAMEA_21_LANGUAGES.len(), 21);
-        assert!(verify_21_language_coverage(&cat));
+        assert_eq!(AGENDAMEA_73_LANGUAGES.len(), 73);
+        assert!(verify_73_language_coverage(&cat));
         assert!(cat.iter().any(|v| {
             v.capabilities
                 .contains(&CapabilityId::VoiceDictationLowResource)
                 && v.specialized_languages.iter().any(|l| l == "am")
                 && v.specialized_languages.iter().any(|l| l == "sw")
                 && v.specialized_languages.iter().any(|l| l == "af")
+                && v.specialized_languages.iter().any(|l| l == "ky")
                 && v.license.commercial_safe
         }));
     }

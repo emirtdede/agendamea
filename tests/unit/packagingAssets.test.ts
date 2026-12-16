@@ -160,8 +160,12 @@ test('QA: Tauri v2 + Rust desktop config, Store AppX assets, WPF 640x420 Setup, 
   assert.ok(msixScript.includes('Name="Vellium.Agendamea"'));
   assert.ok(msixScript.includes('CN=1DDB196A-421B-4090-8DC2-62C1AD43C8F0'));
   assert.ok(msixScript.includes('TaskId="AgendameaStartup"'));
-  assert.ok(msixScript.includes('Language="tr-TR"'));
-  assert.ok(msixScript.includes('Language="en-US"'));
+  assert.ok(msixScript.includes("'tr-TR'"));
+  assert.ok(msixScript.includes("'en-US'"));
+  assert.ok(msixScript.includes("'fa-IR'"));
+  assert.ok(msixScript.includes("'ky-KG'"));
+  assert.ok(msixScript.includes('MSIX_LANGUAGES'));
+  assert.ok(msixScript.includes('<Resource Language='));
 
   const rustUpdater = fs.readFileSync(path.join(root, 'src-tauri', 'src', 'updater.rs'), 'utf8');
   assert.ok(rustUpdater.includes('is_windows_store_runtime()'));

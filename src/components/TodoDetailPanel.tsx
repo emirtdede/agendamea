@@ -1,7 +1,7 @@
 import { Check, Copy, Loader2, Pencil, Pin, Sparkles, Star, Trash2, X } from 'lucide-react';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { aiClient } from '../api/aiClient';
-import { getAiCopy, localizeAiError } from '../i18n/core/aiCopy';
+import { localizeAiError } from '../i18n/core/aiCopy';
 import { useI18n } from '../i18n/I18nContext';
 import { workspaceUiStore } from '../store/workspaceUiStore';
 import type { Category, Subtask, Todo, TodoPatch } from '../types';
@@ -60,8 +60,7 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
   onRenameSubtask,
   onDeleteSubtask,
 }: TodoDetailPanelProps) {
-  const { t, lang, meta } = useI18n();
-  const aiCopy = useMemo(() => getAiCopy(lang), [lang]);
+  const { t, lang, meta, aiCopy } = useI18n();
   const [title, setTitle] = useState(todo.title);
   const [notes, setNotes] = useState(todo.notes);
   const [aiSubtaskLoading, setAiSubtaskLoading] = useState(false);

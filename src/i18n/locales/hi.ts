@@ -1,4 +1,6 @@
-import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../translations';
+import type { AboutTabCopy, ShortcutsTabCopy } from '../core/aboutAndShortcutsCopy';
+import type { AiCopyDictionary } from '../core/aiCopy';
+import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../core/types';
 
 export const dict: UiDictionary = {
   "appTitleSuffix": "कार्य प्रबंधक",
@@ -566,7 +568,7 @@ export const dict: UiDictionary = {
   "aiHardwareIgpuCpuLabel": "एकीकृत GPU / CPU",
   "aiHardwareDiskLabel": "डिस्क",
   "aiHardwareMemoryWarningBadge": "कम RAM/VRAM!",
-  "aboutBadgeLanguagesCount": "21 भाषाएं",
+  "aboutBadgeLanguagesCount": "73 भाषाएँ",
   "aboutBadgeLocalFirst": "100% लोकल-फर्स्ट",
   "aboutBadgeMitLicense": "MIT ओपन सोर्स",
   "aboutBadgeZeroTelemetry": "शून्य टेलीमेट्री",
@@ -818,12 +820,12 @@ export const dict: UiDictionary = {
   "changelogV110Item3": "प्रीसेट प्रोफाइल, शांत घंटे, दैनिक सारांश, अग्रिम सूचना और इवेंट-आधारित चैनल नियंत्रण वाला सूचना केंद्र।",
   "changelogV110Item4": "लाइव टकराव पहचान, OS पंजीकरण स्थिति और सेटिंग्स गहन खोज के साथ पूर्ण शॉर्टकट अनुकूलन।",
   "changelogV110Item5": "सार्वभौमिक राइट-क्लिक मेनू, बहु-प्रारूप निर्यात/आयात (JSON, CSV, Markdown, iCalendar, AES-256-GCM एन्क्रिप्टेड बैकअप) और इतिहास।",
-  "changelogV110Item6": "RTL समर्थन सहित सभी 21 भाषाओं के लिए फ्रेमलेस 640x420 मोनोक्रोम Windows इंस्टॉलर और अनइंस्टॉलर।",
+  "changelogV110Item6": "फ़्रेमलेस 640x420 मोनोक्रोम Windows सेटअप और अनइंस्टालर RTL मिररिंग के साथ सभी 73 भाषाओं का समर्थन करता है।",
   "changelogV100Item1": "ड्रैग-एंड-ड्रॉप के साथ 4 कार्य दृश्य: सूची, कैनबन बोर्ड, कैलेंडर प्लानर और आइजनहावर मैट्रिक्स।",
   "changelogV100Item2": "हेडलेस टर्मिनल CLI (ag / agenda / agendamea) और Claude, Cursor, Windsurf व VS Code के लिए 23-टूल MCP 2025-11-25 सर्वर।",
   "changelogV100Item3": "हेडलेस वेबहुक सेवा (ag serve), द्वि-दिशात्मक HMAC-SHA256 वेबहुक और लाइव SSE अपडेट।",
   "changelogV100Item4": "15-दिवसीय स्नैपशॉट के साथ निःशुल्क मल्टी-क्लाउड फ़ोल्डर सिंक (OneDrive, Google Drive, iCloud Drive, Dropbox)।",
-  "changelogV100Item5": "स्व-सुधार SQLite WAL संग्रहण, खोज योग्य रीसायकल बिन, 28+ थीम, HEX निर्माता, गतिशील आइकन और 21 भाषाएं।",
+  "changelogV100Item5": "सेल्फ-हीलिंग SQLite WAL स्टोरेज, पूर्ववत टोस्ट के साथ ट्रैश, 20 ठोस रंग, 24 ग्रेडिएंट, कस्टम HEX क्रिएटर, डायनामिक ऐप आइकन और 73 भाषाएँ।",
   "colorHueLabel": "रंगत",
   "cloudCustomFolderLabel": "कस्टम फ़ोल्डर",
   "docsCliEmptyOutput": "(खाली आउटपुट)",
@@ -1148,7 +1150,7 @@ export const dict: UiDictionary = {
   "bulkSelectAll": "सभी चुनें",
   "shortcutsPowerSelectionTitle": "बहु-चयन और क्लिपबोर्ड",
   "shortcutsPowerSelectionDesc": "एक से अधिक कार्य चुनने के लिए Ctrl, रेंज के लिए Shift, कॉपी/कट/पेस्ट के लिए Ctrl+C/X/V, डुप्लिकेट के लिए Ctrl+D, पूर्ववत के लिए Ctrl+Z और हटाने के लिए Delete उपयोग करें।",
-  "appearanceMatchIcon": "Match Icon",
+  "appearanceMatchIcon": "आइकन से मिलाएँ",
   "appearanceGradientLabel": "ग्रेडिएंट",
   "appearanceWindowSurfaceTitle": "विंडो सतह",
   "appearanceBackdropOpaqueLabel": "अपारदर्शी",
@@ -1176,7 +1178,7 @@ export const dict: UiDictionary = {
   "sponsorModalDesc": "Agendamea पूरी तरह निःशुल्क, विज्ञापन-मुक्त और बिना टेलीमेट्री के है। प्रायोजन वैकल्पिक है और स्वतंत्र विकास का समर्थन करता है।",
   "sponsorModalItem1": "ऐप को हमेशा निःशुल्क, विज्ञापन-मुक्त और बिना खाते के बनाए रखने में मदद करता है।",
   "sponsorModalItem2": "विंडोज़ कोड-साइनिंग प्रमाणपत्र और माइक्रोसॉफ्ट स्टोर पैकेजिंग लागत को कवर करता है।",
-  "sponsorModalItem3": "विंडोज़ 11 अपडेट, 21 वैश्विक भाषाओं और निरंतर रखरखाव का समर्थन करता है।",
+  "sponsorModalItem3": "चल रहे Windows 11 अपडेट, 73-भाषा स्थानीयकरण और निरंतर देखभाल का समर्थन करता है।",
   "sponsorModalOpenButton": "प्रायोजक पेज पर जाएं",
   "externalModalTargetAddressLabel": "लक्ष्य पता",
   "externalModalBrowserHint": "आपके डिफ़ॉल्ट ब्राउज़र में खुलेगा। आगे बढ़ने से पहले ऊपर दिए गए लक्ष्य पते की पुष्टि करें।",
@@ -1192,7 +1194,18 @@ export const dict: UiDictionary = {
   "resetSettingsOnlyConfirmButton": "हां, सेटिंग्स रीसेट करें",
   "resetSettingsOnlyDoneToast": "सभी सेटिंग्स डिफ़ॉल्ट पर रीसेट हो गई हैं। आपका डेटा सुरक्षित है।",
   "priorityColorsTitle": "प्राथमिकता रंग",
-  "priorityColorsDesc": "कार्य सूची, कानबान बोर्ड और विवरण पैनल में उच्च, सामान्य और निम्न प्राथमिकता के रंग अनुकूलित करें।"
+  "priorityColorsDesc": "कार्य सूची, कानबान बोर्ड और विवरण पैनल में उच्च, सामान्य और निम्न प्राथमिकता के रंग अनुकूलित करें।",
+  "colorBlack": "काला",
+  "colorGray": "धूसर",
+  "colorAnthracite": "एन्थ्रेसाइट ग्रे",
+  "colorBurgundy": "बरगंडी",
+  "colorKhaki": "खाकी",
+  "colorTurquoise": "फ़िरोज़ा",
+  "colorLilac": "बकाइन बैंगनी",
+  "colorBrown": "भूरा",
+  "colorBeige": "बेज",
+  "colorCream": "क्रीम सफेद",
+  "colorGold": "सोना"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {
@@ -1309,9 +1322,9 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
         ]
       },
       {
-        "heading": "2. 21 भाषाएं और दाएं-से-बाएं (RTL) समर्थन",
+        "heading": "2. 73 भाषाएँ और दाएँ से बाएँ (RTL) समर्थन",
         "paragraphs": [
-          "इंटरफ़ेस 21 विश्व भाषाओं का समर्थन करता है और अरबी, फ़ारसी, हिब्रू और उर्दू जैसी दाएं-से-बाएं (RTL) लिपियों के लिए स्वचालित दिशा स्विचिंग प्रदान करता है।"
+          "इंटरफ़ेस अरबी, फ़ारसी, हिब्रू और उर्दू सहित दाएं से बाएं (RTL) लिपियों के लिए स्वचालित दस्तावेज़ दिशा स्विचिंग के साथ यूरोप, अमेरिका, एशिया, अफ्रीका और ओशिनिया में फैली 73 विश्व भाषाओं का समर्थन करता है।"
         ]
       },
       {
@@ -1323,4 +1336,468 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       }
     ]
   }
+};
+
+export const ai: AiCopyDictionary = {
+  "tabLabel": "स्थानीय ए.आई",
+  "pageTitle": "स्थानीय ए.आई",
+  "pageSubtitle": "ऑफ़लाइन कार्य योजना, ध्वनि श्रुतलेख, और अर्थ संबंधी खोज।",
+  "setupButton": "एआई सेट करें",
+  "switchPackageButton": "पैकेज स्विच करें",
+  "installButton": "स्थापित करें",
+  "reverifyButton": "पुनः सत्यापन करें",
+  "confirmInstallTitle": "एआई पैकेज स्थापना की पुष्टि करें",
+  "selectedPackageLabel": "चयनित पैकेज",
+  "confirmInstallButton": "पुष्टि करें और इंस्टॉल करें",
+  "uninstallConfirmTitle": "स्थानीय AI पैकेज हटाएँ?",
+  "uninstallConfirmDesc": "डिस्क स्थान खाली करने के लिए डाउनलोड किए गए मॉडल और AI रनटाइम को इस डिवाइस से हटा दिया जाएगा। आपके कार्य, श्रेणियां और सेटिंग प्रभावित नहीं होंगी.",
+  "uninstallConfirmButton": "पैकेज हटाएँ",
+  "whatCanAiDoButton": "AI क्या कर सकता है?",
+  "infoModalTitle": "आप स्थानीय AI के साथ क्या कर सकते हैं?",
+  "infoModalSubtitle": "पाँच वैकल्पिक ऑफ़लाइन उपकरण सीधे आपके दैनिक वर्कफ़्लो में निर्मित होते हैं।",
+  "infoWhereLabel": "कहाँ",
+  "infoExampleLabel": "उदाहरण",
+  "infoDictationTitle": "आवाज श्रुतलेख",
+  "infoDictationWhere": "त्वरित जोड़ें › माइक्रोफ़ोन",
+  "infoDictationDesc": "टाइप करने के बजाय बोलें. आपकी आवाज़ सीधे आपके कंप्यूटर पर 73 भाषाओं में टास्क बॉक्स में ट्रांसक्रिप्ट की जाती है।",
+  "infoDictationExample": "\"कल शाम 6 बजे माँ को फोन करना और दूध ले लेना\"",
+  "infoSmartParseTitle": "स्मार्ट कार्य पार्सिंग",
+  "infoSmartParseWhere": "त्वरित जोड़ें › सितारा चिह्न",
+  "infoSmartParseDesc": "एक प्राकृतिक वाक्य लिखें या निर्देशित करें और एआई को स्वचालित रूप से स्वच्छ शीर्षक, नियत तिथि, समय, प्राथमिकता, टैग और उप-कार्य निकालने दें।",
+  "infoSmartParseExample": "\"शुक्रवार को 14:30 बजे तत्काल ग्राहक चालान भेजें #फाइनेंस\"",
+  "infoSubtasksTitle": "उपकार्य विखंडन",
+  "infoSubtasksWhere": "कार्य विवरण › उपकार्य सुझाएँ",
+  "infoSubtasksDesc": "किसी बड़े कार्य को 3 से 5 ठोस चेकलिस्ट चरणों में बदलें, फिर जिन्हें आप जोड़ना चाहते हैं उन्हें एक क्लिक से चुनें।",
+  "infoSubtasksExample": "\"चलती चेकलिस्ट तैयार करें\" › आवश्यक सामान पैक करें, पता अपडेट करें, बुक मूवर्स",
+  "infoDailyBriefTitle": "दैनिक फोकस सारांश",
+  "infoDailyBriefWhere": "कमांड पैलेट (Ctrl+K) › फोकस सारांश",
+  "infoDailyBriefDesc": "अपने दिन की शुरुआत के लिए एक शांत सारांश और सुझाया गया क्रम देने के लिए अपने सक्रिय और आगामी कार्यों की समीक्षा करें।",
+  "infoDailyBriefExample": "आज सबसे पहले क्या मायने रखता है यह देखने के लिए सुबह Ctrl+K खोलें।",
+  "infoSemanticTitle": "सिमेंटिक कार्य खोज",
+  "infoSemanticWhere": "कमांड पैलेट (Ctrl+K) > खोजें",
+  "infoSemanticDesc": "तब भी अर्थ के आधार पर कार्य खोजें, जब आपको अपने द्वारा टाइप किए गए सटीक शब्द याद न हों।",
+  "infoSemanticExample": "\"दंत चिकित्सक की नियुक्ति\" खोजने के लिए \"डॉक्टर\" या \"स्वास्थ्य\" खोजें।",
+  "infoPrivacyNote": "आपके कंप्यूटर पर 100% ऑफ़लाइन चलता है। शून्य क्लाउड अपलोड, पूरी तरह से वैकल्पिक, और आपके कार्यों को प्रभावित किए बिना किसी भी समय हटाने योग्य।",
+  "infoGotItButton": "समझ गया",
+  "cancelButton": "रद्द करें",
+  "pauseButton": "विराम",
+  "resumeButton": "जारी रखें",
+  "repairButton": "गुम फाइलों को सुधारें",
+  "redetectHardwareButton": "हार्डवेयर का पुनः पता लगाएं",
+  "redetectingHardwareButton": "पता लगाया जा रहा है...",
+  "hardwareRedetectedNotice": "हार्डवेयर प्रोफ़ाइल अपडेट की गई",
+  "recommendedBadge": "अनुशंसित",
+  "activeBadge": "सक्रिय",
+  "statusNotInstalled": "स्थानीय AI अभी तक स्थापित नहीं है. मुख्य कार्य सुविधाएँ AI के बिना काम करती हैं।",
+  "statusReady": "एआई तैयार है. आप समर्थित सुविधाओं का उपयोग पूरी तरह ऑफ़लाइन कर सकते हैं.",
+  "statusRepairNeeded": "कुछ AI फ़ाइलें गुम या क्षतिग्रस्त हैं। मरम्मत केवल गुम संपत्तियों को पुनर्स्थापित करती है।",
+  "statusCustomProvider": "आपके अपने स्थानीय Ollama मॉडल से जुड़ा हुआ है।",
+  "offlineReadyNote": "आपके डिवाइस से मेल खाने वाले मॉडल शून्य क्लाउड शुल्क के साथ 100% स्थानीय रूप से चलते हैं।",
+  "packagesSectionTitle": "एआई पैकेज",
+  "packagesSectionDesc": "एक पैकेज नीति चुनें. Agendamea स्वचालित रूप से आपके हार्डवेयर के लिए सत्यापित मॉडल और रनटाइम सेटिंग्स का चयन करता है।",
+  "packageP01Name": "हल्के वज़न का",
+  "packageP01Desc": "आवश्यक गुणवत्ता बनाए रखते हुए न्यूनतम मेमोरी, डिस्क और विलंबता फ़ुटप्रिंट।",
+  "packageP02Name": "संतुलित",
+  "packageP02Desc": "तेज़ प्रतिक्रियाओं और सटीक बहुभाषी आउटपुट के बीच सर्वोत्तम दैनिक संतुलन।",
+  "packageP03Name": "शक्तिशाली",
+  "packageP03Desc": "मध्यम अतिरिक्त मेमोरी और समय के साथ उच्च आउटपुट गुणवत्ता को प्राथमिकता देता है।",
+  "packageP04Name": "अधिकतम",
+  "packageP04Desc": "इस कंप्यूटर पर सुरक्षित रूप से प्राप्त करने योग्य उच्चतम सत्यापित कार्य गुणवत्ता।",
+  "packageSwitchNote": "अलग-अलग AI पैकेज में अलग-अलग मॉडल शामिल हो सकते हैं। पैकेज बदलने के लिए अतिरिक्त मॉडल डाउनलोड करने की आवश्यकता हो सकती है जो अभी तक आपके डिवाइस पर नहीं हैं।",
+  "compatCompatible": "संगत",
+  "compatPerformanceRisk": "प्रदर्शन जोखिम",
+  "compatTemporaryBlock": "अस्थायी ब्लॉक",
+  "compatLimitedFeature": "सीमित सुविधाएँ",
+  "compatUnverified": "असत्यापित",
+  "compatIncompatible": "असंगत",
+  "modelsReadOnlyTitle": "सत्यापित मॉडल शामिल हैं (केवल पढ़ने के लिए)",
+  "modelsReadOnlyHint": "प्रबंधित पैकेज संरचना स्वचालित रूप से सत्यापित होती है और इसे बदला नहीं जा सकता।",
+  "modelsListToggleLabel": "इस पैकेज में सत्यापित मॉडल",
+  "modelsCountUnit": "मॉडल",
+  "incrementalDownloadLabel": "नया डाउनलोड",
+  "reusedAssetsLabel": "पहले से ही डिवाइस पर",
+  "totalDiskLabel": "कुल भंडारण",
+  "tempDiskLabel": "अस्थायी स्थान की आवश्यकता",
+  "peakRamLabel": "चरम स्मृति",
+  "equivalentNotice": "इस डिवाइस पर यह पैकेज उसी सत्यापित मॉडल और रनटाइम सेटिंग्स का समाधान करता है",
+  "performanceRiskAck": "मैं समझता हूं कि यह पैकेज मेरे वर्तमान हार्डवेयर पर धीमी गति से चल सकता है और मैं इसे किसी भी तरह इंस्टॉल करना चाहता हूं।",
+  "capTaskAssist": "स्मार्ट कार्य एवं उपकार्य योजना (73 भाषाएँ)",
+  "capVoiceGeneral": "ऑफ़लाइन ध्वनि श्रुतलेख (Whisper)",
+  "capVoiceSpecialist": "वैश्विक विशेषज्ञ आवाज श्रुतलेख (Meta Omnilingual ASR)",
+  "capSemanticSearch": "सिमेंटिक कार्य खोज (Ctrl+K)",
+  "coverageQwen35": "सभी 73 Agendamea स्थानों सहित 201 वैश्विक भाषाएँ",
+  "coverageQwen35Flagship": "लगभग FP16 फ्लैगशिप योजना गुणवत्ता के साथ 201 वैश्विक भाषाएँ",
+  "coverageGemma4": "मजबूत बहुभाषी सटीकता के साथ 140+ पूर्व-प्रशिक्षित वैश्विक भाषाएँ",
+  "coverageWhisperCompact": "99 भाषाएँ कॉम्पैक्ट तेज़ ऑफ़लाइन वॉयस डिक्टेशन",
+  "coverageWhisperTurbo": "99 भाषाएँ टर्बो डिकोडर (6 से 8 गुना तेज़ ऑफ़लाइन श्रुतलेख)",
+  "coverageWhisperTurboQ8": "99 भाषाएँ उच्च परिशुद्धता ऑफ़लाइन ध्वनि श्रुतलेख",
+  "coverageOmnilingual": "1,600+ भाषा विशेषज्ञ ASR सभी 73 Agendamea स्थानों को कवर करते हैं",
+  "coverageEmbeddingQ8": "100+ भाषाएँ उच्च परिशुद्धता अर्थ संबंधी खोज (साझा रनटाइम)",
+  "coverageEmbeddingF16": "100+ भाषाएँ पूर्ण-सटीक अर्थ संबंधी खोज (साझा रनटाइम)",
+  "reasonAllVerified": "सभी आवश्यक और वैकल्पिक AI क्षमताओं को डिवाइस सीमा के भीतर सत्यापित किया गया।",
+  "reasonPerformanceRisk": "उच्च गुणवत्ता वाले मॉडल भौतिक सीमा में फिट होते हैं लेकिन इस हार्डवेयर पर धीमी प्रतिक्रिया दे सकते हैं।",
+  "reasonDirNotWritable": "मॉडल संग्रहण निर्देशिका अभी लिखने योग्य नहीं है.",
+  "reasonDiskInsufficient": "इस पैकेज के लिए अपर्याप्त खाली डिस्क स्थान.",
+  "reasonOptionalOmitted": "डिवाइस की सीमा के भीतर रहने के लिए कुछ वैकल्पिक AI सुविधाएँ हटा दी गईं।",
+  "reasonIncompatible": "कोई भी सत्यापित मॉडल संयोजन इस डिवाइस पर इस पैकेज मेमोरी सीमा को पूरा नहीं करता है।",
+  "warningLowFreeRam": "उपलब्ध RAM अस्थायी रूप से कम है; भारी ऐप्स बंद करने से AI प्रतिक्रिया गति में सुधार होगा।",
+  "limitationCompact": "कॉम्पैक्ट मॉडल लंबे बहु-चरणीय तर्क की तुलना में तेज़ कार्य विश्लेषण का पक्षधर है।",
+  "limitationEveryday": "प्रतिक्रियाशील रोजमर्रा के कार्य विश्लेषण और उपकार्य विश्लेषण के लिए अनुकूलित।",
+  "limitationTextOnly": "केवल-टेक्स्ट प्रोफ़ाइल मेमोरी उपयोग को कम रखती है।",
+  "limitationGpuFaster": "समर्पित GPU के साथ सबसे तेज़ चलता है; केवल CPU डिवाइस पर धीमा।",
+  "limitationHighRam": "सुचारू संचालन के लिए 16+ जीबी सिस्टम RAM की आवश्यकता है।",
+  "limitationVoiceAfrican": "किर्गिज़, अम्हारिक्, स्वाहिली और अन्य वैश्विक भाषाओं के लिए Meta Omnilingual ASR विशेषज्ञ के साथ जोड़े।",
+  "limitationVoiceShortMemo": "प्रति कैप्चर 30 सेकंड तक ऑफ़लाइन वॉयस नोट्स के लिए अनुकूलित।",
+  "limitationReindexEmbed": "परिवर्तन होने पर स्थानीय कार्य वैक्टर को स्वचालित रूप से पुन: अनुक्रमित करता है।",
+  "limitationUseLighter": "एक हल्का संगत पैकेज चुनें या इसके बजाय स्थानीय Ollama कनेक्ट करें।",
+  "stageIdle": "तैयार",
+  "stagePreparing": "इंस्टालेशन की तैयारी हो रही है...",
+  "stageDownloading": "मॉडल फ़ाइलें डाउनलोड हो रही हैं...",
+  "stagePaused": "डाउनलोड रुका हुआ है",
+  "stageVerifying": "फ़ाइल अखंडता का सत्यापन किया जा रहा है...",
+  "stageInstalling": "सत्यापित फ़ाइलें स्थापित की जा रही हैं...",
+  "stageTesting": "स्थानीय स्वास्थ्य जांच चल रही है...",
+  "stageReady": "एआई पैकेज सत्यापित और ऑफ़लाइन उपयोग के लिए तैयार है।",
+  "stageCancelled": "स्थापना रद्द कर दी गई. बायोडाटा के लिए आंशिक फाइलें रखी गईं।",
+  "stageError": "स्थापना पूर्ण नहीं हो सकी.",
+  "advancedSettingsTitle": "उन्नत सेटिंग्स",
+  "advancedSettingsHint": "हार्डवेयर डायग्नोस्टिक्स, कंप्यूट सीमाएं, स्टोरेज क्लीनअप और Ollama मोड।",
+  "hardwareProfileTitle": "रिकॉर्ड की गई हार्डवेयर प्रोफ़ाइल",
+  "hardwareCpuLabel": "प्रोसेसर",
+  "hardwareRamLabel": "स्मृति",
+  "hardwareGpuLabel": "ग्राफ़िक्स",
+  "hardwareCpuOnlyValue": "केवल CPU",
+  "hardwareCoresShort": "सी",
+  "hardwareThreadsShort": "टी",
+  "hardwareDetectedAtLabel": "आखिरी बार पता चला",
+  "hardwareTriggerFirstRun": "प्रारंभिक स्कैन",
+  "hardwareTriggerManual": "मैनुअल स्कैन",
+  "hardwareTriggerAppUpdate": "ऐप अपडेट",
+  "hardwareTriggerCorrupted": "पुनर्प्राप्ति स्कैन",
+  "hardwareUnknown": "अज्ञात",
+  "internalProfileReadOnlyLabel": "आंतरिक संदर्भ प्रोफ़ाइल (केवल पढ़ने के लिए)",
+  "computePrefLabel": "वरीयता की गणना करें",
+  "computeAuto": "स्वचालित",
+  "computeCpuOnly": "केवल CPU",
+  "computeGpuPreferred": "GPU को प्राथमिकता दें",
+  "storageTitle": "मॉडल भंडारण एवं रखरखाव",
+  "cleanupUnusedButton": "अप्रयुक्त मॉडलों को साफ़ करें",
+  "cleanupCompletedPrefix": "अप्रयुक्त फ़ाइलें साफ़ की गईं:",
+  "uninstallManagedButton": "प्रबंधित पैकेज हटाएँ",
+  "uninstalledManagedNotice": "प्रबंधित AI पैकेज हटा दिया गया.",
+  "exportDiagnosticsButton": "संशोधित डायग्नोस्टिक्स की प्रतिलिपि बनाएँ",
+  "copiedDiagnosticsToast": "संशोधित एआई डायग्नोस्टिक रिपोर्ट की प्रतिलिपि बनाई गई।",
+  "modeManagedTitle": "मोड ए: प्रबंधित पैकेज",
+  "modeCustomTitle": "मोड बी: मेरे अपने स्थानीय मॉडल (Ollama)",
+  "returnToManagedButton": "प्रबंधित पैकेज़ पर लौटें",
+  "ollamaUrlLabel": "स्थानीय Ollama यूआरएल",
+  "ollamaConnectButton": "मॉडल का परीक्षण करें और खोजें",
+  "ollamaRemoteConsentLabel": "गैर-स्थानीय HTTPS सर्वर को अनुमति दें (स्पष्ट सहमति की आवश्यकता है)",
+  "ollamaBlockCloudLabel": "क्लाउड-प्रॉक्सीड मॉडल को केवल स्थानीय मोड में ब्लॉक करें",
+  "ollamaNoAsrNotice": "Ollama स्थानीय ऑडियो श्रुतलेख प्रदान नहीं करता है। स्थापित होने पर वॉयस कैप्चर प्रबंधित ऑफ़लाइन Whisper / सर्वभाषी ASR का उपयोग करता है।",
+  "ollamaTaskModelLabel": "कार्य सहायक मॉडल (सत्यापित चैट क्षमता)",
+  "ollamaEmbedModelLabel": "सिमेंटिक सर्च मॉडल (सत्यापित वेक्टर क्षमता)",
+  "ollamaHealthTestButton": "स्वास्थ्य परीक्षण चलाएँ",
+  "ollamaHealthOkLabel": "स्वस्थ",
+  "ollamaConnectedLabel": "जुड़ा हुआ",
+  "ollamaDisconnectedLabel": "जुड़ा नहीं",
+  "ollamaCapChat": "बातचीत",
+  "ollamaCapEmbedding": "शब्दार्थ खोज",
+  "ollamaCapVision": "दृष्टि",
+  "ollamaCapTools": "उपकरण",
+  "errInstallInProgress": "एआई पैकेज इंस्टालेशन पहले से ही प्रगति पर है।",
+  "errInstallCancelled": "स्थापना रद्द कर दी गई.",
+  "errRateLimited": "कृपया इस क्रिया को दोहराने से पहले एक क्षण प्रतीक्षा करें।",
+  "errNetworkDownload": "मॉडल फ़ाइलें डाउनलोड नहीं की जा सकीं. अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+  "errDiskOrStorage": "मॉडल स्टोरेज फ़ोल्डर में पर्याप्त खाली डिस्क स्थान या राइट एक्सेस नहीं है।",
+  "errOllamaUnreachable": "इस पते पर Ollama से कनेक्ट नहीं हो सका। सुनिश्चित करें कि Ollama चल रहा है।",
+  "errOllamaRemoteBlocked": "गैर-स्थानीय Ollama होस्ट अवरुद्ध। इसकी अनुमति देने के लिए स्पष्ट दूरस्थ HTTPS सहमति सक्षम करें।",
+  "errOllamaHttpsRequired": "दूरस्थ Ollama सर्वर को सुरक्षा के लिए HTTPS की आवश्यकता होती है।",
+  "errOllamaInvalidUrl": "एक वैध http:// या https:// Ollama सर्वर पता दर्ज करें।",
+  "errMicPermission": "माइक्रोफ़ोन पहुंच अस्वीकृत कर दी गई थी या कोई माइक्रोफ़ोन नहीं पाया गया था.",
+  "errAudioTooShort": "रिकॉर्डिंग बहुत छोटी थी. स्पष्ट रूप से बोलें और पुनः प्रयास करें.",
+  "errNoSpeechDetected": "कोई भाषण नहीं मिला. अपने माइक्रोफ़ोन के पास स्पष्ट रूप से बोलें और पुनः प्रयास करें।",
+  "errDesktopOnly": "स्थानीय AI के लिए Agendamea डेस्कटॉप एप्लिकेशन की आवश्यकता होती है।",
+  "errGeneric": "स्थानीय AI अनुरोध पूरा नहीं कर सका. कृपया पुन: प्रयास करें।",
+  "quickAddMicTitle": "ऑफ़लाइन ध्वनि श्रुतलेख",
+  "quickAddMicListening": "सुन रहा हूँ... रुकने के लिए क्लिक करें",
+  "quickAddAiParseTitle": "स्थानीय एआई के साथ स्मार्ट पार्स",
+  "aiDraftPreviewTitle": "स्थानीय एआई कार्य पूर्वावलोकन",
+  "aiApplyDraftButton": "कार्य जोड़ें",
+  "aiSuggestSubtasksButton": "उपकार्य सुझाएं (एआई)",
+  "aiApplySubtasksButton": "चयनित उपकार्य जोड़ें",
+  "aiDailyBriefTitle": "दैनिक एआई फोकस संक्षिप्त",
+  "aiDailyBriefAction": "ऑफ़लाइन दैनिक फोकस संक्षिप्त उत्पन्न करें",
+  "aiDailyBriefLoading": "आपका ऑफ़लाइन दैनिक फ़ोकस संक्षिप्त विवरण तैयार किया जा रहा है...",
+  "aiDailyBriefEmpty": "अभी संक्षेप में बताने के लिए कोई सक्रिय कार्य नहीं हैं।",
+  "semanticMatchBadge": "शब्दार्थ",
+  "aiNotInstalledPrompt": "ऑफ़लाइन ध्वनि और स्मार्ट कार्य योजना का उपयोग करने के लिए सेटिंग्स में स्थानीय AI सेट करें।",
+  "openAiSettingsButton": "एआई सेट करें"
+};
+
+export const about: AboutTabCopy = {
+  "pageTitle": "के बारे में और कानूनी",
+  "pageSubtitle": "Vellium Teknoloji Anonim Şirketi की आधिकारिक कॉर्पोरेट पहचान, कानूनी लिंक और स्थानीय डेटा सुरक्षा प्रतिबद्धता",
+  "companyNameLabel": "कंपनी का नाम",
+  "officialWebsiteLabel": "आधिकारिक वेबसाइट",
+  "sourceRepositoryLabel": "स्रोत भंडार",
+  "supportProjectLabel": "परियोजना का समर्थन करें",
+  "msixPublisherLabel": "Windows MSIX प्रकाशक",
+  "appVersionLabel": "एप्लिकेशन संस्करण",
+  "copyLabel": "प्रतिलिपि",
+  "copiedLabel": "नकल की गई",
+  "privacyCardAria": "गोपनीयता और स्थानीय सुरक्षा",
+  "privacyCardTitle": "गोपनीयता और स्थानीय सुरक्षा वास्तुकला",
+  "privacyCardBody": "यह एप्लिकेशन 100% स्थानीय और ऑफ़लाइन-प्रथम चलता है। इसमें कोई उपयोगकर्ता खाता, विज्ञापन, तृतीय-पक्ष विश्लेषण या टेलीमेट्री शामिल नहीं है। आपके कार्य, श्रेणियां, ऐप लॉक सेटिंग्स और बैकअप पूरी तरह से आपके डिवाइस पर ही रहते हैं।",
+  "storeSourceTitle": "Microsoft Store और आधिकारिक कानूनी स्रोत",
+  "storeSourceLinkLabel": "कंपनी की जानकारी (आधिकारिक स्रोत) ->",
+  "companyInfoUrl": "https://vellium.dev/en/legal/company-information",
+  "emailsSectionTitle": "आधिकारिक कॉर्पोरेट संपर्क ईमेल",
+  "legalDocsSectionTitle": "लाइव कानूनी दस्तावेज़ (vellium.dev)",
+  "socialSectionTitle": "आधिकारिक सोशल मीडिया और समुदाय",
+  "openSourceTitle": "तृतीय-पक्ष ओपन सोर्स लाइसेंस",
+  "openSourceSubtitle": "इस एप्लिकेशन में उपयोग की गई सभी ओपन-सोर्स निर्भरताएं और लाइसेंस विशेषताएँ",
+  "corporateEmailDescs": {
+    "contact@vellium.dev": "सामान्य कॉर्पोरेट पूछताछ और भागीदारी",
+    "support@vellium.dev": "उपयोगकर्ता समर्थन और सहायता अनुरोध",
+    "privacy@vellium.dev": "गोपनीयता नीति, KVKK, और GDPR डेटा अनुरोध",
+    "legal@vellium.dev": "उपयोग की शर्तें, EULA, कॉपीराइट और ट्रेडमार्क नोटिस",
+    "security@vellium.dev": "सुरक्षा नीति और भेद्यता प्रकटीकरण",
+    "billing@vellium.dev": "बिलिंग, भुगतान और सदस्यता पूछताछ"
+  },
+  "liveLegalLinkTitles": {
+    "legal-center": "कानूनी केंद्र",
+    "company-info": "कंपनी की जानकारी (आधिकारिक स्रोत)",
+    "privacy": "गोपनीयता नीति",
+    "terms": "सेवा की शर्तें (शर्तें / EULA)",
+    "support": "समर्थन नीति",
+    "security": "सुरक्षा दृष्टिकोण",
+    "security-disclosure": "सुरक्षा प्रकटीकरण",
+    "kvkk": "KVKK गोपनीयता सूचना",
+    "cookies": "कुकी नीति",
+    "acceptable-use": "स्वीकार्य उपयोग नीति",
+    "ai-usage": "एआई उपयोग प्रकटीकरण",
+    "trademark": "ट्रेडमार्क नीति",
+    "data-requests": "व्यक्तिगत डेटा अनुरोध",
+    "products-legal": "उत्पाद कानूनी केंद्र",
+    "contact": "संपर्क करें"
+  }
+};
+
+export const shortcuts: ShortcutsTabCopy = {
+  "pageTitle": "कीबोर्ड शॉर्टकट और वैश्विक आदेश",
+  "pageSubtitle": "ऐप में कहीं भी उपलब्ध वैश्विक शॉर्टकट, जी-कॉर्ड त्वरित नेविगेशन, लाइव कुंजी परीक्षक और कस्टम बाइंडिंग।",
+  "totalLabel": "कुल शॉर्टकट",
+  "activeLabel": "सक्रिय",
+  "customizedLabel": "अनुकूलित",
+  "exportJsonLabel": "JSON निर्यात करें",
+  "resetDefaultsLabel": "डिफ़ॉल्ट रीसेट करें",
+  "globalToggleTitle": "वैश्विक शॉर्टकट सक्षम",
+  "globalToggleDesc": "किसी भी दृश्य से Ctrl/Alt संयोजनों के साथ तुरंत कमांड चलाएँ।",
+  "chordToggleTitle": "त्वरित नेविगेशन कॉर्ड (जी + कुंजी)",
+  "chordToggleDesc": "दृश्य देखने के लिए टेक्स्ट इनपुट के बाहर लक्ष्य कुंजी के बाद G दबाएँ।",
+  "liveTesterTitle": "लाइव कुंजी परीक्षक",
+  "stopListeningLabel": "सुनना बंद करो",
+  "startListeningLabel": "सुनना शुरू करें",
+  "liveTesterHint": "इसके बाउंड कमांड और दायरे का तुरंत निरीक्षण करने के लिए किसी भी कुंजी संयोजन को दबाएं।",
+  "noBoundCommandLabel": "कोई बाध्य आदेश नहीं",
+  "listeningPrompt": "सुन रहा हूँ... कोई भी शॉर्टकट दबाएँ",
+  "autoResolveLabel": "स्वतः समाधान",
+  "searchInputPlaceholder": "शॉर्टकट, क्रिया या कुंजी संयोजन खोजें (उदा. Ctrl+K, Kanban)...",
+  "scopeFilterAria": "दायरा फ़िल्टर",
+  "allScopesOption": "सभी दायरे",
+  "colCommand": "आदेश एवं विवरण",
+  "colScope": "दायरा",
+  "colBinding": "कुंजी बंधन",
+  "colAction": "कार्रवाई",
+  "systemFixedKeyLabel": "सिस्टम निश्चित कुंजी",
+  "runLabel": "भागो",
+  "cancelLabel": "रद्द करें",
+  "editLabel": "संपादित करें",
+  "scopeLabels": {
+    "all": "सब",
+    "global": "वैश्विक",
+    "navigation": "नेविगेशन",
+    "tasks": "कार्य",
+    "view": "देखें",
+    "accessibility": "अभिगम्यता",
+    "notifications": "सूचनाएं",
+    "settings": "सेटिंग्स",
+    "contextual": "प्रासंगिक"
+  },
+  "configurableDefs": {
+    "commandPalette": {
+      "desc": "सभी कार्यों, श्रेणियों और आदेशों में तुरंत खोजें।",
+      "scope": "global",
+      "title": "कमांड पैलेट खोलें/बंद करें"
+    },
+    "openSettings": {
+      "desc": "उपस्थिति, पहुंच, अधिसूचना और गोपनीयता सेटिंग्स खोलें।",
+      "scope": "global",
+      "title": "सेटिंग्स पॉपअप खोलें/बंद करें"
+    },
+    "openNotifications": {
+      "desc": "इन-ऐप अनुस्मारक और अधिसूचना इतिहास देखें।",
+      "scope": "notifications",
+      "title": "अधिसूचना केंद्र खोलें/बंद करें"
+    },
+    "toggleSidebar": {
+      "desc": "बाएँ नेविगेशन साइडबार को संक्षिप्त या विस्तृत करें।",
+      "scope": "global",
+      "title": "बाएँ साइडबार को टॉगल करें"
+    },
+    "navBack": {
+      "desc": "कार्यक्षेत्र दृश्य इतिहास में पीछे कदम रखें।",
+      "scope": "navigation",
+      "title": "वापस नेविगेट करें"
+    },
+    "navForward": {
+      "desc": "कार्यक्षेत्र दृश्य इतिहास में आगे बढ़ें।",
+      "scope": "navigation",
+      "title": "आगे की ओर नेविगेट करें"
+    },
+    "newTask": {
+      "desc": "किसी कार्य को तुरंत बनाने के लिए त्वरित ऐड बार पर ध्यान केंद्रित करें।",
+      "scope": "tasks"
+    },
+    "search": {
+      "desc": "साइडबार कार्य खोज फ़ील्ड पर ध्यान केंद्रित करें।",
+      "scope": "global"
+    },
+    "toggleThemeMode": {
+      "desc": "प्रकाश और अंधेरे थीम मोड के बीच तुरंत स्विच करें।",
+      "scope": "settings",
+      "title": "प्रकाश/अंधेरे विषय को टॉगल करें"
+    },
+    "viewList": {
+      "desc": "कार्यक्षेत्र को मानक लंबवत कार्य सूची में बदलें।",
+      "scope": "view"
+    },
+    "viewKanban": {
+      "desc": "प्राथमिकता या स्थिति के आधार पर समूहीकृत Kanban बोर्ड में कार्य प्रदर्शित करें।",
+      "scope": "view"
+    },
+    "viewCalendar": {
+      "desc": "मासिक कैलेंडर योजनाकार में निर्धारित कार्य देखें।",
+      "scope": "view"
+    },
+    "reorderUp": {
+      "desc": "चयनित कार्य को मैन्युअल क्रम में एक स्लॉट ऊपर ले जाएँ।",
+      "scope": "tasks",
+      "title": "चयनित कार्य को ऊपर ले जाएँ"
+    },
+    "reorderDown": {
+      "desc": "चयनित कार्य को मैन्युअल क्रम में एक स्लॉट नीचे ले जाएँ।",
+      "scope": "tasks",
+      "title": "चयनित कार्य को नीचे ले जाएँ"
+    },
+    "zoomIn": {
+      "desc": "एप्लिकेशन इंटरफ़ेस ज़ूम को एक पूर्व निर्धारित चरण द्वारा बढ़ाएँ।",
+      "scope": "accessibility",
+      "title": "इंटरफ़ेस में ज़ूम करें"
+    },
+    "zoomOut": {
+      "desc": "एप्लिकेशन इंटरफ़ेस ज़ूम को एक पूर्व निर्धारित चरण से कम करें।",
+      "scope": "accessibility",
+      "title": "इंटरफ़ेस ज़ूम आउट करें"
+    },
+    "zoomReset": {
+      "desc": "इंटरफ़ेस ज़ूम को 100% पर वापस रीसेट करें।",
+      "scope": "accessibility",
+      "title": "ज़ूम रीसेट करें (100%)"
+    },
+    "toggleHighContrast": {
+      "desc": "बेहतर पठनीयता के लिए बॉर्डर और टेक्स्ट कंट्रास्ट को बढ़ावा दें।",
+      "scope": "accessibility",
+      "title": "उच्च कंट्रास्ट मोड टॉगल करें"
+    }
+  },
+  "chordDescs": {
+    "chordAll": "सभी कार्य दृश्य पर जाएं.",
+    "chordToday": "आज के दृश्य पर जाएं.",
+    "chordImportant": "महत्वपूर्ण कार्य दृश्य पर जाएं.",
+    "chordCompleted": "पूर्ण किए गए कार्य दृश्य पर जाएं.",
+    "chordSettings": "उपस्थिति और थीम पर सेटिंग्स पॉपअप खोलें।",
+    "chordShortcuts": "कीबोर्ड शॉर्टकट और लाइव कुंजी परीक्षक खोलें।",
+    "chordData": "डेटा, JSON बैकअप और फ़ोल्डर सिंक सेटिंग्स खोलें।",
+    "chordTrash": "ट्रैश और अवधारण नीति सेटिंग खोलें."
+  },
+  "fixedRows": [
+    {
+      "id": "fixed-esc",
+      "title": "सक्रिय मोडल या मेनू बंद करें",
+      "desc": "सेटिंग्स, कमांड पैलेट, अधिसूचना केंद्र या पॉपअप को सुरक्षित रूप से बंद करें।",
+      "scope": "global",
+      "tokens": [
+        "Esc"
+      ]
+    },
+    {
+      "id": "fixed-arrows",
+      "title": "सूचियाँ और मेनू नेविगेट करें",
+      "desc": "कार्य सूचियों, कमांड पैलेट और टैब स्ट्रिप्स में आइटमों के बीच जाएँ।",
+      "scope": "contextual",
+      "tokens": [
+        "↑ / ↓"
+      ]
+    },
+    {
+      "id": "fixed-enter",
+      "title": "फ़ोकस किए गए आइटम को खोलें या चलाएँ",
+      "desc": "वर्तमान में केंद्रित कार्य, आदेश या बटन को सक्रिय करें।",
+      "scope": "contextual",
+      "tokens": [
+        "Enter"
+      ]
+    },
+    {
+      "id": "fixed-select-all",
+      "title": "सभी दृश्यमान कार्यों का चयन करें",
+      "desc": "सामूहिक कार्रवाइयों के लिए सभी दृश्यमान कार्यों का चयन करें।",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "A"
+      ]
+    },
+    {
+      "id": "fixed-clipboard",
+      "title": "कार्यों को कॉपी/कट/पेस्ट करें",
+      "desc": "चयनित कार्यों को दृश्यों में कॉपी, कट या पेस्ट करें।",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "C / X / V"
+      ]
+    },
+    {
+      "id": "fixed-undo",
+      "title": "अंतिम हटाना पूर्ववत करें",
+      "desc": "सबसे हाल ही में सॉफ़्ट-डिलीट किए गए कार्य को पुनर्स्थापित करें।",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "Z"
+      ]
+    },
+    {
+      "id": "fixed-delete",
+      "title": "चयनित कार्य को ट्रैश में ले जाएँ",
+      "desc": "चयनित कार्य(कार्यों) को ट्रैश में ले जाएँ।",
+      "scope": "contextual",
+      "tokens": [
+        "Delete"
+      ]
+    },
+    {
+      "id": "fixed-tab",
+      "title": "अगले/पिछले नियंत्रण पर ध्यान केंद्रित करें",
+      "desc": "साइकिल कीबोर्ड इंटरैक्टिव नियंत्रणों पर सुरक्षित रूप से फोकस करता है।",
+      "scope": "contextual",
+      "tokens": [
+        "Tab",
+        "Shift+Tab"
+      ]
+    }
+  ]
 };

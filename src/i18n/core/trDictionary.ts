@@ -640,7 +640,7 @@ export const TR_DICTIONARY: UiDictionary = {
   aiHardwareMemoryWarningBadge: 'Yetersiz RAM/VRAM!',
 
   // v1.1.0 100/100 Settings, Docs & About Expansion
-  aboutBadgeLanguagesCount: '21 Dil',
+  aboutBadgeLanguagesCount: '73 Dil',
   aboutBadgeLocalFirst: '%100 Yerel Öncelikli',
   aboutBadgeMitLicense: 'MIT Açık Kaynak',
   aboutBadgeZeroTelemetry: 'Sıfır Telemetri',
@@ -937,7 +937,7 @@ export const TR_DICTIONARY: UiDictionary = {
   changelogV110Item5:
     'Evrensel sağ tık menüleri, çoklu format dışa/içe aktarma (JSON, CSV, Markdown, iCalendar, AES-256-GCM şifreli yedek) ve yedek geçmişi.',
   changelogV110Item6:
-    '21 küresel dil ve RTL destekli çerçevesiz 640x420 monokrom Windows Kurulum ve Kaldırıcı.',
+    '73 dil ve RTL destekli çerçevesiz 640x420 monokrom Windows Kurulum ve Kaldırıcı.',
   changelogV100Item1:
     'Sürükle-bırak destekli 3 çalışma görünümü: Liste, Kanban Panosu ve Takvim Planlayıcı.',
   changelogV100Item2:
@@ -947,8 +947,19 @@ export const TR_DICTIONARY: UiDictionary = {
   changelogV100Item4:
     '15 günlük yedek geçmişli sıfır maliyetli çoklu bulut klasör eşitleme (OneDrive, Google Drive, iCloud Drive, Dropbox).',
   changelogV100Item5:
-    'Kendi kendini onaran SQLite WAL depolama, geri alınabilir Çöp Kutusu, 20 düz renk, 24 gradyan, özel HEX oluşturucu, dinamik uygulama ikonları ve 21 küresel dil.',
+    'Kendi kendini onaran SQLite WAL depolama, geri alınabilir Çöp Kutusu, 20 düz renk, 24 gradyan, özel HEX oluşturucu, dinamik uygulama ikonları ve 73 dil.',
   colorHueLabel: 'Renk tonu',
+  colorBlack: 'Siyah',
+  colorGray: 'Gri',
+  colorAnthracite: 'Antrasit',
+  colorBurgundy: 'Bordo',
+  colorKhaki: 'Haki',
+  colorTurquoise: 'Turkuaz',
+  colorLilac: 'Lila',
+  colorBrown: 'Kahverengi',
+  colorBeige: 'Bej',
+  colorCream: 'Krem',
+  colorGold: 'Altın',
   cloudCustomFolderLabel: 'Özel Klasör',
   docsCliEmptyOutput: '(boş çıktı)',
   calendarPrevMonth: 'Önceki ay',
@@ -1388,7 +1399,7 @@ export const TR_DICTIONARY: UiDictionary = {
   sponsorModalItem2:
     'Windows kod imzalama sertifikalarını ve Microsoft Store paketleme giderlerini karşılar.',
   sponsorModalItem3:
-    'Yeni nesil Windows 11 güncellemelerini, 21 küresel dil desteğini ve sürekli bakımı destekler.',
+    'Yeni nesil Windows 11 güncellemelerini, 73 dil desteğini ve sürekli bakımı destekler.',
   sponsorModalOpenButton: 'Sponsor Sayfasına Git',
   externalModalTargetAddressLabel: 'HEDEF ADRES',
   externalModalBrowserHint:

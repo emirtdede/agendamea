@@ -26,9 +26,9 @@ import {
   sanitizeTags,
 } from '../../src/utils/todoLogic';
 
-test('QA: Optional start-end dates, 21-language i18n, legal documents & semver update checker work cleanly', () => {
-  // 1. Exactly 21 global supported languages (all continents), all valid with complete dictionaries and legal documents
-  assert.equal(SUPPORTED_LANGUAGES.length, 21);
+test('QA: Optional start-end dates, 73-language i18n, legal documents & semver update checker work cleanly', () => {
+  // 1. Exactly 73 world supported languages (all continents), all valid with complete dictionaries and legal documents
+  assert.equal(SUPPORTED_LANGUAGES.length, 73);
   for (const langMeta of SUPPORTED_LANGUAGES) {
     assert.ok(isValidLanguageCode(langMeta.code));
     const dict = getDictionary(langMeta.code);
@@ -68,7 +68,7 @@ test('QA: Optional start-end dates, 21-language i18n, legal documents & semver u
   assert.equal(compareSemver('1.0.0', '1.0.2'), -1);
 });
 
-test('QA: Zero language leakage across all 21 global languages, UI components, color names, legal docs & international search', () => {
+test('QA: Zero language leakage across all 73 world languages, UI components, color names, legal docs & international search', () => {
   const requiredKeys = Object.keys(TR_DICTIONARY) as Array<keyof UiDictionary>;
   assert.ok(requiredKeys.length >= 170, 'UiDictionary must contain all 171 localized UI keys');
 
@@ -268,13 +268,13 @@ test('QA: Zero language leakage across all 21 global languages, UI components, c
     });
   }
 
-  // 8. Zero runtime .replace() hacks in i18n locale files and strict Unicode script purity across all 21 global languages
+  // 8. Zero runtime .replace() hacks in i18n locale files and strict Unicode script purity across all 73 world languages
   const localesDir = path.join(process.cwd(), 'src', 'i18n', 'locales');
   const localeFiles = fs
     .readdirSync(localesDir)
     .filter((f) => f.endsWith('.ts'))
     .map((f) => path.join(localesDir, f));
-  assert.equal(localeFiles.length, 21, 'Expected all 21 lazy locale modules in src/i18n/locales');
+  assert.equal(localeFiles.length, 73, 'Expected all 73 lazy locale modules in src/i18n/locales');
   for (const absFile of localeFiles) {
     const srcText = fs.readFileSync(absFile, 'utf8');
     assert.ok(
@@ -422,7 +422,7 @@ test('QA: Optional dueTime, post-creation #tags, Kanban/Calendar helpers & Backu
   assert.equal(byTag.length, 1);
 });
 
-test('QA: Permanent ban on em-dash and en-dash characters across all 21 locales, legal docs, and source files', () => {
+test('QA: Permanent ban on em-dash and en-dash characters across all 73 locales, legal docs, and source files', () => {
   const forbiddenDashRegex = /[\u2013\u2014]/;
 
   // 1. Verify all 73 dictionaries and legal documents contain zero em-dash or en-dash characters

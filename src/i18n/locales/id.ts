@@ -1,4 +1,6 @@
-import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../translations';
+import type { AboutTabCopy, ShortcutsTabCopy } from '../core/aboutAndShortcutsCopy';
+import type { AiCopyDictionary } from '../core/aiCopy';
+import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../core/types';
 
 export const dict: UiDictionary = {
   "appTitleSuffix": "Pengelola Tugas",
@@ -566,7 +568,7 @@ export const dict: UiDictionary = {
   "aiHardwareIgpuCpuLabel": "GPU Terintegrasi / CPU",
   "aiHardwareDiskLabel": "Disk",
   "aiHardwareMemoryWarningBadge": "RAM/VRAM rendah!",
-  "aboutBadgeLanguagesCount": "21 Bahasa",
+  "aboutBadgeLanguagesCount": "73 Bahasa",
   "aboutBadgeLocalFirst": "100% Lokal Utama",
   "aboutBadgeMitLicense": "MIT Sumber Terbuka",
   "aboutBadgeZeroTelemetry": "Nol Telemetri",
@@ -582,7 +584,7 @@ export const dict: UiDictionary = {
   "aboutHealthDatabaseLabel": "Basis Data Lokal",
   "aboutHealthLocalOnly": "Hanya Lokal",
   "aboutHealthModelsSizeLabel": "Model AI",
-  "aboutHealthRuntimeLabel": "Runtime & Platform",
+  "aboutHealthRuntimeLabel": "Runtime dan Platform",
   "aboutHealthWorkspaceLabel": "Catatan Ruang Kerja",
   "aboutMadeByVellium": "Dibuat oleh Vellium",
   "aboutOpenDataFolderButton": "Buka Folder Data",
@@ -818,12 +820,12 @@ export const dict: UiDictionary = {
   "changelogV110Item3": "Pusat Notifikasi dengan profil preset, Jam Tenang, Ringkasan Harian, pengingat awal, dan kontrol saluran per acara.",
   "changelogV110Item4": "Kustomisasi pintasan papan ketik penuh dengan deteksi konflik langsung, status pendaftaran OS, dan pencarian Pengaturan mendalam.",
   "changelogV110Item5": "Menu klik kanan universal, ekspor/impor multi-format (JSON, CSV, Markdown, iCalendar, cadangan terenkripsi AES-256-GCM), dan riwayat snapshot.",
-  "changelogV110Item6": "Penginstal dan pencopot Windows monokrom tanpa bingkai 640x420 yang mendukung semua 21 bahasa dengan pencerminan RTL.",
+  "changelogV110Item6": "Penyiapan dan Penghapus Instalasi Windows monokrom 640x420 tanpa bingkai mendukung 73 bahasa dengan pencerminan RTL.",
   "changelogV100Item1": "4 tampilan ruang kerja: Daftar, Papan Kanban, Perencana Kalender, dan Matriks Eisenhower dengan seret dan lepas.",
   "changelogV100Item2": "CLI terminal headless (ag / agenda / agendamea) dan server MCP 2025-11-25 dengan 23 alat untuk Claude, Cursor, Windsurf, dan VS Code.",
   "changelogV100Item3": "Layanan webhook headless (ag serve), webhook dua arah HMAC-SHA256, dan pembaruan SSE langsung.",
   "changelogV100Item4": "Sinkronisasi folder multi-cloud gratis (OneDrive, Google Drive, iCloud Drive, Dropbox) dengan snapshot 15 hari.",
-  "changelogV100Item5": "Penyimpanan SQLite WAL pemulihan mandiri, Sampah yang dapat dicari dengan urungkan, 28+ tema, pembuat HEX, ikon dinamis, dan 21 bahasa.",
+  "changelogV100Item5": "Penyimpanan SQLite WAL yang dapat memulihkan sendiri, Sampah dengan undo toast, 20 warna solid, 24 gradien, pembuat HEX khusus, ikon aplikasi dinamis, dan 73 bahasa.",
   "colorHueLabel": "Rona",
   "cloudCustomFolderLabel": "Folder Kustom",
   "docsCliEmptyOutput": "(keluaran kosong)",
@@ -1148,7 +1150,7 @@ export const dict: UiDictionary = {
   "bulkSelectAll": "Pilih semua",
   "shortcutsPowerSelectionTitle": "Pilihan Ganda & Papan Klip",
   "shortcutsPowerSelectionDesc": "Tahan Ctrl untuk pilih beberapa tugas, Shift untuk rentang, Ctrl+C/X/V untuk salin, potong atau tempel, Ctrl+D untuk duplikat, Ctrl+Z untuk urungkan, dan Delete untuk hapus.",
-  "appearanceMatchIcon": "Match Icon",
+  "appearanceMatchIcon": "Sesuaikan Ikon",
   "appearanceGradientLabel": "Gradien",
   "appearanceWindowSurfaceTitle": "Permukaan Jendela",
   "appearanceBackdropOpaqueLabel": "Buram Padat",
@@ -1176,7 +1178,7 @@ export const dict: UiDictionary = {
   "sponsorModalDesc": "Agendamea sepenuhnya gratis, bebas iklan, dan tanpa telemetri. Dukungan sponsor bersifat opsional untuk keberlanjutan independen.",
   "sponsorModalItem1": "Membantu menjaga aplikasi tetap gratis, bebas iklan, dan tanpa akun selamanya.",
   "sponsorModalItem2": "Menutup biaya sertifikat penandatanganan kode Windows dan pengemasan Microsoft Store.",
-  "sponsorModalItem3": "Mendukung pembaruan Windows 11, 21 bahasa global, dan pemeliharaan berkelanjutan.",
+  "sponsorModalItem3": "Mendukung pembaruan Windows 11 yang berkelanjutan, lokalisasi 73 bahasa, dan perawatan berkelanjutan.",
   "sponsorModalOpenButton": "Buka Halaman Sponsor",
   "externalModalTargetAddressLabel": "ALAMAT TUJUAN",
   "externalModalBrowserHint": "Akan dibuka di browser bawaan Anda. Pastikan alamat tujuan di atas sudah benar sebelum melanjutkan.",
@@ -1192,7 +1194,18 @@ export const dict: UiDictionary = {
   "resetSettingsOnlyConfirmButton": "Ya, Atur Ulang Pengaturan",
   "resetSettingsOnlyDoneToast": "Semua pengaturan dikembalikan ke bawaan. Data Anda tetap aman.",
   "priorityColorsTitle": "Warna Prioritas",
-  "priorityColorsDesc": "Sesuaikan warna prioritas Tinggi, Normal, dan Rendah di daftar tugas, papan Kanban, dan panel detail."
+  "priorityColorsDesc": "Sesuaikan warna prioritas Tinggi, Normal, dan Rendah di daftar tugas, papan Kanban, dan panel detail.",
+  "colorBlack": "Hitam",
+  "colorGray": "Abu-abu",
+  "colorAnthracite": "Abu-abu antrasit",
+  "colorBurgundy": "Merah anggur",
+  "colorKhaki": "Warna khaki",
+  "colorTurquoise": "Pirus",
+  "colorLilac": "Ungu ungu",
+  "colorBrown": "Coklat",
+  "colorBeige": "Krem",
+  "colorCream": "Putih krem",
+  "colorGold": "Emas"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {
@@ -1309,9 +1322,9 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
         ]
       },
       {
-        "heading": "2. Dukungan 21 Bahasa & Kanan-ke-Kiri (RTL)",
+        "heading": "2. 73 Bahasa & dukungan kanan ke kiri (RTL).",
         "paragraphs": [
-          "Antarmuka mendukung 21 bahasa dunia dengan pengalihan arah dokumen otomatis untuk aksara kanan-ke-kiri (RTL) termasuk Arab, Persia, Ibrani, dan Urdu."
+          "Antarmukanya mendukung 73 bahasa dunia yang mencakup Eropa, Amerika, Asia, Afrika, dan Oseania dengan peralihan arah dokumen otomatis untuk skrip kanan-ke-kiri (RTL) termasuk Arab, Persia, Ibrani, dan Urdu."
         ]
       },
       {
@@ -1323,4 +1336,468 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       }
     ]
   }
+};
+
+export const ai: AiCopyDictionary = {
+  "tabLabel": "AI lokal",
+  "pageTitle": "AI lokal",
+  "pageSubtitle": "Perencanaan tugas offline, dikte suara, dan pencarian semantik.",
+  "setupButton": "Siapkan AI",
+  "switchPackageButton": "Ganti paket",
+  "installButton": "Instal",
+  "reverifyButton": "Verifikasi ulang",
+  "confirmInstallTitle": "Konfirmasikan instalasi paket AI",
+  "selectedPackageLabel": "Paket yang dipilih",
+  "confirmInstallButton": "Konfirmasikan dan instal",
+  "uninstallConfirmTitle": "Hapus paket AI lokal?",
+  "uninstallConfirmDesc": "Model yang diunduh dan runtime AI akan dihapus dari perangkat ini untuk mengosongkan ruang disk. Tugas, kategori, dan pengaturan Anda tidak akan terpengaruh.",
+  "uninstallConfirmButton": "Hapus paket",
+  "whatCanAiDoButton": "Apa yang bisa dilakukan AI?",
+  "infoModalTitle": "Apa yang dapat Anda lakukan dengan AI Lokal?",
+  "infoModalSubtitle": "Lima alat offline opsional yang dibangun langsung ke dalam alur kerja harian Anda.",
+  "infoWhereLabel": "Di mana",
+  "infoExampleLabel": "Contoh",
+  "infoDictationTitle": "Dikte suara",
+  "infoDictationWhere": "Tambahkan cepat › mikrofon",
+  "infoDictationDesc": "Bicaralah alih-alih mengetik. Suara Anda ditranskripsikan langsung di komputer Anda ke dalam kotak tugas dalam 73 bahasa.",
+  "infoDictationExample": "\"Telepon ibu besok jam 6 sore dan ambilkan susu\"",
+  "infoSmartParseTitle": "Penguraian tugas yang cerdas",
+  "infoSmartParseWhere": "Tambahkan cepat › ikon bintang",
+  "infoSmartParseDesc": "Tulis atau diktekan kalimat alami dan biarkan AI secara otomatis mengekstrak judul bersih, tanggal jatuh tempo, waktu, prioritas, tag, dan subtugas.",
+  "infoSmartParseExample": "\"Kirim faktur klien mendesak pada hari Jumat pukul 14:30 #finance\"",
+  "infoSubtasksTitle": "Perincian subtugas",
+  "infoSubtasksWhere": "Detail tugas › menyarankan subtugas",
+  "infoSubtasksDesc": "Ubah tugas besar menjadi 3 hingga 5 langkah daftar periksa yang konkret, lalu pilih langkah yang ingin Anda tambahkan dengan satu klik.",
+  "infoSubtasksExample": "\"Siapkan daftar periksa pindahan\" › Kemas barang-barang penting, perbarui alamat, jasa pindahan buku",
+  "infoDailyBriefTitle": "Ringkasan fokus harian",
+  "infoDailyBriefWhere": "Palet perintah (Ctrl+K) › ringkasan fokus",
+  "infoDailyBriefDesc": "Tinjau tugas Anda yang aktif dan yang akan datang untuk memberikan ringkasan yang tenang dan perintah yang disarankan untuk memulai hari Anda.",
+  "infoDailyBriefExample": "Buka Ctrl+K di pagi hari untuk melihat hal penting terlebih dahulu hari ini.",
+  "infoSemanticTitle": "Pencarian tugas semantik",
+  "infoSemanticWhere": "Palet perintah (Ctrl+K) › cari",
+  "infoSemanticDesc": "Temukan tugas berdasarkan maknanya bahkan ketika Anda tidak ingat persis kata-kata yang Anda ketikkan.",
+  "infoSemanticExample": "Telusuri \"dokter\" atau \"kesehatan\" untuk menemukan \"Janji dengan dokter gigi\".",
+  "infoPrivacyNote": "Berjalan 100% offline di komputer Anda. Tanpa unggahan cloud, sepenuhnya opsional, dan dapat dilepas kapan saja tanpa memengaruhi tugas Anda.",
+  "infoGotItButton": "Mengerti",
+  "cancelButton": "Batalkan",
+  "pauseButton": "Jeda",
+  "resumeButton": "Lanjutkan",
+  "repairButton": "Perbaiki file yang hilang",
+  "redetectHardwareButton": "Deteksi ulang perangkat keras",
+  "redetectingHardwareButton": "Mendeteksi...",
+  "hardwareRedetectedNotice": "Profil perangkat keras diperbarui",
+  "recommendedBadge": "Direkomendasikan",
+  "activeBadge": "Aktif",
+  "statusNotInstalled": "AI lokal belum diinstal. Fitur tugas inti berfungsi tanpa AI.",
+  "statusReady": "AI sudah siap. Anda dapat menggunakan fitur yang didukung sepenuhnya secara offline.",
+  "statusRepairNeeded": "Beberapa file AI hilang atau rusak. Perbaikan hanya mengembalikan aset yang hilang.",
+  "statusCustomProvider": "Terhubung ke model Ollama lokal Anda.",
+  "offlineReadyNote": "Model yang cocok untuk perangkat Anda dijalankan 100% secara lokal tanpa biaya cloud.",
+  "packagesSectionTitle": "Paket AI",
+  "packagesSectionDesc": "Pilih kebijakan paket. Agendamea secara otomatis memilih model terverifikasi dan pengaturan runtime untuk perangkat keras Anda.",
+  "packageP01Name": "Ringan",
+  "packageP01Desc": "Jejak memori, disk, dan latensi terendah sekaligus menjaga kualitas penting.",
+  "packageP02Name": "Seimbang",
+  "packageP02Desc": "Keseimbangan harian terbaik antara respons cepat dan keluaran multibahasa yang akurat.",
+  "packageP03Name": "Kuat",
+  "packageP03Desc": "Memprioritaskan kualitas keluaran yang lebih tinggi dengan memori dan waktu ekstra yang moderat.",
+  "packageP04Name": "Maksimal",
+  "packageP04Desc": "Kualitas tugas terverifikasi tertinggi yang dapat dicapai dengan aman di komputer ini.",
+  "packageSwitchNote": "Paket AI yang berbeda mungkin mencakup model yang berbeda. Beralih paket mungkin memerlukan pengunduhan model tambahan yang belum ada di perangkat Anda.",
+  "compatCompatible": "Kompatibel",
+  "compatPerformanceRisk": "Risiko kinerja",
+  "compatTemporaryBlock": "Blokir sementara",
+  "compatLimitedFeature": "Fitur terbatas",
+  "compatUnverified": "Belum terverifikasi",
+  "compatIncompatible": "Tidak kompatibel",
+  "modelsReadOnlyTitle": "Termasuk model terverifikasi (hanya baca)",
+  "modelsReadOnlyHint": "Komposisi paket yang dikelola diverifikasi secara otomatis dan tidak dapat diubah.",
+  "modelsListToggleLabel": "Model terverifikasi dalam paket ini",
+  "modelsCountUnit": "model",
+  "incrementalDownloadLabel": "Unduhan baru",
+  "reusedAssetsLabel": "Sudah ada di perangkat",
+  "totalDiskLabel": "Jumlah penyimpanan",
+  "tempDiskLabel": "Dibutuhkan ruang sementara",
+  "peakRamLabel": "Memori puncak",
+  "equivalentNotice": "Pada perangkat ini, paket ini menghasilkan model terverifikasi dan pengaturan waktu proses yang sama seperti",
+  "performanceRiskAck": "Saya memahami paket ini mungkin berjalan lebih lambat pada perangkat keras saya saat ini dan tetap ingin menginstalnya.",
+  "capTaskAssist": "Perencanaan tugas & subtugas yang cerdas (73 bahasa)",
+  "capVoiceGeneral": "Dikte suara offline (Whisper)",
+  "capVoiceSpecialist": "Dikte suara spesialis global (Meta Omnilingual ASR)",
+  "capSemanticSearch": "Pencarian tugas semantik (Ctrl+K)",
+  "coverageQwen35": "201 bahasa global termasuk 73 bahasa lokal Agendamea",
+  "coverageQwen35Flagship": "201 bahasa global dengan kualitas perencanaan andalan mendekati FP16",
+  "coverageGemma4": "140+ bahasa global terlatih dengan akurasi multibahasa yang kuat",
+  "coverageWhisperCompact": "99 bahasa dikte suara offline cepat dan ringkas",
+  "coverageWhisperTurbo": "Decoder turbo 99 bahasa (dikte offline 6 hingga 8x lebih cepat)",
+  "coverageWhisperTurboQ8": "Dikte suara offline presisi tinggi 99 bahasa",
+  "coverageOmnilingual": "1.600+ ASR spesialis bahasa yang mencakup seluruh 73 lokal Agendamea",
+  "coverageEmbeddingQ8": "100+ bahasa pencarian semantik presisi tinggi (runtime bersama)",
+  "coverageEmbeddingF16": "100+ bahasa pencarian semantik presisi penuh (runtime bersama)",
+  "reasonAllVerified": "Semua kemampuan AI yang diperlukan dan opsional diverifikasi dalam batas perangkat.",
+  "reasonPerformanceRisk": "Model dengan kualitas lebih tinggi sesuai dengan batasan fisik tetapi mungkin merespons lebih lambat pada perangkat keras ini.",
+  "reasonDirNotWritable": "Direktori penyimpanan model tidak dapat ditulis saat ini.",
+  "reasonDiskInsufficient": "Ruang disk kosong tidak mencukupi untuk paket ini.",
+  "reasonOptionalOmitted": "Beberapa fitur AI opsional dihilangkan agar tetap berada dalam batas perangkat.",
+  "reasonIncompatible": "Tidak ada kombinasi model terverifikasi yang memenuhi batas memori paket pada perangkat ini.",
+  "warningLowFreeRam": "RAM yang tersedia untuk sementara rendah; menutup aplikasi berat akan meningkatkan kecepatan respons AI.",
+  "limitationCompact": "Model ringkas lebih menyukai penguraian tugas yang cepat dibandingkan penalaran multi-langkah yang panjang.",
+  "limitationEveryday": "Dioptimalkan untuk penguraian tugas sehari-hari yang responsif dan perincian subtugas.",
+  "limitationTextOnly": "Profil hanya teks menjaga penggunaan memori lebih rendah.",
+  "limitationGpuFaster": "Berjalan paling cepat dengan GPU khusus; lebih lambat pada perangkat khusus CPU.",
+  "limitationHighRam": "Memerlukan sistem RAM 16+ GB untuk kelancaran pengoperasian.",
+  "limitationVoiceAfrican": "Sandingkan dengan spesialis Meta Omnilingual ASR untuk Kyrgyzstan, Amharic, Swahili, dan bahasa global lainnya.",
+  "limitationVoiceShortMemo": "Dioptimalkan untuk catatan suara offline hingga 30 detik per pengambilan.",
+  "limitationReindexEmbed": "Mengindeks ulang vektor tugas lokal secara otomatis ketika diubah.",
+  "limitationUseLighter": "Pilih paket kompatibel yang lebih ringan atau sambungkan Ollama lokal.",
+  "stageIdle": "Siap",
+  "stagePreparing": "Mempersiapkan instalasi...",
+  "stageDownloading": "Mengunduh file model...",
+  "stagePaused": "Pengunduhan dijeda",
+  "stageVerifying": "Memverifikasi integritas file...",
+  "stageInstalling": "Menginstal file terverifikasi...",
+  "stageTesting": "Melakukan pemeriksaan kesehatan setempat...",
+  "stageReady": "Paket AI terverifikasi dan siap digunakan secara offline.",
+  "stageCancelled": "Instalasi dibatalkan. Sebagian file disimpan untuk resume.",
+  "stageError": "Instalasi tidak dapat diselesaikan.",
+  "advancedSettingsTitle": "Pengaturan lanjutan",
+  "advancedSettingsHint": "Diagnostik perangkat keras, batas komputasi, pembersihan penyimpanan, dan mode Ollama.",
+  "hardwareProfileTitle": "Profil perangkat keras yang direkam",
+  "hardwareCpuLabel": "Prosesor",
+  "hardwareRamLabel": "Memori",
+  "hardwareGpuLabel": "Grafik",
+  "hardwareCpuOnlyValue": "CPU saja",
+  "hardwareCoresShort": "C",
+  "hardwareThreadsShort": "T",
+  "hardwareDetectedAtLabel": "Terakhir terdeteksi",
+  "hardwareTriggerFirstRun": "Pemindaian awal",
+  "hardwareTriggerManual": "Pemindaian manual",
+  "hardwareTriggerAppUpdate": "Pembaruan aplikasi",
+  "hardwareTriggerCorrupted": "Pemindaian pemulihan",
+  "hardwareUnknown": "Tidak diketahui",
+  "internalProfileReadOnlyLabel": "Profil referensi internal (hanya baca)",
+  "computePrefLabel": "Preferensi komputasi",
+  "computeAuto": "Otomatis",
+  "computeCpuOnly": "CPU saja",
+  "computeGpuPreferred": "Lebih suka GPU",
+  "storageTitle": "Penyimpanan & pemeliharaan model",
+  "cleanupUnusedButton": "Bersihkan model yang tidak digunakan",
+  "cleanupCompletedPrefix": "Membersihkan file yang tidak digunakan:",
+  "uninstallManagedButton": "Hapus paket terkelola",
+  "uninstalledManagedNotice": "Paket AI terkelola dihapus.",
+  "exportDiagnosticsButton": "Salin diagnostik yang telah disunting",
+  "copiedDiagnosticsToast": "Laporan diagnostik AI yang telah disunting disalin.",
+  "modeManagedTitle": "Mode A: paket terkelola",
+  "modeCustomTitle": "Mode B: model lokal saya sendiri (Ollama)",
+  "returnToManagedButton": "Kembali ke paket terkelola",
+  "ollamaUrlLabel": "URL Ollama lokal",
+  "ollamaConnectButton": "Uji & temukan model",
+  "ollamaRemoteConsentLabel": "Izinkan server HTTPS non-lokal (memerlukan persetujuan eksplisit)",
+  "ollamaBlockCloudLabel": "Blokir model yang diproksi cloud dalam mode lokal saja",
+  "ollamaNoAsrNotice": "Ollama tidak menyediakan dikte audio lokal. Pengambilan suara menggunakan Whisper offline terkelola/ASR Omnilingual saat diinstal.",
+  "ollamaTaskModelLabel": "Model asisten tugas (kemampuan obrolan terverifikasi)",
+  "ollamaEmbedModelLabel": "Model Pencarian Semantik (kemampuan vektor terverifikasi)",
+  "ollamaHealthTestButton": "Jalankan tes kesehatan",
+  "ollamaHealthOkLabel": "Sehat",
+  "ollamaConnectedLabel": "Terhubung",
+  "ollamaDisconnectedLabel": "Tidak terhubung",
+  "ollamaCapChat": "Obrolan",
+  "ollamaCapEmbedding": "Pencarian semantik",
+  "ollamaCapVision": "Visi",
+  "ollamaCapTools": "Alat",
+  "errInstallInProgress": "Instalasi paket AI sedang berlangsung.",
+  "errInstallCancelled": "Instalasi dibatalkan.",
+  "errRateLimited": "Harap tunggu sebentar sebelum mengulangi tindakan ini.",
+  "errNetworkDownload": "Tidak dapat mengunduh file model. Periksa koneksi internet Anda dan coba lagi.",
+  "errDiskOrStorage": "Ruang disk kosong atau akses tulis di folder penyimpanan model tidak mencukupi.",
+  "errOllamaUnreachable": "Tidak dapat terhubung ke Ollama di alamat ini. Pastikan Ollama berjalan.",
+  "errOllamaRemoteBlocked": "Host Ollama non-lokal diblokir. Aktifkan izin HTTPS jarak jauh yang eksplisit untuk mengizinkannya.",
+  "errOllamaHttpsRequired": "Server Ollama jarak jauh memerlukan HTTPS untuk keamanan.",
+  "errOllamaInvalidUrl": "Masukkan alamat server Ollama http:// atau https:// yang valid.",
+  "errMicPermission": "Akses mikrofon ditolak atau tidak ada mikrofon yang terdeteksi.",
+  "errAudioTooShort": "Perekaman terlalu singkat. Bicaralah dengan jelas dan coba lagi.",
+  "errNoSpeechDetected": "Tidak ada ucapan yang terdeteksi. Bicaralah dengan jelas di dekat mikrofon Anda dan coba lagi.",
+  "errDesktopOnly": "AI lokal memerlukan aplikasi desktop Agendamea.",
+  "errGeneric": "AI lokal tidak dapat menyelesaikan permintaan tersebut. Silakan coba lagi.",
+  "quickAddMicTitle": "Dikte suara offline",
+  "quickAddMicListening": "Mendengarkan... klik untuk berhenti",
+  "quickAddAiParseTitle": "Parsing cerdas dengan AI lokal",
+  "aiDraftPreviewTitle": "Pratinjau tugas AI lokal",
+  "aiApplyDraftButton": "Tambahkan tugas",
+  "aiSuggestSubtasksButton": "Sarankan subtugas (AI)",
+  "aiApplySubtasksButton": "Tambahkan subtugas yang dipilih",
+  "aiDailyBriefTitle": "Ringkasan fokus AI harian",
+  "aiDailyBriefAction": "Hasilkan ringkasan fokus harian offline",
+  "aiDailyBriefLoading": "Mempersiapkan ringkasan fokus harian offline Anda...",
+  "aiDailyBriefEmpty": "Tidak ada tugas aktif untuk diringkas saat ini.",
+  "semanticMatchBadge": "Semantik",
+  "aiNotInstalledPrompt": "Siapkan AI Lokal di Pengaturan untuk menggunakan suara offline dan perencanaan tugas cerdas.",
+  "openAiSettingsButton": "Siapkan AI"
+};
+
+export const about: AboutTabCopy = {
+  "pageTitle": "Tentang & hukum",
+  "pageSubtitle": "Identitas resmi perusahaan, tautan hukum, dan komitmen keamanan data lokal Vellium Teknoloji Anonim Şirketi",
+  "companyNameLabel": "Nama perusahaan",
+  "officialWebsiteLabel": "Situs web resmi",
+  "sourceRepositoryLabel": "Repositori sumber",
+  "supportProjectLabel": "Dukung proyek ini",
+  "msixPublisherLabel": "Penerbit Windows MSIX",
+  "appVersionLabel": "Versi aplikasi",
+  "copyLabel": "Salin",
+  "copiedLabel": "Disalin",
+  "privacyCardAria": "Privasi & keamanan lokal",
+  "privacyCardTitle": "Privasi & arsitektur keamanan lokal",
+  "privacyCardBody": "Aplikasi ini berjalan 100% secara lokal dan offline terlebih dahulu. Ini tidak berisi akun pengguna, iklan, analisis pihak ketiga, atau telemetri. Tugas, kategori, pengaturan kunci aplikasi, dan cadangan Anda tetap ada di perangkat Anda sendiri.",
+  "storeSourceTitle": "Microsoft Store & Sumber hukum resmi",
+  "storeSourceLinkLabel": "Informasi perusahaan (sumber resmi) ->",
+  "companyInfoUrl": "https://vellium.dev/en/legal/company-information",
+  "emailsSectionTitle": "Email kontak resmi perusahaan",
+  "legalDocsSectionTitle": "Dokumen hukum langsung (vellium.dev)",
+  "socialSectionTitle": "Media sosial & komunitas resmi",
+  "openSourceTitle": "Lisensi sumber terbuka pihak ketiga",
+  "openSourceSubtitle": "Semua dependensi sumber terbuka dan atribusi lisensi yang digunakan dalam aplikasi ini",
+  "corporateEmailDescs": {
+    "contact@vellium.dev": "Pertanyaan umum dan kemitraan perusahaan",
+    "support@vellium.dev": "Dukungan pengguna dan permintaan bantuan",
+    "privacy@vellium.dev": "Kebijakan Privasi, permintaan data KVKK, dan GDPR",
+    "legal@vellium.dev": "Ketentuan Penggunaan, EULA, hak cipta, dan pemberitahuan merek dagang",
+    "security@vellium.dev": "Kebijakan keamanan dan pengungkapan kerentanan",
+    "billing@vellium.dev": "Pertanyaan penagihan, pembayaran, dan langganan"
+  },
+  "liveLegalLinkTitles": {
+    "legal-center": "Pusat hukum",
+    "company-info": "Informasi perusahaan (sumber resmi)",
+    "privacy": "Kebijakan privasi",
+    "terms": "Persyaratan layanan (ketentuan / EULA)",
+    "support": "Kebijakan dukungan",
+    "security": "Pendekatan keamanan",
+    "security-disclosure": "Pengungkapan keamanan",
+    "kvkk": "KVKK Pemberitahuan privasi",
+    "cookies": "Kebijakan cookie",
+    "acceptable-use": "Kebijakan penggunaan yang dapat diterima",
+    "ai-usage": "Pengungkapan Penggunaan AI",
+    "trademark": "Kebijakan merek dagang",
+    "data-requests": "Permintaan data pribadi",
+    "products-legal": "Pusat hukum produk",
+    "contact": "Kontak"
+  }
+};
+
+export const shortcuts: ShortcutsTabCopy = {
+  "pageTitle": "Pintasan keyboard & perintah global",
+  "pageSubtitle": "Pintasan global tersedia di mana saja dalam aplikasi, navigasi cepat G-chord, penguji kunci langsung, dan pengikatan khusus.",
+  "totalLabel": "Total jalan pintas",
+  "activeLabel": "Aktif",
+  "customizedLabel": "Disesuaikan",
+  "exportJsonLabel": "Ekspor JSON",
+  "resetDefaultsLabel": "Setel ulang default",
+  "globalToggleTitle": "Pintasan global diaktifkan",
+  "globalToggleDesc": "Jalankan perintah segera dengan kombinasi Ctrl/Alt dari tampilan mana pun.",
+  "chordToggleTitle": "Akord navigasi cepat (tombol G+)",
+  "chordToggleDesc": "Tekan G diikuti dengan tombol target di luar input teks untuk melompati tampilan.",
+  "liveTesterTitle": "Penguji kunci langsung",
+  "stopListeningLabel": "Berhenti mendengarkan",
+  "startListeningLabel": "Mulailah mendengarkan",
+  "liveTesterHint": "Tekan kombinasi tombol apa saja untuk segera memeriksa perintah dan cakupannya yang terikat.",
+  "noBoundCommandLabel": "Tidak ada perintah terikat",
+  "listeningPrompt": "Mendengarkan... tekan pintasan apa saja",
+  "autoResolveLabel": "Penyelesaian otomatis",
+  "searchInputPlaceholder": "Pintasan pencarian, tindakan, atau kombinasi tombol (misalnya Ctrl+K, Kanban)...",
+  "scopeFilterAria": "Filter cakupan",
+  "allScopesOption": "Semua cakupan",
+  "colCommand": "Perintah & deskripsi",
+  "colScope": "Ruang lingkup",
+  "colBinding": "Pengikatan kunci",
+  "colAction": "Tindakan",
+  "systemFixedKeyLabel": "Kunci tetap sistem",
+  "runLabel": "Jalankan",
+  "cancelLabel": "Batalkan",
+  "editLabel": "Sunting",
+  "scopeLabels": {
+    "all": "Semua",
+    "global": "Global",
+    "navigation": "Navigasi",
+    "tasks": "Tugas",
+    "view": "Lihat",
+    "accessibility": "Aksesibilitas",
+    "notifications": "Pemberitahuan",
+    "settings": "Pengaturan",
+    "contextual": "Kontekstual"
+  },
+  "configurableDefs": {
+    "commandPalette": {
+      "desc": "Telusuri semua tugas, kategori, dan perintah secara instan.",
+      "scope": "global",
+      "title": "Buka / tutup palet perintah"
+    },
+    "openSettings": {
+      "desc": "Buka pengaturan tampilan, aksesibilitas, notifikasi, dan privasi.",
+      "scope": "global",
+      "title": "Buka / tutup popup pengaturan"
+    },
+    "openNotifications": {
+      "desc": "Lihat pengingat dalam aplikasi dan riwayat pemberitahuan.",
+      "scope": "notifications",
+      "title": "Buka/tutup pusat notifikasi"
+    },
+    "toggleSidebar": {
+      "desc": "Perkecil atau perluas bilah sisi navigasi kiri.",
+      "scope": "global",
+      "title": "Alihkan bilah sisi kiri"
+    },
+    "navBack": {
+      "desc": "Mundur dalam riwayat tampilan ruang kerja.",
+      "scope": "navigation",
+      "title": "Navigasi kembali"
+    },
+    "navForward": {
+      "desc": "Melangkah maju dalam riwayat tampilan ruang kerja.",
+      "scope": "navigation",
+      "title": "Arahkan ke depan"
+    },
+    "newTask": {
+      "desc": "Fokuskan bilah Tambah Cepat untuk segera membuat tugas.",
+      "scope": "tasks"
+    },
+    "search": {
+      "desc": "Fokuskan bidang pencarian tugas sidebar.",
+      "scope": "global"
+    },
+    "toggleThemeMode": {
+      "desc": "Beralih secara instan antara mode tema terang dan gelap.",
+      "scope": "settings",
+      "title": "Alihkan tema terang / gelap"
+    },
+    "viewList": {
+      "desc": "Alihkan ruang kerja ke daftar tugas vertikal standar.",
+      "scope": "view"
+    },
+    "viewKanban": {
+      "desc": "Tampilkan tugas di papan Kanban yang dikelompokkan berdasarkan prioritas atau status.",
+      "scope": "view"
+    },
+    "viewCalendar": {
+      "desc": "Lihat tugas terjadwal di seluruh perencana kalender bulanan.",
+      "scope": "view"
+    },
+    "reorderUp": {
+      "desc": "Pindahkan tugas yang dipilih ke atas satu slot dalam urutan manual.",
+      "scope": "tasks",
+      "title": "Pindahkan tugas yang dipilih ke atas"
+    },
+    "reorderDown": {
+      "desc": "Pindahkan tugas yang dipilih ke bawah satu slot dalam urutan manual.",
+      "scope": "tasks",
+      "title": "Pindahkan tugas yang dipilih ke bawah"
+    },
+    "zoomIn": {
+      "desc": "Tingkatkan zoom antarmuka aplikasi sebanyak satu langkah yang telah ditentukan sebelumnya.",
+      "scope": "accessibility",
+      "title": "Memperbesar antarmuka"
+    },
+    "zoomOut": {
+      "desc": "Kurangi zoom antarmuka aplikasi sebanyak satu langkah yang telah ditentukan sebelumnya.",
+      "scope": "accessibility",
+      "title": "Perkecil antarmuka"
+    },
+    "zoomReset": {
+      "desc": "Setel ulang tampilan antarmuka kembali ke 100%.",
+      "scope": "accessibility",
+      "title": "Setel ulang zoom (100%)"
+    },
+    "toggleHighContrast": {
+      "desc": "Tingkatkan kontras batas dan teks untuk meningkatkan keterbacaan.",
+      "scope": "accessibility",
+      "title": "Alihkan mode kontras tinggi"
+    }
+  },
+  "chordDescs": {
+    "chordAll": "Lompat ke tampilan semua tugas.",
+    "chordToday": "Lompat ke tampilan hari ini.",
+    "chordImportant": "Lompat ke tampilan Tugas penting.",
+    "chordCompleted": "Lompat ke tampilan tugas yang sudah selesai.",
+    "chordSettings": "Buka popup pengaturan pada tampilan & tema.",
+    "chordShortcuts": "Buka pintasan keyboard dan penguji tombol langsung.",
+    "chordData": "Buka data, cadangan JSON & pengaturan sinkronisasi folder.",
+    "chordTrash": "Buka pengaturan kebijakan sampah dan penyimpanan."
+  },
+  "fixedRows": [
+    {
+      "id": "fixed-esc",
+      "title": "Tutup modal atau menu aktif",
+      "desc": "Tutup pengaturan, palet perintah, pusat notifikasi, atau popup dengan aman.",
+      "scope": "global",
+      "tokens": [
+        "Esc"
+      ]
+    },
+    {
+      "id": "fixed-arrows",
+      "title": "Navigasi daftar & menu",
+      "desc": "Berpindah antar item dalam daftar tugas, palet perintah, dan strip tab.",
+      "scope": "contextual",
+      "tokens": [
+        "↑ / ↓"
+      ]
+    },
+    {
+      "id": "fixed-enter",
+      "title": "Buka atau jalankan item terfokus",
+      "desc": "Aktifkan tugas, perintah, atau tombol yang saat ini difokuskan.",
+      "scope": "contextual",
+      "tokens": [
+        "Enter"
+      ]
+    },
+    {
+      "id": "fixed-select-all",
+      "title": "Pilih semua tugas yang terlihat",
+      "desc": "Pilih semua tugas yang terlihat untuk tindakan massal.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "A"
+      ]
+    },
+    {
+      "id": "fixed-clipboard",
+      "title": "Salin / potong / tempel tugas",
+      "desc": "Salin, potong, atau tempel tugas yang dipilih di seluruh tampilan.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "C / X / V"
+      ]
+    },
+    {
+      "id": "fixed-undo",
+      "title": "Urungkan penghapusan terakhir",
+      "desc": "Memulihkan tugas yang baru-baru ini dihapus untuk sementara.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "Z"
+      ]
+    },
+    {
+      "id": "fixed-delete",
+      "title": "Pindahkan tugas yang dipilih ke sampah",
+      "desc": "Pindahkan tugas yang dipilih ke Sampah.",
+      "scope": "contextual",
+      "tokens": [
+        "Delete"
+      ]
+    },
+    {
+      "id": "fixed-tab",
+      "title": "Fokuskan kontrol berikutnya / sebelumnya",
+      "desc": "Putar fokus keyboard dengan aman di seluruh kontrol interaktif.",
+      "scope": "contextual",
+      "tokens": [
+        "Tab",
+        "Shift+Tab"
+      ]
+    }
+  ]
 };

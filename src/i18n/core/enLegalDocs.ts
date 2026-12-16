@@ -114,9 +114,9 @@ export const EN_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
         ],
       },
       {
-        heading: '2. 21 Global Languages & Right-to-Left (RTL) Support',
+        heading: '2. 73 Languages & Right-to-Left (RTL) Support',
         paragraphs: [
-          'The interface supports 21 global languages spanning Europe, the Americas, Asia, Africa, and Oceania with automatic document direction switching for right-to-left (RTL) scripts including Arabic.',
+          'The interface supports 73 world languages spanning Europe, the Americas, Asia, Africa, and Oceania with automatic document direction switching for right-to-left (RTL) scripts including Arabic, Persian, Hebrew, and Urdu.',
         ],
       },
       {

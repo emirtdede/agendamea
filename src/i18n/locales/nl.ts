@@ -1,4 +1,6 @@
-import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../translations';
+import type { AboutTabCopy, ShortcutsTabCopy } from '../core/aboutAndShortcutsCopy';
+import type { AiCopyDictionary } from '../core/aiCopy';
+import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../core/types';
 
 export const dict: UiDictionary = {
   "appTitleSuffix": "Takenbeheer",
@@ -566,7 +568,7 @@ export const dict: UiDictionary = {
   "aiHardwareIgpuCpuLabel": "Geïntegreerde GPU / CPU",
   "aiHardwareDiskLabel": "Schijf",
   "aiHardwareMemoryWarningBadge": "Weinig RAM/VRAM!",
-  "aboutBadgeLanguagesCount": "21 talen",
+  "aboutBadgeLanguagesCount": "73 Talen",
   "aboutBadgeLocalFirst": "100% lokaal eerst",
   "aboutBadgeMitLicense": "MIT Open Source",
   "aboutBadgeZeroTelemetry": "Geen telemetrie",
@@ -818,12 +820,12 @@ export const dict: UiDictionary = {
   "changelogV110Item3": "Meldingencentrum met profielen, Stille uren, Dagelijks overzicht, herinneringstijden en kanaalbeheer per gebeurtenis.",
   "changelogV110Item4": "Volledige aanpassing van sneltoetsen met conflictmelding, OS-registratiestatus en uitgebreid zoeken in Instellingen.",
   "changelogV110Item5": "Universele contextmenu's, export/import in meerdere formaten (JSON, CSV, Markdown, iCalendar, versleutelde AES-256-GCM-back-ups) en snapshotgeschiedenis.",
-  "changelogV110Item6": "Randloze monochrome 640x420 Windows-installer en de-installer voor alle 21 talen met RTL-ondersteuning.",
+  "changelogV110Item6": "Frameloze 640x420 monochrome Windows Setup en Uninstaller ondersteunt alle 73 talen met RTL-mirroring.",
   "changelogV100Item1": "4 weergaven: Lijst, Kanbanbord, Kalenderplanner en Eisenhower-matrix met slepen en neerzetten.",
   "changelogV100Item2": "Headless terminal-CLI (ag / agenda / agendamea) en MCP 2025-11-25-server met 23 tools voor Claude, Cursor, Windsurf en VS Code.",
   "changelogV100Item3": "Headless webhook-daemon (ag serve), tweerichtings HMAC-SHA256-webhooks en live SSE-verversing.",
   "changelogV100Item4": "Gratis multi-cloud mapsynchronisatie (OneDrive, Google Drive, iCloud Drive, Dropbox) met 15 dagen snapshots.",
-  "changelogV100Item5": "Zelfherstellende SQLite WAL-opslag, doorzoekbare Prullenbak met ongedaan maken, 28+ thema's, HEX-maker, dynamische pictogrammen en 21 talen.",
+  "changelogV100Item5": "Zelfherstellende SQLite WAL-opslag, prullenbak met ongedaan maken van toast, 20 effen kleuren, 24 verlopen, aangepaste HEX-maker, dynamische app-pictogrammen en 73 talen.",
   "colorHueLabel": "Tint",
   "cloudCustomFolderLabel": "Aangepaste map",
   "docsCliEmptyOutput": "(lege uitvoer)",
@@ -1148,7 +1150,7 @@ export const dict: UiDictionary = {
   "bulkSelectAll": "Alles selecteren",
   "shortcutsPowerSelectionTitle": "Meervoudige selectie en klembord",
   "shortcutsPowerSelectionDesc": "Houd Ctrl ingedrukt voor meervoudige selectie, Shift voor een bereik, Ctrl+C/X/V om te kopiëren, knippen of plakken, Ctrl+D om te dupliceren, Ctrl+Z voor ongedaan maken en Delete om te verwijderen.",
-  "appearanceMatchIcon": "Match Icon",
+  "appearanceMatchIcon": "Pictogram matchen",
   "appearanceGradientLabel": "Kleurverloop",
   "appearanceWindowSurfaceTitle": "Vensteroppervlak",
   "appearanceBackdropOpaqueLabel": "Dekkend",
@@ -1176,7 +1178,7 @@ export const dict: UiDictionary = {
   "sponsorModalDesc": "Agendamea is volledig gratis, advertentievrij en zonder telemetrie. Sponsoring is optioneel en steunt duurzame ontwikkeling.",
   "sponsorModalItem1": "Helpt Agendamea voor altijd gratis, advertentievrij en zonder account te houden.",
   "sponsorModalItem2": "Dekt Windows-codeondertekening en Microsoft Store-pakketkosten.",
-  "sponsorModalItem3": "Steunt Windows 11-updates, 21 wereldwijde talen en doorlopend onderhoud.",
+  "sponsorModalItem3": "Ondersteunt doorlopende Windows 11-updates, lokalisatie in 73 talen en continue zorg.",
   "sponsorModalOpenButton": "Naar sponsorpagina",
   "externalModalTargetAddressLabel": "DOELADRES",
   "externalModalBrowserHint": "Wordt geopend in je standaardbrowser. Controleer het doeladres hierboven voordat je doorgaat.",
@@ -1192,7 +1194,18 @@ export const dict: UiDictionary = {
   "resetSettingsOnlyConfirmButton": "Ja, instellingen resetten",
   "resetSettingsOnlyDoneToast": "Alle instellingen zijn hersteld naar standaard. Uw gegevens zijn behouden.",
   "priorityColorsTitle": "Prioriteitskleuren",
-  "priorityColorsDesc": "Pas de kleuren voor Hoge, Normale en Lage prioriteit aan in de takenlijst, het Kanban-bord en het detailpaneel."
+  "priorityColorsDesc": "Pas de kleuren voor Hoge, Normale en Lage prioriteit aan in de takenlijst, het Kanban-bord en het detailpaneel.",
+  "colorBlack": "Zwart",
+  "colorGray": "Grijs",
+  "colorAnthracite": "Antraciet grijs",
+  "colorBurgundy": "Bordeaux",
+  "colorKhaki": "Kaki",
+  "colorTurquoise": "Turkoois",
+  "colorLilac": "Lila paars",
+  "colorBrown": "Bruin",
+  "colorBeige": "Beige",
+  "colorCream": "Crème wit",
+  "colorGold": "Goud"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {
@@ -1309,9 +1322,9 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
         ]
       },
       {
-        "heading": "2. Ondersteuning voor 21 talen en rechts-naar-links (RTL)",
+        "heading": "2. 73 Talen en ondersteuning van rechts naar links (RTL).",
         "paragraphs": [
-          "De interface ondersteunt 21 wereldtalen met automatische omschakeling van de documentrichting voor rechts-naar-links (RTL) schriften zoals Arabisch, Perzisch, Hebreeuws en Urdu."
+          "De interface ondersteunt 73 wereldtalen in Europa, Amerika, Azië, Afrika en Oceanië, met automatische omschakeling van de documentrichting voor scripts van rechts naar links (RTL), waaronder Arabisch, Perzisch, Hebreeuws en Urdu."
         ]
       },
       {
@@ -1323,4 +1336,468 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       }
     ]
   }
+};
+
+export const ai: AiCopyDictionary = {
+  "tabLabel": "Lokale AI",
+  "pageTitle": "Lokale AI",
+  "pageSubtitle": "Offline taakplanning, spraakdictatie en semantisch zoeken.",
+  "setupButton": "AI instellen",
+  "switchPackageButton": "Schakel pakket",
+  "installButton": "Installeren",
+  "reverifyButton": "Opnieuw verifiëren",
+  "confirmInstallTitle": "Bevestig de installatie van het AI-pakket",
+  "selectedPackageLabel": "Geselecteerd pakket",
+  "confirmInstallButton": "Bevestig en installeer",
+  "uninstallConfirmTitle": "Lokaal AI-pakket verwijderen?",
+  "uninstallConfirmDesc": "Gedownloade modellen en AI-runtimes worden van dit apparaat verwijderd om schijfruimte vrij te maken. Uw taken, categorieën en instellingen worden niet beïnvloed.",
+  "uninstallConfirmButton": "Pakket verwijderen",
+  "whatCanAiDoButton": "Wat kan AI doen?",
+  "infoModalTitle": "Wat kun je doen met Lokale AI?",
+  "infoModalSubtitle": "Vijf optionele offline tools die rechtstreeks in uw dagelijkse workflow zijn ingebouwd.",
+  "infoWhereLabel": "Waar",
+  "infoExampleLabel": "Voorbeeld",
+  "infoDictationTitle": "Spraakdictatie",
+  "infoDictationWhere": "Snel toevoegen › microfoon",
+  "infoDictationDesc": "Spreek in plaats van te typen. Uw stem wordt rechtstreeks op uw computer getranscribeerd naar het taakvenster in 73 talen.",
+  "infoDictationExample": "\"Bel morgen om 18.00 uur mama en haal melk op\"",
+  "infoSmartParseTitle": "Slimme taakparsering",
+  "infoSmartParseWhere": "Snel toevoegen › sterpictogram",
+  "infoSmartParseDesc": "Schrijf of dicteer een natuurlijke zin en laat AI automatisch de duidelijke titel, vervaldatum, tijd, prioriteit, tags en subtaken extraheren.",
+  "infoSmartParseExample": "\"Stuur dringende klantfactuur vrijdag om 14:30 #finance\"",
+  "infoSubtasksTitle": "Uitsplitsing van subtaken",
+  "infoSubtasksWhere": "Taakdetail › subtaken voorstellen",
+  "infoSubtasksDesc": "Verander een grote taak in 3 tot 5 concrete checkliststappen en kies vervolgens met één klik de stappen die u wilt toevoegen.",
+  "infoSubtasksExample": "\"Bereid een verhuischecklist voor\" › Essentiële zaken inpakken, adres bijwerken, verhuizers boeken",
+  "infoDailyBriefTitle": "Samenvatting van de dagelijkse focus",
+  "infoDailyBriefWhere": "Commandopalet (Ctrl+K) › focussamenvatting",
+  "infoDailyBriefDesc": "Beoordeel uw actieve en komende taken om een rustige samenvatting te geven en een voorgestelde volgorde om uw dag te beginnen.",
+  "infoDailyBriefExample": "Open Ctrl+K 's ochtends om te zien wat er vandaag als eerste toe doet.",
+  "infoSemanticTitle": "Semantische taken zoeken",
+  "infoSemanticWhere": "Commandopalet (Ctrl+K) › zoeken",
+  "infoSemanticDesc": "Vind taken op basis van hun betekenis, zelfs als u de exacte woorden die u hebt getypt niet meer weet.",
+  "infoSemanticExample": "Zoek op \"dokter\" of \"gezondheid\" om \"Tandartsafspraak\" te vinden.",
+  "infoPrivacyNote": "Draait 100% offline op uw computer. Geen uploads naar de cloud, volledig optioneel en op elk moment verwijderbaar zonder uw taken te beïnvloeden.",
+  "infoGotItButton": "Ik heb het",
+  "cancelButton": "Annuleer",
+  "pauseButton": "Pauze",
+  "resumeButton": "Ga door",
+  "repairButton": "Herstel ontbrekende bestanden",
+  "redetectHardwareButton": "Hardware opnieuw detecteren",
+  "redetectingHardwareButton": "Detecteren...",
+  "hardwareRedetectedNotice": "Hardwareprofiel bijgewerkt",
+  "recommendedBadge": "Aanbevolen",
+  "activeBadge": "Actief",
+  "statusNotInstalled": "Lokale AI is nog niet geïnstalleerd. Kerntaakfuncties werken zonder AI.",
+  "statusReady": "AI is klaar. U kunt ondersteunde functies volledig offline gebruiken.",
+  "statusRepairNeeded": "Sommige AI-bestanden ontbreken of zijn beschadigd. Reparatie herstelt alleen ontbrekende activa.",
+  "statusCustomProvider": "Verbonden met uw eigen lokale Ollama-modellen.",
+  "offlineReadyNote": "Modellen die bij uw apparaat passen, draaien 100% lokaal, zonder cloudkosten.",
+  "packagesSectionTitle": "AI-pakketten",
+  "packagesSectionDesc": "Kies een pakketpolis. Agendamea selecteert automatisch geverifieerde modellen en runtime-instellingen voor uw hardware.",
+  "packageP01Name": "Lichtgewicht",
+  "packageP01Desc": "Laagste geheugen-, schijf- en latentievoetafdruk met behoud van essentiële kwaliteit.",
+  "packageP02Name": "Evenwichtig",
+  "packageP02Desc": "Beste dagelijkse balans tussen snelle reacties en nauwkeurige meertalige uitvoer.",
+  "packageP03Name": "Krachtig",
+  "packageP03Desc": "Geeft prioriteit aan een hogere uitvoerkwaliteit met matig extra geheugen en tijd.",
+  "packageP04Name": "Maximaal",
+  "packageP04Desc": "Hoogst geverifieerde taakkwaliteit die veilig haalbaar is op deze computer.",
+  "packageSwitchNote": "Verschillende AI-pakketten kunnen verschillende modellen bevatten. Als u van pakket wisselt, moet u mogelijk extra modellen downloaden die nog niet op uw apparaat staan.",
+  "compatCompatible": "Compatibel",
+  "compatPerformanceRisk": "Prestatierisico",
+  "compatTemporaryBlock": "Tijdelijk blok",
+  "compatLimitedFeature": "Beperkte functies",
+  "compatUnverified": "Niet geverifieerd",
+  "compatIncompatible": "Incompatibel",
+  "modelsReadOnlyTitle": "Inclusief geverifieerde modellen (alleen-lezen)",
+  "modelsReadOnlyHint": "De beheerde pakketsamenstelling wordt automatisch geverifieerd en kan niet worden gewijzigd.",
+  "modelsListToggleLabel": "Geverifieerde modellen in dit pakket",
+  "modelsCountUnit": "modellen",
+  "incrementalDownloadLabel": "Nieuwe download",
+  "reusedAssetsLabel": "Staat al op apparaat",
+  "totalDiskLabel": "Totale opslag",
+  "tempDiskLabel": "Tijdelijke ruimte nodig",
+  "peakRamLabel": "Piekgeheugen",
+  "equivalentNotice": "Op dit apparaat wordt dit pakket omgezet naar dezelfde geverifieerde modellen en runtime-instellingen als",
+  "performanceRiskAck": "Ik begrijp dat dit pakket mogelijk langzamer werkt op mijn huidige hardware en wil het toch installeren.",
+  "capTaskAssist": "Slimme planning van taken en subtaken (73 talen)",
+  "capVoiceGeneral": "Offline spraakdictatie (Whisper)",
+  "capVoiceSpecialist": "Mondiale specialistische spraakdictatie (Meta Omnilingual ASR)",
+  "capSemanticSearch": "Semantische taken zoeken (Ctrl+K)",
+  "coverageQwen35": "201 mondiale talen, waaronder alle 73 Agendamea-landinstellingen",
+  "coverageQwen35Flagship": "201 wereldwijde talen met bijna-FP16 topplanningskwaliteit",
+  "coverageGemma4": "140+ vooraf getrainde mondiale talen met sterke meertalige nauwkeurigheid",
+  "coverageWhisperCompact": "99 talen compact, snel offline gesproken dicteren",
+  "coverageWhisperTurbo": "99 talen turbodecoder (6 tot 8x sneller offline dicteren)",
+  "coverageWhisperTurboQ8": "99 talen uiterst nauwkeurig offline spraakdicteren",
+  "coverageOmnilingual": "Specialist in meer dan 1.600 talen, ASR, die alle 73 Agendamea-landinstellingen bestrijkt",
+  "coverageEmbeddingQ8": "Semantisch zoeken met hoge precisie in meer dan 100 talen (gedeelde runtime)",
+  "coverageEmbeddingF16": "Semantisch zoeken met volledige precisie in 100 talen (gedeelde runtime)",
+  "reasonAllVerified": "Alle vereiste en optionele AI-mogelijkheden geverifieerd binnen apparaatlimieten.",
+  "reasonPerformanceRisk": "Modellen van hogere kwaliteit passen binnen fysieke grenzen, maar reageren mogelijk langzamer op deze hardware.",
+  "reasonDirNotWritable": "De modelopslagmap is momenteel niet beschrijfbaar.",
+  "reasonDiskInsufficient": "Onvoldoende vrije schijfruimte voor dit pakket.",
+  "reasonOptionalOmitted": "Sommige optionele AI-functies zijn weggelaten om binnen de apparaatlimieten te blijven.",
+  "reasonIncompatible": "Geen enkele geverifieerde modelcombinatie voldoet aan de geheugenlimieten van dit pakket op dit apparaat.",
+  "warningLowFreeRam": "De beschikbare RAM is tijdelijk laag; het sluiten van zware apps zal de reactiesnelheid van de AI verbeteren.",
+  "limitationCompact": "Het compacte model geeft de voorkeur aan een snelle analyse van taken boven lang redeneren in meerdere stappen.",
+  "limitationEveryday": "Geoptimaliseerd voor responsieve parsering van dagelijkse taken en uitsplitsing van subtaken.",
+  "limitationTextOnly": "Een profiel met alleen tekst houdt het geheugengebruik lager.",
+  "limitationGpuFaster": "Werkt het snelst met een speciale GPU; langzamer op apparaten die alleen CPU zijn.",
+  "limitationHighRam": "Vereist 16+ GB systeem RAM voor een soepele werking.",
+  "limitationVoiceAfrican": "Kan worden gecombineerd met de Meta Omnilingual ASR-specialist voor Kirgizisch, Amhaars, Swahili en andere mondiale talen.",
+  "limitationVoiceShortMemo": "Geoptimaliseerd voor offline spraaknotities tot 30 seconden per opname.",
+  "limitationReindexEmbed": "Indexeert lokale taakvectoren automatisch opnieuw wanneer deze worden gewijzigd.",
+  "limitationUseLighter": "Kies een lichter compatibel pakket of sluit in plaats daarvan de lokale Ollama aan.",
+  "stageIdle": "Klaar",
+  "stagePreparing": "Installatie voorbereiden...",
+  "stageDownloading": "Modelbestanden downloaden...",
+  "stagePaused": "Downloaden onderbroken",
+  "stageVerifying": "Bestandsintegriteit verifiëren...",
+  "stageInstalling": "Geverifieerde bestanden installeren...",
+  "stageTesting": "Lokale gezondheidscontroles uitvoeren...",
+  "stageReady": "AI-pakket geverifieerd en klaar voor offline gebruik.",
+  "stageCancelled": "Installatie geannuleerd. Gedeeltelijke bestanden bewaard voor hervatting.",
+  "stageError": "De installatie kon niet worden voltooid.",
+  "advancedSettingsTitle": "Geavanceerde instellingen",
+  "advancedSettingsHint": "Hardwarediagnostiek, rekenlimieten, opslagopruiming en Ollama-modus.",
+  "hardwareProfileTitle": "Opgenomen hardwareprofiel",
+  "hardwareCpuLabel": "Verwerker",
+  "hardwareRamLabel": "Geheugen",
+  "hardwareGpuLabel": "Grafisch",
+  "hardwareCpuOnlyValue": "Alleen CPU",
+  "hardwareCoresShort": "C",
+  "hardwareThreadsShort": "T",
+  "hardwareDetectedAtLabel": "Laatst gedetecteerd",
+  "hardwareTriggerFirstRun": "Eerste scan",
+  "hardwareTriggerManual": "Handmatig scannen",
+  "hardwareTriggerAppUpdate": "App-update",
+  "hardwareTriggerCorrupted": "Herstelscan",
+  "hardwareUnknown": "Onbekend",
+  "internalProfileReadOnlyLabel": "Intern referentieprofiel (alleen-lezen)",
+  "computePrefLabel": "Bereken voorkeur",
+  "computeAuto": "Automatisch",
+  "computeCpuOnly": "Alleen CPU",
+  "computeGpuPreferred": "Geef de voorkeur aan GPU",
+  "storageTitle": "Modelopslag en onderhoud",
+  "cleanupUnusedButton": "Maak ongebruikte modellen schoon",
+  "cleanupCompletedPrefix": "Ongebruikte bestanden opgeschoond:",
+  "uninstallManagedButton": "Beheerd pakket verwijderen",
+  "uninstalledManagedNotice": "Beheerd AI-pakket verwijderd.",
+  "exportDiagnosticsButton": "Kopieer geredigeerde diagnostische gegevens",
+  "copiedDiagnosticsToast": "Geredigeerd AI-diagnostisch rapport gekopieerd.",
+  "modeManagedTitle": "Modus A: beheerde pakketten",
+  "modeCustomTitle": "Modus B: mijn eigen lokale modellen (Ollama)",
+  "returnToManagedButton": "Keer terug naar beheerde pakketten",
+  "ollamaUrlLabel": "Lokale Ollama-URL",
+  "ollamaConnectButton": "Test & ontdek modellen",
+  "ollamaRemoteConsentLabel": "Niet-lokale HTTPS-server toestaan (expliciete toestemming vereist)",
+  "ollamaBlockCloudLabel": "Blokkeer cloud-proxy-modellen in de modus Alleen lokaal",
+  "ollamaNoAsrNotice": "Ollama biedt geen lokaal audiodictaat. Spraakopname maakt gebruik van beheerde offline Whisper / meertalige ASR indien geïnstalleerd.",
+  "ollamaTaskModelLabel": "Taakassistent-model (geverifieerde chatmogelijkheid)",
+  "ollamaEmbedModelLabel": "Semantisch zoekmodel (geverifieerde vectorcapaciteit)",
+  "ollamaHealthTestButton": "Voer een gezondheidstest uit",
+  "ollamaHealthOkLabel": "Gezond",
+  "ollamaConnectedLabel": "Verbonden",
+  "ollamaDisconnectedLabel": "Niet verbonden",
+  "ollamaCapChat": "Chatten",
+  "ollamaCapEmbedding": "Semantisch zoeken",
+  "ollamaCapVision": "Visie",
+  "ollamaCapTools": "Gereedschap",
+  "errInstallInProgress": "Er wordt al een AI-pakket geïnstalleerd.",
+  "errInstallCancelled": "Installatie is geannuleerd.",
+  "errRateLimited": "Wacht even voordat u deze actie herhaalt.",
+  "errNetworkDownload": "Kan modelbestanden niet downloaden. Controleer uw internetverbinding en probeer het opnieuw.",
+  "errDiskOrStorage": "Onvoldoende vrije schijfruimte of schrijftoegang in de modelopslagmap.",
+  "errOllamaUnreachable": "Kan geen verbinding maken met Ollama op dit adres. Zorg ervoor dat Ollama actief is.",
+  "errOllamaRemoteBlocked": "Niet-lokale Ollama-host geblokkeerd. Schakel expliciete externe HTTPS-toestemming in om dit toe te staan.",
+  "errOllamaHttpsRequired": "Externe Ollama-servers hebben HTTPS nodig voor beveiliging.",
+  "errOllamaInvalidUrl": "Voer een geldig http://- of https://-Ollama-serveradres in.",
+  "errMicPermission": "Toegang tot de microfoon is geweigerd of er is geen microfoon gedetecteerd.",
+  "errAudioTooShort": "De opname was te kort. Spreek duidelijk en probeer het opnieuw.",
+  "errNoSpeechDetected": "Er werd geen spraak gedetecteerd. Spreek duidelijk in de buurt van uw microfoon en probeer het opnieuw.",
+  "errDesktopOnly": "Voor lokale AI is de desktopapplicatie Agendamea vereist.",
+  "errGeneric": "Lokale AI kon het verzoek niet voltooien. Probeer het opnieuw.",
+  "quickAddMicTitle": "Offline spraakdictatie",
+  "quickAddMicListening": "Luisteren... klik om te stoppen",
+  "quickAddAiParseTitle": "Slim parseren met lokale AI",
+  "aiDraftPreviewTitle": "Voorbeeld van lokale AI-taak",
+  "aiApplyDraftButton": "Taak toevoegen",
+  "aiSuggestSubtasksButton": "Subtaken voorstellen (AI)",
+  "aiApplySubtasksButton": "Voeg geselecteerde subtaken toe",
+  "aiDailyBriefTitle": "Dagelijkse AI-focusbrief",
+  "aiDailyBriefAction": "Genereer offline dagelijkse focusoverzichten",
+  "aiDailyBriefLoading": "Uw offline dagelijkse focusbrief voorbereiden...",
+  "aiDailyBriefEmpty": "Er zijn momenteel geen actieve taken om samen te vatten.",
+  "semanticMatchBadge": "Semantisch",
+  "aiNotInstalledPrompt": "Stel Lokale AI in Instellingen in om offline stem- en slimme taakplanning te gebruiken.",
+  "openAiSettingsButton": "AI instellen"
+};
+
+export const about: AboutTabCopy = {
+  "pageTitle": "Over & legaal",
+  "pageSubtitle": "Officiële bedrijfsidentiteit, juridische links en lokale toewijding aan gegevensbeveiliging van Vellium Teknoloji Anonim Şirketi",
+  "companyNameLabel": "Bedrijfsnaam",
+  "officialWebsiteLabel": "Officiële website",
+  "sourceRepositoryLabel": "Bronrepository",
+  "supportProjectLabel": "Steun het project",
+  "msixPublisherLabel": "Windows MSIX Uitgever",
+  "appVersionLabel": "Applicatieversie",
+  "copyLabel": "Kopieer",
+  "copiedLabel": "Gekopieerd",
+  "privacyCardAria": "Privacy en lokale veiligheid",
+  "privacyCardTitle": "Privacy- en lokale beveiligingsarchitectuur",
+  "privacyCardBody": "Deze applicatie draait 100% lokaal en eerst offline. Het bevat geen gebruikersaccounts, advertenties, analyses van derden of telemetrie. Uw taken, categorieën, app-vergrendelingsinstellingen en back-ups blijven strikt op uw eigen apparaat.",
+  "storeSourceTitle": "Microsoft Store & Officiële juridische bron",
+  "storeSourceLinkLabel": "Bedrijfsinformatie (officiële bron) ->",
+  "companyInfoUrl": "https://vellium.dev/en/legal/company-information",
+  "emailsSectionTitle": "Officiële zakelijke contact-e-mailadressen",
+  "legalDocsSectionTitle": "Live juridische documenten (vellium.dev)",
+  "socialSectionTitle": "Officiële sociale media en community",
+  "openSourceTitle": "Open source-licenties van derden",
+  "openSourceSubtitle": "Alle open-source afhankelijkheden en licentietoeschrijvingen die in deze applicatie worden gebruikt",
+  "corporateEmailDescs": {
+    "contact@vellium.dev": "Algemene zakelijke vragen en partnerschappen",
+    "support@vellium.dev": "Gebruikersondersteuning en hulpverzoeken",
+    "privacy@vellium.dev": "Privacybeleid, KVKK- en GDPR-gegevensverzoeken",
+    "legal@vellium.dev": "Gebruiksvoorwaarden, EULA, copyright en handelsmerkkennisgevingen",
+    "security@vellium.dev": "Beveiligingsbeleid en openbaarmaking van kwetsbaarheden",
+    "billing@vellium.dev": "Vragen over facturering, betaling en abonnementen"
+  },
+  "liveLegalLinkTitles": {
+    "legal-center": "Juridisch centrum",
+    "company-info": "Bedrijfsinformatie (officiële bron)",
+    "privacy": "Privacybeleid",
+    "terms": "Servicevoorwaarden (voorwaarden / EULA)",
+    "support": "Ondersteunend beleid",
+    "security": "Beveiligingsaanpak",
+    "security-disclosure": "Openbaarmaking van beveiliging",
+    "kvkk": "KVKK Privacyverklaring",
+    "cookies": "Cookiebeleid",
+    "acceptable-use": "Beleid voor acceptabel gebruik",
+    "ai-usage": "Openbaarmaking van AI-gebruik",
+    "trademark": "Handelsmerkenbeleid",
+    "data-requests": "Verzoeken om persoonlijke gegevens",
+    "products-legal": "Productjuridische hub",
+    "contact": "Contacteer"
+  }
+};
+
+export const shortcuts: ShortcutsTabCopy = {
+  "pageTitle": "Sneltoetsen en algemene opdrachten",
+  "pageSubtitle": "Algemene snelkoppelingen die overal in de app beschikbaar zijn, snelle navigatie met G-akkoorden, live toetstester en aangepaste bindingen.",
+  "totalLabel": "Totaal snelkoppelingen",
+  "activeLabel": "Actief",
+  "customizedLabel": "Aangepast",
+  "exportJsonLabel": "JSON exporteren",
+  "resetDefaultsLabel": "Standaardwaarden opnieuw instellen",
+  "globalToggleTitle": "Algemene snelkoppelingen ingeschakeld",
+  "globalToggleDesc": "Voer opdrachten onmiddellijk uit met Ctrl/Alt-combinaties vanuit elke weergave.",
+  "chordToggleTitle": "Snelle navigatieakkoorden (G + toets)",
+  "chordToggleDesc": "Druk op G gevolgd door een doeltoets buiten tekstinvoer om van weergave te wisselen.",
+  "liveTesterTitle": "Live sleuteltester",
+  "stopListeningLabel": "Stop met luisteren",
+  "startListeningLabel": "Begin met luisteren",
+  "liveTesterHint": "Druk op een willekeurige toetscombinatie om onmiddellijk de bijbehorende opdracht en reikwijdte te inspecteren.",
+  "noBoundCommandLabel": "Geen gebonden commando",
+  "listeningPrompt": "Luisteren... druk op een sneltoets",
+  "autoResolveLabel": "Automatische oplossing",
+  "searchInputPlaceholder": "Zoeksnelkoppeling, actie of toetscombinatie (bijv. Ctrl+K, Kanban)...",
+  "scopeFilterAria": "Bereikfilter",
+  "allScopesOption": "Alle reikwijdten",
+  "colCommand": "Commando & beschrijving",
+  "colScope": "Reikwijdte",
+  "colBinding": "Sleutelbinding",
+  "colAction": "Actie",
+  "systemFixedKeyLabel": "Systeem vaste sleutel",
+  "runLabel": "Rennen",
+  "cancelLabel": "Annuleer",
+  "editLabel": "Bewerken",
+  "scopeLabels": {
+    "all": "Allemaal",
+    "global": "Globaal",
+    "navigation": "Navigatie",
+    "tasks": "Taken",
+    "view": "Bekijk",
+    "accessibility": "Toegankelijkheid",
+    "notifications": "Meldingen",
+    "settings": "Instellingen",
+    "contextual": "Contextueel"
+  },
+  "configurableDefs": {
+    "commandPalette": {
+      "desc": "Zoek direct in alle taken, categorieën en opdrachten.",
+      "scope": "global",
+      "title": "Commandopalet openen/sluiten"
+    },
+    "openSettings": {
+      "desc": "Open instellingen voor uiterlijk, toegankelijkheid, meldingen en privacy.",
+      "scope": "global",
+      "title": "Pop-up met instellingen openen/sluiten"
+    },
+    "openNotifications": {
+      "desc": "Bekijk in-app-herinneringen en meldingsgeschiedenis.",
+      "scope": "notifications",
+      "title": "Meldingscentrum openen/sluiten"
+    },
+    "toggleSidebar": {
+      "desc": "Vouw de linkernavigatiezijbalk samen of vouw deze uit.",
+      "scope": "global",
+      "title": "Schakel de linkerzijbalk in"
+    },
+    "navBack": {
+      "desc": "Ga achteruit in de weergavegeschiedenis van de werkruimte.",
+      "scope": "navigation",
+      "title": "Navigeer terug"
+    },
+    "navForward": {
+      "desc": "Ga vooruit in de weergavegeschiedenis van de werkruimte.",
+      "scope": "navigation",
+      "title": "Navigeer vooruit"
+    },
+    "newTask": {
+      "desc": "Focus op de balk Snel toevoegen om onmiddellijk een taak te maken.",
+      "scope": "tasks"
+    },
+    "search": {
+      "desc": "Focus op het taakzoekveld in de zijbalk.",
+      "scope": "global"
+    },
+    "toggleThemeMode": {
+      "desc": "Schakel direct tussen lichte en donkere themamodi.",
+      "scope": "settings",
+      "title": "Schakel tussen licht/donker thema"
+    },
+    "viewList": {
+      "desc": "Schakel de werkruimte over naar de standaard verticale takenlijst.",
+      "scope": "view"
+    },
+    "viewKanban": {
+      "desc": "Geef taken op een Kanban-bord weer, gegroepeerd op prioriteit of status.",
+      "scope": "view"
+    },
+    "viewCalendar": {
+      "desc": "Bekijk geplande taken in de maandelijkse kalenderplanner.",
+      "scope": "view"
+    },
+    "reorderUp": {
+      "desc": "Verplaats de geselecteerde taak één positie omhoog in handmatige volgorde.",
+      "scope": "tasks",
+      "title": "Geselecteerde taak omhoog verplaatsen"
+    },
+    "reorderDown": {
+      "desc": "Verplaats de geselecteerde taak één positie naar beneden in handmatige volgorde.",
+      "scope": "tasks",
+      "title": "Verplaats de geselecteerde taak naar beneden"
+    },
+    "zoomIn": {
+      "desc": "Vergroot de zoom van de applicatie-interface met één vooraf ingestelde stap.",
+      "scope": "accessibility",
+      "title": "Inzoominterface"
+    },
+    "zoomOut": {
+      "desc": "Verlaag de zoom van de applicatie-interface met één vooraf ingestelde stap.",
+      "scope": "accessibility",
+      "title": "Uitzoominterface"
+    },
+    "zoomReset": {
+      "desc": "Reset interfacezoom terug naar 100%.",
+      "scope": "accessibility",
+      "title": "Zoom opnieuw instellen (100%)"
+    },
+    "toggleHighContrast": {
+      "desc": "Verbeter het rand- en tekstcontrast voor betere leesbaarheid.",
+      "scope": "accessibility",
+      "title": "Schakel de modus voor hoog contrast in"
+    }
+  },
+  "chordDescs": {
+    "chordAll": "Ga naar de weergave Alle taken.",
+    "chordToday": "Ga naar de vandaagweergave.",
+    "chordImportant": "Ga naar de weergave Belangrijke taken.",
+    "chordCompleted": "Ga naar de weergave Voltooide taken.",
+    "chordSettings": "Open de pop-up met instellingen voor uiterlijk en thema.",
+    "chordShortcuts": "Open sneltoetsen en live toetstester.",
+    "chordData": "Open gegevens, JSON back-up- en mapsynchronisatie-instellingen.",
+    "chordTrash": "Open de instellingen voor het prullenbak- en bewaarbeleid."
+  },
+  "fixedRows": [
+    {
+      "id": "fixed-esc",
+      "title": "Sluit actieve modaal of menu",
+      "desc": "Sluit veilig instellingen, opdrachtenpalet, meldingscentrum of pop-ups.",
+      "scope": "global",
+      "tokens": [
+        "Esc"
+      ]
+    },
+    {
+      "id": "fixed-arrows",
+      "title": "Navigeer door lijsten en menu's",
+      "desc": "Navigeren tussen items in takenlijsten, opdrachtenpalet en tabbladstroken.",
+      "scope": "contextual",
+      "tokens": [
+        "↑ / ↓"
+      ]
+    },
+    {
+      "id": "fixed-enter",
+      "title": "Open of voer het gerichte item uit",
+      "desc": "Activeer de momenteel gerichte taak, opdracht of knop.",
+      "scope": "contextual",
+      "tokens": [
+        "Enter"
+      ]
+    },
+    {
+      "id": "fixed-select-all",
+      "title": "Selecteer alle zichtbare taken",
+      "desc": "Selecteer alle zichtbare taken voor bulkacties.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "A"
+      ]
+    },
+    {
+      "id": "fixed-clipboard",
+      "title": "Taken kopiëren/knippen/plakken",
+      "desc": "Kopieer, knip of plak geselecteerde taken in verschillende weergaven.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "C / X / V"
+      ]
+    },
+    {
+      "id": "fixed-undo",
+      "title": "Laatste verwijdering ongedaan maken",
+      "desc": "Herstel de meest recent voorlopig verwijderde taak.",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "Z"
+      ]
+    },
+    {
+      "id": "fixed-delete",
+      "title": "Verplaats de geselecteerde taak naar de prullenbak",
+      "desc": "Verplaats de geselecteerde taak(en) naar de prullenbak.",
+      "scope": "contextual",
+      "tokens": [
+        "Delete"
+      ]
+    },
+    {
+      "id": "fixed-tab",
+      "title": "Focus volgende/vorige controle",
+      "desc": "Schakel de toetsenbordfocus veilig over interactieve bedieningselementen uit.",
+      "scope": "contextual",
+      "tokens": [
+        "Tab",
+        "Shift+Tab"
+      ]
+    }
+  ]
 };

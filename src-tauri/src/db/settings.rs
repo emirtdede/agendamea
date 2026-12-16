@@ -7,8 +7,11 @@ use crate::error::AppResult;
 use crate::models::{AppSettings, GradientSpec, PriorityColors};
 
 pub const VALID_LANGUAGES: &[&str] = &[
-    "tr", "en", "de", "fr", "es", "it", "pt", "pt-BR", "nl", "pl", "ru", "zh-CN", "zh-TW", "ja",
-    "ko", "hi", "id", "ar", "sw", "am", "af",
+    "tr", "en", "de", "fr", "es", "it", "pt", "pt-BR", "ru", "ja", "ko", "zh-CN", "zh-TW", "ar",
+    "hi", "bn", "pa", "ur", "fa", "he", "nl", "pl", "uk", "cs", "sk", "hu", "ro", "bg", "el", "sv",
+    "da", "no", "fi", "is", "et", "lv", "lt", "hr", "sr", "sl", "bs", "mk", "sq", "az", "kk", "uz",
+    "ky", "tk", "ka", "hy", "id", "ms", "vi", "th", "tl", "km", "lo", "my", "ta", "te", "mr", "gu",
+    "kn", "ml", "si", "ne", "sw", "am", "af", "ca", "eu", "gl", "cy",
 ];
 
 pub const VALID_COLOR_PRESETS: &[&str] = &[
@@ -225,6 +228,18 @@ pub fn resolve_system_language(raw: &str, fallback: &str) -> String {
     }
     if lower.starts_with("zh") {
         return "zh-CN".to_string();
+    }
+    if lower.starts_with("nb") || lower.starts_with("nn") || lower.starts_with("no") {
+        return "no".to_string();
+    }
+    if lower.starts_with("fil") || lower.starts_with("tl") {
+        return "tl".to_string();
+    }
+    if lower.starts_with("iw") || lower.starts_with("he") {
+        return "he".to_string();
+    }
+    if lower.starts_with("in") || lower.starts_with("id") {
+        return "id".to_string();
     }
     let primary = lower.split('-').next().unwrap_or("");
     if let Some(&matched) = VALID_LANGUAGES

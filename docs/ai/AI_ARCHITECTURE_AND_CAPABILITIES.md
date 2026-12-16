@@ -9,12 +9,12 @@
 
 ## 2. Capability Matrix & Task Graph
 
-| Capability ID                  | Required | Purpose                                                                                                          | Languages                                          | Runtime                                                             |
-| :----------------------------- | :------- | :--------------------------------------------------------------------------------------------------------------- | :------------------------------------------------- | :------------------------------------------------------------------ |
-| `task_assist`                  | Yes      | Natural-language task parse (strict JSON preview), subtask breakdown, offline daily focus brief                  | All 21 Agendamea locales                           | `llama.cpp` (`llama-server.exe`, MIT) or Ollama (Mod B)             |
-| `voice_dictation_general`      | Yes      | Hands-free offline voice capture (`16kHz` PCM WAV)                                                               | 99 languages (18 primary Agendamea locales)        | `whisper.cpp` (`whisper-cli.exe`, MIT)                              |
-| `voice_dictation_low_resource` | Optional | Specialist offline ASR where compact Whisper underperforms                                                       | 1,600+ languages (specialist for `am`, `sw`, `af`) | `sherpa-onnx` (`sherpa-onnx-offline.exe`, Apache 2.0)               |
-| `semantic_search`              | Optional | Hybrid semantic task retrieval inside `Ctrl+K` Command Palette (explicitly badged separately from exact matches) | 100+ languages (all 21 locales)                    | Shared `llama.cpp` (`--embedding --pooling last`) or Ollama (Mod B) |
+| Capability ID                  | Required | Purpose                                                                                                          | Languages                                    | Runtime                                                             |
+| :----------------------------- | :------- | :--------------------------------------------------------------------------------------------------------------- | :------------------------------------------- | :------------------------------------------------------------------ |
+| `task_assist`                  | Yes      | Natural-language task parse (strict JSON preview), subtask breakdown, offline daily focus brief                  | All 73 Agendamea locales                     | `llama.cpp` (`llama-server.exe`, MIT) or Ollama (Mod B)             |
+| `voice_dictation_general`      | Yes      | Hands-free offline voice capture (`16kHz` PCM WAV)                                                               | 99 languages (46 primary Agendamea locales)  | `whisper.cpp` (`whisper-cli.exe`, MIT)                              |
+| `voice_dictation_low_resource` | Optional | Specialist offline ASR where compact Whisper underperforms or lacks coverage                                     | 1,600+ languages (specialist for 27 locales) | `sherpa-onnx` (`sherpa-onnx-offline.exe`, Apache 2.0)               |
+| `semantic_search`              | Optional | Hybrid semantic task retrieval inside `Ctrl+K` Command Palette (explicitly badged separately from exact matches) | 100+ languages (all 73 locales)              | Shared `llama.cpp` (`--embedding --pooling last`) or Ollama (Mod B) |
 
 ## 3. Reusable Rust Core Boundaries (`src-tauri/src/ai_core/`)
 

@@ -11,8 +11,8 @@ Verified official identity from Microsoft Partner Center (`Store ID: 9MT5X1NGZJX
 - **Application Id:** `Agendamea` (`Executable="app\Agendamea.exe"`, `EntryPoint="Windows.FullTrustApplication"`)
 - **MinVersion / MaxVersionTested:** `10.0.17763.0` / `10.0.26100.0`
 - **StartupTask:** `TaskId="AgendameaStartup"`, `Enabled="false"` by default (opt-in via WinRT `StartupTask`)
-- **Declared Languages (21):** `en-US`, `tr-TR`, `de-DE`, `fr-FR`, `es-ES`, `it-IT`, `pt-PT`, `pt-BR`, `nl-NL`, `pl-PL`, `ru-RU`, `ar-SA`, `hi-IN`, `zh-CN`, `zh-TW`, `ja-JP`, `ko-KR`, `id-ID`, `sw-KE`, `af-ZA`, `am-ET`
-- **Capabilities:** `internetClient`, `rescap:runFullTrust`
+- **Declared Languages (73):** All 73 BCP-47 locales from `scripts/build-msix.mjs` (`en-US`, `tr-TR`, `de-DE`, `fr-FR`, `es-ES`, ..., `cy-GB`), including 4 RTL scripts (`ar-SA`, `fa-IR`, `he-IL`, `ur-PK`).
+- **Capabilities:** `internetClient`, `rescap:runFullTrust`, `microphone`
 - **Visual Assets:** 76 Store PNG assets from `assets/store/appx/` indexed via `makepri.exe` into `resources.pri`
 - **Output Artifact:** `release/Agendamea-Store-2.0.0-win-x64.msix`
 

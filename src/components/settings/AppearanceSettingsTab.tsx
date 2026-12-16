@@ -74,11 +74,9 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
   onChangeThemeGradient,
   onResetAppearance,
 }: AppearanceSettingsTabProps) {
-  const { t, lang } = useI18n();
+  const { t, getThemeDisplayName } = useI18n();
   const [themeGradientOpen, setThemeGradientOpen] = useState(themeId === 'gradient');
   const [copiedTheme, setCopiedTheme] = useState(false);
-
-  const isTr = lang === 'tr';
 
   const appIconConfig = useMemo(
     () => ({
@@ -109,7 +107,7 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
 
   const getColorLabel = (presetId: ColorThemePresetId): string => {
     const preset = getColorPreset(presetId);
-    return isTr ? preset.labelTr : preset.labelEn;
+    return getThemeDisplayName(preset.id, preset.labelEn);
   };
 
   const copyThemeHex = (text: string) => {

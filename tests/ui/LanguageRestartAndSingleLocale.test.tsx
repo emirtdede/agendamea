@@ -62,7 +62,7 @@ function LanguageChangeHarness({
   );
 }
 
-describe('Single-Locale Startup & Language Restart Flow (18 Global Languages)', () => {
+describe('Single-Locale Startup & Language Restart Flow (73 World Languages)', () => {
   afterEach(() => {
     delete window.__AGENDAMEA_INITIAL_LANG__;
     localStorage.clear();

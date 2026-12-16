@@ -1,4 +1,6 @@
-import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../translations';
+import type { AboutTabCopy, ShortcutsTabCopy } from '../core/aboutAndShortcutsCopy';
+import type { AiCopyDictionary } from '../core/aiCopy';
+import type { LegalDocId, LegalDocumentContent, UiDictionary } from '../core/types';
 
 export const dict: UiDictionary = {
   "appTitleSuffix": "የተግባር አስተዳዳሪ",
@@ -566,7 +568,7 @@ export const dict: UiDictionary = {
   "aiHardwareIgpuCpuLabel": "የተቀናጀ GPU / CPU",
   "aiHardwareDiskLabel": "ዲስክ",
   "aiHardwareMemoryWarningBadge": "ዝቅተኛ RAM/VRAM!",
-  "aboutBadgeLanguagesCount": "21 ቋንቋዎች",
+  "aboutBadgeLanguagesCount": "73 ቋንቋዎች",
   "aboutBadgeLocalFirst": "100% የአካባቢ ቅድሚያ",
   "aboutBadgeMitLicense": "MIT ክፍት ምንጭ",
   "aboutBadgeZeroTelemetry": "ምንም መረጃ አይሰበሰብም",
@@ -818,12 +820,12 @@ export const dict: UiDictionary = {
   "changelogV110Item3": "የማሳወቂያ ማዕከል ከመገለጫዎች፣ ጸጥታ ሰዓታት፣ ዕለታዊ ማጠቃለያ፣ ቅድመ-ማስታወሻ እና የቻናል ቁጥጥር ጋር።",
   "changelogV110Item4": "ሙሉ የአቋራጭ ቁልፍ ማበጀት ከግጭት ማወቂያ፣ የOS ሁኔታ እና ጥልቅ ቅንብር ፍለጋ ጋር።",
   "changelogV110Item5": "የቀኝ ጠቅታ ምናሌዎች፣ ብዙ-ቅርጸት ላክ/አስገባ (JSON, CSV, Markdown, iCalendar, AES-256-GCM የተመሰጠሩ ምትኬዎች) እና ታሪክ።",
-  "changelogV110Item6": "ክፈፍ የሌለው ባለአንድ ቀለም 640x420 Windows ጫኝ እና አስወጋጅ ለሁሉም 21 ቋንቋዎች ከRTL ድጋፍ ጋር።",
+  "changelogV110Item6": "ፍሬም አልባ 640x420 ሞኖክሮም Windows ማዋቀር እና ማራገፊያ ሁሉንም 73 ቋንቋዎች በRTL ማንጸባረቅ ይደግፋል።",
   "changelogV100Item1": "4 የስራ እይታዎች፡ ዝርዝር፣ ካንባን ሰሌዳ፣ ቀን መቁጠሪያ እና አይዘንሃወር ማትሪክስ በመጎተት።",
   "changelogV100Item2": "የተርሚናል CLI (ag / agenda / agendamea) እና 23 መሳሪያዎች ያለው MCP 2025-11-25 አገልጋይ ለClaude, Cursor, Windsurf እና VS Code።",
   "changelogV100Item3": "የጀርባ webhook አገልግሎት (ag serve)፣ ሁለት-አቅጣጫ HMAC-SHA256 webhooks እና ቀጥታ SSE እድሳት።",
   "changelogV100Item4": "ነጻ የደመና አቃፊ ማመሳሰል (OneDrive, Google Drive, iCloud Drive, Dropbox) ከ15 ቀን ቅጽበታዊ ቅጂዎች ጋር።",
-  "changelogV100Item5": "ራሱን የሚያስተካክል SQLite WAL፣ የሚፈለግ መጣያ፣ 28+ ገጽታዎች፣ HEX ፈጣሪ፣ ተለዋዋጭ አዶዎች እና 21 ቋንቋዎች።",
+  "changelogV100Item5": "ራስን ፈውስ የSQLite WAL ማከማቻ፣ መጣያ ከቀልብስ ቶስት ጋር፣ 20 ድፍን ቀለሞች፣ 24 ቅልመት፣ ብጁ HEX ፈጣሪ፣ ተለዋዋጭ የመተግበሪያ አዶዎች እና 73 ቋንቋዎች።",
   "colorHueLabel": "የቀለም ድምጽ",
   "cloudCustomFolderLabel": "ብጁ አቃፊ",
   "docsCliEmptyOutput": "(ባዶ ውጤት)",
@@ -1152,7 +1154,7 @@ export const dict: UiDictionary = {
   "sponsorModalDesc": "Agendamea ሙሉ በሙሉ ነጻ፣ ከማስታወቂያ ነጻ እና ከቴሌሜትሪ ነጻ ነው። ድጋፍ በፈቃደኝነት ሲሆን ነጻ ልማትን ያግዛል።",
   "sponsorModalItem1": "መተግበሪያው ሁልጊዜ ነጻ፣ ከማስታወቂያ እና ከመለያ ነጻ ሆኖ እንዲቀጥል ይረዳል።",
   "sponsorModalItem2": "የWindows ኮድ ፊርማ ሰርተፊኬቶችን እና የMicrosoft Store ማሸጊያ ወጪዎችን ይሸፍናል።",
-  "sponsorModalItem3": "የWindows 11 ማሻሻያዎችን፣ 21 ዓለም አቀፍ ቋንቋዎችን እና ቀጣይ እንክብካቤን ይደግፋል።",
+  "sponsorModalItem3": "ቀጣይነት ያለው የWindows 11 ዝማኔዎችን፣ 73 ቋንቋዎችን መተርጎም እና ቀጣይነት ያለው እንክብካቤን ይደግፋል።",
   "sponsorModalOpenButton": "ወደ ድጋፍ ገጽ ሂድ",
   "externalModalTargetAddressLabel": "የመድረሻ አድራሻ",
   "externalModalBrowserHint": "በነባሪው አሳሽዎ ውስጥ በአዲስ ትር ይከፈታል። ከመቀጠልዎ በፊት ከላይ ያለውን አድራሻ ያረጋግጡ።",
@@ -1192,7 +1194,18 @@ export const dict: UiDictionary = {
   "resetSettingsOnlyConfirmButton": "አዎ፣ ቅንብሮችን መልስ",
   "resetSettingsOnlyDoneToast": "ሁሉም ቅንብሮች ወደ ነባሪ ተመልሰዋል። ውሂብዎ ተጠብቋል።",
   "priorityColorsTitle": "የቅድሚያ ቀለሞች",
-  "priorityColorsDesc": "በተግባር ዝርዝር፣ በKanban ሰሌዳ እና በዝርዝር ፓነል ውስጥ የከፍተኛ፣ መደበኛ እና ዝቅተኛ ቅድሚያ ቀለሞችን ያብጁ።"
+  "priorityColorsDesc": "በተግባር ዝርዝር፣ በKanban ሰሌዳ እና በዝርዝር ፓነል ውስጥ የከፍተኛ፣ መደበኛ እና ዝቅተኛ ቅድሚያ ቀለሞችን ያብጁ።",
+  "colorBlack": "ጥቁር",
+  "colorGray": "ግራጫ",
+  "colorAnthracite": "አንትራክቲክ ግራጫ",
+  "colorBurgundy": "ቡርጋንዲ",
+  "colorKhaki": "ካኪ",
+  "colorTurquoise": "Turquoise",
+  "colorLilac": "ሊilac ሐምራዊ",
+  "colorBrown": "ቡናማ",
+  "colorBeige": "Beige",
+  "colorCream": "ክሬም ነጭ",
+  "colorGold": "ወርቅ"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {
@@ -1309,9 +1322,9 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
         ]
       },
       {
-        "heading": "2. የ21 ቋንቋዎች እና ከቀኝ ወደ ግራ (RTL) ድጋፍ",
+        "heading": "2. 73 ቋንቋዎች እና ከቀኝ-ወደ-ግራ (RTL) ድጋፍ",
         "paragraphs": [
-          "በይነገጹ 21 የዓለም ቋንቋዎችን ይደግፋል እንዲሁም አረብኛ፣ ፋርስኛ፣ ዕብራይስጥ እና ኡርዱን ጨምሮ ለቀኝ ወደ ግራ (RTL) ጽሑፎች የሰነድ አቅጣጫን በራስ-ሰር ይቀይራል።"
+          "በይነገጹ አረብኛ፣ ፋርስኛ፣ ዕብራይስጥ እና ኡርዱ ጨምሮ ከቀኝ ወደ ግራ (RTL) ስክሪፕቶች አውቶማቲክ የሰነድ አቅጣጫ በመቀየር አውሮፓን፣ አሜሪካን፣ እስያን፣ አፍሪካን እና ኦሺያያንን የሚሸፍኑ 73 የዓለም ቋንቋዎችን ይደግፋል።"
         ]
       },
       {
@@ -1323,4 +1336,468 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       }
     ]
   }
+};
+
+export const ai: AiCopyDictionary = {
+  "tabLabel": "አካባቢያዊ AI",
+  "pageTitle": "አካባቢያዊ AI",
+  "pageSubtitle": "ከመስመር ውጭ የተግባር እቅድ ማውጣት፣ የድምጽ ቃላቶች እና የትርጉም ፍለጋ።",
+  "setupButton": "AI ያዋቅሩ",
+  "switchPackageButton": "ጥቅል ቀይር",
+  "installButton": "ጫን",
+  "reverifyButton": "እንደገና አረጋግጥ",
+  "confirmInstallTitle": "የ AI ጥቅል መጫንን ያረጋግጡ",
+  "selectedPackageLabel": "የተመረጠ ጥቅል",
+  "confirmInstallButton": "ያረጋግጡ እና ይጫኑ",
+  "uninstallConfirmTitle": "የአካባቢ AI ጥቅል ይወገድ?",
+  "uninstallConfirmDesc": "የወረዱ ሞዴሎች እና AI Runtimes ከዚህ መሳሪያ ይሰረዛሉ ነጻ የዲስክ ቦታ። የእርስዎ ተግባራት፣ ምድቦች እና ቅንብሮች አይነኩም።",
+  "uninstallConfirmButton": "ጥቅል አስወግድ",
+  "whatCanAiDoButton": "AI ምን ማድረግ ይችላል?",
+  "infoModalTitle": "በአካባቢያዊ AI ምን ማድረግ ይችላሉ?",
+  "infoModalSubtitle": "በዕለታዊ የስራ ፍሰትዎ ውስጥ የተገነቡ አምስት አማራጭ ከመስመር ውጭ መሳሪያዎች።",
+  "infoWhereLabel": "የት",
+  "infoExampleLabel": "ምሳሌ",
+  "infoDictationTitle": "የድምፅ ቃላቶች",
+  "infoDictationWhere": "ፈጣን አክል› ማይክሮፎን።",
+  "infoDictationDesc": "ከመተየብ ይልቅ ተናገር። ድምጽዎ በቀጥታ በኮምፒተርዎ ላይ ወደ ተግባር ሳጥን በ73 ቋንቋዎች ይገለበጣል።",
+  "infoDictationExample": "\"ነገ ከቀኑ 6 ሰአት ላይ ለእናት ደውላ ወተት አንሺ\"",
+  "infoSmartParseTitle": "ብልህ ተግባር መተንተን",
+  "infoSmartParseWhere": "ፈጣን አክል › የኮከብ አዶ",
+  "infoSmartParseDesc": "ተፈጥሯዊ ዓረፍተ ነገርን ይፃፉ ወይም ይፃፉ እና AI ንፁህ ርዕስን፣ የማለቂያ ቀን፣ ሰዓት፣ ቅድሚያ፣ መለያዎች እና ንዑስ ተግባራትን በራስ ሰር እንዲያወጣ ይፍቀዱለት።",
+  "infoSmartParseExample": "\"አስቸኳይ የደንበኛ ደረሰኝ አርብ በ14:30 #ፋይናንስ ይላኩ\"",
+  "infoSubtasksTitle": "የንዑስ ተግባር መከፋፈል",
+  "infoSubtasksWhere": "የተግባር ዝርዝር › ንዑስ ተግባራትን ይጠቁሙ",
+  "infoSubtasksDesc": "አንድ ትልቅ ተግባር ወደ 3 እስከ 5 የኮንክሪት ዝርዝር ደረጃዎች ይለውጡ፣ ከዚያም በአንድ ጠቅታ ማከል የሚፈልጉትን ይምረጡ።",
+  "infoSubtasksExample": "\"የሚንቀሳቀስ የማረጋገጫ ዝርዝር አዘጋጅ\" › አስፈላጊ ነገሮችን ያሽጉ፣ አድራሻን ያዘምኑ፣ የመጽሐፍ አንቀሳቃሾች",
+  "infoDailyBriefTitle": "ዕለታዊ የትኩረት ማጠቃለያ",
+  "infoDailyBriefWhere": "የትዕዛዝ ቤተ-ስዕል (Ctrl+K) › የትኩረት ማጠቃለያ",
+  "infoDailyBriefDesc": "የተረጋጋ ማጠቃለያ እና ቀንዎን ለመጀመር የተጠቆመ ትዕዛዝ ለመስጠት የእርስዎን ንቁ እና መጪ ተግባሮችን ይገመግማል።",
+  "infoDailyBriefExample": "ዛሬ መጀመሪያ አስፈላጊ የሆነውን ለማየት Ctrl+K ን በጠዋት ይክፈቱ።",
+  "infoSemanticTitle": "የትርጉም ተግባር ፍለጋ",
+  "infoSemanticWhere": "የትእዛዝ ቤተ-ስዕል (Ctrl+K) › ፍለጋ",
+  "infoSemanticDesc": "የተየቧቸውን ትክክለኛ ቃላት ባታስታውሱም ተግባራትን በትርጉም ፈልግ።",
+  "infoSemanticExample": "\"የጥርስ ሐኪም ቀጠሮ\" ለማግኘት \"ዶክተር\" ወይም \"ጤና\" ይፈልጉ.",
+  "infoPrivacyNote": "በኮምፒውተርዎ ላይ 100% ከመስመር ውጭ ይሰራል። ዜሮ የደመና ሰቀላዎች፣ ሙሉ በሙሉ አማራጭ እና በማንኛውም ጊዜ ተግባራትዎን ሳይነኩ ተንቀሳቃሽ ናቸው።",
+  "infoGotItButton": "ገባኝ",
+  "cancelButton": "ሰርዝ",
+  "pauseButton": "ለአፍታ አቁም",
+  "resumeButton": "ቀጥል",
+  "repairButton": "የጎደሉ ፋይሎችን ይጠግኑ",
+  "redetectHardwareButton": "ሃርድዌርን እንደገና ፈልግ",
+  "redetectingHardwareButton": "በማግኘት ላይ...",
+  "hardwareRedetectedNotice": "የሃርድዌር መገለጫ ተዘምኗል",
+  "recommendedBadge": "የሚመከር",
+  "activeBadge": "ንቁ",
+  "statusNotInstalled": "የአካባቢ AI ገና አልተጫነም። ዋና ተግባር ባህሪያት ያለ AI ይሰራሉ.",
+  "statusReady": "AI ዝግጁ ነው. የሚደገፉ ባህሪያትን ከመስመር ውጭ ሙሉ በሙሉ መጠቀም ይችላሉ።",
+  "statusRepairNeeded": "አንዳንድ AI ፋይሎች ጠፍተዋል ወይም ተጎድተዋል። ጥገና የጎደሉትን ንብረቶች ብቻ ወደነበረበት ይመልሳል።",
+  "statusCustomProvider": "ከራስዎ አካባቢያዊ Ollama ሞዴሎች ጋር ተገናኝቷል።",
+  "offlineReadyNote": "ለመሣሪያዎ የተዛመዱ ሞዴሎች 100% በአካባቢው የሚሰሩት ከዜሮ ክፍያ ጋር ነው።",
+  "packagesSectionTitle": "AI ጥቅሎች",
+  "packagesSectionDesc": "የጥቅል ፖሊሲ ይምረጡ። Agendamea ለሃርድዌርዎ የተረጋገጡ ሞዴሎችን እና የአሂድ ጊዜ ቅንብሮችን በራስ-ሰር ይመርጣል።",
+  "packageP01Name": "ቀላል ክብደት",
+  "packageP01Desc": "ዝቅተኛው የማህደረ ትውስታ፣ የዲስክ እና የቆይታ አሻራ አስፈላጊ ጥራትን እየጠበቅን ነው።",
+  "packageP02Name": "ሚዛናዊ",
+  "packageP02Desc": "በፈጣን ምላሾች እና ትክክለኛ የብዙ ቋንቋ ውፅዓት መካከል ያለው ምርጥ የዕለት ተዕለት ሚዛን።",
+  "packageP03Name": "ኃይለኛ",
+  "packageP03Desc": "ከፍተኛ የውጤት ጥራትን ከመጠነኛ ተጨማሪ ማህደረ ትውስታ እና ጊዜ ጋር ቅድሚያ ይሰጣል።",
+  "packageP04Name": "ከፍተኛ",
+  "packageP04Desc": "በዚህ ኮምፒውተር ላይ ደህንነቱ በተጠበቀ ሁኔታ ከፍተኛው የተረጋገጠ የተግባር ጥራት።",
+  "packageSwitchNote": "የተለያዩ AI ፓኬጆች የተለያዩ ሞዴሎችን ሊያካትቱ ይችላሉ። ፓኬጆችን መቀየር ገና በመሣሪያዎ ላይ የሌሉ ተጨማሪ ሞዴሎችን ማውረድ ሊፈልግ ይችላል።",
+  "compatCompatible": "ተስማሚ",
+  "compatPerformanceRisk": "የአፈጻጸም አደጋ",
+  "compatTemporaryBlock": "ጊዜያዊ እገዳ",
+  "compatLimitedFeature": "ውስን ባህሪያት",
+  "compatUnverified": "ያልተረጋገጠ",
+  "compatIncompatible": "የማይጣጣም",
+  "modelsReadOnlyTitle": "የተረጋገጡ ሞዴሎች (ተነባቢ-ብቻ) ተካተዋል",
+  "modelsReadOnlyHint": "የሚተዳደር የጥቅል ቅንብር በራስ ሰር የተረጋገጠ ነው እና ሊቀየር አይችልም።",
+  "modelsListToggleLabel": "በዚህ ጥቅል ውስጥ የተረጋገጡ ሞዴሎች",
+  "modelsCountUnit": "ሞዴሎች",
+  "incrementalDownloadLabel": "አዲስ ማውረድ",
+  "reusedAssetsLabel": "ቀድሞውኑ በመሣሪያው ላይ",
+  "totalDiskLabel": "ጠቅላላ ማከማቻ",
+  "tempDiskLabel": "ጊዜያዊ ቦታ ያስፈልጋል",
+  "peakRamLabel": "ከፍተኛ የማስታወስ ችሎታ",
+  "equivalentNotice": "በዚህ መሣሪያ ላይ ይህ ጥቅል ወደተረጋገጡት ሞዴሎች እና የአሂድ ጊዜ ቅንጅቶች መፍትሄ ይሰጣል",
+  "performanceRiskAck": "ይህ ፓኬጅ አሁን ባለው ሃርድዌር ላይ ቀርፋፋ እንደሚሰራ እና ለማንኛውም መጫን እንደሚፈልግ ተረድቻለሁ።",
+  "capTaskAssist": "ብልህ ተግባር እና ንዑስ ተግባር እቅድ (73 ቋንቋዎች)",
+  "capVoiceGeneral": "ከመስመር ውጭ የድምጽ ቃላት (Whisper)",
+  "capVoiceSpecialist": "አለምአቀፍ የስፔሻሊስት ድምጽ ቃላት (Meta Omnilingual ASR)",
+  "capSemanticSearch": "የትርጉም ተግባር ፍለጋ (Ctrl+K)",
+  "coverageQwen35": "ሁሉንም 73 Agendamea አከባቢዎችን ጨምሮ 201 ዓለም አቀፍ ቋንቋዎች",
+  "coverageQwen35Flagship": "201 ዓለም አቀፍ ቋንቋዎች ከFP16 ቅርብ የሆነ የፍላጎት ዕቅድ ጥራት ጋር",
+  "coverageGemma4": "140+ ቅድመ-የሠለጠኑ ዓለም አቀፍ ቋንቋዎች በጠንካራ የብዝሃ ቋንቋ ትክክለኛነት",
+  "coverageWhisperCompact": "99 ቋንቋዎች በፍጥነት ከመስመር ውጭ የድምጽ ቃላቶች",
+  "coverageWhisperTurbo": "99 ቋንቋዎች ቱርቦ ዲኮደር (ከ6 እስከ 8 x ፈጣን ከመስመር ውጭ አጻጻፍ)",
+  "coverageWhisperTurboQ8": "99 ቋንቋዎች ከፍተኛ-ትክክለኛነት ከመስመር ውጭ የድምጽ ቃላት",
+  "coverageOmnilingual": "ሁሉንም 73 Agendamea አካባቢ የሚሸፍን 1,600+ የቋንቋዎች ስፔሻሊስት ASR",
+  "coverageEmbeddingQ8": "100+ ቋንቋዎች ከፍተኛ ትክክለኝነት የትርጉም ፍለጋ (የተጋራ የአሂድ ጊዜ)",
+  "coverageEmbeddingF16": "100+ ቋንቋዎች ሙሉ ትክክለኛ የትርጉም ፍለጋ (የተጋራ ጊዜ)",
+  "reasonAllVerified": "ሁሉም አስፈላጊ እና አማራጭ AI ችሎታዎች በመሣሪያ ገደቦች ውስጥ ተረጋግጠዋል።",
+  "reasonPerformanceRisk": "ከፍተኛ ጥራት ያላቸው ሞዴሎች አካላዊ ድንበሮችን ያሟሉ ነገር ግን በዚህ ሃርድዌር ላይ ቀርፋፋ ምላሽ ሊሰጡ ይችላሉ።",
+  "reasonDirNotWritable": "የሞዴል ማከማቻ ማውጫ አሁን ሊጻፍ አይችልም።",
+  "reasonDiskInsufficient": "ለዚህ ጥቅል በቂ ያልሆነ ነፃ የዲስክ ቦታ።",
+  "reasonOptionalOmitted": "በመሣሪያ ገደቦች ውስጥ ለመቆየት አንዳንድ አማራጭ የኤአይ ባህሪያት ተትተዋል።",
+  "reasonIncompatible": "ምንም የተረጋገጠ የሞዴል ጥምረት በዚህ መሳሪያ ላይ ያለውን የጥቅል ማህደረ ትውስታ ገደቦች አያሟላም።",
+  "warningLowFreeRam": "ያለው RAM ለጊዜው ዝቅተኛ ነው; ከባድ መተግበሪያዎችን መዝጋት የ AI ምላሽ ፍጥነትን ያሻሽላል።",
+  "limitationCompact": "የታመቀ ሞዴል በረዥም ባለብዙ-እርምጃ ምክንያት መተንተን ፈጣን ተግባርን ይደግፋል።",
+  "limitationEveryday": "ምላሽ ሰጭ የእለት ተእለት ተግባርን መተንተን እና ንኡስ ስራን ለመከፋፈል የተመቻቸ።",
+  "limitationTextOnly": "የጽሑፍ-ብቻ መገለጫ የማህደረ ትውስታ አጠቃቀምን ዝቅ ያደርገዋል።",
+  "limitationGpuFaster": "ከተወሰነ GPU ጋር በፍጥነት ይሰራል; በCPU-ብቻ መሳሪያዎች ላይ ቀርፋፋ።",
+  "limitationHighRam": "ለስላሳ ስራ 16+ ጂቢ ስርዓት RAM ያስፈልገዋል።",
+  "limitationVoiceAfrican": "ከMeta Omnilingual ASR ባለሙያ ጋር ለኪርጊዝ፣ ለአማርኛ፣ ለስዋሂሊ እና ለሌሎች ዓለም አቀፍ ቋንቋዎች ያጣምራል።",
+  "limitationVoiceShortMemo": "በአንድ ቀረጻ እስከ 30 ሰከንድ ለሚደርሱ ከመስመር ውጭ የድምጽ ማስታወሻዎች የተመቻቸ።",
+  "limitationReindexEmbed": "የአካባቢያዊ ተግባር ቬክተሮች ሲቀየሩ በራስ-ሰር እንደገና ኢንዴክስ ያወጣል።",
+  "limitationUseLighter": "ቀለል ያለ ተስማሚ ጥቅል ይምረጡ ወይም በምትኩ የአካባቢያዊ Ollamaን ያገናኙ።",
+  "stageIdle": "ዝግጁ",
+  "stagePreparing": "መጫንን በማዘጋጀት ላይ...",
+  "stageDownloading": "የሞዴል ፋይሎችን በማውረድ ላይ...",
+  "stagePaused": "ማውረድ ባለበት ቆሟል",
+  "stageVerifying": "የፋይል ትክክለኛነትን በማረጋገጥ ላይ...",
+  "stageInstalling": "የተረጋገጡ ፋይሎችን በመጫን ላይ...",
+  "stageTesting": "የአካባቢ የጤና ምርመራዎችን በማካሄድ ላይ...",
+  "stageReady": "የ AI ጥቅል የተረጋገጠ እና ከመስመር ውጭ ለመጠቀም ዝግጁ ነው።",
+  "stageCancelled": "መጫኑ ተሰርዟል። ከፊል ፋይሎች ለቆመበት ተቀምጠዋል።",
+  "stageError": "መጫኑ ማጠናቀቅ አልቻለም።",
+  "advancedSettingsTitle": "የላቁ ቅንብሮች",
+  "advancedSettingsHint": "የሃርድዌር ዲያግኖስቲክስ፣ የማስላት ገደቦች፣ የማከማቻ ማጽዳት እና የOllama ሁነታ።",
+  "hardwareProfileTitle": "የተቀዳ የሃርድዌር መገለጫ",
+  "hardwareCpuLabel": "ፕሮሰሰር",
+  "hardwareRamLabel": "ማህደረ ትውስታ",
+  "hardwareGpuLabel": "ግራፊክስ",
+  "hardwareCpuOnlyValue": "CPU ብቻ",
+  "hardwareCoresShort": "ሲ",
+  "hardwareThreadsShort": "ቲ",
+  "hardwareDetectedAtLabel": "መጨረሻ የተገኘው",
+  "hardwareTriggerFirstRun": "የመጀመሪያ ቅኝት።",
+  "hardwareTriggerManual": "በእጅ ቅኝት",
+  "hardwareTriggerAppUpdate": "የመተግበሪያ ዝማኔ",
+  "hardwareTriggerCorrupted": "የማገገሚያ ቅኝት",
+  "hardwareUnknown": "ያልታወቀ",
+  "internalProfileReadOnlyLabel": "የውስጥ ማጣቀሻ መገለጫ (ተነባቢ-ብቻ)",
+  "computePrefLabel": "ምርጫን አስሉ",
+  "computeAuto": "አውቶማቲክ",
+  "computeCpuOnly": "CPU ብቻ",
+  "computeGpuPreferred": "GPUን ይምረጡ",
+  "storageTitle": "የሞዴል ማከማቻ እና ጥገና",
+  "cleanupUnusedButton": "ጥቅም ላይ ያልዋሉ ሞዴሎችን ያጽዱ",
+  "cleanupCompletedPrefix": "ጥቅም ላይ ያልዋሉ ፋይሎችን ያጸዱ;",
+  "uninstallManagedButton": "የሚተዳደር ጥቅል አስወግድ",
+  "uninstalledManagedNotice": "የሚተዳደር AI ጥቅል ተወግዷል።",
+  "exportDiagnosticsButton": "የተሻሻሉ ምርመራዎችን ይቅዱ",
+  "copiedDiagnosticsToast": "የተቀየረ የኤአይአይ ምርመራ ሪፖርት ተቀድቷል።",
+  "modeManagedTitle": "ሁነታ A፡ የሚተዳደሩ ጥቅሎች",
+  "modeCustomTitle": "ሁነታ B፡ የራሴ የአካባቢ ሞዴሎች (Ollama)",
+  "returnToManagedButton": "ወደ የሚተዳደሩ ፓኬጆች ይመለሱ",
+  "ollamaUrlLabel": "የአካባቢ Ollama URL",
+  "ollamaConnectButton": "ሞዴሎችን ይሞክሩ እና ያግኙ",
+  "ollamaRemoteConsentLabel": "አካባቢያዊ ያልሆነ HTTPS አገልጋይ ፍቀድ (ግልጽ ፈቃድ ያስፈልገዋል)",
+  "ollamaBlockCloudLabel": "የደመና-ተኪ ሞዴሎችን በአካባቢ-ብቻ ሁነታ አግድ",
+  "ollamaNoAsrNotice": "Ollama የአካባቢ የድምጽ ቃላትን አይሰጥም። የድምጽ ቀረጻ ሲጫን ከመስመር ውጭ የሚተዳደር Whisper/Omnilingual ASR ይጠቀማል።",
+  "ollamaTaskModelLabel": "የተግባር ረዳት ሞዴል (የተረጋገጠ የውይይት አቅም)",
+  "ollamaEmbedModelLabel": "የትርጉም ፍለጋ ሞዴል (የተረጋገጠ የቬክተር ችሎታ)",
+  "ollamaHealthTestButton": "የጤና ምርመራን ያካሂዱ",
+  "ollamaHealthOkLabel": "ጤናማ",
+  "ollamaConnectedLabel": "ተገናኝቷል።",
+  "ollamaDisconnectedLabel": "አልተገናኘም።",
+  "ollamaCapChat": "ተወያይ",
+  "ollamaCapEmbedding": "የትርጉም ፍለጋ",
+  "ollamaCapVision": "ራዕይ",
+  "ollamaCapTools": "መሳሪያዎች",
+  "errInstallInProgress": "የ AI ጥቅል መጫን አስቀድሞ በሂደት ላይ ነው።",
+  "errInstallCancelled": "መጫኑ ተሰርዟል።",
+  "errRateLimited": "እባክዎ ይህን እርምጃ ከመድገምዎ በፊት ትንሽ ይጠብቁ።",
+  "errNetworkDownload": "የሞዴል ፋይሎችን ማውረድ አልተቻለም። የበይነመረብ ግንኙነትዎን ይፈትሹ እና እንደገና ይሞክሩ።",
+  "errDiskOrStorage": "በቂ ነፃ የዲስክ ቦታ የለም ወይም በአምሳያው ማከማቻ አቃፊ ውስጥ መዳረሻ ይፃፉ።",
+  "errOllamaUnreachable": "በዚህ አድራሻ ከOllama ጋር መገናኘት አልተቻለም። Ollama እየሰራ መሆኑን ያረጋግጡ።",
+  "errOllamaRemoteBlocked": "አካባቢያዊ ያልሆነ የOllama አስተናጋጅ ታግዷል። ለመፍቀድ ግልጽ የርቀት HTTPS ፍቃድን አንቃ።",
+  "errOllamaHttpsRequired": "የርቀት Ollama አገልጋዮች ለደህንነት HTTPS ያስፈልጋቸዋል።",
+  "errOllamaInvalidUrl": "የሚሰራ http:// ወይም https:// Ollama አገልጋይ አድራሻ ያስገቡ።",
+  "errMicPermission": "የማይክሮፎን መዳረሻ ተከልክሏል ወይም ምንም ማይክሮፎን አልተገኘም።",
+  "errAudioTooShort": "ቀረጻው በጣም አጭር ነበር። በግልጽ ይናገሩ እና እንደገና ይሞክሩ።",
+  "errNoSpeechDetected": "ምንም ንግግር አልተገኘም። ከማይክራፎንዎ አጠገብ በግልጽ ይናገሩ እና እንደገና ይሞክሩ።",
+  "errDesktopOnly": "አካባቢያዊ AI የAgendamea ዴስክቶፕ መተግበሪያን ይፈልጋል።",
+  "errGeneric": "የአካባቢ AI ጥያቄውን ማጠናቀቅ አልቻለም። እባክዎ እንደገና ይሞክሩ።",
+  "quickAddMicTitle": "ከመስመር ውጭ የድምፅ ቃላቶች",
+  "quickAddMicListening": "በማዳመጥ ላይ... ለማቆም ይንኩ።",
+  "quickAddAiParseTitle": "ከአካባቢያዊ AI ጋር ብልህ ትንተና",
+  "aiDraftPreviewTitle": "የአካባቢ AI ተግባር ቅድመ እይታ",
+  "aiApplyDraftButton": "ተግባር ጨምር",
+  "aiSuggestSubtasksButton": "ንዑስ ተግባራትን ጠቁም (AI)",
+  "aiApplySubtasksButton": "የተመረጡ ንዑስ ሥራዎችን ያክሉ",
+  "aiDailyBriefTitle": "ዕለታዊ AI ትኩረት አጭር",
+  "aiDailyBriefAction": "ከመስመር ውጭ ዕለታዊ የትኩረት አጭር መግለጫ ይፍጠሩ",
+  "aiDailyBriefLoading": "የእርስዎን ከመስመር ውጭ ዕለታዊ የትኩረት አጭር መግለጫ በማዘጋጀት ላይ...",
+  "aiDailyBriefEmpty": "አሁን ለማጠቃለል ምንም ንቁ ተግባራት የሉም።",
+  "semanticMatchBadge": "የፍቺ",
+  "aiNotInstalledPrompt": "ከመስመር ውጭ ድምጽ እና ብልጥ የተግባር እቅድ ለማውጣት Local AIን በቅንብሮች ውስጥ ያቀናብሩ።",
+  "openAiSettingsButton": "AI ያዋቅሩ"
+};
+
+export const about: AboutTabCopy = {
+  "pageTitle": "ስለ & ህጋዊ",
+  "pageSubtitle": "የVellium Teknoloji Anonim Şirketi ኦፊሴላዊ የድርጅት ማንነት፣ ህጋዊ አገናኞች እና የአካባቢ ውሂብ ደህንነት ቁርጠኝነት",
+  "companyNameLabel": "የኩባንያው ስም",
+  "officialWebsiteLabel": "ኦፊሴላዊ ድር ጣቢያ",
+  "sourceRepositoryLabel": "ምንጭ ማከማቻ",
+  "supportProjectLabel": "ፕሮጀክቱን ይደግፉ",
+  "msixPublisherLabel": "Windows MSIX አታሚ",
+  "appVersionLabel": "የመተግበሪያ ስሪት",
+  "copyLabel": "ቅዳ",
+  "copiedLabel": "ተገልብጧል",
+  "privacyCardAria": "ግላዊነት እና የአካባቢ ደህንነት",
+  "privacyCardTitle": "ግላዊነት እና የአካባቢ ደህንነት አርክቴክቸር",
+  "privacyCardBody": "ይህ መተግበሪያ 100% በአገር ውስጥ እና ከመስመር ውጭ ይሰራል። ምንም የተጠቃሚ መለያዎች፣ ማስታወቂያዎች፣ የሶስተኛ ወገን ትንታኔዎች ወይም ቴሌሜትሪ አልያዘም። የእርስዎ ተግባራት፣ ምድቦች፣ የመተግበሪያ መቆለፊያ ቅንብሮች እና ምትኬዎች በራስዎ መሣሪያ ላይ በጥብቅ ይቆያሉ።",
+  "storeSourceTitle": "Microsoft Store እና ኦፊሴላዊ የህግ ምንጭ",
+  "storeSourceLinkLabel": "የኩባንያ መረጃ (ኦፊሴላዊ ምንጭ) ->",
+  "companyInfoUrl": "https://vellium.dev/en/legal/company-information",
+  "emailsSectionTitle": "ኦፊሴላዊ የኮርፖሬት አድራሻ ኢሜይሎች",
+  "legalDocsSectionTitle": "የቀጥታ ህጋዊ ሰነዶች (vellium.dev)",
+  "socialSectionTitle": "ኦፊሴላዊ ማህበራዊ ሚዲያ እና ማህበረሰብ",
+  "openSourceTitle": "የሶስተኛ ወገን ክፍት ምንጭ ፈቃዶች",
+  "openSourceSubtitle": "በዚህ መተግበሪያ ውስጥ ጥቅም ላይ የዋሉ ሁሉም የክፍት ምንጭ ጥገኞች እና የፈቃድ ባህሪዎች",
+  "corporateEmailDescs": {
+    "contact@vellium.dev": "አጠቃላይ የድርጅት ጥያቄዎች እና ሽርክናዎች",
+    "support@vellium.dev": "የተጠቃሚ ድጋፍ እና የእርዳታ ጥያቄዎች",
+    "privacy@vellium.dev": "የግላዊነት ፖሊሲ፣ KVKK እና GDPR የውሂብ ጥያቄዎች",
+    "legal@vellium.dev": "የአጠቃቀም ውል፣ EULA፣ የቅጂ መብት እና የንግድ ምልክት ማስታወቂያዎች",
+    "security@vellium.dev": "የደህንነት ፖሊሲ እና የተጋላጭነት መግለጫ",
+    "billing@vellium.dev": "የሂሳብ አከፋፈል፣ ክፍያ እና የደንበኝነት ምዝገባ ጥያቄዎች"
+  },
+  "liveLegalLinkTitles": {
+    "legal-center": "የህግ ማእከል",
+    "company-info": "የኩባንያ መረጃ (ኦፊሴላዊ ምንጭ)",
+    "privacy": "የግላዊነት ፖሊሲ",
+    "terms": "የአገልግሎት ውል (ውሎች / EULA)",
+    "support": "የድጋፍ ፖሊሲ",
+    "security": "የደህንነት አቀራረብ",
+    "security-disclosure": "የደህንነት ይፋ ማድረግ",
+    "kvkk": "KVKK የግላዊነት ማስታወቂያ",
+    "cookies": "የኩኪ ፖሊሲ",
+    "acceptable-use": "ተቀባይነት ያለው የአጠቃቀም መመሪያ",
+    "ai-usage": "የ AI አጠቃቀምን ይፋ ማድረግ",
+    "trademark": "የንግድ ምልክት ፖሊሲ",
+    "data-requests": "የግል ውሂብ ጥያቄዎች",
+    "products-legal": "የምርት ህጋዊ ማዕከል",
+    "contact": "ተገናኝ"
+  }
+};
+
+export const shortcuts: ShortcutsTabCopy = {
+  "pageTitle": "የቁልፍ ሰሌዳ አቋራጮች እና ዓለም አቀፍ ትዕዛዞች",
+  "pageSubtitle": "በመተግበሪያው ውስጥ በየትኛውም ቦታ የሚገኙ አለምአቀፍ አቋራጮች፣ G-chord ፈጣን አሰሳ፣ የቀጥታ ቁልፍ ሞካሪ እና ብጁ ማሰሪያዎች።",
+  "totalLabel": "ጠቅላላ አቋራጮች",
+  "activeLabel": "ንቁ",
+  "customizedLabel": "ብጁ የተደረገ",
+  "exportJsonLabel": "JSON ወደ ውጪ ላክ",
+  "resetDefaultsLabel": "ነባሪዎችን ዳግም አስጀምር",
+  "globalToggleTitle": "ሁለንተናዊ አቋራጮች ነቅተዋል።",
+  "globalToggleDesc": "ከየትኛውም እይታ በCtrl/Alt ጥምረቶች ወዲያውኑ ትዕዛዞችን ያሂዱ።",
+  "chordToggleTitle": "ፈጣን የማውጫ ቁልፎች (G + ቁልፍ)",
+  "chordToggleDesc": "እይታዎችን ለመዝለል ከጽሑፍ ግብዓቶች ውጭ የዒላማ ቁልፍን ተከትሎ G ን ይጫኑ።",
+  "liveTesterTitle": "የቀጥታ ቁልፍ ሞካሪ",
+  "stopListeningLabel": "ማዳመጥ አቁም",
+  "startListeningLabel": "ማዳመጥ ጀምር",
+  "liveTesterHint": "የታሰረውን ትዕዛዝ እና ወሰን ወዲያውኑ ለመመርመር ማንኛውንም የቁልፍ ጥምር ይጫኑ።",
+  "noBoundCommandLabel": "ምንም የታሰረ ትእዛዝ የለም።",
+  "listeningPrompt": "በማዳመጥ ላይ... ማንኛውንም አቋራጭ ይጫኑ",
+  "autoResolveLabel": "ራስ-ሰር መፍታት",
+  "searchInputPlaceholder": "የፍለጋ አቋራጭ፣ ድርጊት ወይም የቁልፍ ጥምር (ለምሳሌ Ctrl+K፣ Kanban)...",
+  "scopeFilterAria": "ወሰን ማጣሪያ",
+  "allScopesOption": "ሁሉም ወሰኖች",
+  "colCommand": "ትዕዛዝ እና መግለጫ",
+  "colScope": "ወሰን",
+  "colBinding": "ቁልፍ ማሰሪያ",
+  "colAction": "ድርጊት",
+  "systemFixedKeyLabel": "የስርዓት ቋሚ ቁልፍ",
+  "runLabel": "ሩጡ",
+  "cancelLabel": "ሰርዝ",
+  "editLabel": "አርትዕ",
+  "scopeLabels": {
+    "all": "ሁሉም",
+    "global": "ዓለም አቀፍ",
+    "navigation": "አሰሳ",
+    "tasks": "ተግባራት",
+    "view": "ይመልከቱ",
+    "accessibility": "ተደራሽነት",
+    "notifications": "ማሳወቂያዎች",
+    "settings": "ቅንብሮች",
+    "contextual": "አውዳዊ"
+  },
+  "configurableDefs": {
+    "commandPalette": {
+      "desc": "ሁሉንም ተግባራት፣ ምድቦች እና ትዕዛዞችን በፍጥነት ይፈልጉ።",
+      "scope": "global",
+      "title": "የትእዛዝ ቤተ-ስዕል ክፈት/ዝጋ"
+    },
+    "openSettings": {
+      "desc": "መልክ፣ ተደራሽነት፣ ማሳወቂያ እና የግላዊነት ቅንብሮችን ክፈት።",
+      "scope": "global",
+      "title": "የቅንብሮች ብቅ-ባይ ክፈት/ዝጋ"
+    },
+    "openNotifications": {
+      "desc": "የውስጠ-መተግበሪያ አስታዋሾችን እና የማሳወቂያ ታሪክን ይመልከቱ።",
+      "scope": "notifications",
+      "title": "የማሳወቂያ ማእከልን ክፈት/ዝጋ"
+    },
+    "toggleSidebar": {
+      "desc": "የግራ ዳሰሳ የጎን አሞሌን ሰብስብ ወይም ዘርጋ።",
+      "scope": "global",
+      "title": "የግራ ጎን አሞሌን ቀይር"
+    },
+    "navBack": {
+      "desc": "በስራ ቦታ እይታ ታሪክ ውስጥ ወደ ኋላ ይራመዱ።",
+      "scope": "navigation",
+      "title": "ወደ ኋላ ያስሱ"
+    },
+    "navForward": {
+      "desc": "በስራ ቦታ እይታ ታሪክ ውስጥ ወደፊት ይሂዱ።",
+      "scope": "navigation",
+      "title": "ወደፊት ያስሱ"
+    },
+    "newTask": {
+      "desc": "አንድን ተግባር ወዲያውኑ ለመፍጠር በፈጣን አክል አሞሌ ላይ ያተኩሩ።",
+      "scope": "tasks"
+    },
+    "search": {
+      "desc": "የጎን አሞሌ ተግባር ፍለጋ መስክ ላይ አተኩር።",
+      "scope": "global"
+    },
+    "toggleThemeMode": {
+      "desc": "በቅጽበት በብርሃን እና በጨለማ ገጽታ ሁነታዎች መካከል ይቀያይሩ።",
+      "scope": "settings",
+      "title": "ብርሃን / ጨለማ ገጽታ ቀይር"
+    },
+    "viewList": {
+      "desc": "የስራ ቦታን ወደ መደበኛው አቀባዊ የተግባር ዝርዝር ቀይር።",
+      "scope": "view"
+    },
+    "viewKanban": {
+      "desc": "በ Kanban ቦርድ ውስጥ ያሉ ተግባራትን በቅድሚያ ወይም በሁኔታዎች ያሳዩ።",
+      "scope": "view"
+    },
+    "viewCalendar": {
+      "desc": "በወርሃዊ የቀን መቁጠሪያ እቅድ አውጪ ላይ የታቀዱ ተግባራትን ይመልከቱ።",
+      "scope": "view"
+    },
+    "reorderUp": {
+      "desc": "የተመረጠውን ተግባር በእጅ ቅደም ተከተል ወደ አንድ ማስገቢያ ይውሰዱ።",
+      "scope": "tasks",
+      "title": "የተመረጠውን ተግባር ወደ ላይ አንቀሳቅስ"
+    },
+    "reorderDown": {
+      "desc": "የተመረጠውን ተግባር በእጅ ቅደም ተከተል ወደ አንድ ቦታ ያንቀሳቅሱት።",
+      "scope": "tasks",
+      "title": "የተመረጠውን ተግባር ወደ ታች ያንቀሳቅሱ"
+    },
+    "zoomIn": {
+      "desc": "የመተግበሪያ በይነገጽ ማጉላትን በአንድ ቅድመ ዝግጅት ደረጃ ይጨምሩ።",
+      "scope": "accessibility",
+      "title": "በይነገጹን አሳንስ"
+    },
+    "zoomOut": {
+      "desc": "የመተግበሪያ በይነገጽ ማጉላትን በአንድ ቅድመ ዝግጅት ደረጃ ይቀንሱ።",
+      "scope": "accessibility",
+      "title": "በይነገጽ አሳንስ"
+    },
+    "zoomReset": {
+      "desc": "የበይነገጽ ማጉላትን ወደ 100% ዳግም አስጀምር።",
+      "scope": "accessibility",
+      "title": "ማጉላትን ዳግም አስጀምር (100%)"
+    },
+    "toggleHighContrast": {
+      "desc": "ለተሻሻለ ተነባቢነት የድንበር እና የጽሑፍ ንፅፅርን ያሳድጉ።",
+      "scope": "accessibility",
+      "title": "የከፍተኛ ንፅፅር ሁነታን ቀይር"
+    }
+  },
+  "chordDescs": {
+    "chordAll": "ወደ ሁሉም ተግባራት እይታ ይዝለሉ።",
+    "chordToday": "ወደ ዛሬ እይታ ዝለል።",
+    "chordImportant": "ወደ አስፈላጊ ተግባራት እይታ ይዝለሉ።",
+    "chordCompleted": "ወደ የተጠናቀቁ ተግባራት እይታ ይዝለሉ።",
+    "chordSettings": "በመልክ እና ገጽታ ላይ የቅንብሮች ብቅ ባይን ክፈት።",
+    "chordShortcuts": "የቁልፍ ሰሌዳ አቋራጮችን እና የቀጥታ ቁልፍ ሞካሪን ይክፈቱ።",
+    "chordData": "ውሂብ ክፈት፣ የJSON ምትኬ እና የአቃፊ ማመሳሰል ቅንብሮች።",
+    "chordTrash": "የቆሻሻ መጣያ እና የማቆየት መመሪያ ቅንብሮችን ይክፈቱ።"
+  },
+  "fixedRows": [
+    {
+      "id": "fixed-esc",
+      "title": "ንቁ ሞዳልን ወይም ምናሌን ዝጋ",
+      "desc": "ቅንብሮችን፣ የትእዛዝ ቤተ-ስዕልን፣ የማሳወቂያ ማእከልን ወይም ብቅ-ባዮችን በጥንቃቄ ዝጋ።",
+      "scope": "global",
+      "tokens": [
+        "Esc"
+      ]
+    },
+    {
+      "id": "fixed-arrows",
+      "title": "ዝርዝሮችን እና ምናሌዎችን ያስሱ",
+      "desc": "በተግባር ዝርዝሮች፣ የትዕዛዝ ቤተ-ስዕል እና የትር ስትሪፕ ውስጥ ባሉ ንጥሎች መካከል ይውሰዱ።",
+      "scope": "contextual",
+      "tokens": [
+        "↑ / ↓"
+      ]
+    },
+    {
+      "id": "fixed-enter",
+      "title": "ያተኮረ ንጥል ይክፈቱ ወይም ያሂዱ",
+      "desc": "አሁን ያተኮረ ተግባር፣ ትዕዛዝ ወይም አዝራር ያግብሩ።",
+      "scope": "contextual",
+      "tokens": [
+        "Enter"
+      ]
+    },
+    {
+      "id": "fixed-select-all",
+      "title": "ሁሉንም የሚታዩ ተግባራትን ይምረጡ",
+      "desc": "ለጅምላ ድርጊቶች ሁሉንም የሚታዩ ተግባራትን ይምረጡ።",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "A"
+      ]
+    },
+    {
+      "id": "fixed-clipboard",
+      "title": "ስራዎችን ይቅዱ / ይቁረጡ / ይለጥፉ",
+      "desc": "የተመረጡ ስራዎችን በእይታዎች ላይ ይቅዱ፣ ይቁረጡ ወይም ይለጥፉ።",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "C / X / V"
+      ]
+    },
+    {
+      "id": "fixed-undo",
+      "title": "የመጨረሻውን ስረዛ ቀልብስ",
+      "desc": "በጣም በቅርብ ጊዜ ለስላሳ የተሰረዘ ተግባር ወደነበረበት ይመልሱ።",
+      "scope": "contextual",
+      "tokens": [
+        "Ctrl",
+        "Z"
+      ]
+    },
+    {
+      "id": "fixed-delete",
+      "title": "የተመረጠውን ተግባር ወደ መጣያ ውሰድ",
+      "desc": "የተመረጠውን ተግባር(ዎች) ወደ መጣያ ይውሰዱ።",
+      "scope": "contextual",
+      "tokens": [
+        "Delete"
+      ]
+    },
+    {
+      "id": "fixed-tab",
+      "title": "የቀጣይ/የቀድሞ ቁጥጥርን አተኩር",
+      "desc": "የዑደት ቁልፍ ሰሌዳ ደህንነቱ በተጠበቀ ሁኔታ በይነተገናኝ መቆጣጠሪያዎች ላይ ያተኩራል።",
+      "scope": "contextual",
+      "tokens": [
+        "Tab",
+        "Shift+Tab"
+      ]
+    }
+  ]
 };

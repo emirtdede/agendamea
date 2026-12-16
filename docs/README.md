@@ -14,7 +14,7 @@ This directory collects the architecture, keyboard accessibility, localization, 
 
 ### `ai/`
 
-Universal AI Core v3.1.0 architecture, 2026 multilingual model research across all 21 global languages (Qwen3.5, Gemma 4, Whisper Large-v3-Turbo, Meta Omnilingual ASR specialist for Amharic/Swahili/Afrikaans, Qwen3-Embedding), 4 main packages + 24 reference profiles, Ollama Mod B, and privacy/security guarantees:
+Universal AI Core v3.1.0 architecture, 2026 multilingual model research across all 73 supported languages (Qwen3.5, Gemma 4, Whisper Large-v3-Turbo, Meta Omnilingual ASR specialist for low-resource and non-Whisper languages, Qwen3-Embedding), 4 main packages + 24 reference profiles, Ollama Mod B, and privacy/security guarantees:
 
 - [`ai/AI_ARCHITECTURE_AND_CAPABILITIES.md`](ai/AI_ARCHITECTURE_AND_CAPABILITIES.md)
 - [`ai/AI_MODELS_AND_PACKAGES.md`](ai/AI_MODELS_AND_PACKAGES.md)
@@ -30,7 +30,7 @@ System architecture, Tauri v2 + Rust migration ADR, IPC security boundaries, SQL
 
 ### `i18n/`
 
-21-language global localization architecture, RTL support, and automated zero-leakage checks:
+73-language global localization architecture, RTL support (4 scripts), and automated zero-leakage checks:
 
 - [`i18n/LANGUAGES.md`](i18n/LANGUAGES.md)
 

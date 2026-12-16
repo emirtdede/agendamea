@@ -58,11 +58,9 @@ export const AppIconSettingsTab = React.memo(function AppIconSettingsTab({
   onChangeAppIconGradient,
   onResetAppIcon,
 }: AppIconSettingsTabProps) {
-  const { t, lang } = useI18n();
+  const { t, getThemeDisplayName } = useI18n();
   const [iconGradientOpen, setIconGradientOpen] = useState(appIconMode === 'gradient');
   const [copied, setCopied] = useState(false);
-
-  const isTr = lang === 'tr';
 
   const appIconConfig = useMemo(
     () => ({
@@ -111,7 +109,7 @@ export const AppIconSettingsTab = React.memo(function AppIconSettingsTab({
 
   const getColorLabel = (presetId: ColorThemePresetId): string => {
     const preset = getColorPreset(presetId);
-    return isTr ? preset.labelTr : preset.labelEn;
+    return getThemeDisplayName(preset.id, preset.labelEn);
   };
 
   const activeIconModeLabel = useMemo(() => {
@@ -119,8 +117,8 @@ export const AppIconSettingsTab = React.memo(function AppIconSettingsTab({
     if (appIconMode === 'gradient') return t.appearanceGradientLabel;
     if (appIconMode === 'custom') return `${t.appIconCustom} (${customIconColor.toUpperCase()})`;
     const preset = getColorPreset(appIconPresetId);
-    return isTr ? preset.labelTr : preset.labelEn;
-  }, [appIconMode, appIconPresetId, customIconColor, isTr, t]);
+    return getThemeDisplayName(preset.id, preset.labelEn);
+  }, [appIconMode, appIconPresetId, customIconColor, getThemeDisplayName, t]);
 
   const copyValue = (text: string) => {
     void navigator.clipboard?.writeText?.(text).catch(() => {

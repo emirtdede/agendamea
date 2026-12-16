@@ -94,7 +94,7 @@ const normalized = SUPPORTED_LANGUAGES.map((meta) => {
         : 'You can change these preferences later in Settings inside the app.';
     } else if (key === 'copyDetailsButton' && !val) {
       val = isTr ? 'Detayları kopyala' : 'Copy details';
-    } else if (key === 'footerText') {
+    } else if (key === 'footerText' && !val) {
       val = isTr
         ? '%100 yerel çalışma - Sıfır telemetri ve tam gizlilik.'
         : '100% local - Zero telemetry and complete privacy.';

@@ -61,7 +61,7 @@ function createMockSnapshot(): AiCoreSnapshot {
       algorithmVersion: '3.1.0',
       recommendedPackage: 'P03',
       recommendationReason:
-        'Dedicated 8 GB VRAM GPU smoothly runs high-accuracy 21-language models.',
+        'Dedicated 8 GB VRAM GPU smoothly runs high-accuracy 73-language models.',
       packages: (['P01', 'P02', 'P03', 'P04'] as const).map((pkgId) => ({
         manifestId: `agm-${pkgId.toLowerCase()}-1234`,
         packageId: pkgId,
@@ -81,7 +81,7 @@ function createMockSnapshot(): AiCoreSnapshot {
             quantization: 'Q4_K_M',
             runtime: 'llama_cpp',
             license: 'Apache-2.0',
-            languageCoverageNote: '201 global languages including all 21 Agendamea locales',
+            languageCoverageNote: '201 global languages including all 73 Agendamea locales',
             diskBytes: 2_820 * 1024 * 1024,
             peakRamMb: 4350,
             peakVramMb: 3400,

@@ -14,7 +14,7 @@ pub enum CapabilityId {
     TaskAssist,
     /// Offline speech-to-text for high/medium-resource global languages (Whisper).
     VoiceDictationGeneral,
-    /// Specialized offline ASR for low-resource African & global languages (Amharic, Swahili, Afrikaans via Meta Omnilingual ASR).
+    /// Specialized offline ASR for low-resource & non-Whisper global languages (Meta Omnilingual ASR, 1,600+ languages).
     VoiceDictationLowResource,
     /// Local multilingual embeddings for hybrid semantic task search (Command Palette).
     SemanticSearch,

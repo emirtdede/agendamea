@@ -1,5 +1,4 @@
-import { TR_DICTIONARY } from '../core/trDictionary';
-import { TR_LEGAL_DOCUMENTS } from '../core/trLegalDocs';
-
-export const dict = TR_DICTIONARY;
-export const legal = TR_LEGAL_DOCUMENTS;
+export { TR_ABOUT_COPY as about, TR_SHORTCUTS_COPY as shortcuts } from '../core/aboutAndShortcutsCopy';
+export { TR_AI_COPY as ai } from '../core/aiCopy';
+export { TR_DICTIONARY as dict } from '../core/trDictionary';
+export { TR_LEGAL_DOCUMENTS as legal } from '../core/trLegalDocs';

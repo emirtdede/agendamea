@@ -6,7 +6,7 @@
 - **Package Family Name:** `Vellium.Agendamea_3ktyfn38rr7qr`
 - **Publisher:** `CN=1DDB196A-421B-4090-8DC2-62C1AD43C8F0` (`Vellium Teknoloji Anonim Şirketi`)
 - **Version:** `2.0.0` (MSIX `2.0.0.0`)
-- **Supported Store Locales (21):** `en-us`, `tr-tr`, `de-de`, `fr-fr`, `es-es`, `it-it`, `pt-pt`, `pt-br`, `nl-nl`, `pl-pl`, `ru-ru`, `ar-sa`, `hi-in`, `zh-cn`, `zh-tw`, `ja-jp`, `ko-kr`, `id-id`, `sw-ke`, `af-za`, `am-et`
+- **Supported Store Locales (73):** All 73 world languages declared in `scripts/build-msix.mjs` (including 4 RTL locales: `ar-sa`, `fa-ir`, `he-il`, `ur-pk`).
 
 ---
 
@@ -14,11 +14,11 @@
 
 ### Short Description
 
-Plan your day with calm focus. A fast, private Rust-powered Windows planner with List, Kanban, Calendar, hardware-tuned local AI, optional PIN lock, and 21 global languages.
+Plan your day with calm focus. A fast, private Rust-powered Windows planner with List, Kanban, Calendar, hardware-tuned local AI, optional PIN lock, and 73 languages.
 
 ### Release Notes (`v2.0.0`)
 
-Agendamea v2.0.0 is a ground-up native desktop release powered by Tauri v2 and Rust. Enjoy dramatically lower memory usage and faster cold start, Windows 11 Glass (Acrylic) and Mica translucency with 24 gradient presets and custom priority colors, a refreshed Calendar with fast month and year switching, enhanced Trash search and selective restore, Universal Local AI Core (hardware-matched offline Light, Balanced, Powerful, and Maximum packages plus Ollama support, offline 21-language voice dictation, and hybrid semantic search), and full localization across 21 global languages.
+Agendamea v2.0.0 is a ground-up native desktop release powered by Tauri v2 and Rust. Enjoy dramatically lower memory usage and faster cold start, Windows 11 Glass (Acrylic) and Mica translucency with 24 gradient presets and custom priority colors, a refreshed Calendar with fast month and year switching, enhanced Trash search and selective restore, Universal Local AI Core (hardware-matched offline Light, Balanced, Powerful, and Maximum packages plus Ollama support, offline 73-language voice dictation, and hybrid semantic search), and full zero-leak localization across 73 languages.
 
 ### Full Description
 
@@ -34,7 +34,7 @@ PLAN YOUR DAY YOUR WAY
 PRIVATE LOCAL AI TUNED TO YOUR PC
 
 - Enable optional offline AI packages (Light, Balanced, Powerful, Maximum) automatically matched to your CPU, RAM, GPU VRAM, and free disk space.
-- Use smart task parsing, AI subtask suggestions, Daily Focus Briefs, hybrid lexical and local semantic search, and offline voice dictation across all 21 supported languages (or connect your own local Ollama instance).
+- Use smart task parsing, AI subtask suggestions, Daily Focus Briefs, hybrid lexical and local semantic search, and offline voice dictation across all 73 supported languages (or connect your own local Ollama instance).
 - Zero startup overhead: AI models load strictly on demand, unload automatically when idle, and never send your notes or voice audio to external servers.
 
 STAY FOCUSED & PROTECT PRIVATE PLANS
@@ -47,7 +47,7 @@ TAILORED WINDOWS 11 DESIGN & SAFE BACKUPS
 - Personalize your workspace with Light, Dark, and System modes, Windows 11 Glass (Acrylic) and Mica translucency, 20 solid colors, 24 gradient presets, custom priority badge colors, matching app icons, and accessibility zoom.
 - Designed to stay crisp at full screen or snapped to half-screen widths, with ultra-low idle RAM via tray memory optimization.
 - Export and restore atomic JSON backups in one click, or maintain automatic 15-day daily backups synced through your own OneDrive, Google Drive, iCloud Drive, or Dropbox folder.
-- Built with native localization and RTL support across 21 global languages.
+- Built with native localization and RTL support across 73 languages.
 
 ---
 
@@ -55,11 +55,11 @@ TAILORED WINDOWS 11 DESIGN & SAFE BACKUPS
 
 ### Kısa Açıklama
 
-Gününüzü sakin ve odaklı planlayın. Liste, Kanban, Takvim, donanıma uyarlanan yerel yapay zeka, isteğe bağlı PIN kilidi ve 21 küresel dil desteğiyle Rust tabanlı hızlı Windows planlayıcı.
+Gününüzü sakin ve odaklı planlayın. Liste, Kanban, Takvim, donanıma uyarlanan yerel yapay zeka, isteğe bağlı PIN kilidi ve 73 dil desteğiyle Rust tabanlı hızlı Windows planlayıcı.
 
 ### Sürüm Notları (`v2.0.0`)
 
-Agendamea v2.0.0, Tauri v2 ve Rust ile baştan inşa edilen yerel masaüstü sürümüdür. Çok daha düşük bellek tüketimi ve hızlı açılış, Windows 11 Cam (Acrylic) ve Mica saydamlığı, 24 gradyan teması, özelleştirilebilir öncelik renkleri, hızlı ay/yıl geçişli Takvim, geliştirilmiş Çöp Kutusu arama ve seçici geri yükleme, donanıma uyarlanan Evrensel Yerel Yapay Zeka (Hafif, Dengeli, Güçlü, Maksimum paketler + Ollama + 21 dilde çevrimdışı dikte + hibrit anlamsal arama) ve 21 küresel dil desteği sunar.
+Agendamea v2.0.0, Tauri v2 ve Rust ile baştan inşa edilen yerel masaüstü sürümüdür. Çok daha düşük bellek tüketimi ve hızlı açılış, Windows 11 Cam (Acrylic) ve Mica saydamlığı, 24 gradyan teması, özelleştirilebilir öncelik renkleri, hızlı ay/yıl geçişli Takvim, geliştirilmiş Çöp Kutusu arama ve seçici geri yükleme, donanıma uyarlanan Evrensel Yerel Yapay Zeka (Hafif, Dengeli, Güçlü, Maksimum paketler + Ollama + 73 dilde çevrimdışı dikte + hibrit anlamsal arama) ve 73 dil desteği sunar.
 
 ### Tam Açıklama
 
@@ -75,7 +75,7 @@ GÜNÜNÜZÜ KENDİ TARZINIZDA PLANLAYIN
 BİLGİSAYARINIZA UYARLANAN YEREL YAPAY ZEKA
 
 - CPU, RAM, GPU VRAM ve boş disk alanınıza göre otomatik eşleştirilen isteğe bağlı çevrimdışı yapay zeka paketlerini (Hafif, Dengeli, Güçlü, Maksimum) kullanın.
-- Akıllı görev ayrıştırma, alt görev önerileri, Günlük Odak Özeti, hibrit anlamsal arama ve desteklenen 21 küresel dilin tamamında çevrimdışı sesli dikte kullanın (veya kendi yerel Ollama sunucunuzu bağlayın).
+- Akıllı görev ayrıştırma, alt görev önerileri, Günlük Odak Özeti, hibrit anlamsal arama ve desteklenen 73 dilin tamamında çevrimdışı sesli dikte kullanın (veya kendi yerel Ollama sunucunuzu bağlayın).
 - Sıfır açılış yükü: Yapay zeka modelleri yalnızca ihtiyaç anında yüklenir, boşta kaldığında otomatik serbest bırakılır ve verileriniz cihazınızdan dışarı çıkmaz.
 
 ODAKTA KALIN VE ÖZEL PLANLARINIZI KORUYUN
@@ -88,7 +88,7 @@ WINDOWS 11 TASARIMI VE GÜVENLİ YEDEKLER
 - Açık, Koyu ve Sistem modları, Windows 11 Cam (Acrylic) ve Mica saydamlığı, 20 düz renk, 24 gradyan teması, özelleştirilebilir öncelik renkleri ve erişilebilirlik yakınlaştırmasıyla uygulamanızı kişiselleştirin.
 - Hem tam ekranda hem de ekranın yarısına yaslandığında düzenli görünür; sistem tepsisinde otomatik bellek tasarrufu sağlar.
 - Tek tıkla atomik JSON yedeği alın veya OneDrive, Google Drive, iCloud Drive ya da Dropbox klasörünüz üzerinden 15 günlük otomatik yedekleme tutun.
-- Tüm kıtaları kapsayan 21 küresel dilde doğal yerelleştirme ve RTL desteği sunar.
+- Tüm kıtaları kapsayan 73 dilde doğal yerelleştirme ve RTL desteği sunar.
 
 ---
 

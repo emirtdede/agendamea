@@ -219,7 +219,7 @@ describe('Settings Popup & All 12 Tabs Regression Suite (Zero Advanced Accordion
     expect(onToggleHighContrast).toHaveBeenCalledWith(true);
   });
 
-  it('T-4.1: General, Language & Region, and Security tabs expose all controls directly and search 21 global languages (incl. Kiswahili)', async () => {
+  it('T-4.1: General, Language & Region, and Security tabs expose all controls directly and search 73 world languages (incl. Kiswahili)', async () => {
     const user = userEvent.setup();
     const onChangePriorityColor = vi.fn();
     const onResetPriorityColors = vi.fn();
@@ -290,7 +290,7 @@ describe('Settings Popup & All 12 Tabs Regression Suite (Zero Advanced Accordion
     );
 
     expect(screen.getByRole('listbox')).toBeInTheDocument();
-    expect(screen.getAllByRole('option')).toHaveLength(21);
+    expect(screen.getAllByRole('option')).toHaveLength(73);
     expect(screen.getByTestId('language-box-tr').className).toContain('border-[var(--app-border)]');
 
     const langSearch = screen.getByTestId('general-language-search-input');

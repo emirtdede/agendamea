@@ -1,6 +1,13 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
+import {
+  EN_ABOUT_COPY,
+  EN_SHORTCUTS_COPY,
+  TR_ABOUT_COPY,
+  TR_SHORTCUTS_COPY,
+} from '../../src/i18n/core/aboutAndShortcutsCopy';
+import { EN_AI_COPY, TR_AI_COPY } from '../../src/i18n/core/aiCopy';
 import { seedLoadedLocaleBundle } from '../../src/i18n/localeLoader';
 import {
   EN_DICTIONARY,
@@ -9,8 +16,20 @@ import {
   TR_LEGAL_DOCUMENTS,
 } from '../../src/i18n/translations';
 
-seedLoadedLocaleBundle('en', { dict: EN_DICTIONARY, legal: EN_LEGAL_DOCUMENTS });
-seedLoadedLocaleBundle('tr', { dict: TR_DICTIONARY, legal: TR_LEGAL_DOCUMENTS });
+seedLoadedLocaleBundle('en', {
+  dict: EN_DICTIONARY,
+  legal: EN_LEGAL_DOCUMENTS,
+  ai: EN_AI_COPY,
+  about: EN_ABOUT_COPY,
+  shortcuts: EN_SHORTCUTS_COPY,
+});
+seedLoadedLocaleBundle('tr', {
+  dict: TR_DICTIONARY,
+  legal: TR_LEGAL_DOCUMENTS,
+  ai: TR_AI_COPY,
+  about: TR_ABOUT_COPY,
+  shortcuts: TR_SHORTCUTS_COPY,
+});
 
 afterEach(() => {
   cleanup();

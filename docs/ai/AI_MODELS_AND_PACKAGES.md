@@ -3,26 +3,25 @@
 **Research Verification Date:** 2026-12-16  
 **Catalog Version:** `2026.12.16-v1` | **Policy & Algorithm Version:** `3.1.0`
 
-## 1. 2026 Multilingual Model Research & License Audit (All 21 Global Languages)
+## 1. 2026 Multilingual Model Research & License Audit (All 73 Languages)
 
-Agendamea supports 21 global languages across every inhabited continent:
-`en`, `tr`, `de`, `fr`, `es`, `it`, `pt`, `pt-BR`, `nl`, `pl`, `ru`, `ar`, `hi`, `zh-CN`, `zh-TW`, `ja`, `ko`, `id`, `sw` (Swahili), `af` (Afrikaans), `am` (Amharic).
+Agendamea supports all 73 world languages across every inhabited continent (`src/i18n/languages.ts`), including 4 RTL scripts (`ar`, `fa`, `he`, `ur`) and 27 specialist-routed low-resource ASR languages (`am`, `sw`, `af`, `ky`, `tk`, `lo`, `my`, `km`, `si`, `ne`, `hy`, `ka`, `uz`, `kk`, `az`, `gu`, `kn`, `ml`, `pa`, `te`, `ta`, `cy`, `eu`, `gl`, `sq`, `mk`, `is`).
 
-| Model Variant                 | Family / Release                 | Weights & Runtime License               | Languages Covered                                          | Disk / Peak RAM    | Official Source                                 |
-| :---------------------------- | :------------------------------- | :-------------------------------------- | :--------------------------------------------------------- | :----------------- | :---------------------------------------------- |
-| `qwen3.5-0.8b-q4km`           | Qwen3.5 (Feb 2026)               | Apache-2.0 / MIT (`llama.cpp`)          | 201 languages (all 21)                                     | 587 MB / ~1.25 GB  | `huggingface.co/unsloth/Qwen3.5-0.8B-GGUF`      |
-| `qwen3.5-2b-q4km`             | Qwen3.5 (Feb 2026)               | Apache-2.0 / MIT (`llama.cpp`)          | 201 languages (all 21)                                     | 1.47 GB / ~2.55 GB | `huggingface.co/unsloth/Qwen3.5-2B-GGUF`        |
-| `gemma4-e2b-q4km`             | Gemma 4 (Apr 2026)               | Apache-2.0 / MIT (`llama.cpp`)          | 140+ languages (all 21)                                    | 1.85 GB / ~2.90 GB | `huggingface.co/ggml-org/gemma-4-E2B-it-GGUF`   |
-| `qwen3.5-4b-q4km`             | Qwen3.5 (Feb 2026)               | Apache-2.0 / MIT (`llama.cpp`)          | 201 languages (all 21)                                     | 2.75 GB / ~4.35 GB | `huggingface.co/unsloth/Qwen3.5-4B-GGUF`        |
-| `gemma4-e4b-q4km`             | Gemma 4 (Apr 2026)               | Apache-2.0 / MIT (`llama.cpp`)          | 140+ languages (all 21)                                    | 3.20 GB / ~4.95 GB | `huggingface.co/ggml-org/gemma-4-E4B-it-GGUF`   |
-| `qwen3.5-9b-q4km`             | Qwen3.5 (Feb 2026)               | Apache-2.0 / MIT (`llama.cpp`)          | 201 languages (all 21)                                     | 5.70 GB / ~7.90 GB | `huggingface.co/unsloth/Qwen3.5-9B-GGUF`        |
-| `gemma4-12b-q4km`             | Gemma 4 (Jun 2026)               | Apache-2.0 / MIT (`llama.cpp`)          | 140+ languages (all 21)                                    | 7.50 GB / ~10.4 GB | `huggingface.co/ggml-org/gemma-4-12b-it-GGUF`   |
-| `whisper-small-q5_1`          | OpenAI Whisper                   | MIT / MIT (`whisper.cpp`)               | 99 languages                                               | 190 MB / ~680 MB   | `huggingface.co/ggerganov/whisper.cpp`          |
-| `whisper-large-v3-turbo-q5_0` | Whisper Large-v3-Turbo           | MIT / MIT (`whisper.cpp`)               | 99 languages (4-layer turbo)                               | 574 MB / ~1.45 GB  | `huggingface.co/ggerganov/whisper.cpp`          |
-| `whisper-large-v3-turbo-q8_0` | Whisper Large-v3-Turbo           | MIT / MIT (`whisper.cpp`)               | 99 languages (high precision)                              | 874 MB / ~1.95 GB  | `huggingface.co/ggerganov/whisper.cpp`          |
-| `omnilingual-asr-300m-int8`   | Meta Omnilingual ASR (2025/2026) | Apache-2.0 / Apache-2.0 (`sherpa-onnx`) | **1,600+ languages** (specialist for **`am`, `sw`, `af`**) | 357 MB / ~920 MB   | `github.com/facebookresearch/omnilingual-asr`   |
-| `qwen3-embedding-0.6b-q4km`   | Qwen3-Embedding                  | Apache-2.0 / MIT (`llama.cpp`)          | 100+ languages (all 21)                                    | 398 MB / ~880 MB   | `huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF` |
-| `qwen3-embedding-0.6b-q8_0`   | Qwen3-Embedding                  | Apache-2.0 / MIT (`llama.cpp`)          | 100+ languages (all 21)                                    | 639 MB / ~1.15 GB  | `huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF` |
+| Model Variant                 | Family / Release                 | Weights & Runtime License               | Languages Covered                                         | Disk / Peak RAM    | Official Source                                 |
+| :---------------------------- | :------------------------------- | :-------------------------------------- | :-------------------------------------------------------- | :----------------- | :---------------------------------------------- |
+| `qwen3.5-0.8b-q4km`           | Qwen3.5 (Feb 2026)               | Apache-2.0 / MIT (`llama.cpp`)          | 201 languages (all 73)                                    | 587 MB / ~1.25 GB  | `huggingface.co/unsloth/Qwen3.5-0.8B-GGUF`      |
+| `qwen3.5-2b-q4km`             | Qwen3.5 (Feb 2026)               | Apache-2.0 / MIT (`llama.cpp`)          | 201 languages (all 73)                                    | 1.47 GB / ~2.55 GB | `huggingface.co/unsloth/Qwen3.5-2B-GGUF`        |
+| `gemma4-e2b-q4km`             | Gemma 4 (Apr 2026)               | Apache-2.0 / MIT (`llama.cpp`)          | 140+ languages (all 73)                                   | 1.85 GB / ~2.90 GB | `huggingface.co/ggml-org/gemma-4-E2B-it-GGUF`   |
+| `qwen3.5-4b-q4km`             | Qwen3.5 (Feb 2026)               | Apache-2.0 / MIT (`llama.cpp`)          | 201 languages (all 73)                                    | 2.75 GB / ~4.35 GB | `huggingface.co/unsloth/Qwen3.5-4B-GGUF`        |
+| `gemma4-e4b-q4km`             | Gemma 4 (Apr 2026)               | Apache-2.0 / MIT (`llama.cpp`)          | 140+ languages (all 73)                                   | 3.20 GB / ~4.95 GB | `huggingface.co/ggml-org/gemma-4-E4B-it-GGUF`   |
+| `qwen3.5-9b-q4km`             | Qwen3.5 (Feb 2026)               | Apache-2.0 / MIT (`llama.cpp`)          | 201 languages (all 73)                                    | 5.70 GB / ~7.90 GB | `huggingface.co/unsloth/Qwen3.5-9B-GGUF`        |
+| `gemma4-12b-q4km`             | Gemma 4 (Jun 2026)               | Apache-2.0 / MIT (`llama.cpp`)          | 140+ languages (all 73)                                   | 7.50 GB / ~10.4 GB | `huggingface.co/ggml-org/gemma-4-12b-it-GGUF`   |
+| `whisper-small-q5_1`          | OpenAI Whisper                   | MIT / MIT (`whisper.cpp`)               | 99 languages                                              | 190 MB / ~680 MB   | `huggingface.co/ggerganov/whisper.cpp`          |
+| `whisper-large-v3-turbo-q5_0` | Whisper Large-v3-Turbo           | MIT / MIT (`whisper.cpp`)               | 99 languages (4-layer turbo)                              | 574 MB / ~1.45 GB  | `huggingface.co/ggerganov/whisper.cpp`          |
+| `whisper-large-v3-turbo-q8_0` | Whisper Large-v3-Turbo           | MIT / MIT (`whisper.cpp`)               | 99 languages (high precision)                             | 874 MB / ~1.95 GB  | `huggingface.co/ggerganov/whisper.cpp`          |
+| `omnilingual-asr-300m-int8`   | Meta Omnilingual ASR (2025/2026) | Apache-2.0 / Apache-2.0 (`sherpa-onnx`) | **1,600+ languages** (specialist covering all 73 locales) | 357 MB / ~920 MB   | `github.com/facebookresearch/omnilingual-asr`   |
+| `qwen3-embedding-0.6b-q4km`   | Qwen3-Embedding                  | Apache-2.0 / MIT (`llama.cpp`)          | 100+ languages (all 73)                                   | 398 MB / ~880 MB   | `huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF` |
+| `qwen3-embedding-0.6b-q8_0`   | Qwen3-Embedding                  | Apache-2.0 / MIT (`llama.cpp`)          | 100+ languages (all 73)                                   | 639 MB / ~1.15 GB  | `huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF` |
 
 ### Rejected Candidates (Documented Evidence)
 

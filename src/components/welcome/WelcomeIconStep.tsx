@@ -33,8 +33,7 @@ export function WelcomeIconStep({
   onChangeAppIconPresetId,
   onChangeCustomIconColor,
 }: WelcomeIconStepProps) {
-  const { t, lang } = useI18n();
-  const isTr = lang === 'tr';
+  const { t, getThemeDisplayName } = useI18n();
 
   const presets = COLOR_THEME_PRESETS.filter((p) => FEATURED_ICON_PRESETS.includes(p.id));
 
@@ -81,7 +80,7 @@ export function WelcomeIconStep({
       <div className="flex flex-wrap items-center justify-between gap-2">
         {presets.map((preset) => {
           const selected = appIconMode === 'preset' && appIconPresetId === preset.id;
-          const label = isTr ? preset.labelTr : preset.labelEn;
+          const label = getThemeDisplayName(preset.id, preset.labelEn);
           return (
             <button
               key={preset.id}

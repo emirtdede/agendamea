@@ -636,7 +636,7 @@ export const EN_DICTIONARY: UiDictionary = {
   aiHardwareMemoryWarningBadge: 'Low RAM/VRAM!',
 
   // v1.1.0 100/100 Settings, Docs & About Expansion
-  aboutBadgeLanguagesCount: '21 Languages',
+  aboutBadgeLanguagesCount: '73 Languages',
   aboutBadgeLocalFirst: '100% Local-First',
   aboutBadgeMitLicense: 'MIT Open Source',
   aboutBadgeZeroTelemetry: 'Zero Telemetry',
@@ -922,7 +922,7 @@ export const EN_DICTIONARY: UiDictionary = {
   changelogV110Item5:
     'Universal right-click context menus, multi-format export/import (JSON, CSV, Markdown, iCalendar, AES-256-GCM encrypted backups), and backup snapshot history.',
   changelogV110Item6:
-    'Frameless 640x420 monochrome Windows Setup and Uninstaller supporting all 21 global languages with RTL mirroring.',
+    'Frameless 640x420 monochrome Windows Setup and Uninstaller supporting all 73 languages with RTL mirroring.',
   changelogV100Item1:
     '3-way workspace views: List, Kanban Board, and Calendar Planner with drag-and-drop.',
   changelogV100Item2:
@@ -932,8 +932,19 @@ export const EN_DICTIONARY: UiDictionary = {
   changelogV100Item4:
     'Zero-cost multi-cloud folder sync (OneDrive, Google Drive, iCloud Drive, Dropbox) with 15-day rolling snapshots.',
   changelogV100Item5:
-    'Self-healing SQLite WAL storage, Trash with undo toast, 20 solid colors, 24 gradients, custom HEX creator, dynamic app icons, and 21 global languages.',
+    'Self-healing SQLite WAL storage, Trash with undo toast, 20 solid colors, 24 gradients, custom HEX creator, dynamic app icons, and 73 languages.',
   colorHueLabel: 'Hue',
+  colorBlack: 'Black',
+  colorGray: 'Gray',
+  colorAnthracite: 'Anthracite',
+  colorBurgundy: 'Burgundy',
+  colorKhaki: 'Khaki',
+  colorTurquoise: 'Turquoise',
+  colorLilac: 'Lilac',
+  colorBrown: 'Brown',
+  colorBeige: 'Beige',
+  colorCream: 'Cream',
+  colorGold: 'Gold',
   cloudCustomFolderLabel: 'Custom Folder',
   docsCliEmptyOutput: '(empty output)',
   calendarPrevMonth: 'Previous month',
@@ -1368,7 +1379,7 @@ export const EN_DICTIONARY: UiDictionary = {
   sponsorModalItem1: 'Helps keep the app forever free, ad-free, and account-free.',
   sponsorModalItem2: 'Covers Windows code signing certificates and Microsoft Store packaging.',
   sponsorModalItem3:
-    'Supports ongoing Windows 11 updates, 21-language localization, and continuous care.',
+    'Supports ongoing Windows 11 updates, 73-language localization, and continuous care.',
   sponsorModalOpenButton: 'Go to Sponsor Page',
   externalModalTargetAddressLabel: 'TARGET ADDRESS',
   externalModalBrowserHint:

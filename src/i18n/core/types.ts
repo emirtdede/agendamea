@@ -862,6 +862,17 @@ export interface UiDictionary {
   changelogV100Item4: string;
   changelogV100Item5: string;
   colorHueLabel: string;
+  colorBlack: string;
+  colorGray: string;
+  colorAnthracite: string;
+  colorBurgundy: string;
+  colorKhaki: string;
+  colorTurquoise: string;
+  colorLilac: string;
+  colorBrown: string;
+  colorBeige: string;
+  colorCream: string;
+  colorGold: string;
   cloudCustomFolderLabel: string;
   docsCliEmptyOutput: string;
   calendarPrevMonth: string;

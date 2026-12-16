@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use sha2::{Digest, Sha256};
 
 use crate::ai_core::catalog::{
-    AGENDAMEA_21_LANGUAGES, capability_specs, is_allowed_download_url, model_catalog,
+    AGENDAMEA_73_LANGUAGES, capability_specs, is_allowed_download_url, model_catalog,
     package_policies, reference_profiles, runtime_asset_for,
 };
 use crate::ai_core::types::{
@@ -976,9 +976,9 @@ fn select_recommended_package(
     )
 }
 
-/// Validates that all 21 Agendamea languages are covered by the catalog.
-pub fn verify_21_language_coverage(catalog: &[ModelVariant]) -> bool {
-    AGENDAMEA_21_LANGUAGES.iter().all(|lang| {
+/// Validates that all 73 Agendamea languages are covered by the catalog.
+pub fn verify_73_language_coverage(catalog: &[ModelVariant]) -> bool {
+    AGENDAMEA_73_LANGUAGES.iter().all(|lang| {
         let has_llm = catalog.iter().any(|v| {
             v.capabilities.contains(&CapabilityId::TaskAssist)
                 && v.supported_languages.iter().any(|l| l == lang)

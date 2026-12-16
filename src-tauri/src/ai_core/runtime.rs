@@ -554,9 +554,10 @@ impl InferenceRouter {
         })
     }
 
-    /// 4. Offline Speech-to-Text with automatic 21-language specialist routing:
-    ///    - `am` (Amharic), `sw` (Swahili), `af` (Afrikaans) -> Meta Omnilingual ASR (`sherpa-onnx-offline.exe`)
-    ///    - All other 18 global languages -> Whisper Large-v3-Turbo (`whisper-cli.exe`)
+    /// 4. Offline Speech-to-Text with automatic 73-language specialist routing:
+    ///    - Low-resource & non-Whisper languages (`ky`, `am`, `sw`, `af`, `tk`, `lo`, `my`, `km`, etc.)
+    ///      -> Meta Omnilingual ASR (`sherpa-onnx-offline.exe`, 1,600+ languages)
+    ///    - High-resource global languages -> Whisper Large-v3-Turbo (`whisper-cli.exe`)
     ///
     /// Never fakes ASR by routing audio to an Ollama text LLM (Section 13).
     pub async fn transcribe_wav_audio(

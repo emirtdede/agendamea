@@ -18,19 +18,25 @@ void Check(bool condition, string name)
     }
 }
 
-// 1. All 21 global languages (all continents) embedded + RTL detection + zero em/en-dash + zero AI reference
+// 1. All 73 world languages embedded + 4 RTL languages + zero em/en-dash + zero AI reference
 var allLocales = LocaleManager.All;
-Check(allLocales.Count == 21, $"21 global languages embedded (actual: {allLocales.Count})");
+Check(allLocales.Count == 73, $"73 world languages embedded (actual: {allLocales.Count})");
 var tr = LocaleManager.Resolve("tr");
 var en = LocaleManager.Resolve("en");
 var ar = LocaleManager.Resolve("ar");
+var fa = LocaleManager.Resolve("fa");
+var he = LocaleManager.Resolve("he");
+var ur = LocaleManager.Resolve("ur");
 var swLocale = LocaleManager.Resolve("sw");
+var kyLocale = LocaleManager.Resolve("ky");
 Check(swLocale.Code == "sw" && !swLocale.IsRtl, "Swahili (Africa) locale resolves cleanly");
+Check(kyLocale.Code == "ky" && !kyLocale.IsRtl, "Kyrgyz locale resolves cleanly");
 Check(tr.Code == "tr" && !tr.IsRtl && tr.InstallButton == "Kur", "Turkish locale resolves cleanly");
 Check(tr.ToString() == tr.DisplayLabel && tr.ToString() == "Türkçe (TR)", "InstallerLocale.ToString() returns DisplayLabel");
 Check(en.Code == "en" && !en.IsRtl && en.InstallButton == "Install", "English locale resolves cleanly");
-Check(ar.Code == "ar" && ar.IsRtl, "Arabic locale marks IsRtl = true");
+Check(ar.Code == "ar" && ar.IsRtl && fa.IsRtl && he.IsRtl && ur.IsRtl, "All 4 RTL locales (ar, fa, he, ur) mark IsRtl = true");
 Check(!System.Text.RegularExpressions.Regex.IsMatch(en.Tagline, @"\bAI\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "English tagline removes removed AI claims");
+Check(!allLocales.Any(l => l.Code != "en" && l.FooterText == en.FooterText), "Zero English footerText fallback across all 72 non-English installer locales");
 Check(!string.IsNullOrWhiteSpace(tr.OptionsTipText) && !string.IsNullOrWhiteSpace(tr.CopyDetailsButton),
     "OptionsTipText and CopyDetailsButton are populated");
 
@@ -41,7 +47,7 @@ var dashLeak = allLocales.Any(l =>
         l.OptionsTitle, l.OptionsTipText, l.DoneTitle, l.DoneSubtitle, l.UninstallTitle,
         l.UninstallSubtitle, l.UninstalledTitle, l.UninstalledSubtitle, l.FooterText, l.CopyDetailsButton,
     }.Any(s => s.Contains('\u2013') || s.Contains('\u2014')));
-Check(!dashLeak, "Zero em/en-dash leakage across all 21 installer locales");
+Check(!dashLeak, "Zero em/en-dash leakage across all 73 installer locales");
 
 // 2. CLI Options Parsing (NSIS / Inno / Silent / Custom Dir / Uninstall flags)
 string[] cli1Args = ["/S", "/DIR=C:\\Temp\\AgendameaTest", "--lang=en", "--no-desktop", "--startup"];

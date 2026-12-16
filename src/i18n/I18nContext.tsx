@@ -1,6 +1,13 @@
 import type React from 'react';
 import { createContext, useContext, useEffect, useMemo } from 'react';
 import { safeSetLocalStorage } from '../utils/storage';
+import {
+  type AboutTabCopy,
+  EN_ABOUT_COPY,
+  EN_SHORTCUTS_COPY,
+  type ShortcutsTabCopy,
+} from './core/aboutAndShortcutsCopy';
+import { type AiCopyDictionary, EN_AI_COPY } from './core/aiCopy';
 import { resolveCategoryColorName, resolveThemeColorName } from './core/errorLocalizer';
 import type { LegalDocId, LegalDocumentContent, UiDictionary } from './core/types';
 import {
@@ -24,6 +31,9 @@ interface I18nContextValue {
   getThemeDisplayName: (themeId: string, fallbackName: string) => string;
   getCategoryColorDisplayName: (hex: string, fallbackName: string) => string;
   legalDocs: Record<LegalDocId, LegalDocumentContent>;
+  aiCopy: AiCopyDictionary;
+  aboutCopy: AboutTabCopy;
+  shortcutsCopy: ShortcutsTabCopy;
 }
 
 const DEFAULT_META = getLanguageMeta('en');
@@ -40,6 +50,9 @@ const I18nContext = createContext<I18nContextValue>({
   getThemeDisplayName: (_themeId, fallback) => fallback,
   getCategoryColorDisplayName: (_hex, fallback) => fallback,
   legalDocs: EMPTY_LOCALE_BUNDLE.legal,
+  aiCopy: EN_AI_COPY,
+  aboutCopy: EN_ABOUT_COPY,
+  shortcutsCopy: EN_SHORTCUTS_COPY,
 });
 
 declare global {
@@ -99,7 +112,7 @@ export function I18nProvider({
   children: React.ReactNode;
 }) {
   const meta = useMemo(() => getLanguageMeta(lang), [lang]);
-  const { dict, legalDocs } = useResolvedLocaleBundle(lang);
+  const { dict, legalDocs, aiCopy, aboutCopy, shortcutsCopy } = useResolvedLocaleBundle(lang);
 
   useEffect(() => {
     const nextTitle = dict.appTitleSuffix ? `Agendamea - ${dict.appTitleSuffix}` : 'Agendamea';
@@ -118,25 +131,39 @@ export function I18nProvider({
 
   const value = useMemo<I18nContextValue>(
     () => ({
-      lang: meta.code,
+      lang,
       pendingLanguage,
       meta,
       t: dict,
       languages: SUPPORTED_LANGUAGES,
       onChangeLanguage,
       onRestartApp,
-      getThemeDisplayName: (themeId: string, fallbackName: string) =>
+      getThemeDisplayName: (themeId, fallbackName) =>
         resolveThemeColorName(themeId, fallbackName, dict),
-      getCategoryColorDisplayName: (hex: string, fallbackName: string) =>
+      getCategoryColorDisplayName: (hex, fallbackName) =>
         resolveCategoryColorName(hex, fallbackName, dict),
       legalDocs,
+      aiCopy,
+      aboutCopy,
+      shortcutsCopy,
     }),
-    [meta, pendingLanguage, dict, onChangeLanguage, onRestartApp, legalDocs],
+    [
+      lang,
+      pendingLanguage,
+      meta,
+      dict,
+      onChangeLanguage,
+      onRestartApp,
+      legalDocs,
+      aiCopy,
+      aboutCopy,
+      shortcutsCopy,
+    ],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
-export function useI18n(): I18nContextValue {
+export function useI18n() {
   return useContext(I18nContext);
 }

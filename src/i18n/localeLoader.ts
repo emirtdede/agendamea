@@ -1,10 +1,21 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import {
+  type AboutTabCopy,
+  EN_ABOUT_COPY,
+  EN_SHORTCUTS_COPY,
+  registerAboutAndShortcutsResolvers,
+  type ShortcutsTabCopy,
+} from './core/aboutAndShortcutsCopy';
+import { type AiCopyDictionary, EN_AI_COPY, registerAiCopyResolver } from './core/aiCopy';
 import type { LegalDocId, LegalDocumentContent, UiDictionary } from './core/types';
 import type { LanguageCode } from './languages';
 
 export interface LocaleBundle {
   readonly dict: UiDictionary;
   readonly legal: Record<LegalDocId, LegalDocumentContent>;
+  readonly ai?: AiCopyDictionary;
+  readonly about?: AboutTabCopy;
+  readonly shortcuts?: ShortcutsTabCopy;
 }
 
 const EMPTY_DICT_FALLBACK = new Proxy({} as UiDictionary, {
@@ -31,6 +42,9 @@ const EMPTY_LEGAL_FALLBACK: Record<LegalDocId, LegalDocumentContent> = {
 export const EMPTY_LOCALE_BUNDLE: LocaleBundle = {
   dict: EMPTY_DICT_FALLBACK,
   legal: EMPTY_LEGAL_FALLBACK,
+  ai: EN_AI_COPY,
+  about: EN_ABOUT_COPY,
+  shortcuts: EN_SHORTCUTS_COPY,
 };
 
 const LOCALE_IMPORTERS: Record<LanguageCode, () => Promise<LocaleBundle>> = {
@@ -42,19 +56,71 @@ const LOCALE_IMPORTERS: Record<LanguageCode, () => Promise<LocaleBundle>> = {
   it: () => import('./locales/it'),
   pt: () => import('./locales/pt'),
   'pt-BR': () => import('./locales/pt-BR'),
-  nl: () => import('./locales/nl'),
-  pl: () => import('./locales/pl'),
   ru: () => import('./locales/ru'),
-  'zh-CN': () => import('./locales/zh-CN'),
-  'zh-TW': () => import('./locales/zh-TW'),
   ja: () => import('./locales/ja'),
   ko: () => import('./locales/ko'),
-  hi: () => import('./locales/hi'),
-  id: () => import('./locales/id'),
+  'zh-CN': () => import('./locales/zh-CN'),
+  'zh-TW': () => import('./locales/zh-TW'),
   ar: () => import('./locales/ar'),
+  hi: () => import('./locales/hi'),
+  bn: () => import('./locales/bn'),
+  pa: () => import('./locales/pa'),
+  ur: () => import('./locales/ur'),
+  fa: () => import('./locales/fa'),
+  he: () => import('./locales/he'),
+  nl: () => import('./locales/nl'),
+  pl: () => import('./locales/pl'),
+  uk: () => import('./locales/uk'),
+  cs: () => import('./locales/cs'),
+  sk: () => import('./locales/sk'),
+  hu: () => import('./locales/hu'),
+  ro: () => import('./locales/ro'),
+  bg: () => import('./locales/bg'),
+  el: () => import('./locales/el'),
+  sv: () => import('./locales/sv'),
+  da: () => import('./locales/da'),
+  no: () => import('./locales/no'),
+  fi: () => import('./locales/fi'),
+  is: () => import('./locales/is'),
+  et: () => import('./locales/et'),
+  lv: () => import('./locales/lv'),
+  lt: () => import('./locales/lt'),
+  hr: () => import('./locales/hr'),
+  sr: () => import('./locales/sr'),
+  sl: () => import('./locales/sl'),
+  bs: () => import('./locales/bs'),
+  mk: () => import('./locales/mk'),
+  sq: () => import('./locales/sq'),
+  az: () => import('./locales/az'),
+  kk: () => import('./locales/kk'),
+  uz: () => import('./locales/uz'),
+  ky: () => import('./locales/ky'),
+  tk: () => import('./locales/tk'),
+  ka: () => import('./locales/ka'),
+  hy: () => import('./locales/hy'),
+  id: () => import('./locales/id'),
+  ms: () => import('./locales/ms'),
+  vi: () => import('./locales/vi'),
+  th: () => import('./locales/th'),
+  tl: () => import('./locales/tl'),
+  km: () => import('./locales/km'),
+  lo: () => import('./locales/lo'),
+  my: () => import('./locales/my'),
+  ta: () => import('./locales/ta'),
+  te: () => import('./locales/te'),
+  mr: () => import('./locales/mr'),
+  gu: () => import('./locales/gu'),
+  kn: () => import('./locales/kn'),
+  ml: () => import('./locales/ml'),
+  si: () => import('./locales/si'),
+  ne: () => import('./locales/ne'),
   sw: () => import('./locales/sw'),
   am: () => import('./locales/am'),
   af: () => import('./locales/af'),
+  ca: () => import('./locales/ca'),
+  eu: () => import('./locales/eu'),
+  gl: () => import('./locales/gl'),
+  cy: () => import('./locales/cy'),
 };
 
 const loadedBundles = new Map<LanguageCode, LocaleBundle>();
@@ -118,6 +184,12 @@ export function getCachedLegalDocuments(
   return getCachedLocaleBundle(lang).legal;
 }
 
+registerAiCopyResolver((lang) => loadedBundles.get(lang)?.ai);
+registerAboutAndShortcutsResolvers(
+  (lang) => loadedBundles.get(lang as LanguageCode)?.about,
+  (lang) => loadedBundles.get(lang as LanguageCode)?.shortcuts,
+);
+
 export function loadLocaleBundle(lang: LanguageCode): Promise<LocaleBundle> {
   const existing = loadedBundles.get(lang);
   if (existing) {
@@ -130,7 +202,13 @@ export function loadLocaleBundle(lang: LanguageCode): Promise<LocaleBundle> {
   const importer = LOCALE_IMPORTERS[lang] ?? LOCALE_IMPORTERS.en;
   const promise = importer()
     .then((mod) => {
-      const bundle: LocaleBundle = { dict: mod.dict, legal: mod.legal };
+      const bundle: LocaleBundle = {
+        dict: mod.dict,
+        legal: mod.legal,
+        ai: mod.ai,
+        about: mod.about,
+        shortcuts: mod.shortcuts,
+      };
       loadedBundles.set(lang, bundle);
       lastLoadedLang = lang;
       inFlightLoads.delete(lang);
@@ -152,6 +230,9 @@ export function loadLocaleBundle(lang: LanguageCode): Promise<LocaleBundle> {
 export function useResolvedLocaleBundle(lang: LanguageCode): {
   dict: UiDictionary;
   legalDocs: Record<LegalDocId, LegalDocumentContent>;
+  aiCopy: AiCopyDictionary;
+  aboutCopy: AboutTabCopy;
+  shortcutsCopy: ShortcutsTabCopy;
   isLoading: boolean;
 } {
   const version = useSyncExternalStore(
@@ -173,6 +254,9 @@ export function useResolvedLocaleBundle(lang: LanguageCode): {
     return {
       dict: active.dict,
       legalDocs: active.legal,
+      aiCopy: active.ai ?? EN_AI_COPY,
+      aboutCopy: active.about ?? EN_ABOUT_COPY,
+      shortcutsCopy: active.shortcuts ?? EN_SHORTCUTS_COPY,
       isLoading: !loaded,
     };
   }, [lang, version]);

@@ -11,10 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  getShortcutsTabCopy,
-  type ShortcutsScopeFilter,
-} from '../../i18n/core/aboutAndShortcutsCopy';
+import type { ShortcutsScopeFilter } from '../../i18n/core/aboutAndShortcutsCopy';
 import { useI18n } from '../../i18n/I18nContext';
 import {
   CHORD_SHORTCUTS,
@@ -115,8 +112,7 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
   onResetAllShortcuts,
   onExecuteShortcutAction,
 }: ShortcutsSettingsTabProps) {
-  const { t, lang } = useI18n();
-  const copy = useMemo(() => getShortcutsTabCopy(lang), [lang]);
+  const { t, shortcutsCopy: copy } = useI18n();
   const [searchQuery, setSearchQuery] = useState('');
   const [scopeFilter, setScopeFilter] = useState<ShortcutsScopeFilter>('all');
   const [editingActionId, setEditingActionId] = useState<ShortcutActionId | null>(null);

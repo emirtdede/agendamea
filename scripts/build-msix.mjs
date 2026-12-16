@@ -85,6 +85,82 @@ for (const entry of fs.readdirSync(storeAssetsSrcDir, { withFileTypes: true })) 
   }
 }
 
+const MSIX_LANGUAGES = [
+  'en-US',
+  'tr-TR',
+  'de-DE',
+  'fr-FR',
+  'es-ES',
+  'it-IT',
+  'pt-PT',
+  'pt-BR',
+  'ru-RU',
+  'ja-JP',
+  'ko-KR',
+  'zh-CN',
+  'zh-TW',
+  'ar-SA',
+  'hi-IN',
+  'bn-BD',
+  'pa-IN',
+  'ur-PK',
+  'fa-IR',
+  'he-IL',
+  'nl-NL',
+  'pl-PL',
+  'uk-UA',
+  'cs-CZ',
+  'sk-SK',
+  'hu-HU',
+  'ro-RO',
+  'bg-BG',
+  'el-GR',
+  'sv-SE',
+  'da-DK',
+  'nb-NO',
+  'fi-FI',
+  'is-IS',
+  'et-EE',
+  'lv-LV',
+  'lt-LT',
+  'hr-HR',
+  'sr-Cyrl-RS',
+  'sl-SI',
+  'bs-Latn-BA',
+  'mk-MK',
+  'sq-AL',
+  'az-Latn-AZ',
+  'kk-KZ',
+  'uz-Latn-UZ',
+  'ky-KG',
+  'tk-TM',
+  'ka-GE',
+  'hy-AM',
+  'id-ID',
+  'ms-MY',
+  'vi-VN',
+  'th-TH',
+  'fil-PH',
+  'km-KH',
+  'lo-LA',
+  'my-MM',
+  'ta-IN',
+  'te-IN',
+  'mr-IN',
+  'gu-IN',
+  'kn-IN',
+  'ml-IN',
+  'si-LK',
+  'ne-NP',
+  'sw-KE',
+  'am-ET',
+  'af-ZA',
+  'ca-ES',
+  'eu-ES',
+  'gl-ES',
+  'cy-GB',
+];
+
 const appxManifest = `<?xml version="1.0" encoding="utf-8"?>
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
@@ -103,27 +179,7 @@ const appxManifest = `<?xml version="1.0" encoding="utf-8"?>
     <Logo>assets\\StoreLogo.png</Logo>
   </Properties>
   <Resources>
-    <Resource Language="en-US" />
-    <Resource Language="tr-TR" />
-    <Resource Language="de-DE" />
-    <Resource Language="fr-FR" />
-    <Resource Language="es-ES" />
-    <Resource Language="it-IT" />
-    <Resource Language="pt-PT" />
-    <Resource Language="pt-BR" />
-    <Resource Language="nl-NL" />
-    <Resource Language="pl-PL" />
-    <Resource Language="ru-RU" />
-    <Resource Language="ar-SA" />
-    <Resource Language="hi-IN" />
-    <Resource Language="zh-CN" />
-    <Resource Language="zh-TW" />
-    <Resource Language="ja-JP" />
-    <Resource Language="ko-KR" />
-    <Resource Language="id-ID" />
-    <Resource Language="sw-KE" />
-    <Resource Language="af-ZA" />
-    <Resource Language="am-ET" />
+${MSIX_LANGUAGES.map((lang) => `    <Resource Language="${lang}" />`).join('\n')}
   </Resources>
   <Dependencies>
     <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />

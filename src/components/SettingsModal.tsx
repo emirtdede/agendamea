@@ -20,7 +20,6 @@ import {
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api/client';
-import { getAiCopy } from '../i18n/core/aiCopy';
 import { useI18n } from '../i18n/I18nContext';
 import type { LegalDocId } from '../i18n/translations';
 import { useUpdaterSelector } from '../store/updaterStore';
@@ -69,8 +68,7 @@ export function SettingsModal({
   actions,
   isClosing = false,
 }: SettingsModalProps) {
-  const { t, lang, meta, legalDocs } = useI18n();
-  const aiCopy = useMemo(() => getAiCopy(lang), [lang]);
+  const { t, meta, legalDocs, aiCopy } = useI18n();
   const hasAppUpdate = useUpdaterSelector(
     (s) => s.updateState.status === 'available' || s.updateState.status === 'downloaded',
     Object.is,

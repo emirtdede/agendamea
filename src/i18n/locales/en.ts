@@ -1,5 +1,4 @@
-import { EN_DICTIONARY } from '../core/enDictionary';
-import { EN_LEGAL_DOCUMENTS } from '../core/enLegalDocs';
-
-export const dict = EN_DICTIONARY;
-export const legal = EN_LEGAL_DOCUMENTS;
+export { EN_ABOUT_COPY as about, EN_SHORTCUTS_COPY as shortcuts } from '../core/aboutAndShortcutsCopy';
+export { EN_AI_COPY as ai } from '../core/aiCopy';
+export { EN_DICTIONARY as dict } from '../core/enDictionary';
+export { EN_LEGAL_DOCUMENTS as legal } from '../core/enLegalDocs';

@@ -114,9 +114,9 @@ export const TR_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
         ],
       },
       {
-        heading: '2. 21 Küresel Dil ve Sağdan Sola (RTL) Yazım Desteği',
+        heading: '2. 73 Dil ve Sağdan Sola (RTL) Yazım Desteği',
         paragraphs: [
-          'Arayüz Avrupa, Amerika, Asya, Afrika ve Okyanusya genelinde 21 küresel dili ve Arapça gibi sağdan sola (RTL) diller için otomatik belge yönlendirmesini destekler.',
+          'Arayüz Avrupa, Amerika, Asya, Afrika ve Okyanusya genelinde 73 dili ve Arapça, Farsça, İbranice ve Urduca gibi sağdan sola (RTL) diller için otomatik belge yönlendirmesini destekler.',
         ],
       },
       {

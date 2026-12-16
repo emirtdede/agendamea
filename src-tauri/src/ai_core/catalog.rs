@@ -4,15 +4,22 @@ use crate::ai_core::types::{
     PackagePolicy, PackageWeights, ReferenceProfile, ReferenceProfileId, RuntimeKind,
 };
 
-/// All 21 global languages supported by Agendamea across all inhabited continents.
-pub const AGENDAMEA_21_LANGUAGES: [&str; 21] = [
-    "en", "tr", "de", "fr", "es", "it", "pt", "pt-BR", "nl", "pl", "ru", "ar", "hi", "zh-CN",
-    "zh-TW", "ja", "ko", "id", "sw", "af", "am",
+/// All 73 global languages supported by Agendamea across all inhabited continents.
+pub const AGENDAMEA_73_LANGUAGES: [&str; 73] = [
+    "tr", "en", "de", "fr", "es", "it", "pt", "pt-BR", "ru", "ja", "ko", "zh-CN", "zh-TW", "ar",
+    "hi", "bn", "pa", "ur", "fa", "he", "nl", "pl", "uk", "cs", "sk", "hu", "ro", "bg", "el", "sv",
+    "da", "no", "fi", "is", "et", "lv", "lt", "hr", "sr", "sl", "bs", "mk", "sq", "az", "kk", "uz",
+    "ky", "tk", "ka", "hy", "id", "ms", "vi", "th", "tl", "km", "lo", "my", "ta", "te", "mr", "gu",
+    "kn", "ml", "si", "ne", "sw", "am", "af", "ca", "eu", "gl", "cy",
 ];
 
-/// Languages where standard compact Whisper models underperform and specialized
-/// Meta Omnilingual ASR (1,600+ languages, Apache 2.0 via sherpa-onnx) provides superior accuracy.
-pub const LOW_RESOURCE_SPECIALIST_ASR_LANGUAGES: [&str; 3] = ["am", "sw", "af"];
+/// Languages where standard compact Whisper models either lack native coverage (e.g. Kyrgyz `ky`)
+/// or exhibit higher WER, where specialized Meta Omnilingual ASR (1,600+ languages, Apache 2.0
+/// via sherpa-onnx) provides superior offline accuracy.
+pub const LOW_RESOURCE_SPECIALIST_ASR_LANGUAGES: [&str; 27] = [
+    "am", "sw", "af", "ky", "tk", "lo", "my", "km", "si", "ne", "hy", "ka", "uz", "kk", "az", "gu",
+    "kn", "ml", "pa", "te", "ta", "cy", "eu", "gl", "sq", "mk", "is",
+];
 
 /// Verified HTTPS download host allowlist (Section 20 supply-chain protection).
 /// Includes official Hugging Face (`huggingface.co`, `*.huggingface.co`, `hf.co`, `*.hf.co`
@@ -46,7 +53,7 @@ pub fn is_allowed_download_url(raw_url: &str) -> bool {
 }
 
 pub fn capability_specs() -> Vec<CapabilitySpec> {
-    let all_21: Vec<String> = AGENDAMEA_21_LANGUAGES
+    let all_73: Vec<String> = AGENDAMEA_73_LANGUAGES
         .iter()
         .map(|s| (*s).to_string())
         .collect();
@@ -62,7 +69,7 @@ pub fn capability_specs() -> Vec<CapabilitySpec> {
             input_schema: "NaturalLanguageTaskPrompt | SubtaskBreakdownInput | DailyBriefInput"
                 .to_string(),
             output_schema: "StrictJsonTaskDraft | SubtaskList | DailyAgendaSummary".to_string(),
-            languages: all_21.clone(),
+            languages: all_73.clone(),
             quality_floor: 58.0,
             latency_target_ms: 4_500,
             offline_required: true,
@@ -76,7 +83,7 @@ pub fn capability_specs() -> Vec<CapabilitySpec> {
             required: true,
             input_schema: "Pcm16Mono16kWavAudio".to_string(),
             output_schema: "TranscribedText".to_string(),
-            languages: all_21.clone(),
+            languages: all_73.clone(),
             quality_floor: 60.0,
             latency_target_ms: 2_500,
             offline_required: true,
@@ -98,7 +105,7 @@ pub fn capability_specs() -> Vec<CapabilitySpec> {
             required: false,
             input_schema: "TaskTextBatch | SearchQuery".to_string(),
             output_schema: "NormalizedDenseVector + CosineTopK".to_string(),
-            languages: all_21,
+            languages: all_73,
             quality_floor: 62.0,
             latency_target_ms: 800,
             offline_required: true,
@@ -533,7 +540,7 @@ pub fn runtime_asset_for(runtime: RuntimeKind, use_vulkan: bool) -> Option<Downl
 /// OpenAI Whisper Large-v3-Turbo (99 langs), Meta Omnilingual ASR (1,600+ langs),
 /// and Qwen3-Embedding-0.6B (100+ langs).
 pub fn model_catalog() -> Vec<ModelVariant> {
-    let all_21: Vec<String> = AGENDAMEA_21_LANGUAGES
+    let all_73: Vec<String> = AGENDAMEA_73_LANGUAGES
         .iter()
         .map(|s| (*s).to_string())
         .collect();
@@ -578,9 +585,9 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             revision: "2026.02-q4_k_m".to_string(),
             display_name: "Qwen3.5 0.8B (Q4_K_M)".to_string(),
             capabilities: vec![CapabilityId::TaskAssist],
-            supported_languages: all_21.clone(),
+            supported_languages: all_73.clone(),
             specialized_languages: vec!["en".into(), "tr".into(), "zh-CN".into(), "ar".into()],
-            language_coverage_note: "201 global languages including all 21 Agendamea locales".to_string(),
+            language_coverage_note: "201 global languages including all 73 Agendamea locales".to_string(),
             format: ModelFormat::Gguf,
             quantization: "Q4_K_M".to_string(),
             runtime: RuntimeKind::LlamaCpp,
@@ -625,8 +632,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             revision: "2026.02-q4_k_m".to_string(),
             display_name: "Qwen3.5 2B (Q4_K_M)".to_string(),
             capabilities: vec![CapabilityId::TaskAssist],
-            supported_languages: all_21.clone(),
-            specialized_languages: all_21.clone(),
+            supported_languages: all_73.clone(),
+            specialized_languages: all_73.clone(),
             language_coverage_note: "201 global languages including TR, AR, HI, CJK, SW, AF, AM".to_string(),
             format: ModelFormat::Gguf,
             quantization: "Q4_K_M".to_string(),
@@ -672,7 +679,7 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             revision: "2026.04-q4_k_m".to_string(),
             display_name: "Gemma 4 E2B (Q4_K_M)".to_string(),
             capabilities: vec![CapabilityId::TaskAssist],
-            supported_languages: all_21.clone(),
+            supported_languages: all_73.clone(),
             specialized_languages: vec!["en".into(), "de".into(), "fr".into(), "es".into(), "sw".into(), "am".into()],
             language_coverage_note: "140+ pre-trained global languages (Apache 2.0 edge-optimized)".to_string(),
             format: ModelFormat::Gguf,
@@ -719,9 +726,9 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             revision: "2026.02-q4_k_m".to_string(),
             display_name: "Qwen3.5 4B (Q4_K_M)".to_string(),
             capabilities: vec![CapabilityId::TaskAssist],
-            supported_languages: all_21.clone(),
-            specialized_languages: all_21.clone(),
-            language_coverage_note: "201 global languages with high JSON schema adherence across all 21 locales".to_string(),
+            supported_languages: all_73.clone(),
+            specialized_languages: all_73.clone(),
+            language_coverage_note: "201 global languages with high JSON schema adherence across all 73 locales".to_string(),
             format: ModelFormat::Gguf,
             quantization: "Q4_K_M".to_string(),
             runtime: RuntimeKind::LlamaCpp,
@@ -766,8 +773,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             revision: "2026.04-q4_k_m".to_string(),
             display_name: "Gemma 4 E4B (Q4_K_M)".to_string(),
             capabilities: vec![CapabilityId::TaskAssist],
-            supported_languages: all_21.clone(),
-            specialized_languages: all_21.clone(),
+            supported_languages: all_73.clone(),
+            specialized_languages: all_73.clone(),
             language_coverage_note: "140+ pre-trained languages with strong European & African fidelity".to_string(),
             format: ModelFormat::Gguf,
             quantization: "Q4_K_M".to_string(),
@@ -813,8 +820,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             revision: "2026.02-q4_k_m".to_string(),
             display_name: "Qwen3.5 9B (Q4_K_M)".to_string(),
             capabilities: vec![CapabilityId::TaskAssist],
-            supported_languages: all_21.clone(),
-            specialized_languages: all_21.clone(),
+            supported_languages: all_73.clone(),
+            specialized_languages: all_73.clone(),
             language_coverage_note: "201 global languages with top-tier structured planning & nuance".to_string(),
             format: ModelFormat::Gguf,
             quantization: "Q4_K_M".to_string(),
@@ -860,8 +867,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             revision: "2026.02-q8_0".to_string(),
             display_name: "Qwen3.5 9B (Q8_0)".to_string(),
             capabilities: vec![CapabilityId::TaskAssist],
-            supported_languages: all_21.clone(),
-            specialized_languages: all_21.clone(),
+            supported_languages: all_73.clone(),
+            specialized_languages: all_73.clone(),
             language_coverage_note: "201 global languages near-FP16 Q8_0 flagship desktop planning quality".to_string(),
             format: ModelFormat::Gguf,
             quantization: "Q8_0".to_string(),
@@ -911,7 +918,7 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             revision: "ggml-small-q5_1".to_string(),
             display_name: "Whisper Small (Q5_1)".to_string(),
             capabilities: vec![CapabilityId::VoiceDictationGeneral],
-            supported_languages: all_21.clone(),
+            supported_languages: all_73.clone(),
             specialized_languages: vec!["en".into(), "de".into(), "fr".into(), "es".into(), "it".into(), "pt".into(), "tr".into()],
             language_coverage_note: "99 languages fast dictation; compact footprint for low-RAM devices".to_string(),
             format: ModelFormat::Ggml,
@@ -958,7 +965,7 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             revision: "ggml-large-v3-turbo-q5_0".to_string(),
             display_name: "Whisper Large-v3-Turbo (Q5_0)".to_string(),
             capabilities: vec![CapabilityId::VoiceDictationGeneral],
-            supported_languages: all_21.clone(),
+            supported_languages: all_73.clone(),
             specialized_languages: vec![
                 "en".into(), "tr".into(), "de".into(), "fr".into(), "es".into(), "it".into(),
                 "pt".into(), "pt-BR".into(), "nl".into(), "pl".into(), "ru".into(), "ar".into(),
@@ -1009,7 +1016,7 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             revision: "ggml-large-v3-turbo-q8_0".to_string(),
             display_name: "Whisper Large-v3-Turbo (Q8_0)".to_string(),
             capabilities: vec![CapabilityId::VoiceDictationGeneral],
-            supported_languages: all_21.clone(),
+            supported_languages: all_73.clone(),
             specialized_languages: vec![
                 "en".into(), "tr".into(), "de".into(), "fr".into(), "es".into(), "it".into(),
                 "pt".into(), "pt-BR".into(), "nl".into(), "pl".into(), "ru".into(), "ar".into(),
@@ -1065,9 +1072,9 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             revision: "300m-ctc-int8-2025-11".to_string(),
             display_name: "Meta Omnilingual ASR 300M (INT8)".to_string(),
             capabilities: vec![CapabilityId::VoiceDictationLowResource],
-            supported_languages: all_21.clone(),
+            supported_languages: all_73.clone(),
             specialized_languages: low_res,
-            language_coverage_note: "1,600+ languages specialist (native Ethiopic Amharic, Swahili, Afrikaans)".to_string(),
+            language_coverage_note: "1,600+ languages specialist ASR covering all 73 Agendamea locales".to_string(),
             format: ModelFormat::Onnx,
             quantization: "INT8".to_string(),
             runtime: RuntimeKind::SherpaOnnx,
@@ -1128,8 +1135,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             revision: "0.6b-q8_0".to_string(),
             display_name: "Qwen3-Embedding 0.6B (Q8_0)".to_string(),
             capabilities: vec![CapabilityId::SemanticSearch],
-            supported_languages: all_21.clone(),
-            specialized_languages: all_21.clone(),
+            supported_languages: all_73.clone(),
+            specialized_languages: all_73.clone(),
             language_coverage_note: "100+ languages high-precision Q8_0 embeddings (shared llama.cpp)".to_string(),
             format: ModelFormat::Gguf,
             quantization: "Q8_0".to_string(),
@@ -1175,8 +1182,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             revision: "0.6b-f16".to_string(),
             display_name: "Qwen3-Embedding 0.6B (F16)".to_string(),
             capabilities: vec![CapabilityId::SemanticSearch],
-            supported_languages: all_21.clone(),
-            specialized_languages: all_21,
+            supported_languages: all_73.clone(),
+            specialized_languages: all_73,
             language_coverage_note: "100+ languages full-precision F16 embeddings (shared llama.cpp)".to_string(),
             format: ModelFormat::Gguf,
             quantization: "F16".to_string(),
