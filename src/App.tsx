@@ -1043,7 +1043,10 @@ export default function App() {
           />
 
           {/* Straight-Corner Workspace Shell (Left Sidebar + Sharp 90-degree Main Content) */}
-          <div className="relative flex min-h-0 flex-1 w-full overflow-hidden">
+          <div
+            data-workspace-shell="true"
+            className="relative flex min-h-0 flex-1 w-full overflow-hidden"
+          >
             <Sidebar
               activeView={ui.activeView}
               onSelectView={workspaceUiStore.selectView}

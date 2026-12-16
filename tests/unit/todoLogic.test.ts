@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import type { Category, Todo } from '../../src/types';
 import {
@@ -345,4 +347,18 @@ test('Windows Acrylic and Mica keep all surfaces strictly neutral glass while co
   assert.equal(legacyMica.backdrop, 'mica');
   assert.equal(legacyMica.id, 'palette-black');
   assert.notEqual(legacyMica.accent.toLowerCase(), '#005fb8');
+
+  // Verify left sidebar glass parity & modal bleed-through prevention rules in App.tsx & index.css
+  const appSrc = fs.readFileSync(path.join(process.cwd(), 'src', 'App.tsx'), 'utf8');
+  const cssSrc = fs.readFileSync(path.join(process.cwd(), 'src', 'index.css'), 'utf8');
+  assert.ok(appSrc.includes('data-workspace-shell="true"'));
+  assert.ok(cssSrc.includes('[data-workspace-shell="true"]'));
+  assert.ok(cssSrc.includes('filter: blur(12px)'));
+  assert.equal(
+    /\[data-modal-surface="true"\]\s+\[data-gradient-feathered="left"\][^}]*rgba\(0,\s*0,\s*0,\s*0\.16\)/.test(
+      cssSrc,
+    ),
+    false,
+    'Settings left rail must not stack an opaque dark slab over glass modals',
+  );
 });
