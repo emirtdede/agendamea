@@ -1349,7 +1349,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
               tabIndex={-1}
               aria-label={copy.cancelButton}
               onClick={() => setConfirmManifest(null)}
-              className={`fixed inset-0 border-0 bg-black/55 backdrop-blur-[2px] cursor-default ${
+              className={`ag-modal-scrim fixed inset-0 border-0 bg-black/55 backdrop-blur-[2px] cursor-default ${
                 confirmPresence.isClosing ? 'animate-fade-out' : 'animate-fade-in'
               }`}
             />
@@ -1473,7 +1473,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
               tabIndex={-1}
               aria-label={copy.infoGotItButton}
               onClick={() => setInfoModalOpen(false)}
-              className={`fixed inset-0 border-0 bg-black/55 backdrop-blur-[2px] cursor-default ${
+              className={`ag-modal-scrim fixed inset-0 border-0 bg-black/55 backdrop-blur-[2px] cursor-default ${
                 infoPresence.isClosing ? 'animate-fade-out' : 'animate-fade-in'
               }`}
             />

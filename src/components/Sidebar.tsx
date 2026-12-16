@@ -351,7 +351,7 @@ export const Sidebar = React.memo(function Sidebar({
             type="button"
             aria-label={t.closeMenu}
             onClick={onCloseMobile}
-            className={`fixed inset-x-0 bottom-0 top-10 bg-black/45 backdrop-blur-[1px] ${
+            className={`ag-modal-scrim fixed inset-x-0 bottom-0 top-10 bg-black/45 backdrop-blur-[1px] ${
               mobilePresence.isClosing ? 'animate-fade-out' : 'animate-fade-in'
             }`}
           />

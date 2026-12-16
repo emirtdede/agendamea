@@ -125,7 +125,7 @@ export function WelcomeModal({ onComplete, isClosing = false }: WelcomeModalProp
         tabIndex={-1}
         aria-label={t.closeMenu}
         onClick={() => onComplete(false)}
-        className={`fixed inset-0 border-0 bg-black/55 backdrop-blur-[2px] cursor-default ${
+        className={`ag-modal-scrim fixed inset-0 border-0 bg-black/55 backdrop-blur-[2px] cursor-default ${
           isClosing ? 'animate-fade-out' : 'animate-fade-in'
         }`}
       />

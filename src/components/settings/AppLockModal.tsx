@@ -244,7 +244,7 @@ export function AppLockModal({
         onClick={() => {
           if (!generatedRecovery) onClose();
         }}
-        className={`fixed inset-0 border-0 bg-black/55 backdrop-blur-[2px] ${
+        className={`ag-modal-scrim fixed inset-0 border-0 bg-black/55 backdrop-blur-[2px] ${
           isClosing ? 'animate-fade-out' : 'animate-fade-in'
         }`}
       />

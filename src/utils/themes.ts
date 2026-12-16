@@ -848,9 +848,48 @@ export function resolveTheme(params: {
     });
   }
 
-  return effectiveBackdrop === 'none'
-    ? { ...resolved, backdrop: 'none' }
-    : { ...resolved, backdrop: effectiveBackdrop };
+  if (effectiveBackdrop === 'none') {
+    return { ...resolved, backdrop: 'none' };
+  }
+
+  // Windows Acrylic / Mica glass mode: keep EVERY structural surface strictly neutral
+  // (pure glass with zero theme-color background wash) so the selected color or gradient
+  // styles ONLY accents (buttons, active selections, focus rings, toggles, badges, icons).
+  // Opaque mode (effectiveBackdrop === 'none') above remains 100% untouched.
+  const neutral = buildTintedPaletteTheme('#000000', mode, {
+    isMonochrome: true,
+    id: resolved.id,
+  });
+  const isNeutralAccent = resolved.id === 'palette-black' || resolved.id === 'auto';
+  const glassAccentSoft = isNeutralAccent
+    ? neutral.accentSoft
+    : mode === 'dark'
+      ? mixHex(resolved.accent, '#14151a', 0.24)
+      : mixHex(resolved.accent, '#ffffff', 0.14);
+  const glassAccentText = computeAccessibleAccentText(
+    resolved.accent,
+    [neutral.bg, neutral.surface, glassAccentSoft, mode === 'dark' ? '#1c1e26' : '#f1f5f9'],
+    mode,
+    neutral.text,
+  );
+
+  return {
+    ...resolved,
+    bg: neutral.bg,
+    surface: neutral.surface,
+    surfaceMuted: neutral.surfaceMuted,
+    surfaceHover: neutral.surfaceHover,
+    border: neutral.border,
+    borderStrong: neutral.borderStrong,
+    text: neutral.text,
+    textSecondary: neutral.textSecondary,
+    textMuted: neutral.textMuted,
+    accentSoft: glassAccentSoft,
+    accentText: glassAccentText,
+    bgGradient: 'none',
+    surfaceGradient: 'none',
+    backdrop: effectiveBackdrop,
+  };
 }
 
 // ============================================================================

@@ -585,10 +585,19 @@ textarea::-webkit-resizer {
    menus + exact 3-tier frosted glass depth + feathered split panels.
    ============================================================================ */
 
-/* 1. Viewport-locked zero-seam gradient shells (zero color seams across panels, modals, menus) */
-html[data-theme-gradient="true"] body,
-html[data-theme-gradient="true"] main,
-html[data-theme-gradient="true"] [data-gradient-canvas="true"] {
+/* 1. Viewport-locked zero-seam gradient shells (Opaque Gradient mode only; Acrylic/Mica stay pure glass) */
+html[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
+  body,
+html[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
+  main,
+html[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
+  [data-gradient-canvas="true"] {
   background-image: var(--app-bg-gradient);
   background-attachment: fixed;
   background-repeat: no-repeat;
@@ -596,16 +605,42 @@ html[data-theme-gradient="true"] [data-gradient-canvas="true"] {
   background-size: 100vw 100vh;
 }
 
-html[data-theme-gradient="true"] header:not([data-gradient-transparent="true"]),
-html[data-theme-gradient="true"] footer:not([data-gradient-transparent="true"]),
-html[data-theme-gradient="true"]
+html[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
+  header:not([data-gradient-transparent="true"]),
+html[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
+  footer:not([data-gradient-transparent="true"]),
+html[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   aside:not([data-gradient-transparent="true"]):not([data-gradient-feathered]),
-html[data-theme-gradient="true"] nav[data-gradient-surface="true"],
-html[data-theme-gradient="true"] [data-gradient-surface="true"],
-html[data-theme-gradient="true"] [data-modal-surface="true"],
-html[data-theme-gradient="true"] .app-menu-surface,
-html[data-theme-gradient="true"] .app-menu-surface-up,
-html[data-theme-gradient="true"] .ag-menu-panel {
+html[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
+  nav[data-gradient-surface="true"],
+html[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
+  [data-gradient-surface="true"],
+html[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
+  [data-modal-surface="true"],
+html[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
+  .app-menu-surface,
+html[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
+  .app-menu-surface-up,
+html[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
+  .ag-menu-panel {
   background-image: var(--app-surface-gradient);
   background-attachment: fixed;
   background-repeat: no-repeat;
@@ -613,8 +648,10 @@ html[data-theme-gradient="true"] .ag-menu-panel {
   background-size: 100vw 100vh;
 }
 
-/* 2. Gradient-adaptive theme-tinted borders (prevents flat gray vertical dividers & leaks) */
-html.dark[data-theme-gradient="true"] {
+/* 2. Gradient-adaptive theme-tinted borders (Opaque Gradient mode only) */
+html.dark[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+  [data-theme-backdrop="mica"]
+) {
   --app-border: color-mix(in srgb, var(--app-accent) 24%, rgba(255, 255, 255, 0.1));
   --app-border-strong: color-mix(in srgb, var(--app-accent) 34%, rgba(255, 255, 255, 0.16));
   --app-menu-border: color-mix(in srgb, var(--app-accent) 34%, rgba(255, 255, 255, 0.16));
@@ -622,7 +659,9 @@ html.dark[data-theme-gradient="true"] {
   --border-strong: color-mix(in srgb, var(--app-accent) 34%, rgba(255, 255, 255, 0.16));
 }
 
-html[data-theme-mode="light"][data-theme-gradient="true"] {
+html[data-theme-mode="light"][data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+  [data-theme-backdrop="mica"]
+) {
   --app-border: color-mix(in srgb, var(--app-accent) 22%, rgba(0, 0, 0, 0.09));
   --app-border-strong: color-mix(in srgb, var(--app-accent) 32%, rgba(0, 0, 0, 0.15));
   --app-menu-border: color-mix(in srgb, var(--app-accent) 32%, rgba(0, 0, 0, 0.15));
@@ -630,8 +669,10 @@ html[data-theme-mode="light"][data-theme-gradient="true"] {
   --border-strong: color-mix(in srgb, var(--app-accent) 32%, rgba(0, 0, 0, 0.15));
 }
 
-/* 3. Dark gradient 3-tier frosted glass depth + recessed inputs (exact Spec 9.3 #3) */
-html.dark[data-theme-gradient="true"]
+/* 3. Dark gradient 3-tier frosted glass depth + recessed inputs (Opaque Gradient mode only) */
+html.dark[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   :is(
     main,
     aside,
@@ -660,7 +701,9 @@ html.dark[data-theme-gradient="true"]
   background-image: none;
 }
 
-html.dark[data-theme-gradient="true"]
+html.dark[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   :is(
     main,
     aside,
@@ -684,7 +727,9 @@ html.dark[data-theme-gradient="true"]
   background-image: none;
 }
 
-html.dark[data-theme-gradient="true"]
+html.dark[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   :is(
     main,
     aside,
@@ -712,7 +757,9 @@ html.dark[data-theme-gradient="true"]
   background-image: none;
 }
 
-html.dark[data-theme-gradient="true"]
+html.dark[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   :is(
     header .bg-\[var\(--app-bg\)\],
     header .bg-\[var\(--canvas\)\],
@@ -727,14 +774,18 @@ html.dark[data-theme-gradient="true"]
   background-image: none;
 }
 
-html.dark[data-theme-gradient="true"]
+html.dark[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   :is(aside [role="group"], .app-menu-surface [role="tablist"])
   :is(.bg-\[var\(--app-bg\)\], .bg-\[var\(--canvas\)\]) {
   background-color: rgba(255, 255, 255, 0.12);
   background-image: none;
 }
 
-html.dark[data-theme-gradient="true"]
+html.dark[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   :is(
     .bg-\[var\(--app-accent-soft\)\],
     .bg-\[var\(--accent-soft\)\],
@@ -746,8 +797,10 @@ html.dark[data-theme-gradient="true"]
   background-image: none;
 }
 
-/* 4. Light gradient frosted glass depth (exact Spec 9.3 #4) */
-html[data-theme-mode="light"][data-theme-gradient="true"]
+/* 4. Light gradient frosted glass depth (Opaque Gradient mode only) */
+html[data-theme-mode="light"][data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   :is(
     main,
     aside,
@@ -776,7 +829,9 @@ html[data-theme-mode="light"][data-theme-gradient="true"]
   background-image: none;
 }
 
-html[data-theme-mode="light"][data-theme-gradient="true"]
+html[data-theme-mode="light"][data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   :is(
     main,
     aside,
@@ -797,7 +852,9 @@ html[data-theme-mode="light"][data-theme-gradient="true"]
   ):not([data-modal-surface="true"]):not([data-gradient-surface="true"]):not(
     [data-gradient-transparent="true"]
   ):not(main),
-html[data-theme-mode="light"][data-theme-gradient="true"]
+html[data-theme-mode="light"][data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   :is(
     input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not(
       .bg-transparent
@@ -809,7 +866,9 @@ html[data-theme-mode="light"][data-theme-gradient="true"]
   background-image: none;
 }
 
-html[data-theme-mode="light"][data-theme-gradient="true"]
+html[data-theme-mode="light"][data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   :is(
     main,
     aside,
@@ -837,7 +896,9 @@ html[data-theme-mode="light"][data-theme-gradient="true"]
   background-image: none;
 }
 
-html[data-theme-mode="light"][data-theme-gradient="true"]
+html[data-theme-mode="light"][data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   :is(
     .bg-\[var\(--app-accent-soft\)\],
     .bg-\[var\(--accent-soft\)\],
@@ -849,16 +910,22 @@ html[data-theme-mode="light"][data-theme-gradient="true"]
   background-image: none;
 }
 
-/* 5. Double-tint protection: direct root wrappers inside <main> remain transparent (exact Spec 9.3 #5) */
-html[data-theme-gradient="true"]
+/* 5. Double-tint protection: direct root wrappers inside <main> remain transparent (Opaque Gradient mode) */
+html[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   main
   > :is(.bg-\[var\(--app-bg\)\], .bg-\[var\(--canvas\)\], .bg-white) {
   background-color: transparent;
   background-image: none;
 }
 
-/* 6. Feathered modal split panels (exact Spec 9.3 #6, zero harsh vertical seam inside Settings) */
-html.dark[data-theme-gradient="true"] [data-modal-surface="true"] [data-gradient-feathered="left"] {
+/* 6. Feathered modal split panels (Opaque Gradient mode only) */
+html.dark[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
+  [data-modal-surface="true"]
+  [data-gradient-feathered="left"] {
   background-color: transparent;
   background-image: linear-gradient(
     to right,
@@ -869,8 +936,14 @@ html.dark[data-theme-gradient="true"] [data-modal-surface="true"] [data-gradient
   border-color: rgba(255, 255, 255, 0.07);
 }
 
-html.dark[data-theme-gradient="true"] [data-modal-surface="true"] [data-gradient-feathered="right"],
-html.dark[data-theme-gradient="true"][dir="rtl"]
+html.dark[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
+  [data-modal-surface="true"]
+  [data-gradient-feathered="right"],
+html.dark[data-theme-gradient="true"][dir="rtl"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   [data-modal-surface="true"]
   [data-gradient-feathered="left"] {
   background-color: transparent;
@@ -883,7 +956,9 @@ html.dark[data-theme-gradient="true"][dir="rtl"]
   border-color: rgba(255, 255, 255, 0.07);
 }
 
-html[data-theme-mode="light"][data-theme-gradient="true"]
+html[data-theme-mode="light"][data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   [data-modal-surface="true"]
   [data-gradient-feathered="left"] {
   background-color: transparent;
@@ -896,10 +971,14 @@ html[data-theme-mode="light"][data-theme-gradient="true"]
   border-color: rgba(0, 0, 0, 0.07);
 }
 
-html[data-theme-mode="light"][data-theme-gradient="true"]
+html[data-theme-mode="light"][data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   [data-modal-surface="true"]
   [data-gradient-feathered="right"],
-html[data-theme-mode="light"][data-theme-gradient="true"][dir="rtl"]
+html[data-theme-mode="light"][data-theme-gradient="true"][dir="rtl"]:not(
+    [data-theme-backdrop="acrylic"]
+  ):not([data-theme-backdrop="mica"])
   [data-modal-surface="true"]
   [data-gradient-feathered="left"] {
   background-color: transparent;
@@ -1041,8 +1120,10 @@ html[data-theme-mode="light"] input[type="datetime-local"] {
 }
 
 /* ============================================================================
-   WINDOWS 11 NATIVE BACKDROP GLASS LAYER (Acrylic / Mica, Zero-Seam)
+   WINDOWS 11 NATIVE BACKDROP GLASS LAYER (Pure Neutral Acrylic / Mica + Accent-Only)
    Activated strictly when Win32 DWMWA_SYSTEMBACKDROP_TYPE succeeds AND High Contrast is OFF.
+   ALL screens, modals, popups, dropdowns, menus, and drawers share the exact same pure
+   neutral glass material; selected colors/gradients tint ONLY accents.
    ============================================================================ */
 html[data-theme-backdrop-active="true"]:not(.high-contrast),
 html[data-theme-backdrop-active="true"]:not(.high-contrast) body,
@@ -1056,85 +1137,169 @@ html[data-theme-backdrop-active="true"]:not(.high-contrast) [data-gradient-canva
   background-image: none !important;
 }
 
-/* Boost muted text legibility on dark glass so bright wallpapers never wash out sidebar labels */
+/* Pure neutral glass tokens (borders, text contrast, translucent accent pills) */
 html.dark[data-theme-backdrop-active="true"]:not(.high-contrast) {
-  --app-text-muted: rgba(241, 245, 249, 0.78);
-  --text-muted: rgba(241, 245, 249, 0.78);
+  --app-border: rgba(255, 255, 255, 0.1);
+  --app-border-strong: rgba(255, 255, 255, 0.18);
+  --app-menu-border: rgba(255, 255, 255, 0.18);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --app-text: #fafafa;
+  --app-text-secondary: rgba(244, 244, 247, 0.9);
+  --app-text-muted: rgba(228, 228, 235, 0.76);
+  --text-primary: #fafafa;
+  --text-secondary: rgba(244, 244, 247, 0.9);
+  --text-muted: rgba(228, 228, 235, 0.76);
+  --app-accent-soft: color-mix(in srgb, var(--app-accent) 22%, rgba(255, 255, 255, 0.07));
+  --accent-soft: color-mix(in srgb, var(--app-accent) 22%, rgba(255, 255, 255, 0.07));
 }
 
-/* Acrylic Dark: balanced theme-tinted smoked glass keeping crisp contrast over bright wallpapers */
+html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast) {
+  --app-border: rgba(15, 23, 42, 0.1);
+  --app-border-strong: rgba(15, 23, 42, 0.18);
+  --app-menu-border: rgba(15, 23, 42, 0.18);
+  --border: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --app-text: #09090b;
+  --app-text-secondary: rgba(15, 23, 42, 0.84);
+  --app-text-muted: rgba(15, 23, 42, 0.68);
+  --text-primary: #09090b;
+  --text-secondary: rgba(15, 23, 42, 0.84);
+  --text-muted: rgba(15, 23, 42, 0.68);
+  --app-accent-soft: color-mix(in srgb, var(--app-accent) 14%, rgba(255, 255, 255, 0.58));
+  --accent-soft: color-mix(in srgb, var(--app-accent) 14%, rgba(255, 255, 255, 0.58));
+}
+
+/* Main Shell: Pure Neutral Acrylic Dark */
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(.high-contrast)
-  :is(header, main) {
-  background-color: color-mix(in srgb, var(--app-bg) 46%, rgba(8, 12, 18, 0.16));
+  :is(header:not([data-gradient-transparent="true"]), main) {
+  background-color: rgba(18, 19, 22, 0.28);
   background-image: none !important;
 }
 
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(.high-contrast)
-  aside {
-  background-color: color-mix(in srgb, var(--app-surface) 56%, rgba(6, 10, 16, 0.14));
+  aside:not([data-gradient-feathered]) {
+  background-color: rgba(14, 15, 18, 0.42);
   background-image: none !important;
   border-color: var(--app-border);
 }
 
-/* Mica Dark: smooth theme-tinted wash so Windows 11 wallpaper luminance breathes through */
+/* Main Shell: Pure Neutral Mica Dark */
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast)
-  :is(header, main) {
-  background-color: color-mix(in srgb, var(--app-bg) 32%, rgba(8, 12, 18, 0.12));
+  :is(header:not([data-gradient-transparent="true"]), main) {
+  background-color: rgba(20, 21, 25, 0.2);
   background-image: none !important;
 }
 
-html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast) aside {
-  background-color: color-mix(in srgb, var(--app-surface) 42%, rgba(6, 10, 16, 0.1));
+html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast)
+  aside:not([data-gradient-feathered]) {
+  background-color: rgba(16, 17, 21, 0.34);
   background-image: none !important;
   border-color: var(--app-border);
 }
 
-/* Acrylic & Mica Light: delicate theme-tinted frost preserving high-contrast dark text */
+/* Main Shell: Pure Neutral Acrylic Light */
 html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(
     .high-contrast
   )
-  :is(header, main) {
-  background-color: color-mix(in srgb, var(--app-bg) 50%, rgba(255, 255, 255, 0.24));
+  :is(header:not([data-gradient-transparent="true"]), main) {
+  background-color: rgba(250, 251, 253, 0.42);
   background-image: none !important;
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(
     .high-contrast
   )
-  aside {
-  background-color: color-mix(in srgb, var(--app-surface) 60%, rgba(255, 255, 255, 0.2));
+  aside:not([data-gradient-feathered]) {
+  background-color: rgba(244, 246, 249, 0.56);
   background-image: none !important;
   border-color: var(--app-border);
+}
+
+/* Main Shell: Pure Neutral Mica Light */
+html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(
+    .high-contrast
+  )
+  :is(header:not([data-gradient-transparent="true"]), main) {
+  background-color: rgba(251, 252, 254, 0.28);
+  background-image: none !important;
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(
     .high-contrast
   )
-  :is(header, main) {
-  background-color: color-mix(in srgb, var(--app-bg) 36%, rgba(255, 255, 255, 0.18));
-  background-image: none !important;
-}
-
-html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(
-    .high-contrast
-  )
-  aside {
-  background-color: color-mix(in srgb, var(--app-surface) 46%, rgba(255, 255, 255, 0.14));
+  aside:not([data-gradient-feathered]) {
+  background-color: rgba(245, 246, 249, 0.44);
   background-image: none !important;
   border-color: var(--app-border);
 }
 
-/* Dark Glass Cards, Inputs & Task Surfaces (full parity with Gradient selectors, zero opaque slabs) */
+/* Dark Glass Cards, Nested Surfaces & Recessed Inputs (pure neutral frost, zero opaque slabs) */
 html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
-  :is(main, aside, header, [data-modal-surface="true"], .app-menu-surface, .ag-menu-panel)
+  :is(
+    main,
+    aside,
+    header,
+    [data-modal-surface="true"],
+    .app-menu-surface,
+    .app-menu-surface-up,
+    .ag-menu-panel
+  )
   :is(
     .bg-\[var\(--app-surface\)\],
     .bg-\[var\(--surface\)\],
     .bg-\[var\(--surface\)\]\/75,
     .bg-\[var\(--surface\)\]\/80,
+    .bg-slate-50,
+    .bg-slate-50\/60,
+    .bg-slate-50\/80
+  ):not([data-modal-surface="true"]):not(.app-menu-surface):not(.app-menu-surface-up):not(
+    .ag-menu-panel
+  ):not([data-gradient-transparent="true"]):not([data-gradient-feathered]):not(aside):not(
+    header
+  ):not(main) {
+  background-color: rgba(255, 255, 255, 0.055);
+  background-image: none;
+}
+
+html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
+  :is(
+    main,
+    aside,
+    header,
+    [data-modal-surface="true"],
+    .app-menu-surface,
+    .app-menu-surface-up,
+    .ag-menu-panel
+  )
+  :is(
     .bg-\[var\(--app-bg\)\],
     .bg-\[var\(--canvas\)\],
     .bg-\[var\(--canvas\)\]\/35,
+    .bg-white,
+    .bg-white\/95,
+    .bg-white\/90,
+    .bg-white\/80
+  ):not([data-modal-surface="true"]):not(.app-menu-surface):not(.app-menu-surface-up):not(
+    .ag-menu-panel
+  ):not([data-gradient-transparent="true"]):not([data-gradient-feathered]):not(aside):not(
+    header
+  ):not(main) {
+  background-color: rgba(255, 255, 255, 0.045);
+  background-image: none;
+}
+
+html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
+  :is(
+    main,
+    aside,
+    header,
+    [data-modal-surface="true"],
+    .app-menu-surface,
+    .app-menu-surface-up,
+    .ag-menu-panel
+  )
+  :is(
     .bg-\[var\(--app-surface-muted\)\],
     .bg-\[var\(--app-surface-muted\)\]\/60,
     .bg-\[var\(--app-surface-muted\)\]\/55,
@@ -1142,11 +1307,25 @@ html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
     .bg-\[var\(--surface-subtle\)\],
     .bg-\[var\(--surface-subtle\)\]\/60,
     .bg-\[var\(--surface-subtle\)\]\/50,
-    .bg-\[var\(--surface-hover\)\]
+    .bg-\[var\(--surface-hover\)\],
+    .bg-slate-100,
+    .bg-slate-200
   ):not([data-modal-surface="true"]):not(.app-menu-surface):not(.app-menu-surface-up):not(
     .ag-menu-panel
-  ):not([data-gradient-transparent="true"]):not(aside):not(header):not(main) {
-  background-color: rgba(255, 255, 255, 0.065);
+  ):not([data-gradient-transparent="true"]) {
+  background-color: rgba(255, 255, 255, 0.085);
+  background-image: none;
+}
+
+html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
+  :is(
+    input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not(
+      .bg-transparent
+    ),
+    select,
+    textarea:not(.bg-transparent)
+  ) {
+  background-color: rgba(0, 0, 0, 0.24);
   background-image: none;
 }
 
@@ -1156,17 +1335,72 @@ html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
   background-color: transparent;
 }
 
-/* Light Glass Cards, Inputs & Task Surfaces (full parity with Gradient selectors, zero opaque slabs) */
+/* Light Glass Cards, Nested Surfaces & Recessed Inputs (pure neutral frost, zero opaque slabs) */
 html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
-  :is(main, aside, header, [data-modal-surface="true"], .app-menu-surface, .ag-menu-panel)
+  :is(
+    main,
+    aside,
+    header,
+    [data-modal-surface="true"],
+    .app-menu-surface,
+    .app-menu-surface-up,
+    .ag-menu-panel
+  )
   :is(
     .bg-\[var\(--app-surface\)\],
     .bg-\[var\(--surface\)\],
     .bg-\[var\(--surface\)\]\/75,
     .bg-\[var\(--surface\)\]\/80,
+    .bg-slate-50,
+    .bg-slate-50\/60,
+    .bg-slate-50\/80
+  ):not([data-modal-surface="true"]):not(.app-menu-surface):not(.app-menu-surface-up):not(
+    .ag-menu-panel
+  ):not([data-gradient-transparent="true"]):not([data-gradient-feathered]):not(aside):not(
+    header
+  ):not(main) {
+  background-color: rgba(255, 255, 255, 0.5);
+  background-image: none;
+}
+
+html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
+  :is(
+    main,
+    aside,
+    header,
+    [data-modal-surface="true"],
+    .app-menu-surface,
+    .app-menu-surface-up,
+    .ag-menu-panel
+  )
+  :is(
     .bg-\[var\(--app-bg\)\],
     .bg-\[var\(--canvas\)\],
     .bg-\[var\(--canvas\)\]\/35,
+    .bg-white,
+    .bg-white\/95,
+    .bg-white\/90,
+    .bg-white\/80
+  ):not([data-modal-surface="true"]):not(.app-menu-surface):not(.app-menu-surface-up):not(
+    .ag-menu-panel
+  ):not([data-gradient-transparent="true"]):not([data-gradient-feathered]):not(aside):not(
+    header
+  ):not(main) {
+  background-color: rgba(255, 255, 255, 0.66);
+  background-image: none;
+}
+
+html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
+  :is(
+    main,
+    aside,
+    header,
+    [data-modal-surface="true"],
+    .app-menu-surface,
+    .app-menu-surface-up,
+    .ag-menu-panel
+  )
+  :is(
     .bg-\[var\(--app-surface-muted\)\],
     .bg-\[var\(--app-surface-muted\)\]\/60,
     .bg-\[var\(--app-surface-muted\)\]\/55,
@@ -1174,11 +1408,25 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contr
     .bg-\[var\(--surface-subtle\)\],
     .bg-\[var\(--surface-subtle\)\]\/60,
     .bg-\[var\(--surface-subtle\)\]\/50,
-    .bg-\[var\(--surface-hover\)\]
+    .bg-\[var\(--surface-hover\)\],
+    .bg-slate-100,
+    .bg-slate-200
   ):not([data-modal-surface="true"]):not(.app-menu-surface):not(.app-menu-surface-up):not(
     .ag-menu-panel
-  ):not([data-gradient-transparent="true"]):not(aside):not(header):not(main) {
-  background-color: rgba(255, 255, 255, 0.62);
+  ):not([data-gradient-transparent="true"]) {
+  background-color: rgba(15, 23, 42, 0.055);
+  background-image: none;
+}
+
+html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
+  :is(
+    input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not(
+      .bg-transparent
+    ),
+    select,
+    textarea:not(.bg-transparent)
+  ) {
+  background-color: rgba(255, 255, 255, 0.76);
   background-image: none;
 }
 
@@ -1194,82 +1442,175 @@ html[data-theme-backdrop-active="true"]:not(.high-contrast) [data-gradient-trans
   background-image: none !important;
 }
 
-/* Floating Frosted Glass Menus & Popovers (harmonized with active Acrylic/Mica glass family) */
-html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
+/* Modal overlay scrims stay airy in Glass mode so Windows Acrylic/Mica shines right through popups */
+html.dark[data-theme-backdrop-active="true"]:not(.high-contrast) .ag-modal-scrim {
+  background-color: rgba(8, 9, 12, 0.32) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
+  .ag-modal-scrim {
+  background-color: rgba(15, 23, 42, 0.14) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+/* Floating Glass Menus, Dropdowns, Popovers, Date Pickers, Notifications, Tooltips & Command Palette */
+html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(.high-contrast)
   :is(.ag-menu-panel, .app-menu-surface, .app-menu-surface-up) {
-  background-color: color-mix(in srgb, var(--app-bg) 80%, rgba(12, 16, 24, 0.22)) !important;
+  background-color: rgba(24, 25, 30, 0.64) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: blur(32px) saturate(185%) !important;
-  backdrop-filter: blur(32px) saturate(185%) !important;
-  border-color: var(--app-border-strong) !important;
+  -webkit-backdrop-filter: blur(44px) saturate(190%) !important;
+  backdrop-filter: blur(44px) saturate(190%) !important;
+  border-color: rgba(255, 255, 255, 0.17) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 18px 44px rgba(0, 0, 0, 0.52);
+    0 18px 44px rgba(0, 0, 0, 0.48);
 }
 
-html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
+html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast)
   :is(.ag-menu-panel, .app-menu-surface, .app-menu-surface-up) {
-  background-color: color-mix(in srgb, var(--app-bg) 82%, rgba(255, 255, 255, 0.3)) !important;
+  background-color: rgba(28, 29, 34, 0.72) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: blur(32px) saturate(185%) !important;
-  backdrop-filter: blur(32px) saturate(185%) !important;
-  border-color: var(--app-border-strong) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(155%) !important;
+  backdrop-filter: blur(36px) saturate(155%) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 44px rgba(0, 0, 0, 0.46);
+}
+
+html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(
+    .high-contrast
+  )
+  :is(.ag-menu-panel, .app-menu-surface, .app-menu-surface-up) {
+  background-color: rgba(250, 251, 253, 0.72) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(44px) saturate(190%) !important;
+  backdrop-filter: blur(44px) saturate(190%) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 14px 36px rgba(15, 23, 42, 0.15);
+}
+
+html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(
+    .high-contrast
+  )
+  :is(.ag-menu-panel, .app-menu-surface, .app-menu-surface-up) {
+  background-color: rgba(249, 250, 252, 0.78) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(36px) saturate(155%) !important;
+  backdrop-filter: blur(36px) saturate(155%) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 14px 36px rgba(15, 23, 42, 0.16);
+    0 14px 36px rgba(15, 23, 42, 0.14);
 }
 
-/* Elevated Frosted Glass Modals & Slide-Over Drawers (harmonized tint, zero background ghosting) */
-html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
+/* Elevated Glass Modals, Popups & Slide-Over Drawers (Settings, Welcome, AI, Confirm, Lock, Links) */
+html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(.high-contrast)
   :is([data-modal-surface="true"], [data-mobile-drawer="true"] aside) {
-  background-color: color-mix(in srgb, var(--app-bg) 90%, rgba(10, 14, 22, 0.2)) !important;
+  background-color: rgba(22, 23, 28, 0.62) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: blur(40px) saturate(180%) !important;
-  backdrop-filter: blur(40px) saturate(180%) !important;
-  border-color: var(--app-border-strong) !important;
+  -webkit-backdrop-filter: blur(48px) saturate(185%) !important;
+  backdrop-filter: blur(48px) saturate(185%) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 24px 64px rgba(0, 0, 0, 0.56);
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    0 24px 64px rgba(0, 0, 0, 0.52);
 }
 
-html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
+html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast)
   :is([data-modal-surface="true"], [data-mobile-drawer="true"] aside) {
-  background-color: color-mix(in srgb, var(--app-bg) 92%, rgba(255, 255, 255, 0.28)) !important;
+  background-color: rgba(26, 27, 32, 0.7) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: blur(40px) saturate(180%) !important;
-  backdrop-filter: blur(40px) saturate(180%) !important;
-  border-color: var(--app-border-strong) !important;
+  -webkit-backdrop-filter: blur(40px) saturate(150%) !important;
+  backdrop-filter: blur(40px) saturate(150%) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 24px 64px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(
+    .high-contrast
+  )
+  :is([data-modal-surface="true"], [data-mobile-drawer="true"] aside) {
+  background-color: rgba(249, 250, 252, 0.7) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(48px) saturate(185%) !important;
+  backdrop-filter: blur(48px) saturate(185%) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
     0 24px 60px rgba(15, 23, 42, 0.16);
 }
 
-/* Below lg (<1024px), TodoDetailPanel slides OVER the task list as a fixed overlay drawer */
+html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(
+    .high-contrast
+  )
+  :is([data-modal-surface="true"], [data-mobile-drawer="true"] aside) {
+  background-color: rgba(248, 249, 252, 0.76) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(40px) saturate(150%) !important;
+  backdrop-filter: blur(40px) saturate(150%) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 24px 60px rgba(15, 23, 42, 0.15);
+}
+
+/* Below lg (<1024px), TodoDetailPanel slides OVER the task list as a fixed glass overlay drawer */
 @media (max-width: 1023px) {
-  html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
+  html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(.high-contrast)
     [data-testid="todo-detail-panel"] {
-    background-color: color-mix(in srgb, var(--app-bg) 90%, rgba(10, 14, 22, 0.2)) !important;
+    background-color: rgba(20, 21, 25, 0.58) !important;
     background-image: none !important;
-    -webkit-backdrop-filter: blur(40px) saturate(180%) !important;
-    backdrop-filter: blur(40px) saturate(180%) !important;
-    border-color: var(--app-border-strong) !important;
+    -webkit-backdrop-filter: blur(44px) saturate(185%) !important;
+    backdrop-filter: blur(44px) saturate(185%) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
   }
 
-  html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
+  html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast)
     [data-testid="todo-detail-panel"] {
-    background-color: color-mix(in srgb, var(--app-bg) 92%, rgba(255, 255, 255, 0.28)) !important;
+    background-color: rgba(26, 27, 32, 0.66) !important;
     background-image: none !important;
-    -webkit-backdrop-filter: blur(40px) saturate(180%) !important;
-    backdrop-filter: blur(40px) saturate(180%) !important;
-    border-color: var(--app-border-strong) !important;
+    -webkit-backdrop-filter: blur(36px) saturate(150%) !important;
+    backdrop-filter: blur(36px) saturate(150%) !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+  }
+
+  html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(
+      .high-contrast
+    )
+    [data-testid="todo-detail-panel"] {
+    background-color: rgba(248, 250, 252, 0.66) !important;
+    background-image: none !important;
+    -webkit-backdrop-filter: blur(44px) saturate(185%) !important;
+    backdrop-filter: blur(44px) saturate(185%) !important;
+    border-color: rgba(15, 23, 42, 0.14) !important;
+  }
+
+  html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(
+      .high-contrast
+    )
+    [data-testid="todo-detail-panel"] {
+    background-color: rgba(248, 249, 252, 0.74) !important;
+    background-image: none !important;
+    -webkit-backdrop-filter: blur(36px) saturate(150%) !important;
+    backdrop-filter: blur(36px) saturate(150%) !important;
+    border-color: rgba(15, 23, 42, 0.14) !important;
   }
 }
 
-html[data-theme-backdrop-active="true"]:not(.high-contrast)
+html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
   [data-modal-surface="true"]
   [data-gradient-feathered="left"] {
-  background-color: rgba(0, 0, 0, 0.14);
+  background-color: rgba(0, 0, 0, 0.16);
   background-image: none;
+  border-color: var(--app-border);
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
@@ -1277,6 +1618,7 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contr
   [data-gradient-feathered="left"] {
   background-color: rgba(15, 23, 42, 0.035);
   background-image: none;
+  border-color: var(--app-border);
 }
 
 /* ============================================================================
@@ -1632,46 +1974,46 @@ html[data-density="spacious"] .ag-todo-row {
   border-color: var(--app-accent) !important;
 }
 .animate-cmd-backdrop-in {
-  animation: agCmdBackdropIn 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: agCmdBackdropIn 140ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .animate-cmd-backdrop-out {
   animation: agCmdBackdropOut 110ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 .animate-cmd-panel-in {
-  animation: agCmdPanelIn 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: agCmdPanelIn 160ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .animate-cmd-panel-out {
   animation: agCmdPanelOut 110ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 .animate-fade-in {
-  animation: agFadeIn 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: agFadeIn 170ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .animate-fade-out {
   animation: agFadeOut 180ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 .animate-tab-enter {
-  animation: agTabEnter 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: agTabEnter 190ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .animate-modal-pop {
-  animation: agModalPop 210ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: agModalPop 210ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .animate-modal-out {
   animation: agModalOut 165ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 .animate-slide-in-right {
-  animation: agSlideInRight 210ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: agSlideInRight 210ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .animate-slide-out-right {
   animation: agSlideOutRight 190ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 .animate-slide-in-left {
-  animation: agSlideInLeft 210ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: agSlideInLeft 210ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .animate-slide-out-left {
   animation: agSlideOutLeft 190ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 .animate-context-menu {
-  animation: agContextMenuPop 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: agContextMenuPop 160ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
   transform-origin: top left;
 }
 .animate-context-menu-out {
@@ -1719,28 +2061,30 @@ html[data-density="spacious"] .ag-todo-row {
   transform-origin: top right;
 }
 .animate-tooltip-pop {
-  animation: agTooltipPop 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: agTooltipPop 140ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .animate-tooltip-out {
   animation: agTooltipOut 120ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 .animate-accordion {
-  animation: agAccordionOpen 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: agAccordionOpen 170ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .animate-toast-up {
-  animation: agToastUp 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: agToastUp 190ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .animate-check-pop {
-  animation: agCheckPop 220ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: agCheckPop 220ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
 }
 .animate-indeterminate {
   animation: agIndeterminate 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-/* Preserve viewport-locked background-attachment: fixed during smooth entrance/exit in gradient mode
+/* Preserve viewport-locked background-attachment: fixed during smooth entrance/exit in Opaque Gradient mode
    (Chromium breaks fixed attachment on any element/ancestor undergoing transform, and fill-mode: forwards
    keeps GPU opacity layers pinned to frame-1 clip rects on resizing panels like TodoDetailPanel) */
-html[data-theme-gradient="true"]
+html[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   :is(
     .animate-modal-pop,
     .animate-cmd-panel-in,
@@ -1754,7 +2098,9 @@ html[data-theme-gradient="true"]
   animation-fill-mode: backwards;
 }
 
-html[data-theme-gradient="true"]
+html[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
+    [data-theme-backdrop="mica"]
+  )
   :is(
     .animate-modal-out,
     .animate-cmd-panel-out,

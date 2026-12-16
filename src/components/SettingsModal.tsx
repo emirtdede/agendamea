@@ -437,7 +437,7 @@ export function SettingsModal({
     <div
       data-testid="settings-popup-overlay"
       className={`fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-3.5 md:p-5 ${
-        isClosing ? 'animate-fade-out pointer-events-none' : 'animate-fade-in'
+        isClosing ? 'pointer-events-none' : ''
       }`}
     >
       {/* Dimmed Blurred Backdrop */}
@@ -445,7 +445,9 @@ export function SettingsModal({
         type="button"
         aria-label={t.closeMenu}
         onClick={safeClose}
-        className="fixed inset-0 bg-black/60 backdrop-blur-[3px] cursor-default"
+        className={`ag-modal-scrim fixed inset-0 bg-black/60 backdrop-blur-[3px] cursor-default ${
+          isClosing ? 'animate-fade-out' : 'animate-fade-in'
+        }`}
       />
 
       {/* Centered Settings Popup Dialog */}

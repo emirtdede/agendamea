@@ -46,7 +46,7 @@ export function CloseActionModal({
         tabIndex={-1}
         aria-label={t.cancelButton}
         onClick={onCancel}
-        className={`fixed inset-0 border-0 bg-black/50 backdrop-blur-[2px] cursor-default ${
+        className={`ag-modal-scrim fixed inset-0 border-0 bg-black/50 backdrop-blur-[2px] cursor-default ${
           isClosing ? 'animate-fade-out' : 'animate-fade-in'
         }`}
       />

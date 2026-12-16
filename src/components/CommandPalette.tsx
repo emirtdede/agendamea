@@ -912,7 +912,7 @@ export function CommandPalette({
         aria-label={t.closeMenu}
         data-testid="command-palette-backdrop"
         onClick={requestClose}
-        className={`fixed inset-0 border-0 bg-black/50 backdrop-blur-[2px] ${
+        className={`ag-modal-scrim fixed inset-0 border-0 bg-black/50 backdrop-blur-[2px] ${
           isClosing ? 'animate-cmd-backdrop-out' : 'animate-cmd-backdrop-in'
         }`}
       />

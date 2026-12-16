@@ -257,24 +257,53 @@ test('CATEGORY_COLORS has 8 primary/secondary colors including white, and normal
   assert.equal(normalizeHexColor(''), null);
 });
 
-test('Windows Acrylic and Mica combine cleanly with any color, custom HEX, gradient, and legacy IDs without forcing blue', () => {
-  for (const backdrop of ['acrylic', 'mica'] as const) {
-    for (const themeId of [
-      'palette-black',
-      'palette-purple',
-      'palette-green',
-      'custom',
-      'gradient',
-    ] as const) {
-      for (const mode of ['dark', 'light'] as const) {
+test('Windows Acrylic and Mica keep all surfaces strictly neutral glass while coloring only accents, leaving Opaque mode untouched', () => {
+  for (const mode of ['dark', 'light'] as const) {
+    const neutralRef = resolveTheme({
+      themeMode: mode,
+      themeId: 'palette-black',
+      windowBackdrop: 'none',
+    });
+
+    for (const backdrop of ['acrylic', 'mica'] as const) {
+      for (const themeId of [
+        'palette-black',
+        'palette-purple',
+        'palette-green',
+        'custom',
+        'gradient',
+      ] as const) {
         const resolved = resolveTheme({
           themeMode: mode,
           themeId,
           windowBackdrop: backdrop,
           customThemeColor: '#e11d48',
+          themeGradient: { from: '#9333ea', to: '#c8a2c8', angle: 135 },
         });
         assert.equal(resolved.backdrop, backdrop);
         assert.equal(resolved.id, themeId);
+        // Every structural surface MUST stay pure neutral glass (zero theme-color background tint)
+        assert.equal(resolved.bg, neutralRef.bg);
+        assert.equal(resolved.surface, neutralRef.surface);
+        assert.equal(resolved.surfaceMuted, neutralRef.surfaceMuted);
+        assert.equal(resolved.surfaceHover, neutralRef.surfaceHover);
+        assert.equal(resolved.border, neutralRef.border);
+        assert.equal(resolved.borderStrong, neutralRef.borderStrong);
+        assert.equal(resolved.text, neutralRef.text);
+        assert.equal(resolved.bgGradient, 'none');
+        assert.equal(resolved.surfaceGradient, 'none');
+
+        if (themeId !== 'palette-black') {
+          assert.notEqual(
+            resolved.accent.toLowerCase(),
+            neutralRef.accent.toLowerCase(),
+            `Accent must reflect chosen color ${themeId} in ${backdrop} (${mode})`,
+          );
+        }
+        if (themeId === 'gradient') {
+          assert.equal(resolved.isGradient, true);
+          assert.ok(resolved.accentGradient.startsWith('linear-gradient('));
+        }
         assert.ok(
           computeContrastRatio(resolved.text, resolved.bg) >= 4.5,
           `Backdrop fallback text contrast < 4.5 for ${themeId}+${backdrop} (${mode})`,
@@ -285,6 +314,25 @@ test('Windows Acrylic and Mica combine cleanly with any color, custom HEX, gradi
         );
       }
     }
+
+    // Opaque mode (windowBackdrop: 'none') MUST remain untouched with full tinted surfaces & gradients
+    const opaquePurple = resolveTheme({
+      themeMode: mode,
+      themeId: 'palette-purple',
+      windowBackdrop: 'none',
+    });
+    assert.equal(opaquePurple.backdrop, 'none');
+    assert.notEqual(opaquePurple.surface, neutralRef.surface);
+
+    const opaqueGradient = resolveTheme({
+      themeMode: mode,
+      themeId: 'gradient',
+      windowBackdrop: 'none',
+      themeGradient: { from: '#9333ea', to: '#c8a2c8', angle: 135 },
+    });
+    assert.equal(opaqueGradient.backdrop, 'none');
+    assert.ok(opaqueGradient.bgGradient.startsWith('linear-gradient('));
+    assert.ok(opaqueGradient.surfaceGradient.startsWith('linear-gradient('));
   }
 
   // Legacy backdrop-acrylic / backdrop-mica IDs gracefully migrate to neutral monochrome (not blue)

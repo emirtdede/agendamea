@@ -167,7 +167,7 @@ export const TodoDetailShell = React.memo(function TodoDetailShell({
         onClick={onClose}
         className={`${
           isClosing ? 'animate-fade-out pointer-events-none' : 'animate-fade-in'
-        } fixed inset-x-0 top-10 bottom-0 z-20 bg-black/35 lg:hidden`}
+        } ag-modal-scrim fixed inset-x-0 top-10 bottom-0 z-20 bg-black/35 lg:hidden`}
       />
       <div
         data-testid="todo-detail-shell"
