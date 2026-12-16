@@ -11,6 +11,7 @@ import {
   Inbox,
   Keyboard,
   List,
+  Loader2,
   Lock,
   Monitor,
   Moon,
@@ -31,7 +32,7 @@ import {
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { aiClient } from '../api/aiClient';
-import { getAiCopy } from '../i18n/core/aiCopy';
+import { getAiCopy, localizeAiError } from '../i18n/core/aiCopy';
 import { useI18n } from '../i18n/I18nContext';
 import { preferencesStore, usePreferencesSelector } from '../store/preferencesStore';
 import { shortcutStore } from '../store/shortcutStore';
@@ -57,6 +58,7 @@ interface CommandItem {
   keywords: string;
   badge?: string;
   icon: React.ReactNode;
+  keepOpen?: boolean;
   onSelect: () => void;
 }
 
@@ -139,6 +141,8 @@ export function CommandPalette({
     summary: string;
     focusOrder: string[];
     model: string;
+    isError?: boolean;
+    needsSetup?: boolean;
   } | null>(null);
   const [briefLoading, setBriefLoading] = useState(false);
   const briefInFlightRef = useRef(false);
@@ -170,27 +174,51 @@ export function CommandPalette({
 
   const handleGenerateDailyBrief = useCallback(async () => {
     const now = Date.now();
-    if (briefInFlightRef.current || now - lastBriefAtRef.current < 2000) return;
+    if (briefInFlightRef.current || now - lastBriefAtRef.current < 1500) return;
     lastBriefAtRef.current = now;
     if (!aiClient.isSupported()) {
-      onOpenSettings('ai');
+      setDailyBrief({
+        summary: aiCopy.aiNotInstalledPrompt,
+        focusOrder: [],
+        model: '',
+        isError: true,
+        needsSetup: true,
+      });
       return;
     }
     briefInFlightRef.current = true;
     setBriefLoading(true);
+    setDailyBrief(null);
     try {
       const todayIso = new Date().toISOString().slice(0, 10);
       const res = await aiClient.dailyBrief(lang, todayIso);
-      if (res.summary) {
-        setDailyBrief({ summary: res.summary, focusOrder: res.focusOrder, model: res.modelUsed });
+      if (res.summary.trim()) {
+        setDailyBrief({
+          summary: res.summary.trim(),
+          focusOrder: Array.from(new Set(res.focusOrder.map((f) => f.trim()).filter(Boolean))),
+          model: res.modelUsed,
+        });
+      } else {
+        setDailyBrief({
+          summary: aiCopy.aiDailyBriefEmpty,
+          focusOrder: [],
+          model: '',
+        });
       }
-    } catch {
-      onOpenSettings('ai');
+    } catch (err) {
+      const localized = localizeAiError(err, aiCopy);
+      setDailyBrief({
+        summary: localized.text,
+        focusOrder: [],
+        model: '',
+        isError: true,
+        needsSetup: localized.needsSetup,
+      });
     } finally {
       briefInFlightRef.current = false;
       setBriefLoading(false);
     }
-  }, [lang, onOpenSettings]);
+  }, [lang, aiCopy]);
 
   // Debounced optional local semantic search (Qwen3-Embedding-0.6B / Ollama) merged with lexical search
   useEffect(() => {
@@ -562,6 +590,7 @@ export function CommandPalette({
         subtitle: aiCopy.aiDailyBriefAction,
         keywords: 'ai daily brief focus summary plan gunluk ozet odak yapay zeka',
         icon: <Sparkles className="h-[15px] w-[15px]" />,
+        keepOpen: true,
         onSelect: () => void handleGenerateDailyBrief(),
       },
       {
@@ -856,7 +885,11 @@ export function CommandPalette({
         const selected = flatItems[activeIndex];
         if (selected) {
           e.preventDefault();
-          runAndClose(selected.onSelect);
+          if (selected.keepOpen) {
+            selected.onSelect();
+          } else {
+            runAndClose(selected.onSelect);
+          }
         }
       }
     };
@@ -933,9 +966,13 @@ export function CommandPalette({
               >
                 <div className="flex items-center justify-between gap-2 font-semibold text-[var(--app-accent-text)]">
                   <span className="inline-flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5" />
+                    {briefLoading ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Sparkles className="h-3.5 w-3.5" />
+                    )}
                     {aiCopy.aiDailyBriefTitle}
-                    {dailyBrief ? ` · ${dailyBrief.model}` : ''}
+                    {dailyBrief?.model ? ` · ${dailyBrief.model}` : ''}
                   </span>
                   <button
                     type="button"
@@ -946,7 +983,9 @@ export function CommandPalette({
                   </button>
                 </div>
                 {briefLoading ? (
-                  <p className="text-[11px] text-[var(--app-text-muted)]">...</p>
+                  <p className="text-[11px] text-[var(--app-text-muted)]">
+                    {aiCopy.aiDailyBriefLoading}
+                  </p>
                 ) : (
                   dailyBrief && (
                     <>
@@ -954,11 +993,22 @@ export function CommandPalette({
                         {dailyBrief.summary}
                       </p>
                       {dailyBrief.focusOrder.length > 0 && (
-                        <ol className="list-decimal ps-4 text-[11px] text-[var(--app-text-muted)]">
+                        <ol className="list-decimal ps-4 text-[11px] text-[var(--app-text-muted)] space-y-0.5">
                           {dailyBrief.focusOrder.map((item) => (
                             <li key={item}>{item}</li>
                           ))}
                         </ol>
+                      )}
+                      {dailyBrief.needsSetup && (
+                        <div className="pt-1">
+                          <button
+                            type="button"
+                            onClick={() => runAndClose(() => onOpenSettings('ai'))}
+                            className="app-accent-bg cursor-pointer rounded-md bg-[var(--app-accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--app-accent-fg)] transition-opacity ag-hover-accent-glow"
+                          >
+                            {aiCopy.openAiSettingsButton}
+                          </button>
+                        </div>
                       )}
                     </>
                   )
@@ -1013,7 +1063,13 @@ export function CommandPalette({
                           data-active={isActive ? 'true' : 'false'}
                           data-highlighted={isActive ? 'true' : undefined}
                           onMouseEnter={() => setActiveIndex(idx)}
-                          onClick={() => runAndClose(item.onSelect)}
+                          onClick={() => {
+                            if (item.keepOpen) {
+                              item.onSelect();
+                            } else {
+                              runAndClose(item.onSelect);
+                            }
+                          }}
                           className="ag-menu-item py-2"
                         >
                           <span className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden">

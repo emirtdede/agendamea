@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { aiClient } from '../../src/api/aiClient';
 import { QuickAddBar } from '../../src/components/QuickAddBar';
 import { I18nProvider } from '../../src/i18n/I18nContext';
 import type { Category } from '../../src/types';
@@ -163,5 +164,63 @@ describe('QuickAddBar (React 19 UI Contract)', () => {
     expect(onAdd).toHaveBeenCalledTimes(2);
     expect(onAdd.mock.calls[0]?.[0]?.id).toBe(onAdd.mock.calls[1]?.[0]?.id);
     expect(input.value).toBe('');
+  });
+
+  it('preserves tags, subtasks, and notes when applying an AI smart-parsed task draft', async () => {
+    const user = userEvent.setup();
+    const onAdd = vi.fn().mockResolvedValue({ id: 'todo-ai-1' });
+    const inputRef = React.createRef<HTMLInputElement>();
+    vi.spyOn(aiClient, 'isSupported').mockReturnValue(true);
+    vi.spyOn(aiClient, 'parseTask').mockResolvedValue({
+      title: 'Müşteri faturasını gönder',
+      priority: 'high',
+      dueDate: '2026-12-18',
+      dueTime: '14:30',
+      tags: ['finans', 'fatura'],
+      subtasks: ['PDF kontrol et', 'E-posta gönder'],
+      notes: 'Muhasebeyi CC ekle',
+      providerUsed: 'managed_llama_cpp',
+      modelUsed: 'Qwen3.5 2B (Q4_K_M)',
+      latencyMs: 420,
+    });
+
+    render(
+      <I18nProvider lang="tr" onChangeLanguage={vi.fn()}>
+        <QuickAddBar
+          inputRef={inputRef}
+          categories={SAMPLE_CATEGORIES}
+          todayStr="2026-12-16"
+          defaultCategoryId={null}
+          defaultImportant={false}
+          defaultDueDate={null}
+          onAdd={onAdd}
+        />
+      </I18nProvider>,
+    );
+
+    await user.type(screen.getByRole('textbox'), 'Cuma 14:30 acil müşteri faturasını gönder');
+    await user.click(screen.getByTestId('quickadd-ai-parse-btn'));
+
+    const preview = await screen.findByTestId('quickadd-ai-draft-preview');
+    expect(preview).toHaveTextContent('Müşteri faturasını gönder');
+    expect(preview).toHaveTextContent('#finans');
+    expect(preview).toHaveTextContent('PDF kontrol et');
+    expect(preview).toHaveTextContent('Muhasebeyi CC ekle');
+
+    await user.click(screen.getByTestId('quickadd-ai-apply-btn'));
+    expect(onAdd).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Müşteri faturasını gönder',
+        priority: 'high',
+        dueDate: '2026-12-18',
+        dueTime: '14:30',
+        tags: ['finans', 'fatura'],
+        notes: 'Muhasebeyi CC ekle',
+        subtasks: [
+          { title: 'PDF kontrol et', completed: false },
+          { title: 'E-posta gönder', completed: false },
+        ],
+      }),
+    );
   });
 });

@@ -125,6 +125,16 @@ impl AiStorage {
         Ok(())
     }
 
+    /// Removes secondary managed-package metadata and cached semantic vectors on full uninstall.
+    pub fn clear_uninstall_artifacts(&self) {
+        for name in [PREVIOUS_MANIFEST_FILE, "embeddings-cache.json"] {
+            let p = self.root_dir.join(name);
+            if p.exists() {
+                let _ = fs::remove_file(p);
+            }
+        }
+    }
+
     pub fn load_preferences(&self) -> AiRuntimePreferences {
         let path = self.root_dir.join(PREFS_FILE);
         fs::read_to_string(path)

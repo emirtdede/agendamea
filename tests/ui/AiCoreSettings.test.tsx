@@ -263,14 +263,79 @@ describe('Universal AI Core v3.1.0 Settings UI Contract', () => {
     });
     expect(redetectSpy).toHaveBeenCalledTimes(1);
 
-    // Clicking Install MUST open explicit confirmation dialog before downloading (Section 14 step 6)
+    // Clicking Install MUST open explicit portal confirmation dialog with singular package label before downloading
     await user.click(screen.getByTestId('ai-install-trigger-btn'));
     expect(installSpy).not.toHaveBeenCalled();
-    expect(screen.getByTestId('ai-install-confirm-dialog')).toBeInTheDocument();
+    const confirmDialog = screen.getByTestId('ai-install-confirm-dialog');
+    expect(confirmDialog).toBeInTheDocument();
+    expect(confirmDialog.parentElement).toBe(document.body);
+    expect(confirmDialog).toHaveTextContent('Seçilen paket');
 
     await user.click(screen.getByTestId('ai-confirm-install-btn'));
     await waitFor(() => {
       expect(installSpy).toHaveBeenCalledWith('P03', false);
+    });
+
+    // Clicking "Neler yapılabilir?" MUST open portal info popup explaining all 5 AI features
+    await user.click(screen.getByTestId('ai-capabilities-info-btn'));
+    const infoDialog = screen.getByTestId('ai-capabilities-info-dialog');
+    expect(infoDialog).toBeInTheDocument();
+    expect(infoDialog.parentElement).toBe(document.body);
+    expect(infoDialog).toHaveTextContent('Sesli Dikte');
+    expect(infoDialog).toHaveTextContent('Akıllı Görev Ayrıştırma');
+    expect(infoDialog).toHaveTextContent('Alt Görev Önerisi');
+    expect(infoDialog).toHaveTextContent('Günlük Odak Özeti');
+    expect(infoDialog).toHaveTextContent('Anlamsal Görev Arama');
+    await user.click(screen.getByTestId('ai-capabilities-info-close-btn'));
+    await waitFor(() => {
+      expect(screen.queryByTestId('ai-capabilities-info-dialog')).not.toBeInTheDocument();
+    });
+  });
+
+  it('requires explicit confirmation dialog before uninstalling an active AI package', async () => {
+    const user = userEvent.setup();
+    const base = createMockSnapshot();
+    const activeSnap: AiCoreSnapshot = {
+      ...base,
+      activeInstallation: {
+        manifestId: 'agm-p02-1234',
+        packageId: 'P02',
+        referenceProfileId: 'P02-V04',
+        installedAt: '2026-12-16T12:10:00Z',
+        verified: true,
+        healthChecked: true,
+        installedAssets: ['qwen3.5-2b-q4km.gguf'],
+        manifest: base.resolution!.packages[1]!,
+        previousManifestId: null,
+        lastError: null,
+      },
+      storage: { ...base.storage, totalUsedBytes: 2_800_000_000 },
+    };
+    vi.spyOn(aiClient, 'isSupported').mockReturnValue(true);
+    vi.spyOn(aiClient, 'getSnapshot').mockResolvedValue(activeSnap);
+    vi.spyOn(aiClient, 'onInstallProgress').mockReturnValue(() => {
+      /* noop */
+    });
+    const uninstallSpy = vi
+      .spyOn(aiClient, 'uninstallPackage')
+      .mockResolvedValue({ ok: true, removedFiles: 4, freedBytes: 2_800_000_000 });
+
+    render(
+      <I18nProvider lang="tr" onChangeLanguage={vi.fn()}>
+        <AiSettingsTab />
+      </I18nProvider>,
+    );
+
+    const quickUninstallBtn = await screen.findByTestId('ai-uninstall-quick-btn');
+    await user.click(quickUninstallBtn);
+    expect(uninstallSpy).not.toHaveBeenCalled();
+
+    const uninstallDialog = screen.getByTestId('ai-uninstall-confirm-dialog');
+    expect(uninstallDialog).toBeInTheDocument();
+    await user.click(screen.getByTestId('ai-uninstall-confirm-btn'));
+
+    await waitFor(() => {
+      expect(uninstallSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

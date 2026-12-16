@@ -327,7 +327,8 @@ impl InferenceRouter {
             ],
             "temperature": 0.15,
             "max_tokens": 512,
-            "stream": false
+            "stream": false,
+            "chat_template_kwargs": { "enable_thinking": false }
         });
         if json_mode {
             payload["response_format"] = json!({ "type": "json_object" });
@@ -722,8 +723,8 @@ impl InferenceRouter {
             .arg(lang_base)
             .arg("-t")
             .arg(whisper_binding.threads.max(2).to_string())
-            .arg("--no-timestamps")
             .arg("-nt")
+            .arg("-np")
             .arg("-f")
             .arg(wav_path)
             .stdin(Stdio::null())
@@ -745,12 +746,7 @@ impl InferenceRouter {
             ));
         }
 
-        let text = String::from_utf8_lossy(&out.stdout)
-            .lines()
-            .map(str::trim)
-            .filter(|l| !l.is_empty() && !l.starts_with('['))
-            .collect::<Vec<_>>()
-            .join(" ");
+        let text = clean_whisper_transcript(&String::from_utf8_lossy(&out.stdout));
 
         Ok(AiTranscriptionResult {
             text,
@@ -1024,8 +1020,42 @@ pub fn cosine_similarity(a: &[f32], b: &[f32]) -> f64 {
     }
 }
 
+/// Strips non-speech Whisper artifacts like `[BLANK_AUDIO]`, `[MUSIC]`, or `(silence)`
+/// while preserving authentic spoken text in any language.
+pub fn clean_whisper_transcript(stdout: &str) -> String {
+    stdout
+        .lines()
+        .map(str::trim)
+        .filter(|l| {
+            if l.is_empty() {
+                return false;
+            }
+            let is_bracketed = l.starts_with('[') && l.ends_with(']');
+            let is_paren_tag =
+                l.starts_with('(') && l.ends_with(')') && l.len() <= 32 && !l.contains(' ');
+            !is_bracketed && !is_paren_tag
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn strip_thinking_blocks(raw: &str) -> String {
+    let mut out = raw.to_string();
+    while let Some(start) = out.find("<think>") {
+        if let Some(rel_end) = out[start..].find("</think>") {
+            let end = start + rel_end + "</think>".len();
+            out.replace_range(start..end, "");
+        } else {
+            out.truncate(start);
+            break;
+        }
+    }
+    out
+}
+
 pub fn extract_json_object(raw: &str) -> AppResult<Value> {
-    let trimmed = raw.trim();
+    let cleaned = strip_thinking_blocks(raw);
+    let trimmed = cleaned.trim();
     if let Ok(v) = serde_json::from_str::<Value>(trimmed)
         && v.is_object()
     {

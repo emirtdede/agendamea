@@ -460,7 +460,10 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
                   const res = await aiClient.suggestSubtasks(title || todo.title, notes, lang);
                   if (!isMountedRef.current || aiSubtaskSeqRef.current !== reqSeq) return;
                   setAiSubtaskError(null);
-                  setAiSuggestedSubtasks(res.subtasks.map((s) => ({ text: s, selected: true })));
+                  const uniqueSubtasks = Array.from(
+                    new Set(res.subtasks.map((s) => s.trim()).filter(Boolean)),
+                  );
+                  setAiSuggestedSubtasks(uniqueSubtasks.map((s) => ({ text: s, selected: true })));
                 } catch (err) {
                   if (!isMountedRef.current || aiSubtaskSeqRef.current !== reqSeq) return;
                   setAiSubtaskError(localizeAiError(err, aiCopy));
@@ -552,23 +555,25 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
                     <button
                       type="button"
                       onClick={() => setAiSuggestedSubtasks([])}
-                      className="rounded-md border border-[var(--app-border)] px-2.5 py-1 text-[11px] text-[var(--app-text-muted)]"
+                      className="cursor-pointer rounded-md border border-[var(--app-border)] px-2.5 py-1 text-[11px] text-[var(--app-text-muted)] transition-colors ag-hover-crisp"
                     >
                       {aiCopy.cancelButton}
                     </button>
                     <button
                       type="button"
                       data-testid="detail-ai-apply-subtasks-btn"
+                      disabled={!aiSuggestedSubtasks.some((s) => s.selected)}
                       onClick={async () => {
                         const chosen = aiSuggestedSubtasks
                           .filter((s) => s.selected)
                           .map((s) => s.text);
+                        if (chosen.length === 0) return;
                         setAiSuggestedSubtasks([]);
                         for (const sub of chosen) {
                           await onAddSubtask(todo.id, sub);
                         }
                       }}
-                      className="cursor-pointer rounded-md bg-[var(--app-accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--app-accent-fg)] transition-opacity ag-hover-accent-glow"
+                      className="app-accent-bg cursor-pointer rounded-md bg-[var(--app-accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--app-accent-fg)] transition-opacity ag-hover-accent-glow disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       {aiCopy.aiApplySubtasksButton}
                     </button>

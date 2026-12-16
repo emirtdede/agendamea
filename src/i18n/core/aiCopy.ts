@@ -14,7 +14,38 @@ export interface AiCopyDictionary {
   installButton: string;
   reverifyButton: string;
   confirmInstallTitle: string;
+  selectedPackageLabel: string;
   confirmInstallButton: string;
+  uninstallConfirmTitle: string;
+  uninstallConfirmDesc: string;
+  uninstallConfirmButton: string;
+  whatCanAiDoButton: string;
+  infoModalTitle: string;
+  infoModalSubtitle: string;
+  infoWhereLabel: string;
+  infoExampleLabel: string;
+  infoDictationTitle: string;
+  infoDictationWhere: string;
+  infoDictationDesc: string;
+  infoDictationExample: string;
+  infoSmartParseTitle: string;
+  infoSmartParseWhere: string;
+  infoSmartParseDesc: string;
+  infoSmartParseExample: string;
+  infoSubtasksTitle: string;
+  infoSubtasksWhere: string;
+  infoSubtasksDesc: string;
+  infoSubtasksExample: string;
+  infoDailyBriefTitle: string;
+  infoDailyBriefWhere: string;
+  infoDailyBriefDesc: string;
+  infoDailyBriefExample: string;
+  infoSemanticTitle: string;
+  infoSemanticWhere: string;
+  infoSemanticDesc: string;
+  infoSemanticExample: string;
+  infoPrivacyNote: string;
+  infoGotItButton: string;
   cancelButton: string;
   pauseButton: string;
   resumeButton: string;
@@ -152,6 +183,7 @@ export interface AiCopyDictionary {
   errOllamaInvalidUrl: string;
   errMicPermission: string;
   errAudioTooShort: string;
+  errNoSpeechDetected: string;
   errDesktopOnly: string;
   errGeneric: string;
   quickAddMicTitle: string;
@@ -163,6 +195,8 @@ export interface AiCopyDictionary {
   aiApplySubtasksButton: string;
   aiDailyBriefTitle: string;
   aiDailyBriefAction: string;
+  aiDailyBriefLoading: string;
+  aiDailyBriefEmpty: string;
   semanticMatchBadge: string;
   aiNotInstalledPrompt: string;
   openAiSettingsButton: string;
@@ -177,7 +211,45 @@ const EN_AI_COPY: AiCopyDictionary = {
   installButton: 'Install',
   reverifyButton: 'Re-verify',
   confirmInstallTitle: 'Confirm AI package installation',
+  selectedPackageLabel: 'Selected package',
   confirmInstallButton: 'Confirm and install',
+  uninstallConfirmTitle: 'Remove Local AI package?',
+  uninstallConfirmDesc:
+    'Downloaded models and AI runtimes will be deleted from this device to free disk space. Your tasks, categories, and settings will not be affected.',
+  uninstallConfirmButton: 'Remove package',
+  whatCanAiDoButton: 'What can AI do?',
+  infoModalTitle: 'What can you do with Local AI?',
+  infoModalSubtitle: 'Five optional offline tools built right into your daily workflow.',
+  infoWhereLabel: 'Where',
+  infoExampleLabel: 'Example',
+  infoDictationTitle: 'Voice Dictation',
+  infoDictationWhere: 'Quick Add › Microphone',
+  infoDictationDesc:
+    'Speak instead of typing. Your voice is transcribed directly on your computer into the task box across 21 global languages.',
+  infoDictationExample: '"Call mom tomorrow at 6 PM and pick up milk"',
+  infoSmartParseTitle: 'Smart Task Parsing',
+  infoSmartParseWhere: 'Quick Add › Sparkles',
+  infoSmartParseDesc:
+    'Write or dictate a natural sentence and let AI automatically extract the clean title, due date, time, priority, tags, and subtasks.',
+  infoSmartParseExample: '"Send urgent client invoice Friday at 14:30 #finance"',
+  infoSubtasksTitle: 'Subtask Breakdown',
+  infoSubtasksWhere: 'Task Detail › Suggest subtasks',
+  infoSubtasksDesc:
+    'Turn a large task into 3 to 5 concrete checklist steps, then pick the ones you want to add with one click.',
+  infoSubtasksExample: '"Prepare moving checklist" › Pack essentials, update address, book movers',
+  infoDailyBriefTitle: 'Daily Focus Brief',
+  infoDailyBriefWhere: 'Command Palette (Ctrl+K) › Focus Brief',
+  infoDailyBriefDesc:
+    'Reviews your active and upcoming tasks to give a calm summary and a suggested order to start your day.',
+  infoDailyBriefExample: 'Open Ctrl+K in the morning to see what matters first today.',
+  infoSemanticTitle: 'Semantic Task Search',
+  infoSemanticWhere: 'Command Palette (Ctrl+K) › Search',
+  infoSemanticDesc:
+    'Find tasks by meaning even when you do not remember the exact words you typed.',
+  infoSemanticExample: 'Search "doctor" or "health" to find "Dentist appointment".',
+  infoPrivacyNote:
+    'Runs 100% offline on your computer. Zero cloud uploads, completely optional, and removable anytime without affecting your tasks.',
+  infoGotItButton: 'Got it',
   cancelButton: 'Cancel',
   pauseButton: 'Pause',
   resumeButton: 'Resume',
@@ -325,6 +397,7 @@ const EN_AI_COPY: AiCopyDictionary = {
   errOllamaInvalidUrl: 'Enter a valid http:// or https:// Ollama server address.',
   errMicPermission: 'Microphone access was denied or no microphone was detected.',
   errAudioTooShort: 'Recording was too short. Speak clearly and try again.',
+  errNoSpeechDetected: 'No speech was detected. Speak clearly near your microphone and try again.',
   errDesktopOnly: 'Local AI requires the Agendamea desktop application.',
   errGeneric: 'Local AI could not complete the request. Please try again.',
   quickAddMicTitle: 'Offline voice dictation',
@@ -336,6 +409,8 @@ const EN_AI_COPY: AiCopyDictionary = {
   aiApplySubtasksButton: 'Add selected subtasks',
   aiDailyBriefTitle: 'Daily AI Focus Brief',
   aiDailyBriefAction: 'Generate offline daily focus brief',
+  aiDailyBriefLoading: 'Preparing your offline daily focus brief...',
+  aiDailyBriefEmpty: 'There are no active tasks to summarize right now.',
   semanticMatchBadge: 'Semantic',
   aiNotInstalledPrompt: 'Set up Local AI in Settings to use offline voice and smart task planning.',
   openAiSettingsButton: 'Set up AI',
@@ -350,7 +425,45 @@ const TR_AI_COPY: AiCopyDictionary = {
   installButton: 'Yükle',
   reverifyButton: 'Yeniden doğrula',
   confirmInstallTitle: 'Yapay zekâ paketi kurulumunu onayla',
+  selectedPackageLabel: 'Seçilen paket',
   confirmInstallButton: 'Onayla ve Yükle',
+  uninstallConfirmTitle: 'Yerel Yapay Zekâ paketi kaldırılsın mı?',
+  uninstallConfirmDesc:
+    'İndirilen modeller ve yapay zekâ motorları disk alanı açmak için cihazdan silinir. Görevleriniz, kategorileriniz ve ayarlarınız etkilenmez.',
+  uninstallConfirmButton: 'Paketi kaldır',
+  whatCanAiDoButton: 'Neler yapılabilir?',
+  infoModalTitle: 'Yerel Yapay Zekâ ile neler yapabilirsiniz?',
+  infoModalSubtitle: 'Günlük görev akışınıza doğrudan entegre 5 isteğe bağlı çevrimdışı araç.',
+  infoWhereLabel: 'Nerede',
+  infoExampleLabel: 'Örnek',
+  infoDictationTitle: 'Sesli Dikte',
+  infoDictationWhere: 'Yeni görev ekle › Mikrofon',
+  infoDictationDesc:
+    'Klavyeyle yazmak yerine konuşarak görev ekleyin. Sesiniz internet olmadan cihazınızda yazıya çevrilip doğrudan görev kutusuna yazılır.',
+  infoDictationExample: '"Yarın akşam altıda annemi ara ve marketten süt al"',
+  infoSmartParseTitle: 'Akıllı Görev Ayrıştırma',
+  infoSmartParseWhere: 'Yeni görev ekle › Yıldız',
+  infoSmartParseDesc:
+    'Normal bir cümle yazın veya dikte edin; yapay zekâ içinden temiz başlık, bitiş tarihi, saat, öncelik, etiket ve alt görevleri otomatik çıkarır.',
+  infoSmartParseExample: '"Cuma 14:30 acil müşteri faturasını gönder #finans"',
+  infoSubtasksTitle: 'Alt Görev Önerisi',
+  infoSubtasksWhere: 'Görev Detayı › Alt görev öner',
+  infoSubtasksDesc:
+    'Büyük bir işi 3 ile 5 arasında somut adıma böler; beğendiklerinizi işaretleyip tek tıkla kontrol listesi olarak eklersiniz.',
+  infoSubtasksExample: '"Taşınma hazırlığı" › Koli hazırla, adres bildir, nakliye ayarla',
+  infoDailyBriefTitle: 'Günlük Odak Özeti',
+  infoDailyBriefWhere: 'Komut Paleti (Ctrl+K) › Odak Özeti',
+  infoDailyBriefDesc:
+    'Aktif ve yaklaşan görevlerinize bakarak kısa bir özet ve güne hangi işlerle başlamanız gerektiğini sıralar.',
+  infoDailyBriefExample: 'Sabah Ctrl+K açıp bugün ilk olarak nelere odaklanacağınızı görün.',
+  infoSemanticTitle: 'Anlamsal Görev Arama',
+  infoSemanticWhere: 'Komut Paleti (Ctrl+K) › Arama',
+  infoSemanticDesc:
+    'Görevin tam adını hatırlamasanız bile anlamından bulur; normal arama sonuçlarıyla birlikte gösterir.',
+  infoSemanticExample: '"sağlık" veya "doktor" yazdığınızda "Dişçi randevusu" görevini bulur.',
+  infoPrivacyNote:
+    '%100 bilgisayarınızda çevrimdışı çalışır. Buluta veri göndermez, tamamen isteğe bağlıdır ve görevlerinize dokunmadan dilediğiniz zaman kaldırılabilir.',
+  infoGotItButton: 'Anladım',
   cancelButton: 'İptal',
   pauseButton: 'Duraklat',
   resumeButton: 'Devam Et',
@@ -514,6 +627,7 @@ const TR_AI_COPY: AiCopyDictionary = {
   errOllamaInvalidUrl: 'Geçerli bir http:// veya https:// Ollama adresi girin.',
   errMicPermission: 'Mikrofon erişimi reddedildi veya cihazda mikrofon bulunamadı.',
   errAudioTooShort: 'Ses kaydı çok kısa. Net bir şekilde konuşup tekrar deneyin.',
+  errNoSpeechDetected: 'Konuşma algılanamadı. Mikrofona yakın ve net konuşup tekrar deneyin.',
   errDesktopOnly: 'Yerel yapay zekâ özellikleri Agendamea masaüstü uygulamasında çalışır.',
   errGeneric: 'Yerel yapay zekâ isteği tamamlanamadı. Lütfen tekrar deneyin.',
   quickAddMicTitle: 'Çevrimdışı sesli dikte',
@@ -525,6 +639,8 @@ const TR_AI_COPY: AiCopyDictionary = {
   aiApplySubtasksButton: 'Seçilen alt görevleri ekle',
   aiDailyBriefTitle: 'Günlük Yapay Zekâ Odak Özeti',
   aiDailyBriefAction: 'Çevrimdışı günlük odak özeti oluştur',
+  aiDailyBriefLoading: 'Çevrimdışı günlük odak özetiniz hazırlanıyor...',
+  aiDailyBriefEmpty: 'Şu an özetlenecek aktif görev bulunmuyor.',
   semanticMatchBadge: 'Anlamsal',
   aiNotInstalledPrompt:
     'Çevrimdışı sesli dikte ve akıllı görev planlama için Ayarlar üzerinden Yerel Yapay Zekâyı kurun.',

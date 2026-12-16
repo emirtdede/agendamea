@@ -15,8 +15,11 @@ pub const AGENDAMEA_21_LANGUAGES: [&str; 21] = [
 pub const LOW_RESOURCE_SPECIALIST_ASR_LANGUAGES: [&str; 3] = ["am", "sw", "af"];
 
 /// Verified HTTPS download host allowlist (Section 20 supply-chain protection).
-pub const ALLOWED_MODEL_DOWNLOAD_HOSTS: [&str; 8] = [
+/// Includes official Hugging Face (`huggingface.co`, `*.huggingface.co`, `hf.co`, `*.hf.co`
+/// such as `us.aws.cdn.hf.co` and `cas-bridge.xethub.hf.co`) and GitHub Releases CDN hosts.
+pub const ALLOWED_MODEL_DOWNLOAD_HOSTS: [&str; 9] = [
     "huggingface.co",
+    "hf.co",
     "cdn-lfs.huggingface.co",
     "cdn-lfs-us-1.huggingface.co",
     "cdn-lfs-eu-1.huggingface.co",

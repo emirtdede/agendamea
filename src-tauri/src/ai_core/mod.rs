@@ -342,7 +342,16 @@ impl AiCoreService {
     pub async fn uninstall_managed_package(&self) -> AppResult<(usize, u64)> {
         self.router.unload_all().await;
         self.storage.clear_active_installation()?;
-        self.storage.cleanup_unused_blobs()
+        self.storage.clear_uninstall_artifacts();
+        let cleaned = self.storage.cleanup_unused_blobs()?;
+        if let Ok(mut prog) = self.install_progress.lock() {
+            prog.stage = InstallStage::Idle;
+            prog.package_id = None;
+            prog.current_file = None;
+            prog.error = None;
+            prog.message.clear();
+        }
+        Ok(cleaned)
     }
 
     pub fn update_preferences(
@@ -593,7 +602,9 @@ mod tests {
         hard_eliminate, resolve_packages, resolve_packages_with_catalog,
         verify_21_language_coverage,
     };
-    use super::runtime::{cosine_similarity, sanitize_parsed_task_json};
+    use super::runtime::{
+        clean_whisper_transcript, cosine_similarity, extract_json_object, sanitize_parsed_task_json,
+    };
     use super::storage::{AiStorage, extract_zip_safely, sanitize_archive_relative_path};
     use super::types::{
         AI_HARDWARE_SCHEMA_VERSION, CapabilityId, CompatibilityStatus, CpuInfo, EvidenceLevel,
@@ -867,10 +878,17 @@ mod tests {
 
     #[test]
     fn security_guards_block_ssrf_untrusted_hosts_and_zip_slip() {
-        // Download allowlist
+        // Download allowlist (including Hugging Face *.hf.co CDN redirect hosts)
         assert!(is_allowed_download_url(
             "https://huggingface.co/Qwen/model.gguf"
         ));
+        assert!(is_allowed_download_url(
+            "https://us.aws.cdn.hf.co/xet/model.gguf"
+        ));
+        assert!(is_allowed_download_url(
+            "https://cas-bridge.xethub.hf.co/xet/model.gguf"
+        ));
+        assert!(!is_allowed_download_url("https://evil-hf.co/model.gguf"));
         assert!(!is_allowed_download_url(
             "http://huggingface.co/Qwen/model.gguf"
         ));
@@ -966,5 +984,254 @@ mod tests {
 
         assert!((cosine_similarity(&[1.0, 0.0], &[1.0, 0.0]) - 1.0).abs() < 1e-6);
         assert!((cosine_similarity(&[1.0, 0.0], &[0.0, 1.0])).abs() < 1e-6);
+
+        // Qwen3.5 thinking tags stripped cleanly before JSON extraction
+        let with_think = "<think>analyze date and priority</think>\n{\"title\": \"Elektrik faturasini ode\", \"priority\": \"high\", \"dueDate\": \"2026-12-17\", \"dueTime\": \"15:00\", \"tags\": [\"fatura\"], \"subtasks\": [], \"notes\": \"\"}";
+        let extracted = extract_json_object(with_think).unwrap();
+        assert_eq!(extracted["title"], "Elektrik faturasini ode");
+
+        // Whisper non-speech tokens stripped cleanly while preserving spoken text
+        assert_eq!(clean_whisper_transcript("[BLANK_AUDIO]\n  "), "");
+        assert_eq!(clean_whisper_transcript("(silence)\n[MUSIC]"), "");
+        assert_eq!(
+            clean_whisper_transcript("  Yarın saat 15'te toplantı var.  \n[BLANK_AUDIO]"),
+            "Yarın saat 15'te toplantı var."
+        );
+    }
+
+    #[test]
+    #[ignore = "Downloads real managed AI package (~2.7 GB) and executes all 5 live AI features end-to-end"]
+    fn live_e2e_all_five_ai_capabilities() {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        rt.block_on(async {
+        let base_dir = std::env::var("AGENDAMEA_AI_LIVE_E2E_DIR")
+            .map(std::path::PathBuf::from)
+            .expect("Set AGENDAMEA_AI_LIVE_E2E_DIR before running ignored live E2E test");
+        let data_dir = base_dir.join("data");
+        fs::create_dir_all(&data_dir).unwrap();
+
+        let ai = super::AiCoreService::new(&data_dir, "2.0.0");
+        let snap0 = ai.snapshot(true);
+        println!(
+            "[E2E 0] Hardware detected: RAM={} MB, GPUs={}, recommended={:?}",
+            snap0.hardware.as_ref().map(|h| h.ram.total_mb).unwrap_or(0),
+            snap0.hardware.as_ref().map(|h| h.gpus.len()).unwrap_or(0),
+            snap0
+                .resolution
+                .as_ref()
+                .and_then(|r| r.recommended_package)
+        );
+
+        // 1. Live download + SHA-256/magic verification + archive extraction + atomic activation
+        let inst = ai
+            .install_package(PackageId::P01, true, None)
+            .await
+            .expect("P01 live managed install must succeed");
+        println!(
+            "[E2E 1] Installed {:?} ({}) with {} assets",
+            inst.package_id,
+            inst.reference_profile_id.as_str(),
+            inst.installed_assets.len()
+        );
+        assert!(inst.verified && inst.health_checked);
+
+        let snap1 = ai.snapshot(false);
+        assert_eq!(
+            snap1.capabilities_ready.get("task_assist").copied(),
+            Some(true)
+        );
+        assert_eq!(
+            snap1
+                .capabilities_ready
+                .get("voice_dictation_general")
+                .copied(),
+            Some(true)
+        );
+
+        // 2. Live Offline Voice Dictation (Whisper.cpp)
+        let wav_path = base_dir.join("dictation_sample_en.wav");
+        let wav_bytes = fs::read(&wav_path).expect("Expected dictation_sample_en.wav fixture");
+        let whisper_res = ai
+            .transcribe_wav(&wav_bytes, "en")
+            .await
+            .expect("Live Whisper transcription must succeed");
+        println!(
+            "[E2E 2] Whisper ({}, {} ms): {:?}",
+            whisper_res.model_used, whisper_res.latency_ms, whisper_res.text
+        );
+        assert_eq!(whisper_res.engine_used, "whisper_cpp");
+        let w_lower = whisper_res.text.to_ascii_lowercase();
+        assert!(
+            w_lower.contains("invoice") || w_lower.contains("tomorrow") || w_lower.contains("client"),
+            "Unexpected Whisper transcript: {}",
+            whisper_res.text
+        );
+
+        // 3. Live African Specialist Dictation (Meta Omnilingual ASR via sherpa-onnx-offline.exe)
+        let omni_res = ai
+            .transcribe_wav(&wav_bytes, "sw")
+            .await
+            .expect("Live Omnilingual ASR transcription must succeed");
+        println!(
+            "[E2E 3] Specialist ASR ({}, engine={}, {} ms): {:?} (fallback={:?})",
+            omni_res.model_used,
+            omni_res.engine_used,
+            omni_res.latency_ms,
+            omni_res.text,
+            omni_res.fallback_notice
+        );
+        if snap1
+            .capabilities_ready
+            .get("voice_dictation_low_resource")
+            .copied()
+            .unwrap_or(false)
+        {
+            assert_eq!(omni_res.engine_used, "sherpa_onnx_omnilingual_asr");
+            assert!(omni_res.fallback_notice.is_none());
+        }
+
+        // 4. Live AI Smart Task Parse (Turkish natural language -> structured JSON)
+        let parsed = ai
+            .parse_task(
+                "Yarın saat 14:30 acil müşteri faturasını gönder #finans",
+                "tr",
+                "2026-12-16",
+            )
+            .await
+            .expect("Live AI parse_task must succeed");
+        println!(
+            "[E2E 4] Smart Parse ({}, {} ms): title={:?}, priority={}, due={:?} {:?}, tags={:?}, subtasks={:?}",
+            parsed.model_used,
+            parsed.latency_ms,
+            parsed.title,
+            parsed.priority,
+            parsed.due_date,
+            parsed.due_time,
+            parsed.tags,
+            parsed.subtasks
+        );
+        assert!(!parsed.title.is_empty());
+        assert_eq!(parsed.priority, "high");
+        assert_eq!(parsed.due_time.as_deref(), Some("14:30"));
+
+        // 5. Live AI Subtask Breakdown (Turkish)
+        let subtasks = ai
+            .suggest_subtasks("Taşınma hazırlığı", "Yeni eve geçiş", "tr")
+            .await
+            .expect("Live AI suggest_subtasks must succeed");
+        println!(
+            "[E2E 5] Subtasks ({}, {} ms): {:?}",
+            subtasks.model_used, subtasks.latency_ms, subtasks.subtasks
+        );
+        assert!(!subtasks.subtasks.is_empty());
+
+        // 6. Live AI Daily Focus Brief (Turkish)
+        let make_todo = |id: &str, title: &str, notes: &str, priority: &str, due: Option<&str>| {
+            crate::models::Todo {
+                id: id.to_string(),
+                title: title.to_string(),
+                notes: notes.to_string(),
+                completed: false,
+                important: priority == "high",
+                pinned: false,
+                priority: priority.to_string(),
+                start_date: None,
+                due_date: due.map(String::from),
+                due_time: None,
+                tags: Vec::new(),
+                category_id: None,
+                sort_order: 0,
+                created_at: "2026-12-16T09:00:00Z".to_string(),
+                updated_at: "2026-12-16T09:00:00Z".to_string(),
+                deleted_at: None,
+                subtasks: Vec::new(),
+            }
+        };
+        let sample_todos = vec![
+            make_todo(
+                "todo-dentist",
+                "Dişçi randevusu",
+                "Kontrol ve temizlik muayenesi",
+                "normal",
+                Some("2026-12-18"),
+            ),
+            make_todo(
+                "todo-bill",
+                "Elektrik faturasını öde",
+                "Son ödeme tarihi bugün",
+                "high",
+                Some("2026-12-16"),
+            ),
+            make_todo(
+                "todo-tires",
+                "Kış lastiklerini değiştir",
+                "Servis randevusu al",
+                "low",
+                Some("2026-12-22"),
+            ),
+        ];
+
+        let brief = ai
+            .daily_brief(&sample_todos, "tr", "2026-12-16")
+            .await
+            .expect("Live AI daily_brief must succeed");
+        println!(
+            "[E2E 6] Daily Brief ({}, {} ms): summary={:?}, focus={:?}",
+            brief.model_used, brief.latency_ms, brief.summary, brief.focus_order
+        );
+        assert!(!brief.summary.is_empty());
+        assert!(!brief.focus_order.is_empty());
+
+        // 7. Live AI Semantic Search (Qwen3-Embedding-0.6B: "doktor sağlık kontrolü" -> "Dişçi randevusu")
+        let sem = ai
+            .semantic_search("doktor sağlık kontrolü", &sample_todos, 5)
+            .await
+            .expect("Live AI semantic_search must succeed");
+        println!(
+            "[E2E 7] Semantic Search ({}, {} ms): {:?}",
+            sem.model_used, sem.latency_ms, sem.matches
+        );
+        assert!(
+            sem.matches
+                .first()
+                .is_some_and(|m| m.todo_id == "todo-dentist"),
+            "Expected todo-dentist as top semantic match, got {:?}",
+            sem.matches
+        );
+
+        let report = serde_json::json!({
+            "installedPackage": inst.package_id,
+            "profile": inst.reference_profile_id,
+            "whisper": whisper_res,
+            "omnilingual": omni_res,
+            "parseTask": parsed,
+            "suggestSubtasks": subtasks,
+            "dailyBrief": brief,
+            "semanticSearch": sem,
+        });
+        fs::write(
+            base_dir.join("live_e2e_report.json"),
+            serde_json::to_string_pretty(&report).unwrap(),
+        )
+        .unwrap();
+
+        // 8. Live Clean Uninstall verification (stops llama-server, removes all blobs, runtimes, cache)
+        let (removed_files, freed_bytes) = ai
+            .uninstall_managed_package()
+            .await
+            .expect("Live AI uninstall must succeed");
+        println!(
+            "[E2E 8] Uninstalled cleanly: removedFiles={}, freedBytes={}",
+            removed_files, freed_bytes
+        );
+        assert!(removed_files > 0);
+        assert!(freed_bytes > 500_000_000);
+        assert!(!ai.storage.root_dir.join("active-installation.json").exists());
+        assert!(!ai.storage.root_dir.join("previous-installation.json").exists());
+        assert!(!ai.storage.root_dir.join("embeddings-cache.json").exists());
+        let snap_after = ai.snapshot(false);
+        assert!(snap_after.active_installation.is_none());
+        assert_eq!(snap_after.storage.total_used_bytes, 0);
+        });
     }
 }

@@ -88,7 +88,16 @@ function uint8ToBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-export async function startOfflineVoiceCapture(): Promise<VoiceCaptureSession> {
+export interface VoiceCaptureOptions {
+  /** Automatic safety cap in milliseconds (default 60s) so RAM never grows unbounded. */
+  maxDurationMs?: number;
+  /** Invoked automatically when `maxDurationMs` is reached. */
+  onAutoStop?: () => void;
+}
+
+export async function startOfflineVoiceCapture(
+  options?: VoiceCaptureOptions,
+): Promise<VoiceCaptureSession> {
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
     throw new Error('Microphone capture is not available in this environment.');
   }
@@ -111,6 +120,14 @@ export async function startOfflineVoiceCapture(): Promise<VoiceCaptureSession> {
   const startedAt = Date.now();
   let stopped = false;
 
+  const maxDurationMs = Math.max(5_000, Math.min(options?.maxDurationMs ?? 60_000, 180_000));
+  let maxTimer: number | null = window.setTimeout(() => {
+    maxTimer = null;
+    if (!stopped) {
+      options?.onAutoStop?.();
+    }
+  }, maxDurationMs);
+
   processor.onaudioprocess = (ev) => {
     if (stopped) return;
     const ch = ev.inputBuffer.getChannelData(0);
@@ -125,6 +142,10 @@ export async function startOfflineVoiceCapture(): Promise<VoiceCaptureSession> {
 
   const cleanup = () => {
     stopped = true;
+    if (maxTimer !== null) {
+      window.clearTimeout(maxTimer);
+      maxTimer = null;
+    }
     try {
       processor.disconnect();
       source.disconnect();
