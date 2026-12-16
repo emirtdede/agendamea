@@ -19,7 +19,7 @@ ReleaseDate: 2026-12-16
 Installers:
   - Architecture: x64
     InstallerUrl: https://github.com/emirtdede/agendamea/releases/download/v2.0.0/Agendamea-Setup-2.0.0-win-x64.exe
-    InstallerSha256: 2F539C6761D2063BF850630F91760B6ADCAE0B57E2D50054F46122C350D49720
+    InstallerSha256: 8437FD5EF98160906C01ECC19D8E3919BFFA002AF52E3249F7AE558C7E26316B
     AppsAndFeaturesEntries:
       - DisplayName: Agendamea
         Publisher: Vellium Teknoloji A.S.

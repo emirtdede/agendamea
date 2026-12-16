@@ -1071,7 +1071,10 @@ export default function App() {
               onCloseMobile={handleCloseMobileSidebar}
             />
 
-            <div className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-none">
+            <div
+              data-workspace-main="true"
+              className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-none"
+            >
               <WorkspaceMainContent
                 ui={ui}
                 activeCategory={activeCategory}
@@ -1173,17 +1176,6 @@ export default function App() {
                 items={dayContextMenuItems}
               />
             )}
-
-            <ToastContainer
-              undoToast={undoToast}
-              infoToast={infoToast}
-              liftForBulkBar={ui.selectedTodoIds.length > 0 && !ui.isSettingsOpen}
-              onUndo={handleUndoToastAction}
-              onClearUndo={clearUndoToast}
-              onPauseUndo={pauseUndoToast}
-              onResumeUndo={resumeUndoToast}
-              onClearInfo={clearInfoToast}
-            />
           </div>
 
           {/* Settings as Centered Overlay Popup Modal */}
@@ -1242,6 +1234,18 @@ export default function App() {
               />
             </Suspense>
           )}
+
+          {/* Render toasts outside data-workspace-shell so modal blur/recession never hides settings toasts */}
+          <ToastContainer
+            undoToast={undoToast}
+            infoToast={infoToast}
+            liftForBulkBar={ui.selectedTodoIds.length > 0 && !ui.isSettingsOpen}
+            onUndo={handleUndoToastAction}
+            onClearUndo={clearUndoToast}
+            onPauseUndo={pauseUndoToast}
+            onResumeUndo={resumeUndoToast}
+            onClearInfo={clearInfoToast}
+          />
         </div>
       )}
 
