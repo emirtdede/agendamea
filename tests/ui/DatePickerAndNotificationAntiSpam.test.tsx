@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DatePickerField } from '../../src/components/DatePickerField';
 import { AboutLegalSettingsTab } from '../../src/components/settings/AboutLegalSettingsTab';
+import { TopBar } from '../../src/components/TopBar';
 import { useNotificationCenter } from '../../src/hooks/useNotificationCenter';
 import { I18nProvider } from '../../src/i18n/I18nContext';
 import { EN_DICTIONARY } from '../../src/i18n/translations';
@@ -122,24 +123,45 @@ describe('Notification Anti-Spam & Theme-Matched DatePickerField', () => {
     expect(onChange).toHaveBeenLastCalledWith('');
   });
 
-  it('hides GitHub Sponsor link in About tab when running as a Microsoft Store MSIX build', () => {
+  it('hides GitHub & Sponsor buttons in TopBar on Microsoft Store builds while keeping both in About tab', () => {
     const prevBridge = window.agendameaWindow;
     try {
       window.agendameaWindow = { isWindowsStore: true };
       const { rerender } = render(
         <I18nProvider lang="en" onChangeLanguage={vi.fn()}>
+          <TopBar
+            sidebarCollapsed={false}
+            onToggleSidebar={vi.fn()}
+            onOpenSettings={vi.fn()}
+            onOpenNotificationSettings={vi.fn()}
+            onOpenGithubModal={vi.fn()}
+            onOpenSponsorModal={vi.fn()}
+          />
           <AboutLegalSettingsTab />
         </I18nProvider>,
       );
-      expect(screen.queryByTestId('about-sponsor-link')).toBeNull();
+      expect(screen.queryByTestId('topbar-github-btn')).toBeNull();
+      expect(screen.queryByTestId('topbar-sponsor-btn')).toBeNull();
       expect(screen.getByTestId('about-github-link')).toBeInTheDocument();
+      expect(screen.getByTestId('about-sponsor-link')).toBeInTheDocument();
 
       window.agendameaWindow = { isWindowsStore: false };
       rerender(
         <I18nProvider lang="en" onChangeLanguage={vi.fn()}>
+          <TopBar
+            sidebarCollapsed={false}
+            onToggleSidebar={vi.fn()}
+            onOpenSettings={vi.fn()}
+            onOpenNotificationSettings={vi.fn()}
+            onOpenGithubModal={vi.fn()}
+            onOpenSponsorModal={vi.fn()}
+          />
           <AboutLegalSettingsTab />
         </I18nProvider>,
       );
+      expect(screen.getByTestId('topbar-github-btn')).toBeInTheDocument();
+      expect(screen.getByTestId('topbar-sponsor-btn')).toBeInTheDocument();
+      expect(screen.getByTestId('about-github-link')).toBeInTheDocument();
       expect(screen.getByTestId('about-sponsor-link')).toBeInTheDocument();
     } finally {
       window.agendameaWindow = prevBridge;

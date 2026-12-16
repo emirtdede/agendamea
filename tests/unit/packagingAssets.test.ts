@@ -155,11 +155,17 @@ test('QA: Tauri v2 + Rust desktop config, Store AppX assets, WPF 640x420 Setup, 
   assert.ok(rustUpdater.includes('is_windows_store_runtime()'));
   assert.ok(rustUpdater.includes('store_managed: Some(true)'));
 
+  const topBarSrc = fs.readFileSync(path.join(root, 'src', 'components', 'TopBar.tsx'), 'utf8');
+  assert.ok(topBarSrc.includes('!window.agendameaWindow?.isWindowsStore'));
+  assert.ok(topBarSrc.includes('topbar-github-btn'));
+  assert.ok(topBarSrc.includes('topbar-sponsor-btn'));
+
   const aboutTab = fs.readFileSync(
     path.join(root, 'src', 'components', 'settings', 'AboutLegalSettingsTab.tsx'),
     'utf8',
   );
-  assert.ok(aboutTab.includes('!window.agendameaWindow?.isWindowsStore'));
+  assert.ok(aboutTab.includes('about-github-link'));
+  assert.ok(aboutTab.includes('about-sponsor-link'));
 
   assert.equal(pkg.author.name, 'Vellium Teknoloji Anonim Şirketi');
   assert.equal(pkg.author.email, 'support@vellium.dev');

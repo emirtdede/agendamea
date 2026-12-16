@@ -518,33 +518,35 @@ export function TopBar({
           <Settings className="h-[15px] w-[15px]" />
         </button>
 
-        <span
-          aria-hidden="true"
-          className="mx-1 h-3.5 w-px shrink-0 bg-[var(--app-border-strong)]/80"
-        />
-
-        <button
-          type="button"
-          data-testid="topbar-github-btn"
-          onClick={onOpenGithubModal}
-          aria-label="GitHub"
-          title="GitHub"
-          className={iconBtnCls}
-        >
-          <GithubMark className="h-[15px] w-[15px]" />
-        </button>
-
         {!window.agendameaWindow?.isWindowsStore && (
-          <button
-            type="button"
-            data-testid="topbar-sponsor-btn"
-            onClick={onOpenSponsorModal}
-            aria-label={t.sponsor}
-            title={t.sponsor}
-            className="app-no-drag flex h-7 w-7 cursor-pointer items-center justify-center text-[var(--app-text-muted)] transition-all duration-120 hover:scale-[1.08] hover:text-rose-500 dark:hover:text-rose-400"
-          >
-            <Heart className="h-[15px] w-[15px]" />
-          </button>
+          <>
+            <span
+              aria-hidden="true"
+              className="mx-1 h-3.5 w-px shrink-0 bg-[var(--app-border-strong)]/80"
+            />
+
+            <button
+              type="button"
+              data-testid="topbar-github-btn"
+              onClick={onOpenGithubModal}
+              aria-label="GitHub"
+              title="GitHub"
+              className={iconBtnCls}
+            >
+              <GithubMark className="h-[15px] w-[15px]" />
+            </button>
+
+            <button
+              type="button"
+              data-testid="topbar-sponsor-btn"
+              onClick={onOpenSponsorModal}
+              aria-label={t.sponsor}
+              title={t.sponsor}
+              className="app-no-drag flex h-7 w-7 cursor-pointer items-center justify-center text-[var(--app-text-muted)] transition-all duration-120 hover:scale-[1.08] hover:text-rose-500 dark:hover:text-rose-400"
+            >
+              <Heart className="h-[15px] w-[15px]" />
+            </button>
+          </>
         )}
 
         <span

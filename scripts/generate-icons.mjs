@@ -70,17 +70,6 @@ const maskableIconSvg = `<?xml version="1.0" encoding="UTF-8"?>
 </svg>
 `;
 
-/** Monochrome Safari pinned tab & Windows monochrome badge SVG */
-const monochromeSvg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <g transform="translate(-3 5)" fill="none" stroke="#000000" stroke-width="44" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 116 404 L 248 98 L 300 216" />
-    <path d="M 346 322 L 380 404" />
-    <path d="M 186 294 L 248 354 L 402 184" />
-  </g>
-</svg>
-`;
-
 /** Microsoft Store AppX LockScreen BadgeLogo (monochrome white on transparent) */
 const badgeLogoSvg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
@@ -191,41 +180,6 @@ function wideTileSvg(width, height, withWordmark = true) {
 `;
 }
 
-/** OpenGraph / Social Share Card (1200x630) */
-const ogImageSvg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
-  <defs>
-    <linearGradient id="og-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#141418" />
-      <stop offset="100%" stop-color="#09090b" />
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="630" fill="url(#og-bg)" />
-  <rect x="44" y="44" width="1112" height="542" rx="32" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2" />
-  <g transform="translate(116 205) scale(0.42)">
-    <rect x="16" y="16" width="480" height="480" rx="112" fill="#18181b" stroke="#ffffff" stroke-opacity="0.18" stroke-width="8" />
-    ${monogramPaths('#fafafa', '#fafafa')}
-  </g>
-  <text
-    x="376"
-    y="302"
-    fill="#fafafa"
-    font-family="'Segoe UI', 'Plus Jakarta Sans', system-ui, sans-serif"
-    font-size="86"
-    font-weight="700"
-    letter-spacing="-2.5"
-  >Agendamea</text>
-  <text
-    x="380"
-    y="366"
-    fill="#a1a1aa"
-    font-family="'Segoe UI', 'DM Sans', system-ui, sans-serif"
-    font-size="27"
-    font-weight="400"
-  >Hızlı, modern ve anında kaydeden görev yöneticisi</text>
-</svg>
-`;
-
 /**
  * Encodes multiple PNG buffers into a single valid Windows multi-resolution .ico file.
  * Supports modern Windows Vista/7/10/11 PNG-compressed ICO frames up to 256x256.
@@ -275,8 +229,6 @@ async function renderPng(svgString, width, height = width, nativeWidth = 512) {
 async function main() {
   // 1. Write vector SVG brand assets
   fs.writeFileSync(path.join(PUBLIC_DIR, 'icon.svg'), masterIconSvg, 'utf8');
-  fs.writeFileSync(path.join(PUBLIC_DIR, 'icon-maskable.svg'), maskableIconSvg, 'utf8');
-  fs.writeFileSync(path.join(ICONS_DIR, 'safari-pinned-tab.svg'), monochromeSvg, 'utf8');
   fs.writeFileSync(path.join(LOGOS_DIR, 'agendamea-mark-light.svg'), markLightSvg, 'utf8');
   fs.writeFileSync(path.join(LOGOS_DIR, 'agendamea-mark-dark.svg'), markDarkSvg, 'utf8');
   fs.writeFileSync(
@@ -327,48 +279,7 @@ async function main() {
     }
   }
 
-  // 4. PWA Standard + Maskable + Apple Touch + WebP
-  fs.writeFileSync(path.join(PUBLIC_DIR, 'pwa-192x192.png'), await renderPng(masterIconSvg, 192));
-  fs.writeFileSync(path.join(PUBLIC_DIR, 'pwa-512x512.png'), await renderPng(masterIconSvg, 512));
-  fs.writeFileSync(
-    path.join(PUBLIC_DIR, 'pwa-maskable-192x192.png'),
-    await renderPng(maskableIconSvg, 192),
-  );
-  fs.writeFileSync(
-    path.join(PUBLIC_DIR, 'pwa-maskable-512x512.png'),
-    await renderPng(maskableIconSvg, 512),
-  );
-  fs.writeFileSync(
-    path.join(PUBLIC_DIR, 'apple-touch-icon.png'),
-    await renderPng(maskableIconSvg, 180),
-  );
-  fs.writeFileSync(
-    path.join(ICONS_DIR, 'apple-touch-icon-152x152.png'),
-    await renderPng(maskableIconSvg, 152),
-  );
-  fs.writeFileSync(
-    path.join(ICONS_DIR, 'apple-touch-icon-167x167.png'),
-    await renderPng(maskableIconSvg, 167),
-  );
-
-  await sharp(Buffer.from(masterIconSvg), { density: 300 })
-    .resize(512, 512)
-    .webp({ lossless: true })
-    .toFile(path.join(ICONS_DIR, 'icon-512x512.webp'));
-
-  // 5. Microsoft browserconfig.xml Tiles
-  for (const size of [70, 144, 150, 310]) {
-    fs.writeFileSync(
-      path.join(ICONS_DIR, `mstile-${size}x${size}.png`),
-      await renderPng(maskableIconSvg, size),
-    );
-  }
-  fs.writeFileSync(
-    path.join(ICONS_DIR, 'mstile-310x150.png'),
-    await renderPng(wideTileSvg(310, 150, true), 310, 150, 310),
-  );
-
-  // 6. Complete Windows 10/11 & Microsoft Store (MSIX / UWP / PWABuilder) Asset Pack
+  // 4. Complete Windows 10/11 & Microsoft Store (MSIX / UWP) Asset Pack
   const windowsSquarePacks = [
     [
       'SmallTile',
@@ -490,17 +401,8 @@ async function main() {
     }
   }
 
-  // 7. OpenGraph / Social Share Image
-  fs.writeFileSync(
-    path.join(PUBLIC_DIR, 'og-image.png'),
-    await sharp(Buffer.from(ogImageSvg), { density: 144 })
-      .resize(1200, 630)
-      .png({ compressionLevel: 9 })
-      .toBuffer(),
-  );
-
   console.log(
-    'Generated complete Agendamea icon, logo, favicon.ico, PWA, and Windows/Microsoft Store asset suite.',
+    'Generated complete Agendamea icon, logo, favicon.ico, and Windows/Microsoft Store asset suite.',
   );
 }
 

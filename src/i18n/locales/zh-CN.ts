@@ -1292,7 +1292,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. 第三方开源组件致谢",
         "paragraphs": [
-          "• Electron (MIT) · Electron Updater (MIT) · React 与 React DOM (MIT) · Better-SQLite3 与 SQLite (MIT) · Express (MIT) · Tailwind CSS (MIT) · Lucide React (ISC) · Vite 与 Vite Plugin PWA (MIT) · esbuild (MIT) · Zod (MIT) · Pino (MIT) · ONNX Runtime Web (MIT) · Silero VAD v5 (MIT/ISC) · Mozilla RNNoise WASM (BSD-3-Clause) · Piper VITS ONNX (MIT) · .NET 10 WPF (MIT) · node-llama-cpp (MIT) · @fugood/whisper.node (MIT) · 可选本地设备端模型：Qwen3 (Apache 2.0)、Whisper.cpp (MIT)、Multilingual-E5 (MIT)"
+          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]

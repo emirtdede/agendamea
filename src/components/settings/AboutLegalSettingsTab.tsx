@@ -149,25 +149,23 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
                 </button>
               </div>
 
-              {!window.agendameaWindow?.isWindowsStore && (
-                <div className="space-y-0.5">
-                  <p className="text-[11px] font-medium text-[var(--app-text-muted)]">
-                    {copy.supportProjectLabel}
-                  </p>
-                  <button
-                    type="button"
-                    data-testid="about-sponsor-link"
-                    onClick={() =>
-                      onOpenSponsorModal ? onOpenSponsorModal() : openExternal(GITHUB_SPONSORS_URL)
-                    }
-                    className="inline-flex max-w-full items-center gap-1.5 text-start text-xs font-semibold text-[var(--app-accent-text)] ag-hover-crisp"
-                  >
-                    <Heart className="h-3.5 w-3.5 shrink-0" />
-                    <span className="truncate">GitHub Sponsors (emirtdede)</span>
-                    <ExternalLink className="h-3 w-3 shrink-0" />
-                  </button>
-                </div>
-              )}
+              <div className="space-y-0.5">
+                <p className="text-[11px] font-medium text-[var(--app-text-muted)]">
+                  {copy.supportProjectLabel}
+                </p>
+                <button
+                  type="button"
+                  data-testid="about-sponsor-link"
+                  onClick={() =>
+                    onOpenSponsorModal ? onOpenSponsorModal() : openExternal(GITHUB_SPONSORS_URL)
+                  }
+                  className="inline-flex max-w-full items-center gap-1.5 text-start text-xs font-semibold text-[var(--app-accent-text)] ag-hover-crisp"
+                >
+                  <Heart className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">GitHub Sponsors (emirtdede)</span>
+                  <ExternalLink className="h-3 w-3 shrink-0" />
+                </button>
+              </div>
 
               <div className="space-y-0.5">
                 <p className="text-[11px] font-medium text-[var(--app-text-muted)]">
