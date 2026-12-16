@@ -18,19 +18,25 @@ function writeStoreAsset(fileName, buffer) {
   fs.writeFileSync(path.join(APPX_DIR, fileName), buffer);
 }
 
+const EMBLEM_PATHS_512 = [
+  'M427.45 82 L417.61 84.04 L405.05 87.43 L391.8 91.85 L369.74 101.01 L350.72 110.86 L327.98 125.12 L306.59 141.08 L292.33 153.3 L279.43 165.52 L269.58 175.71 L258.38 188.27 L248.87 199.81 L238.35 213.73 L234.61 217.13 L229.18 219.84 L226.46 220.52 L218.31 220.18 L209.15 217.47 L202.02 214.41 L191.15 208.64 L178.59 200.83 L167.05 193.02 L152.79 182.16 L153.47 181.82 L161.28 186.91 L180.63 197.77 L202.02 207.62 L209.83 210.34 L216.96 212.03 L223.75 212.37 L228.16 211.01 L227.82 210 L218.99 198.11 L208.13 184.87 L202.02 179.44 L197.26 176.38 L192.51 174.01 L187.76 172.31 L177.57 170.27 L135.13 170.27 L146.34 181.14 L154.15 189.63 L164.67 202.19 L176.55 218.14 L186.74 233.42 L195.57 248.36 L204.73 265.68 L212.2 282.31 L223.41 288.42 L229.52 274.5 L237.67 258.21 L248.87 238.52 L266.52 211.69 L283.5 189.63 L298.44 172.65 L309.3 161.45 L321.87 149.56 L341.22 133.27 L355.48 122.74 L356.16 123.08 L339.86 137 L318.81 157.71 L300.82 178.08 L285.54 197.77 L269.24 221.54 L254.98 245.31 L242.08 270.09 L236.31 282.65 L232.23 292.84 L269.92 273.15 L277.39 255.83 L284.52 241.57 L291.65 228.33 L301.83 211.01 L318.81 185.55 L337.14 161.79 L348.01 149.22 L358.19 138.36 L368.38 128.17 L381.62 115.95 L401.65 99.65 L415.23 89.81 Z',
+  'M376.87 355.99 L373.47 353.95 L344.27 339.35 L343.59 339.35 L334.77 344.1 L334.09 347.5 L332.73 350.55 L329 354.29 L223.75 410.65 L215.94 413.02 L209.15 413.7 L239.02 430 L240.04 430 Z',
+  'M376.87 272.13 L334.43 251.42 L335.45 254.81 L335.45 259.23 L334.77 261.94 L331.71 267.03 L327.64 270.77 L262.11 305.06 L249.89 311.85 L242.76 315.24 L224.76 325.09 L216.62 327.81 L209.15 328.83 L239.7 344.78 Z',
+  'M376.87 313.89 L359.55 305.06 L358.19 304.72 L357.51 304.04 L355.48 303.36 L354.8 302.68 L354.12 302.68 L344.27 297.59 L343.25 297.59 L334.77 302 L334.09 302.68 L334.09 305.4 L333.07 307.78 L329.33 311.85 L327.3 313.21 L315.08 319.32 L309.98 322.37 L298.44 328.15 L288.93 333.58 L277.39 339.35 L224.09 367.87 L215.26 370.59 L209.15 371.26 L239.02 387.22 L240.04 387.22 Z',
+  'M102.2 272.13 L102.2 272.47 L130.72 287.07 L190.81 318.98 L196.59 321.02 L201.68 322.04 L210.84 322.04 L214.92 321.36 L222.05 318.98 L232.57 313.55 L232.57 313.21 L151.43 270.77 L147.02 266.69 L144.64 262.96 L143.62 259.56 L143.62 254.81 L144.64 251.42 Z',
+  'M102.2 355.99 L151.09 382.13 L187.42 402.16 L195.23 405.56 L199.3 406.57 L205.07 406.91 L205.41 407.25 L213.9 406.57 L221.71 404.2 L232.57 398.43 L151.09 354.97 L148.37 352.93 L146.34 350.55 L144.98 347.5 L144.3 344.1 L135.13 339.35 L104.92 354.29 Z',
+  'M102.2 313.89 L169.08 349.88 L179.95 355.31 L188.1 360.06 L195.23 363.12 L201.34 364.47 L213.22 364.13 L221.37 361.76 L232.57 355.99 L151.77 313.21 L149.73 311.85 L146 307.78 L144.98 305.4 L144.64 302.34 L135.47 297.59 L122.23 303.7 Z',
+  'M299.46 234.78 L295.04 242.59 L288.93 254.81 L288.93 255.49 L316.43 269.07 L317.11 269.07 L323.9 265.34 L327.3 261.94 L328.66 258.55 L328.32 253.79 L326.28 250.06 L323.22 247 L320.17 244.97 Z',
+  'M176.89 236.48 L176.21 236.48 L158.9 244.97 L153.47 249.04 L151.77 251.42 L150.41 254.81 L150.41 258.89 L151.77 261.94 L155.16 265.34 L157.88 267.03 L162.63 269.07 L188.78 256.17 L181.65 243.61 Z',
+];
+
 /**
- * Master Agendamea monogram paths inside a 512x512 coordinate space (optically centered).
- * Combines a geometric architectural "A" with an integrated precision checkmark.
+ * Master Agendamea vector emblem paths inside a 512x512 coordinate space (optically centered).
  */
-function monogramPaths(strokeColor = '#ffffff', accentColor = '#ffffff') {
+function monogramPaths(fillColor = '#ffffff') {
   return `
-    <g transform="translate(-4 3)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <!-- Left leg + Apex + Upper right shoulder of A -->
-      <path d="M 144 378 L 252 128 L 294 224" stroke="${strokeColor}" stroke-width="40" />
-      <!-- Lower right foot of A -->
-      <path d="M 332 312 L 360 378" stroke="${strokeColor}" stroke-width="40" />
-      <!-- Integrated Checkmark Crossbar -->
-      <path d="M 202 288 L 252 336 L 376 198" stroke="${accentColor}" stroke-width="40" />
+    <g fill="${fillColor}">
+      ${EMBLEM_PATHS_512.map((d) => `<path d="${d}" />`).join('\n      ')}
     </g>
   `;
 }
@@ -73,10 +79,17 @@ const maskableIconSvg = `<?xml version="1.0" encoding="UTF-8"?>
 /** Microsoft Store AppX LockScreen BadgeLogo (monochrome white on transparent) */
 const badgeLogoSvg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <g transform="translate(-3 5)" fill="none" stroke="#ffffff" stroke-width="48" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 116 404 L 248 98 L 300 216" />
-    <path d="M 346 322 L 380 404" />
-    <path d="M 186 294 L 248 354 L 402 184" />
+  <g transform="translate(256 256) scale(1.24) translate(-256 -256)">
+    ${monogramPaths('#ffffff')}
+  </g>
+</svg>
+`;
+
+/** README canonical solid black squircle logo (no white outer stroke per Vellium brand rules) */
+const readmeLogoSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="108" height="108" fill="none">
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#000000" />
+  <g transform="translate(1.792 1.792) scale(0.118)" fill="#ffffff">
+    ${EMBLEM_PATHS_512.map((d) => `<path d="${d}" />`).join('\n    ')}
   </g>
 </svg>
 `;
@@ -229,6 +242,7 @@ async function renderPng(svgString, width, height = width, nativeWidth = 512) {
 async function main() {
   // 1. Write vector SVG brand assets
   fs.writeFileSync(path.join(PUBLIC_DIR, 'icon.svg'), masterIconSvg, 'utf8');
+  fs.writeFileSync(path.join(ROOT, 'assets', 'agendamea-logo.svg'), readmeLogoSvg, 'utf8');
   fs.writeFileSync(path.join(LOGOS_DIR, 'agendamea-mark-light.svg'), markLightSvg, 'utf8');
   fs.writeFileSync(path.join(LOGOS_DIR, 'agendamea-mark-dark.svg'), markDarkSvg, 'utf8');
   fs.writeFileSync(

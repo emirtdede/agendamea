@@ -1,5 +1,6 @@
 import { useId, useSyncExternalStore } from 'react';
 import type { GradientSpec } from '../types';
+import { BRAND_EMBLEM_PATHS_512 } from '../utils/brandEmblemPaths';
 import {
   computeIconBorderColor,
   getContrastingForeground,
@@ -52,11 +53,11 @@ export function BrandMark({
 
   const fillBg = bgColor ?? liveIcon.bg;
   const gradId = `ag-brand-grad-${gradUid}`;
-  const hasGradientStroke = Boolean(bare && !fgColor && stops && coords);
-  const strokeFg = bare
+  const hasGradientGlyph = Boolean(bare && !fgColor && stops && coords);
+  const glyphFill = bare
     ? fgColor
       ? fgColor
-      : hasGradientStroke
+      : hasGradientGlyph
         ? `url(#${gradId})`
         : resolveBareBrandStroke(fillBg, isDarkDoc)
     : (fgColor ??
@@ -82,9 +83,16 @@ export function BrandMark({
       style={sizeStyle}
       className={`inline-block shrink-0 select-none ${sizeClass} ${size ? className : ''}`}
     >
-      {stops && coords && (!bare || hasGradientStroke) && (
+      {stops && coords && (!bare || hasGradientGlyph) && (
         <defs>
-          <linearGradient id={gradId} x1={coords.x1} y1={coords.y1} x2={coords.x2} y2={coords.y2}>
+          <linearGradient
+            id={gradId}
+            gradientUnits="userSpaceOnUse"
+            x1={coords.x1}
+            y1={coords.y1}
+            x2={coords.x2}
+            y2={coords.y2}
+          >
             {stops.map((color, idx) => {
               const offset = stops.length === 1 ? 0 : Math.round((idx / (stops.length - 1)) * 100);
               return <stop key={`${offset}-${color}`} offset={`${offset}%`} stopColor={color} />;
@@ -105,18 +113,14 @@ export function BrandMark({
         />
       )}
       <g
-        transform={bare ? 'translate(-14.08 -14.08) scale(0.18)' : 'translate(8 8) scale(0.09375)'}
-        fill="none"
-        stroke={strokeFg}
-        strokeWidth={bare ? '42' : '44'}
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        transform={
+          bare ? 'translate(-10.67 -10.67) scale(0.1667)' : 'translate(1.792 1.792) scale(0.118)'
+        }
+        fill={glyphFill}
       >
-        <g transform="translate(-4 3)">
-          <path d="M 144 378 L 252 128 L 294 224" />
-          <path d="M 332 312 L 360 378" />
-          <path d="M 202 288 L 252 336 L 376 198" />
-        </g>
+        {BRAND_EMBLEM_PATHS_512.map((d) => (
+          <path key={d.slice(0, 20)} d={d} />
+        ))}
       </g>
     </svg>
   );

@@ -10,6 +10,7 @@ import type {
   ThemeMode,
   WindowBackdropKind,
 } from '../types';
+import { BRAND_EMBLEM_PATHS_512 } from './brandEmblemPaths';
 import { safeSetLocalStorage } from './storage';
 
 export interface ColorThemePreset {
@@ -1036,7 +1037,7 @@ export function buildAppIconSvgMarkup(icon: ResolvedAppIcon, gradientId = 'ag-fa
   const coords = icon.gradient ? gradientAngleToSvgCoords(icon.gradient.angle ?? 135) : null;
   const defs =
     stops && coords
-      ? `<defs><linearGradient id="${gradientId}" x1="${coords.x1}" y1="${coords.y1}" x2="${coords.x2}" y2="${coords.y2}">${stops
+      ? `<defs><linearGradient id="${gradientId}" gradientUnits="userSpaceOnUse" x1="${coords.x1}" y1="${coords.y1}" x2="${coords.x2}" y2="${coords.y2}">${stops
           .map((color, idx) => {
             const offset = stops.length === 1 ? 0 : Math.round((idx / (stops.length - 1)) * 100);
             return `<stop offset="${offset}%" stop-color="${color}"/>`;
@@ -1046,8 +1047,8 @@ export function buildAppIconSvgMarkup(icon: ResolvedAppIcon, gradientId = 'ag-fa
   const fillAttr = stops ? `url(#${gradientId})` : icon.bg;
   const strokeAttr =
     icon.border && icon.border !== 'transparent' ? ` stroke="${icon.border}" stroke-width="2"` : '';
-  // Agendamea signature A + checkmark scaled cleanly inside 64x64 rounded square (x=4 y=4 w=56 h=56 rx=14)
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${defs}<rect x="4" y="4" width="56" height="56" rx="14" fill="${fillAttr}"${strokeAttr}/><g transform="translate(8 8) scale(0.09375)" fill="none" stroke="${icon.fg}" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(-4 3)"><path d="M 144 378 L 252 128 L 294 224"/><path d="M 332 312 L 360 378"/><path d="M 202 288 L 252 336 L 376 198"/></g></g></svg>`;
+  const emblemMarkup = BRAND_EMBLEM_PATHS_512.map((d) => `<path d="${d}"/>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${defs}<rect x="4" y="4" width="56" height="56" rx="14" fill="${fillAttr}"${strokeAttr}/><g transform="translate(1.792 1.792) scale(0.118)" fill="${icon.fg}">${emblemMarkup}</g></svg>`;
 }
 
 export function applyAppIconToDocument(icon: ResolvedAppIcon): void {

@@ -11,9 +11,241 @@ use crate::error::AppResult;
 use crate::models::GradientSpec;
 
 const ICO_SIZES: &[u32] = &[16, 24, 32, 48, 64, 128, 256];
-const MARK_SCALE: f64 = 0.78;
-const MARK_OFFSET: f64 = (512.0 * (1.0 - MARK_SCALE)) / 2.0;
-const STROKE_HALF_WIDTH: f64 = (44.0 * MARK_SCALE) / 2.0;
+const ICON_EMBLEM_VERSION: &str = "v2";
+
+/// Canonical Agendamea vector emblem polygons normalized into a 512x512 coordinate space
+/// (derived directly from vellium-tasks.svg with optical centering).
+const EMBLEM_POLYGONS: &[&[(f64, f64)]] = &[
+    &[
+        (427.45, 82.00),
+        (417.61, 84.04),
+        (405.05, 87.43),
+        (391.80, 91.85),
+        (369.74, 101.01),
+        (350.72, 110.86),
+        (327.98, 125.12),
+        (306.59, 141.08),
+        (292.33, 153.30),
+        (279.43, 165.52),
+        (269.58, 175.71),
+        (258.38, 188.27),
+        (248.87, 199.81),
+        (238.35, 213.73),
+        (234.61, 217.13),
+        (229.18, 219.84),
+        (226.46, 220.52),
+        (218.31, 220.18),
+        (209.15, 217.47),
+        (202.02, 214.41),
+        (191.15, 208.64),
+        (178.59, 200.83),
+        (167.05, 193.02),
+        (152.79, 182.16),
+        (153.47, 181.82),
+        (161.28, 186.91),
+        (180.63, 197.77),
+        (202.02, 207.62),
+        (209.83, 210.34),
+        (216.96, 212.03),
+        (223.75, 212.37),
+        (228.16, 211.01),
+        (227.82, 210.00),
+        (218.99, 198.11),
+        (208.13, 184.87),
+        (202.02, 179.44),
+        (197.26, 176.38),
+        (192.51, 174.01),
+        (187.76, 172.31),
+        (177.57, 170.27),
+        (135.13, 170.27),
+        (146.34, 181.14),
+        (154.15, 189.63),
+        (164.67, 202.19),
+        (176.55, 218.14),
+        (186.74, 233.42),
+        (195.57, 248.36),
+        (204.73, 265.68),
+        (212.20, 282.31),
+        (223.41, 288.42),
+        (229.52, 274.50),
+        (237.67, 258.21),
+        (248.87, 238.52),
+        (266.52, 211.69),
+        (283.50, 189.63),
+        (298.44, 172.65),
+        (309.30, 161.45),
+        (321.87, 149.56),
+        (341.22, 133.27),
+        (355.48, 122.74),
+        (356.16, 123.08),
+        (339.86, 137.00),
+        (318.81, 157.71),
+        (300.82, 178.08),
+        (285.54, 197.77),
+        (269.24, 221.54),
+        (254.98, 245.31),
+        (242.08, 270.09),
+        (236.31, 282.65),
+        (232.23, 292.84),
+        (269.92, 273.15),
+        (277.39, 255.83),
+        (284.52, 241.57),
+        (291.65, 228.33),
+        (301.83, 211.01),
+        (318.81, 185.55),
+        (337.14, 161.79),
+        (348.01, 149.22),
+        (358.19, 138.36),
+        (368.38, 128.17),
+        (381.62, 115.95),
+        (401.65, 99.65),
+        (415.23, 89.81),
+    ],
+    &[
+        (376.87, 355.99),
+        (373.47, 353.95),
+        (344.27, 339.35),
+        (343.59, 339.35),
+        (334.77, 344.10),
+        (334.09, 347.50),
+        (332.73, 350.55),
+        (329.00, 354.29),
+        (223.75, 410.65),
+        (215.94, 413.02),
+        (209.15, 413.70),
+        (239.02, 430.00),
+        (240.04, 430.00),
+    ],
+    &[
+        (376.87, 272.13),
+        (334.43, 251.42),
+        (335.45, 254.81),
+        (335.45, 259.23),
+        (334.77, 261.94),
+        (331.71, 267.03),
+        (327.64, 270.77),
+        (262.11, 305.06),
+        (249.89, 311.85),
+        (242.76, 315.24),
+        (224.76, 325.09),
+        (216.62, 327.81),
+        (209.15, 328.83),
+        (239.70, 344.78),
+    ],
+    &[
+        (376.87, 313.89),
+        (359.55, 305.06),
+        (358.19, 304.72),
+        (357.51, 304.04),
+        (355.48, 303.36),
+        (354.80, 302.68),
+        (354.12, 302.68),
+        (344.27, 297.59),
+        (343.25, 297.59),
+        (334.77, 302.00),
+        (334.09, 302.68),
+        (334.09, 305.40),
+        (333.07, 307.78),
+        (329.33, 311.85),
+        (327.30, 313.21),
+        (315.08, 319.32),
+        (309.98, 322.37),
+        (298.44, 328.15),
+        (288.93, 333.58),
+        (277.39, 339.35),
+        (224.09, 367.87),
+        (215.26, 370.59),
+        (209.15, 371.26),
+        (239.02, 387.22),
+        (240.04, 387.22),
+    ],
+    &[
+        (102.20, 272.13),
+        (102.20, 272.47),
+        (130.72, 287.07),
+        (190.81, 318.98),
+        (196.59, 321.02),
+        (201.68, 322.04),
+        (210.84, 322.04),
+        (214.92, 321.36),
+        (222.05, 318.98),
+        (232.57, 313.55),
+        (232.57, 313.21),
+        (151.43, 270.77),
+        (147.02, 266.69),
+        (144.64, 262.96),
+        (143.62, 259.56),
+        (143.62, 254.81),
+        (144.64, 251.42),
+    ],
+    &[
+        (102.20, 355.99),
+        (151.09, 382.13),
+        (187.42, 402.16),
+        (195.23, 405.56),
+        (199.30, 406.57),
+        (205.07, 406.91),
+        (205.41, 407.25),
+        (213.90, 406.57),
+        (221.71, 404.20),
+        (232.57, 398.43),
+        (151.09, 354.97),
+        (148.37, 352.93),
+        (146.34, 350.55),
+        (144.98, 347.50),
+        (144.30, 344.10),
+        (135.13, 339.35),
+        (104.92, 354.29),
+    ],
+    &[
+        (102.20, 313.89),
+        (169.08, 349.88),
+        (179.95, 355.31),
+        (188.10, 360.06),
+        (195.23, 363.12),
+        (201.34, 364.47),
+        (213.22, 364.13),
+        (221.37, 361.76),
+        (232.57, 355.99),
+        (151.77, 313.21),
+        (149.73, 311.85),
+        (146.00, 307.78),
+        (144.98, 305.40),
+        (144.64, 302.34),
+        (135.47, 297.59),
+        (122.23, 303.70),
+    ],
+    &[
+        (299.46, 234.78),
+        (295.04, 242.59),
+        (288.93, 254.81),
+        (288.93, 255.49),
+        (316.43, 269.07),
+        (317.11, 269.07),
+        (323.90, 265.34),
+        (327.30, 261.94),
+        (328.66, 258.55),
+        (328.32, 253.79),
+        (326.28, 250.06),
+        (323.22, 247.00),
+        (320.17, 244.97),
+    ],
+    &[
+        (176.89, 236.48),
+        (176.21, 236.48),
+        (158.90, 244.97),
+        (153.47, 249.04),
+        (151.77, 251.42),
+        (150.41, 254.81),
+        (150.41, 258.89),
+        (151.77, 261.94),
+        (155.16, 265.34),
+        (157.88, 267.03),
+        (162.63, 269.07),
+        (188.78, 256.17),
+        (181.65, 243.61),
+    ],
+];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -39,29 +271,70 @@ pub struct GeneratedIcons {
     pub tray_size: u32,
 }
 
-fn map_pt(x: f64, y: f64) -> (f64, f64) {
-    (
-        (x - 4.0) * MARK_SCALE + MARK_OFFSET,
-        (y + 3.0) * MARK_SCALE + MARK_OFFSET,
-    )
+struct BoundedPolygon {
+    min_x: f64,
+    max_x: f64,
+    min_y: f64,
+    max_y: f64,
+    pts: &'static [(f64, f64)],
 }
 
-fn stroke_segments() -> [(f64, f64, f64, f64); 5] {
-    let (a0, a1) = map_pt(144.0, 378.0);
-    let (b0, b1) = map_pt(252.0, 128.0);
-    let (c0, c1) = map_pt(294.0, 224.0);
-    let (d0, d1) = map_pt(332.0, 312.0);
-    let (e0, e1) = map_pt(360.0, 378.0);
-    let (f0, f1) = map_pt(202.0, 288.0);
-    let (g0, g1) = map_pt(252.0, 336.0);
-    let (h0, h1) = map_pt(376.0, 198.0);
-    [
-        (a0, a1, b0, b1),
-        (b0, b1, c0, c1),
-        (d0, d1, e0, e1),
-        (f0, f1, g0, g1),
-        (g0, g1, h0, h1),
-    ]
+fn bounded_emblem_polygons() -> Vec<BoundedPolygon> {
+    EMBLEM_POLYGONS
+        .iter()
+        .map(|&pts| {
+            let mut min_x = f64::INFINITY;
+            let mut max_x = f64::NEG_INFINITY;
+            let mut min_y = f64::INFINITY;
+            let mut max_y = f64::NEG_INFINITY;
+            for &(x, y) in pts {
+                min_x = min_x.min(x);
+                max_x = max_x.max(x);
+                min_y = min_y.min(y);
+                max_y = max_y.max(y);
+            }
+            BoundedPolygon {
+                min_x,
+                max_x,
+                min_y,
+                max_y,
+                pts,
+            }
+        })
+        .collect()
+}
+
+fn point_in_polygon(px: f64, py: f64, pts: &[(f64, f64)]) -> bool {
+    let mut inside = false;
+    let n = pts.len();
+    if n < 3 {
+        return false;
+    }
+    let mut j = n - 1;
+    for i in 0..n {
+        let (xi, yi) = pts[i];
+        let (xj, yj) = pts[j];
+        let intersects = ((yi > py) != (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi);
+        if intersects {
+            inside = !inside;
+        }
+        j = i;
+    }
+    inside
+}
+
+fn point_in_emblem(px: f64, py: f64, polys: &[BoundedPolygon]) -> bool {
+    for poly in polys {
+        if px >= poly.min_x
+            && px <= poly.max_x
+            && py >= poly.min_y
+            && py <= poly.max_y
+            && point_in_polygon(px, py, poly.pts)
+        {
+            return true;
+        }
+    }
+    false
 }
 
 fn parse_hex_rgb(hex: &str, fallback: [f64; 3]) -> [f64; 3] {
@@ -81,19 +354,6 @@ fn sd_rounded_box(px: f64, py: f64, cx: f64, cy: f64, hx: f64, hy: f64, r: f64) 
     let ox = dx.max(0.0);
     let oy = dy.max(0.0);
     ox.hypot(oy) + dx.max(dy).min(0.0) - r
-}
-
-fn dist_to_segment(px: f64, py: f64, ax: f64, ay: f64, bx: f64, by: f64) -> f64 {
-    let vx = bx - ax;
-    let vy = by - ay;
-    let wx = px - ax;
-    let wy = py - ay;
-    let len_sq = vx * vx + vy * vy;
-    if len_sq <= 0.0 {
-        return wx.hypot(wy);
-    }
-    let t = ((wx * vx + wy * vy) / len_sq).clamp(0.0, 1.0);
-    (px - (ax + t * vx)).hypot(py - (ay + t * vy))
 }
 
 fn sample_gradient(stops: &[[f64; 3]], t: f64) -> [f64; 3] {
@@ -141,18 +401,13 @@ pub fn render_agendamea_rgba(
         (255.0, 255.0, 255.0, 0.14)
     };
 
-    let segments = stroke_segments();
+    let emblem_polys = bounded_emblem_polygons();
     let sub_samples: u32 = if size <= 48 { 4 } else { 3 };
     let inv_sub = 1.0 / f64::from(sub_samples);
     let inv_total = 1.0 / f64::from(sub_samples * sub_samples);
     let scale_to_512 = 512.0 / f64::from(size);
     let half_extent = 244.0;
     let corner_radius = 108.0;
-    let stroke_half = if size <= 24 {
-        STROKE_HALF_WIDTH * 1.18
-    } else {
-        STROKE_HALF_WIDTH
-    };
     let border_width = if size <= 32 { 18.0 } else { 10.0 };
 
     let mut rgba = vec![0u8; (size * size * 4) as usize];
@@ -181,15 +436,7 @@ pub fn render_agendamea_rgba(
                         continue;
                     }
 
-                    let mut min_seg = f64::INFINITY;
-                    for &(ax, ay, bx, by) in &segments {
-                        let d = dist_to_segment(px, py, ax, ay, bx, by);
-                        if d < min_seg {
-                            min_seg = d;
-                        }
-                    }
-
-                    let (r, g, b) = if min_seg <= stroke_half {
+                    let (r, g, b) = if point_in_emblem(px, py, &emblem_polys) {
                         (fg[0], fg[1], fg[2])
                     } else {
                         let base = if let Some(ref stops) = grad_stops {
@@ -318,7 +565,7 @@ pub fn compute_icon_hash(bg_hex: &str, fg_hex: &str, gradient: Option<&GradientS
         })
         .unwrap_or_default();
     let mut hasher = Sha256::new();
-    hasher.update(format!("{bg_hex}|{fg_hex}|{grad_sig}").as_bytes());
+    hasher.update(format!("{ICON_EMBLEM_VERSION}|{bg_hex}|{fg_hex}|{grad_sig}").as_bytes());
     hex::encode(&hasher.finalize()[..8])
 }
 
@@ -445,6 +692,19 @@ mod tests {
         let saved = read_saved_active_icon(dir.path()).unwrap();
         assert_eq!(saved.bg, "#3b82f6");
         assert!(out.changed);
+
+        // Verify the rendered 64x64 emblem paints crisp foreground pixels (non-empty glyph)
+        let fg_pixels = out
+            .window_rgba
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .filter(|px| px[3] > 200 && px[0] > 235 && px[1] > 235 && px[2] > 235)
+            .count();
+        assert!(
+            fg_pixels > 250,
+            "Expected crisp white emblem pixels inside 64x64 icon, got {fg_pixels}"
+        );
 
         // Second identical invocation must be a zero-disk-write no-op
         let out2 =
