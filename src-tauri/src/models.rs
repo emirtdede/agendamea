@@ -340,6 +340,19 @@ impl Default for TrayLabels {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum PendingUiIntent {
+    FocusQuickAdd,
+    NavigateSmartView {
+        view: String,
+    },
+    FocusTodo {
+        #[serde(rename = "todoId")]
+        todo_id: String,
+    },
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateCategoryInput {

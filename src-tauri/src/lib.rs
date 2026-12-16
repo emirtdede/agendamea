@@ -20,11 +20,14 @@ use std::time::{Duration, Instant};
 
 use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Emitter, Manager, Theme, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{
+    AppHandle, Emitter, Manager, RunEvent, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
+    WindowEvent,
+};
 
 use crate::cloud_sync::CloudSyncService;
 use crate::db::AppDatabase;
-use crate::models::{TrayLabels, WindowPrefs};
+use crate::models::{PendingUiIntent, TrayLabels, WindowPrefs};
 use crate::reminders::ReminderScheduler;
 use crate::security::AppLockService;
 use crate::shortcuts::ShortcutManager;
@@ -47,6 +50,7 @@ pub struct AppState {
     pub is_quitting: AtomicBool,
     pub webview_suspended: Arc<AtomicBool>,
     pub suspend_epoch: Arc<AtomicU64>,
+    pub pending_ui_intent: Mutex<Option<PendingUiIntent>>,
     pub auto_sync_seq: Arc<AtomicU64>,
     pub cloud_sync_dirty: Arc<AtomicBool>,
     pub started_at: Instant,
@@ -63,6 +67,19 @@ impl AppState {
 
     pub fn is_webview_suspended(&self) -> bool {
         self.webview_suspended.load(Ordering::SeqCst)
+    }
+
+    pub fn set_pending_ui_intent(&self, intent: PendingUiIntent) {
+        if let Ok(mut guard) = self.pending_ui_intent.lock() {
+            *guard = Some(intent);
+        }
+    }
+
+    pub fn take_pending_ui_intent(&self) -> Option<PendingUiIntent> {
+        self.pending_ui_intent
+            .lock()
+            .ok()
+            .and_then(|mut g| g.take())
     }
 
     /// Graceful shutdown sequence: flushes pending cloud backup ONLY if data changed in this session,
@@ -274,14 +291,17 @@ fn dispatch_cli_args(app: &AppHandle, args: &[String]) {
     let mut handled = false;
     for arg in args {
         if arg == "--jump-quick-add" {
-            shell_win::show_and_focus_main_window(app);
-            let _ = app.emit("app:focus-quick-add", ());
+            shell_win::show_main_window_with_intent(app, Some(PendingUiIntent::FocusQuickAdd));
             handled = true;
         } else if let Some(view) = arg.strip_prefix("--jump-view=")
             && matches!(view, "all" | "today" | "important" | "completed")
         {
-            shell_win::show_and_focus_main_window(app);
-            let _ = app.emit("app:navigate-smart-view", view.to_string());
+            shell_win::show_main_window_with_intent(
+                app,
+                Some(PendingUiIntent::NavigateSmartView {
+                    view: view.to_string(),
+                }),
+            );
             handled = true;
         }
     }
@@ -296,6 +316,160 @@ fn build_initialization_script(app_lock: &AppLockService, is_store: bool) -> Str
         "window.__AGENDAMEA_INITIAL_LOCK__ = {lock_json}; window.__AGENDAMEA_WINDOWS_STORE__ = {};",
         if is_store { "true" } else { "false" }
     )
+}
+
+/// Creates (or returns) the main WebView2 window on demand.
+/// In `--tray` silent startup mode this is deferred until the user actually opens the window,
+/// keeping background memory strictly limited to the single native Rust process (~8 MB private RAM).
+pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Result<WebviewWindow> {
+    if let Some(existing) = app.get_webview_window("main") {
+        if show_immediately {
+            let _ = existing.unminimize();
+            let _ = existing.show();
+            let _ = existing.set_focus();
+        }
+        return Ok(existing);
+    }
+
+    let is_store = shell_win::is_windows_store_runtime();
+    let (init_script, theme_mode, data_dir) = if let Some(st) = app.try_state::<AppState>() {
+        let script = build_initialization_script(&st.app_lock, is_store);
+        let theme = st
+            .window_prefs
+            .lock()
+            .map(|p| p.theme_mode.clone())
+            .unwrap_or_else(|_| "system".to_string());
+        (script, theme, st.data_dir.clone())
+    } else {
+        (
+            format!(
+                "window.__AGENDAMEA_INITIAL_LOCK__ = null; window.__AGENDAMEA_WINDOWS_STORE__ = {};",
+                if is_store { "true" } else { "false" }
+            ),
+            "system".to_string(),
+            resolve_data_dir(),
+        )
+    };
+
+    let mut win_builder =
+        WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+            .title("Agendamea")
+            .inner_size(1280.0, 820.0)
+            .min_inner_size(860.0, 580.0)
+            .center()
+            .resizable(true)
+            .maximizable(true)
+            .minimizable(true)
+            .closable(true)
+            .decorations(false)
+            .shadow(true)
+            .visible(false)
+            .initialization_script(&init_script)
+            .on_navigation(|url| {
+                let scheme = url.scheme();
+                if scheme == "tauri"
+                    || scheme == "about"
+                    || (url.host_str() == Some("tauri.localhost"))
+                    || (cfg!(debug_assertions)
+                        && matches!(url.host_str(), Some("127.0.0.1" | "localhost")))
+                {
+                    return true;
+                }
+                let raw = url.as_str();
+                if security::allowlist::is_allowed_external_url(raw) {
+                    let _ = shell_win::open_external_url(raw);
+                }
+                false
+            });
+
+    if theme_mode == "dark" {
+        win_builder = win_builder.theme(Some(Theme::Dark));
+    } else if theme_mode == "light" {
+        win_builder = win_builder.theme(Some(Theme::Light));
+    }
+
+    #[cfg(windows)]
+    {
+        // Preserve Wry default disabled features while stopping Chromium background networking,
+        // component updater checks, profile sync, and idle disk writes.
+        win_builder = win_builder.additional_browser_args(
+            "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
+             --disable-background-networking \
+             --disable-component-update \
+             --disable-sync \
+             --disable-default-apps \
+             --no-pings",
+        );
+    }
+
+    let main_win = win_builder.build()?;
+
+    if let Some(saved_icon) = icons::read_saved_active_icon(&data_dir) {
+        let rgba = icons::render_agendamea_rgba(
+            64,
+            &saved_icon.bg,
+            &saved_icon.fg,
+            saved_icon.gradient.as_ref(),
+        );
+        let _ = main_win.set_icon(tauri::image::Image::new_owned(rgba, 64, 64));
+    }
+
+    let win_handle = main_win.clone();
+    let event_app = app.clone();
+    let last_maximized = Arc::new(AtomicBool::new(false));
+    let last_minimized = Arc::new(AtomicBool::new(false));
+    main_win.on_window_event(move |event| match event {
+        WindowEvent::CloseRequested { api, .. } => {
+            let Some(st) = event_app.try_state::<AppState>() else {
+                return;
+            };
+            if st.is_quitting() {
+                st.prepare_for_shutdown();
+                return;
+            }
+            let close_behavior = st
+                .window_prefs
+                .lock()
+                .map(|p| p.close_behavior.clone())
+                .unwrap_or_else(|_| "ask".to_string());
+            if close_behavior == "quit" {
+                st.prepare_for_shutdown();
+                return;
+            }
+            api.prevent_close();
+            if close_behavior == "tray" {
+                shell_win::hide_main_window_to_tray(&event_app);
+            } else {
+                shell_win::show_and_focus_main_window(&event_app);
+                let _ = event_app.emit("window:close-requested", ());
+            }
+        }
+        WindowEvent::Focused(true) => {
+            // Ensure foreground interaction NEVER runs under EcoQoS throttling
+            shell_win::set_process_eco_qos(false);
+        }
+        WindowEvent::Resized(_) => {
+            let is_max = win_handle.is_maximized().unwrap_or(false)
+                || win_handle.is_fullscreen().unwrap_or(false);
+            if last_maximized.swap(is_max, Ordering::SeqCst) != is_max {
+                let _ = event_app.emit("window:maximized-changed", is_max);
+            }
+            let is_min = win_handle.is_minimized().unwrap_or(false);
+            let was_min = last_minimized.swap(is_min, Ordering::SeqCst);
+            if is_min && !was_min {
+                let _ = event_app.emit("window:hidden-or-minimized", ());
+            }
+        }
+        _ => {}
+    });
+
+    if show_immediately {
+        shell_win::set_process_eco_qos(false);
+        let _ = main_win.show();
+        let _ = main_win.set_focus();
+    }
+
+    Ok(main_win)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -331,12 +505,9 @@ pub fn run() {
     ));
     let updater = Arc::new(UpdaterState::default());
 
-    let is_store = shell_win::is_windows_store_runtime();
-    let init_script = build_initialization_script(&app_lock, is_store);
     let start_minimized = std::env::args()
         .skip(1)
         .any(|a| a == "--minimized" || a == "--tray" || a == "--hidden");
-    let initial_theme_mode = prefs.theme_mode.clone();
 
     let state = AppState {
         db: Arc::clone(&db),
@@ -355,6 +526,7 @@ pub fn run() {
         is_quitting: AtomicBool::new(false),
         webview_suspended: Arc::new(AtomicBool::new(false)),
         suspend_epoch: Arc::new(AtomicU64::new(0)),
+        pending_ui_intent: Mutex::new(None),
         auto_sync_seq: Arc::new(AtomicU64::new(0)),
         cloud_sync_dirty: Arc::new(AtomicBool::new(false)),
         started_at: Instant::now(),
@@ -362,7 +534,7 @@ pub fn run() {
 
     diagnostics::append_log_line(&data_dir, "info", "Agendamea Tauri v2 Rust core starting");
 
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .manage(state)
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             dispatch_cli_args(app, &args);
@@ -371,72 +543,7 @@ pub fn run() {
         .setup(move |app| {
             let handle = app.handle().clone();
 
-            // Create main window programmatically with zero-flash initialization script
-            let mut win_builder =
-                WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                    .title("Agendamea")
-                    .inner_size(1280.0, 820.0)
-                    .min_inner_size(860.0, 580.0)
-                    .center()
-                    .resizable(true)
-                    .maximizable(true)
-                    .minimizable(true)
-                    .closable(true)
-                    .decorations(false)
-                    .shadow(true)
-                    .visible(false)
-                    .initialization_script(&init_script)
-                    .on_navigation(|url| {
-                        let scheme = url.scheme();
-                        if scheme == "tauri"
-                            || scheme == "about"
-                            || (url.host_str() == Some("tauri.localhost"))
-                            || (cfg!(debug_assertions)
-                                && matches!(url.host_str(), Some("127.0.0.1" | "localhost")))
-                        {
-                            return true;
-                        }
-                        let raw = url.as_str();
-                        if security::allowlist::is_allowed_external_url(raw) {
-                            let _ = shell_win::open_external_url(raw);
-                        }
-                        false
-                    });
-
-            if initial_theme_mode == "dark" {
-                win_builder = win_builder.theme(Some(Theme::Dark));
-            } else if initial_theme_mode == "light" {
-                win_builder = win_builder.theme(Some(Theme::Light));
-            }
-
-            #[cfg(windows)]
-            {
-                // Preserve Wry default disabled features while stopping Chromium background networking,
-                // component updater checks, profile sync, and idle disk writes.
-                win_builder = win_builder.additional_browser_args(
-                    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
-                     --disable-background-networking \
-                     --disable-component-update \
-                     --disable-sync \
-                     --disable-default-apps \
-                     --no-pings",
-                );
-            }
-
-            let main_win = win_builder.build()?;
-
-            // Restore previously applied dynamic app icon if present
-            if let Some(saved_icon) = icons::read_saved_active_icon(&data_dir) {
-                let rgba = icons::render_agendamea_rgba(
-                    64,
-                    &saved_icon.bg,
-                    &saved_icon.fg,
-                    saved_icon.gradient.as_ref(),
-                );
-                let _ = main_win.set_icon(tauri::image::Image::new_owned(rgba, 64, 64));
-            }
-
-            // Build system tray icon + cached localized menu
+            // Build system tray icon + cached localized menu (always active, even in lazy `--tray` mode)
             let tray_menu = build_tray_menu(&handle, &initial_tray_labels)?;
             let mut tray_builder = TrayIconBuilder::with_id("main-tray")
                 .tooltip("Agendamea")
@@ -445,8 +552,10 @@ pub fn run() {
                 .on_menu_event(|app_handle, event| match event.id().as_ref() {
                     "tray-open" => shell_win::show_and_focus_main_window(app_handle),
                     "tray-new-task" => {
-                        shell_win::show_and_focus_main_window(app_handle);
-                        let _ = app_handle.emit("app:focus-quick-add", ());
+                        shell_win::show_main_window_with_intent(
+                            app_handle,
+                            Some(PendingUiIntent::FocusQuickAdd),
+                        );
                     }
                     "tray-quit" => {
                         if let Some(st) = app_handle.try_state::<AppState>() {
@@ -480,62 +589,16 @@ pub fn run() {
             }
             let _tray = tray_builder.build(app)?;
 
-            // Window lifecycle events (closeBehavior, maximize state, minimize lock hook)
-            let win_handle = main_win.clone();
-            let event_app = handle.clone();
-            let last_maximized = Arc::new(AtomicBool::new(false));
-            let last_minimized = Arc::new(AtomicBool::new(false));
-            main_win.on_window_event(move |event| match event {
-                WindowEvent::CloseRequested { api, .. } => {
-                    let Some(st) = event_app.try_state::<AppState>() else {
-                        return;
-                    };
-                    if st.is_quitting() {
-                        st.prepare_for_shutdown();
-                        return;
-                    }
-                    let close_behavior = st
-                        .window_prefs
-                        .lock()
-                        .map(|p| p.close_behavior.clone())
-                        .unwrap_or_else(|_| "ask".to_string());
-                    if close_behavior == "quit" {
-                        st.prepare_for_shutdown();
-                        return;
-                    }
-                    api.prevent_close();
-                    if close_behavior == "tray" {
-                        let _ = win_handle.hide();
-                        let _ = event_app.emit("window:hidden-or-minimized", ());
-                    } else {
-                        shell_win::show_and_focus_main_window(&event_app);
-                        let _ = event_app.emit("window:close-requested", ());
-                    }
-                }
-                WindowEvent::Resized(_) => {
-                    let is_max = win_handle.is_maximized().unwrap_or(false)
-                        || win_handle.is_fullscreen().unwrap_or(false);
-                    if last_maximized.swap(is_max, Ordering::SeqCst) != is_max {
-                        let _ = event_app.emit("window:maximized-changed", is_max);
-                    }
-                    let is_min = win_handle.is_minimized().unwrap_or(false);
-                    let was_min = last_minimized.swap(is_min, Ordering::SeqCst);
-                    if is_min && !was_min {
-                        let _ = event_app.emit("window:hidden-or-minimized", ());
-                    }
-                }
-                _ => {}
-            });
-
             // Register initial global Quick Add shortcut with startup auto-fallback
             if let Some(st) = handle.try_state::<AppState>() {
                 st.shortcuts.sync_quick_add(&handle, None, None, true);
             }
 
-            // Show window immediately unless launched minimized to tray
-            if !start_minimized {
-                let _ = main_win.show();
-                let _ = main_win.set_focus();
+            // Lazy First-Window Creation on `--tray`: skip WebView2 entirely until user opens the app!
+            if start_minimized {
+                shell_win::set_process_eco_qos(true);
+            } else {
+                ensure_main_window(&handle, true)?;
             }
 
             // Dispatch initial Jump List args if launched via taskbar Jump List
@@ -544,11 +607,7 @@ pub fn run() {
                 .iter()
                 .any(|a| a == "--jump-quick-add" || a.starts_with("--jump-view="))
             {
-                let h = handle.clone();
-                tauri::async_runtime::spawn(async move {
-                    tokio::time::sleep(Duration::from_millis(600)).await;
-                    dispatch_cli_args(&h, &cli_args);
-                });
+                dispatch_cli_args(&handle, &cli_args);
             }
 
             // Event-driven Rust reminder scheduler (0 CPU wakeups when no reminders/digest active;
@@ -635,6 +694,7 @@ pub fn run() {
             commands::cmd_show_desktop_notification,
             commands::cmd_take_pending_reminders,
             commands::cmd_clear_sent_reminders,
+            commands::cmd_take_pending_intent,
             commands::cmd_get_diagnostics,
             commands::cmd_open_data_folder,
             commands::cmd_open_logs_folder,
@@ -650,6 +710,16 @@ pub fn run() {
             commands::cmd_updater_cancel_download,
             commands::cmd_updater_quit_and_install,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Agendamea Tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building Agendamea Tauri application");
+
+    app.run(|app_handle, event| {
+        if let RunEvent::ExitRequested { api, .. } = event
+            && let Some(st) = app_handle.try_state::<AppState>()
+            && !st.is_quitting()
+        {
+            // Keep Rust core resident in system tray even when 0 WebView2 windows exist (`--tray` mode)
+            api.prevent_exit();
+        }
+    });
 }

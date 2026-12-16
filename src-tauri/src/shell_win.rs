@@ -1,9 +1,12 @@
 use std::path::Path;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::error::{AppError, AppResult};
-use crate::models::TrayLabels;
+use crate::models::{PendingUiIntent, TrayLabels};
 use crate::security::allowlist::is_allowed_external_url;
 
 pub const APP_USER_MODEL_ID: &str = "dev.vellium.agendamea";
@@ -170,10 +173,10 @@ pub fn show_native_notification(
         let app_handle = app.clone();
         let target_todo_id = todo_id.clone();
         toast = toast.on_activated(move |_action| {
-            show_and_focus_main_window(&app_handle);
-            if let Some(ref tid) = target_todo_id {
-                let _ = app_handle.emit("app:focus-todo", tid.clone());
-            }
+            let intent = target_todo_id
+                .clone()
+                .map(|id| PendingUiIntent::FocusTodo { todo_id: id });
+            show_main_window_with_intent(&app_handle, intent);
             Ok(())
         });
 
@@ -187,11 +190,200 @@ pub fn show_native_notification(
     }
 }
 
+/// Toggles Windows 10/11 EcoQoS (Efficiency Mode) for the host process using standard,
+/// MSIX/WACK-supported Win32 `SetProcessInformation(ProcessPowerThrottling)`.
+/// Must ALWAYS be turned OFF when returning to the foreground so UI stays crisp.
+pub fn set_process_eco_qos(enabled: bool) {
+    #[cfg(windows)]
+    {
+        use windows::Win32::System::Threading::{
+            GetCurrentProcess, PROCESS_POWER_THROTTLING_CURRENT_VERSION,
+            PROCESS_POWER_THROTTLING_EXECUTION_SPEED,
+            PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION, PROCESS_POWER_THROTTLING_STATE,
+            ProcessPowerThrottling, SetProcessInformation,
+        };
+
+        let flags = PROCESS_POWER_THROTTLING_EXECUTION_SPEED
+            | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION;
+        let state = PROCESS_POWER_THROTTLING_STATE {
+            Version: PROCESS_POWER_THROTTLING_CURRENT_VERSION,
+            ControlMask: flags,
+            StateMask: if enabled { flags } else { 0 },
+        };
+        unsafe {
+            let _ = SetProcessInformation(
+                GetCurrentProcess(),
+                ProcessPowerThrottling,
+                (&state as *const PROCESS_POWER_THROTTLING_STATE).cast(),
+                std::mem::size_of::<PROCESS_POWER_THROTTLING_STATE>() as u32,
+            );
+        }
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = enabled;
+    }
+}
+
+fn suspend_webview_in_tray(win: &tauri::WebviewWindow, suspended_flag: Arc<AtomicBool>) {
+    #[cfg(windows)]
+    {
+        use webview2_com::Microsoft::Web::WebView2::Win32::{
+            COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW, ICoreWebView2_3, ICoreWebView2_19,
+        };
+        use webview2_com::TrySuspendCompletedHandler;
+        use windows::core::Interface;
+
+        let _ = win.with_webview(move |webview| unsafe {
+            let controller = webview.controller();
+            // Microsoft Learn requirement: controller must be invisible before TrySuspend.
+            let _ = controller.SetIsVisible(false);
+            let Ok(core) = controller.CoreWebView2() else {
+                return;
+            };
+            // Exclusively use TrySuspend (which automatically lowers memory target level) OR fall back
+            // to ICoreWebView2_19::SetMemoryUsageTargetLevel(LOW); never mix both on the same workflow.
+            if let Ok(core3) = core.cast::<ICoreWebView2_3>() {
+                let flag = Arc::clone(&suspended_flag);
+                let handler = TrySuspendCompletedHandler::create(Box::new(move |hr, ok| {
+                    if hr.is_ok() && ok {
+                        flag.store(true, Ordering::SeqCst);
+                    }
+                    Ok(())
+                }));
+                let _ = core3.TrySuspend(&handler);
+            } else if let Ok(core19) = core.cast::<ICoreWebView2_19>() {
+                let _ =
+                    core19.SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW);
+            }
+        });
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = (win, suspended_flag);
+    }
+}
+
+fn resume_webview_from_tray(win: &tauri::WebviewWindow, suspended_flag: &AtomicBool) {
+    let was_suspended = suspended_flag.swap(false, Ordering::SeqCst);
+
+    #[cfg(windows)]
+    {
+        use webview2_com::Microsoft::Web::WebView2::Win32::{
+            COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL, ICoreWebView2_3, ICoreWebView2_19,
+        };
+        use windows::core::{BOOL, Interface};
+
+        let _ = win.with_webview(move |webview| unsafe {
+            let controller = webview.controller();
+            if let Ok(core) = controller.CoreWebView2() {
+                if let Ok(core3) = core.cast::<ICoreWebView2_3>() {
+                    let mut is_susp_raw = BOOL::default();
+                    let _ = core3.IsSuspended(&mut is_susp_raw);
+                    if was_suspended || is_susp_raw.as_bool() {
+                        let _ = core3.Resume();
+                    }
+                } else if let Ok(core19) = core.cast::<ICoreWebView2_19>() {
+                    let _ = core19
+                        .SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL);
+                }
+            }
+            let _ = controller.SetIsVisible(true);
+        });
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = (win, was_suspended);
+    }
+}
+
+/// Hides the main window to system tray, enables Windows EcoQoS immediately, and schedules
+/// WebView2 `TrySuspend` after a 3-second grace window (allowing App Lock `lockOnMinimize`
+/// and the 2.5s cloud auto-sync debounce to complete cleanly before freezing JS).
+pub fn hide_main_window_to_tray(app: &AppHandle) {
+    let _ = app.emit("window:hidden-or-minimized", ());
+
+    let Some(win) = app.get_webview_window("main") else {
+        set_process_eco_qos(true);
+        return;
+    };
+    let _ = win.hide();
+    set_process_eco_qos(true);
+
+    let Some(st) = app.try_state::<crate::AppState>() else {
+        return;
+    };
+    let target_epoch = st.suspend_epoch.fetch_add(1, Ordering::SeqCst) + 1;
+    let epoch_ref = Arc::clone(&st.suspend_epoch);
+    let suspended_ref = Arc::clone(&st.webview_suspended);
+    let app_clone = app.clone();
+
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(Duration::from_secs(3)).await;
+        if epoch_ref.load(Ordering::SeqCst) != target_epoch {
+            return;
+        }
+        if let Some(st) = app_clone.try_state::<crate::AppState>()
+            && st.is_quitting()
+        {
+            return;
+        }
+        if let Some(win) = app_clone.get_webview_window("main")
+            && !win.is_visible().unwrap_or(false)
+        {
+            suspend_webview_in_tray(&win, suspended_ref);
+        }
+    });
+}
+
 pub fn show_and_focus_main_window(app: &AppHandle) {
+    show_main_window_with_intent(app, None);
+}
+
+pub fn show_main_window_with_intent(app: &AppHandle, intent: Option<PendingUiIntent>) {
+    // Cancel any pending tray suspend timer and restore full foreground QoS immediately
+    if let Some(st) = app.try_state::<crate::AppState>() {
+        st.suspend_epoch.fetch_add(1, Ordering::SeqCst);
+    }
+    set_process_eco_qos(false);
+
     if let Some(win) = app.get_webview_window("main") {
+        if let Some(st) = app.try_state::<crate::AppState>() {
+            resume_webview_from_tray(&win, &st.webview_suspended);
+        }
         let _ = win.unminimize();
         let _ = win.show();
         let _ = win.set_focus();
+
+        if let Some(intent) = intent {
+            emit_ui_intent(app, &intent);
+        }
+        return;
+    }
+
+    // Lazy `--tray` startup path: main WebviewWindow has not been created yet!
+    if let Some(intent) = intent
+        && let Some(st) = app.try_state::<crate::AppState>()
+    {
+        st.set_pending_ui_intent(intent);
+    }
+    let _ = crate::ensure_main_window(app, true);
+}
+
+fn emit_ui_intent(app: &AppHandle, intent: &PendingUiIntent) {
+    match intent {
+        PendingUiIntent::FocusQuickAdd => {
+            let _ = app.emit("app:focus-quick-add", ());
+        }
+        PendingUiIntent::NavigateSmartView { view } => {
+            let _ = app.emit("app:navigate-smart-view", view.clone());
+        }
+        PendingUiIntent::FocusTodo { todo_id } => {
+            let _ = app.emit("app:focus-todo", todo_id.clone());
+        }
     }
 }
 

@@ -11,8 +11,8 @@ use crate::icons;
 use crate::models::{
     AppLockActionResponse, AppLockStatus, AppSettings, BootstrapPayload, Category,
     CloudBackupFileEntry, CreateCategoryInput, CreateTodoInput, GradientSpec, OneDriveStatus,
-    Subtask, SystemInfoPayload, Todo, TrayLabels, UpdateCategoryInput, UpdateCheckResult,
-    UpdateSubtaskInput, UpdateTodoInput,
+    PendingUiIntent, Subtask, SystemInfoPayload, Todo, TrayLabels, UpdateCategoryInput,
+    UpdateCheckResult, UpdateSubtaskInput, UpdateTodoInput,
 };
 use crate::reminders::FiredReminderEvent;
 use crate::security::allowlist::assert_safe_local_sync_folder;
@@ -660,9 +660,7 @@ pub fn cmd_perform_close_action(
     action: String,
 ) -> AppResult<Value> {
     if action == "tray" {
-        if let Some(win) = app.get_webview_window("main") {
-            let _ = win.hide();
-        }
+        shell_win::hide_main_window_to_tray(&app);
         return Ok(json!({ "ok": true, "action": "tray" }));
     }
     if action == "quit" {
@@ -783,7 +781,9 @@ pub fn cmd_show_desktop_notification(
 }
 
 #[tauri::command]
-pub fn cmd_take_pending_reminders(state: State<'_, AppState>) -> AppResult<Vec<FiredReminderEvent>> {
+pub fn cmd_take_pending_reminders(
+    state: State<'_, AppState>,
+) -> AppResult<Vec<FiredReminderEvent>> {
     Ok(state.reminders.take_pending_ui_events())
 }
 
@@ -791,6 +791,11 @@ pub fn cmd_take_pending_reminders(state: State<'_, AppState>) -> AppResult<Vec<F
 pub fn cmd_clear_sent_reminders(state: State<'_, AppState>) -> AppResult<Value> {
     state.reminders.clear_sent_keys(&state.db);
     Ok(json!({ "ok": true }))
+}
+
+#[tauri::command]
+pub fn cmd_take_pending_intent(state: State<'_, AppState>) -> AppResult<Option<PendingUiIntent>> {
+    Ok(state.take_pending_ui_intent())
 }
 
 #[tauri::command]

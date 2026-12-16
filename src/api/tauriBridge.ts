@@ -5,6 +5,7 @@ import type {
   AppLockStatus,
   FiredReminderPayload,
   NativeWindowBridge,
+  PendingUiIntent,
   SmartView,
   UpdateCheckResult,
 } from '../types';
@@ -133,6 +134,7 @@ export function installTauriWindowBridge(): void {
     onReminderFired: (cb) => subscribeTauriEvent<FiredReminderPayload>('app:reminder-fired', cb),
     takePendingReminders: () => tauriInvoke<FiredReminderPayload[]>('cmd_take_pending_reminders'),
     clearSentReminders: () => tauriInvoke<{ ok: boolean }>('cmd_clear_sent_reminders'),
+    takePendingIntent: () => tauriInvoke<PendingUiIntent | null>('cmd_take_pending_intent'),
     onFocusTodo: (cb) =>
       subscribeTauriEvent<string>('app:focus-todo', (id) => cb(String(id || ''))),
     getDiagnostics: () => tauriInvoke('cmd_get_diagnostics'),

@@ -45,6 +45,30 @@ export function useServerSseSync({
       if (appLockStore.getState().locked) return;
       focusTodoFromNotification(todoId);
     });
+
+    // Consume any intent queued while main window was lazily created from `--tray` mode
+    void window.agendameaWindow
+      ?.takePendingIntent?.()
+      ?.then((intent) => {
+        if (!intent || appLockStore.getState().locked) return;
+        if (intent.kind === 'focusQuickAdd') {
+          workspaceUiStore.dismissModals();
+          scheduleFocus(() => quickAddRef.current?.focus(), 80);
+        } else if (
+          intent.kind === 'navigateSmartView' &&
+          (intent.view === 'today' || intent.view === 'important' || intent.view === 'all')
+        ) {
+          if (launchViewOverriddenRef) launchViewOverriddenRef.current = true;
+          workspaceUiStore.dismissModals();
+          workspaceUiStore.setActiveView({ type: 'smart', id: intent.view });
+        } else if (intent.kind === 'focusTodo' && intent.todoId) {
+          focusTodoFromNotification(intent.todoId);
+        }
+      })
+      .catch(() => {
+        /* ignore */
+      });
+
     return () => {
       if (typeof unsubClose === 'function') unsubClose();
       if (typeof unsubQuickAdd === 'function') unsubQuickAdd();

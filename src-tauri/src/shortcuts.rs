@@ -1,10 +1,11 @@
 use std::sync::Mutex;
 
 use serde::Serialize;
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
-use crate::shell_win::show_and_focus_main_window;
+use crate::models::PendingUiIntent;
+use crate::shell_win::show_main_window_with_intent;
 
 pub const DEFAULT_QUICK_ADD_KEY: &str = "CommandOrControl+Alt+N";
 
@@ -191,8 +192,7 @@ fn try_register_quick_add(app: &AppHandle, key: &str) -> bool {
     app.global_shortcut()
         .on_shortcut(normalized.as_str(), |app_handle, _shortcut, event| {
             if event.state() == ShortcutState::Pressed {
-                show_and_focus_main_window(app_handle);
-                let _ = app_handle.emit("app:focus-quick-add", ());
+                show_main_window_with_intent(app_handle, Some(PendingUiIntent::FocusQuickAdd));
             }
         })
         .is_ok()

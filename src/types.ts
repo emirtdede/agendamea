@@ -317,6 +317,11 @@ export interface FiredReminderPayload {
   desktopDelivered: boolean;
 }
 
+export type PendingUiIntent =
+  | { kind: 'focusQuickAdd' }
+  | { kind: 'navigateSmartView'; view: SmartView }
+  | { kind: 'focusTodo'; todoId: string };
+
 export interface NativeWindowBridge {
   isWindowsStore?: boolean;
   startDragging?: () => Promise<void> | undefined;
@@ -365,6 +370,7 @@ export interface NativeWindowBridge {
   onReminderFired?: (cb: (payload: FiredReminderPayload) => void) => (() => void) | undefined;
   takePendingReminders?: () => Promise<FiredReminderPayload[]>;
   clearSentReminders?: () => Promise<{ ok: boolean }>;
+  takePendingIntent?: () => Promise<PendingUiIntent | null>;
   onFocusTodo?: (cb: (todoId: string) => void) => (() => void) | undefined;
   getDiagnostics?: () => Promise<{
     appVersion: string;
