@@ -285,16 +285,13 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
   opacity: 0.7;
   border-radius: 4px;
-  transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+  transition: opacity 140ms ease;
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator:hover,
 input[type="time"]::-webkit-calendar-picker-indicator:hover,
 input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
   opacity: 1;
-  transform: scale(1.08);
 }
 
 textarea::-webkit-resizer {
@@ -307,20 +304,18 @@ textarea::-webkit-resizer {
    Crisp unmistakable high-contrast foreground shift + subtle tactile emphasis.
    ============================================================================ */
 
-/* Icon & single-line text controls */
+/* Icon & single-line text controls (NO hover scale/zoom, crisp foreground clarity only) */
 .ag-hover-glow,
 .ag-hover-crisp {
   transition:
     color 120ms ease,
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity 120ms ease;
 }
 
 .ag-hover-glow:hover:not(:disabled),
 .ag-hover-crisp:hover:not(:disabled) {
   color: var(--app-text);
   opacity: 1;
-  transform: scale(1.07);
 }
 
 .dark .ag-hover-glow:hover:not(:disabled),
@@ -403,24 +398,20 @@ textarea::-webkit-resizer {
 .ag-hover-accent-glow {
   transition:
     filter 160ms ease,
-    opacity 160ms ease,
-    transform 140ms ease;
+    opacity 160ms ease;
 }
 
 .ag-hover-accent-glow:hover:not(:disabled) {
   filter: brightness(1.07);
 }
 
-/* Danger actions (Delete / Window Close): crisp bright red foreground, NO background box */
+/* Danger actions (Delete / Window Close): crisp bright red foreground, NO background box, NO hover scale */
 .ag-hover-danger-glow {
-  transition:
-    color 120ms ease,
-    transform 120ms ease;
+  transition: color 120ms ease;
 }
 
 .ag-hover-danger-glow:hover:not(:disabled) {
   color: #ef4444;
-  transform: scale(1.08);
 }
 
 .dark .ag-hover-danger-glow:hover:not(:disabled) {

@@ -7,7 +7,6 @@ import {
   Cpu,
   Download,
   HardDrive,
-  Info,
   Layers,
   Pause,
   Play,
@@ -42,6 +41,7 @@ import type {
   AiResolvedPackageManifest,
 } from '../../types/ai';
 import { getCachedDateTimeFormatter } from '../../utils/intlCache';
+import { SettingsTabHeader } from './SettingsTabHeader';
 
 interface AiSettingsTabProps {
   onNotifyInfo?: (message: string) => void;
@@ -539,138 +539,116 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
     return out.slice(0, 3);
   }, [dialogManifest, copy]);
 
-  return (
-    <div className="space-y-4 pb-4 animate-tab-enter" data-testid="ai-settings-tab">
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="font-display text-lg font-bold tracking-tight text-[var(--app-text)]">
-            {copy.pageTitle}
-          </h2>
-          <p className="mt-0.5 text-xs text-[var(--app-text-muted)]">{copy.pageSubtitle}</p>
-        </div>
-        <button
-          type="button"
-          data-testid="ai-redetect-hardware-btn"
-          disabled={isRedetecting || redetectCooldownActive || loading}
-          onClick={() => void handleRedetectHardware()}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-1.5 text-xs font-medium text-[var(--app-text)] transition-colors duration-150 ag-hover-crisp disabled:cursor-not-allowed disabled:opacity-55"
-        >
-          <RefreshCw
-            className={`h-3.5 w-3.5 transition-transform duration-300 ${isRedetecting ? 'animate-spin' : ''}`}
-          />
-          <span>
-            {isRedetecting ? copy.redetectingHardwareButton : copy.redetectHardwareButton}
-          </span>
-        </button>
-      </div>
+  const showSelectedWarnings =
+    selectedManifest !== null &&
+    selectedManifest.compatibility !== 'compatible' &&
+    localizedReasons.length > 0;
 
-      {/* Status Summary Banner */}
-      <section
-        id="ai-status"
-        data-testid="ai-status-banner"
-        data-gradient-transparent="true"
-        className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4 space-y-2.5 transition-colors duration-200"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <Sparkles className="h-4 w-4 shrink-0 text-[var(--app-accent-text)]" />
-            <p className="text-xs font-semibold text-[var(--app-text)]">
-              {activeMode === 'custom_provider' && snapshot?.provider.connected
-                ? copy.statusCustomProvider
-                : repairNeeded
-                  ? copy.statusRepairNeeded
-                  : activePkgId
-                    ? copy.statusReady
-                    : copy.statusNotInstalled}
-            </p>
-          </div>
-          {activePkgId && activeMode === 'managed_packs' && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-[var(--app-accent)]/40 bg-[var(--app-accent)]/12 px-2 py-0.5 text-[11px] font-semibold text-[var(--app-accent-text)]">
-              <CheckCircle2 className="h-3 w-3" />
-              {copy.activeBadge}: {packageLabel(activePkgId)}
+  return (
+    <div className="space-y-5 pb-4 animate-tab-enter" data-testid="ai-settings-tab">
+      {/* Unified Settings Tab Header (matches every other Settings tab) */}
+      <SettingsTabHeader
+        subtitle={copy.pageSubtitle}
+        actions={
+          <button
+            type="button"
+            data-testid="ai-redetect-hardware-btn"
+            disabled={isRedetecting || redetectCooldownActive || loading}
+            onClick={() => void handleRedetectHardware()}
+            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] ag-hover-crisp hover:text-[var(--text-primary)] transition-colors shrink-0 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${isRedetecting ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            />
+            <span>
+              {isRedetecting ? copy.redetectingHardwareButton : copy.redetectHardwareButton}
             </span>
+          </button>
+        }
+      />
+
+      {/* Transient Feedback & Action Banners (only visible when active, smooth open/close) */}
+      <div
+        className="ag-collapse"
+        data-open={statusNotice || errorMsg || repairNeeded ? 'true' : 'false'}
+      >
+        <div className="ag-collapse-inner space-y-2">
+          {statusNotice && (
+            <div
+              role="status"
+              aria-live="polite"
+              data-testid="ai-status-feedback"
+              data-gradient-transparent="true"
+              className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-400"
+            >
+              <span className="inline-flex items-center gap-2 min-w-0">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{statusNotice}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setStatusNotice(null)}
+                aria-label={copy.cancelButton}
+                className="shrink-0 cursor-pointer text-emerald-400/80 ag-hover-crisp"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
+          {repairNeeded && (
+            <div
+              data-gradient-transparent="true"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-300"
+            >
+              <span className="inline-flex items-center gap-2 min-w-0">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>{copy.statusRepairNeeded}</span>
+              </span>
+              <button
+                type="button"
+                data-testid="ai-repair-btn"
+                disabled={isBusy || isInstallingNow}
+                onClick={() => void handleRepair()}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--app-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--app-accent-fg)] transition-opacity ag-hover-accent-glow disabled:opacity-50"
+              >
+                <Wrench className="h-3.5 w-3.5" />
+                <span>{copy.repairButton}</span>
+              </button>
+            </div>
+          )}
+
+          {errorMsg && (
+            <div
+              role="alert"
+              className="flex items-start justify-between gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-400"
+            >
+              <span className="flex items-start gap-2 min-w-0">
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span>{errorMsg}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setErrorMsg(null)}
+                aria-label={copy.cancelButton}
+                className="shrink-0 cursor-pointer text-rose-400/80 ag-hover-crisp"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
           )}
         </div>
+      </div>
 
-        <p className="text-[11px] text-[var(--app-text-muted)]">{copy.offlineReadyNote}</p>
-
-        {/* Smooth inline feedback for Hardware Re-detect / Cleanup / Actions */}
-        <div className="ag-collapse" data-open={statusNotice ? 'true' : 'false'}>
-          <div className="ag-collapse-inner">
-            {statusNotice && (
-              <div
-                role="status"
-                aria-live="polite"
-                data-testid="ai-status-feedback"
-                data-gradient-transparent="true"
-                className="mt-1 flex items-center justify-between gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-2 text-[11px] text-emerald-400"
-              >
-                <span className="inline-flex items-center gap-1.5 min-w-0">
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{statusNotice}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setStatusNotice(null)}
-                  aria-label={copy.cancelButton}
-                  className="shrink-0 cursor-pointer text-emerald-400/80 ag-hover-crisp"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {repairNeeded && (
-          <div className="pt-1">
-            <button
-              type="button"
-              data-testid="ai-repair-btn"
-              disabled={isBusy || isInstallingNow}
-              onClick={() => void handleRepair()}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--app-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--app-accent-fg)] transition-opacity duration-150 disabled:opacity-50"
-            >
-              <Wrench className="h-3.5 w-3.5" />
-              <span>{copy.repairButton}</span>
-            </button>
-          </div>
-        )}
-
-        <div className="ag-collapse" data-open={errorMsg ? 'true' : 'false'}>
-          <div className="ag-collapse-inner">
-            {errorMsg && (
-              <div
-                role="alert"
-                className="mt-1 flex items-start justify-between gap-2 rounded-lg border border-rose-500/35 bg-rose-500/10 p-2.5 text-xs text-rose-400"
-              >
-                <span className="flex items-start gap-2 min-w-0">
-                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                  <span>{errorMsg}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setErrorMsg(null)}
-                  aria-label={copy.cancelButton}
-                  className="shrink-0 cursor-pointer text-rose-400/80 ag-hover-crisp"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Live Installation Progress Card (smoothly animated open/close) */}
+      {/* Live Installation Progress Card (only visible while downloading/verifying) */}
       <div className="ag-collapse" data-open={isInstallingNow && snapshot ? 'true' : 'false'}>
         <div className="ag-collapse-inner">
           {isInstallingNow && snapshot && (
             <section
               data-testid="ai-install-progress"
               data-gradient-transparent="true"
-              className="rounded-xl border border-[var(--app-accent)]/40 bg-[var(--app-surface)] p-4 space-y-3"
+              className="rounded-xl border border-[var(--app-accent)]/40 bg-[var(--app-surface)] p-4 sm:p-5 space-y-3"
             >
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-[var(--app-text)]">
@@ -711,7 +689,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                       type="button"
                       disabled={isBusy}
                       onClick={() => void handlePauseResumeCancel('resume')}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--app-border)] px-2.5 py-1 text-xs text-[var(--app-text)] transition-colors ag-hover-crisp disabled:opacity-45"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--app-border)] px-2.5 py-1 text-xs text-[var(--app-text)] transition-colors ag-hover-card-glow disabled:opacity-45"
                     >
                       <Play className="h-3 w-3" />
                       <span>{copy.resumeButton}</span>
@@ -721,7 +699,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                       type="button"
                       disabled={isBusy}
                       onClick={() => void handlePauseResumeCancel('pause')}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--app-border)] px-2.5 py-1 text-xs text-[var(--app-text)] transition-colors ag-hover-crisp disabled:opacity-45"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--app-border)] px-2.5 py-1 text-xs text-[var(--app-text)] transition-colors ag-hover-card-glow disabled:opacity-45"
                     >
                       <Pause className="h-3 w-3" />
                       <span>{copy.pauseButton}</span>
@@ -731,7 +709,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                     type="button"
                     disabled={isBusy}
                     onClick={() => void handlePauseResumeCancel('cancel')}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-rose-500/40 px-2.5 py-1 text-xs text-rose-400 transition-colors ag-hover-crisp disabled:opacity-45"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-rose-500/40 px-2.5 py-1 text-xs text-rose-400 transition-colors ag-hover-danger-glow disabled:opacity-45"
                   >
                     <X className="h-3 w-3" />
                     <span>{copy.cancelButton}</span>
@@ -743,206 +721,195 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
         </div>
       </div>
 
-      {/* Four Fixed Main Packages (Section 6 & Section 14) */}
-      <section id="ai-packages" data-setting-id="ai-packages" className="space-y-3">
-        <div>
-          <h3 className="text-xs font-semibold text-[var(--app-text)]">
-            {copy.packagesSectionTitle}
-          </h3>
-          <p className="mt-0.5 text-[11px] text-[var(--app-text-muted)]">
-            {copy.packagesSectionDesc}
+      {/* Card 1: Packages, Action Summary & Collapsible Verified Models (matches other Settings tabs) */}
+      <section
+        id="ai-packages"
+        data-setting-id="ai-packages"
+        data-gradient-transparent="true"
+        className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] divide-y divide-[var(--app-border)]"
+      >
+        <div className="p-4 sm:p-5 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Sparkles className="h-4 w-4 text-[var(--app-accent-text)] shrink-0" />
+              <h3 className="text-sm font-semibold text-[var(--app-text)]">
+                {copy.packagesSectionTitle}
+              </h3>
+            </div>
+            {activeMode === 'custom_provider' && snapshot?.provider.connected ? (
+              <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
+                <CheckCircle2 className="h-3 w-3" />
+                Ollama
+              </span>
+            ) : (
+              activePkgId &&
+              activeMode === 'managed_packs' && (
+                <span className="inline-flex items-center gap-1 rounded-md border border-[var(--app-accent)]/40 bg-[var(--app-accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--app-text)]">
+                  <CheckCircle2 className="h-3 w-3 text-[var(--app-accent-text)]" />
+                  {copy.activeBadge}: {packageLabel(activePkgId)}
+                </span>
+              )
+            )}
+          </div>
+
+          <div
+            className="grid grid-cols-1 gap-2 @[520px]:grid-cols-2"
+            data-testid="ai-four-packages-grid"
+          >
+            {(['P01', 'P02', 'P03', 'P04'] as AiPackageId[]).map((pkgId) => {
+              const manifest = snapshot?.resolution?.packages.find((p) => p.packageId === pkgId);
+              const isSelected = selectedPkgId === pkgId;
+              const isRecommended = manifest?.isRecommended ?? false;
+              const isActive = activePkgId === pkgId && activeMode === 'managed_packs';
+
+              return (
+                <button
+                  key={pkgId}
+                  type="button"
+                  aria-pressed={isSelected}
+                  data-testid={`ai-package-card-${pkgId}`}
+                  data-gradient-transparent="true"
+                  onClick={() => setSelectedPkgId(pkgId)}
+                  className={`flex cursor-pointer flex-col justify-between rounded-lg border p-3 text-start transition-colors duration-150 ${
+                    isSelected
+                      ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
+                      : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)] ag-hover-card-glow'
+                  }`}
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="text-xs font-semibold text-[var(--app-text)]">
+                        {packageLabel(pkgId)}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        {isRecommended && (
+                          <span
+                            data-testid={`ai-recommended-badge-${pkgId}`}
+                            className="rounded-md bg-[var(--app-accent)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--app-accent-fg)]"
+                          >
+                            {copy.recommendedBadge}
+                          </span>
+                        )}
+                        {isActive && (
+                          <span className="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-400">
+                            {copy.activeBadge}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <p className="text-[11px] leading-snug text-[var(--app-text-muted)]">
+                      {packageDesc(pkgId)}
+                    </p>
+                  </div>
+
+                  {manifest && (
+                    <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-[var(--app-text-muted)]">
+                      <span>{compatLabel(manifest.compatibility)}</span>
+                      <span className="font-mono-tabular font-medium text-[var(--app-text)]">
+                        {formatBytes(manifest.totalDiskBytes)}
+                      </span>
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <p
+            data-testid="ai-package-switch-note"
+            className="text-[11px] text-[var(--app-text-muted)]"
+          >
+            {copy.packageSwitchNote}
           </p>
         </div>
 
-        <div
-          className="grid grid-cols-1 gap-2.5 @[520px]:grid-cols-2"
-          data-testid="ai-four-packages-grid"
-        >
-          {(['P01', 'P02', 'P03', 'P04'] as AiPackageId[]).map((pkgId) => {
-            const manifest = snapshot?.resolution?.packages.find((p) => p.packageId === pkgId);
-            const isSelected = selectedPkgId === pkgId;
-            const isRecommended = manifest?.isRecommended ?? false;
-            const isActive = activePkgId === pkgId && activeMode === 'managed_packs';
-
-            return (
-              <button
-                key={pkgId}
-                type="button"
-                aria-pressed={isSelected}
-                data-testid={`ai-package-card-${pkgId}`}
-                data-gradient-transparent="true"
-                onClick={() => setSelectedPkgId(pkgId)}
-                className={`flex cursor-pointer flex-col justify-between rounded-xl border p-3.5 text-start transition-all duration-200 ${
-                  isSelected
-                    ? 'border-[var(--app-accent)] bg-[var(--app-accent)]/10'
-                    : 'border-[var(--app-border)] bg-[var(--app-surface)] ag-hover-card-glow'
-                }`}
-              >
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <span className="text-xs font-bold text-[var(--app-text)]">
-                      {packageLabel(pkgId)}
-                    </span>
-                    <div className="flex items-center gap-1">
-                      {isRecommended && (
-                        <span
-                          data-testid={`ai-recommended-badge-${pkgId}`}
-                          className="rounded-md bg-[var(--app-accent)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--app-accent-fg)]"
-                        >
-                          {copy.recommendedBadge}
-                        </span>
-                      )}
-                      {isActive && (
-                        <span className="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-400">
-                          {copy.activeBadge}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <p className="text-[11px] leading-snug text-[var(--app-text-muted)]">
-                    {packageDesc(pkgId)}
-                  </p>
+        {/* Selected Package Action Row */}
+        {selectedManifest && (
+          <div className="p-4 sm:px-5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold text-[var(--app-text)]">
+                  {packageLabel(selectedManifest.packageId)}
                 </div>
-
-                {manifest && (
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 border-t border-[var(--app-border)]/70 pt-2 text-[10.5px] text-[var(--app-text-muted)]">
-                    <span>{compatLabel(manifest.compatibility)}</span>
-                    <span className="font-mono-tabular">
-                      {formatBytes(manifest.totalDiskBytes)}
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono-tabular text-xs text-[var(--app-text-muted)]">
+                  <span>
+                    {copy.incrementalDownloadLabel}:{' '}
+                    <strong className="font-medium text-[var(--app-text)]">
+                      {formatBytes(selectedManifest.incrementalDownloadBytes)}
+                    </strong>
+                  </span>
+                  {selectedManifest.reusedBytes > 0 && (
+                    <span>
+                      · {copy.reusedAssetsLabel}: {formatBytes(selectedManifest.reusedBytes)}
                     </span>
-                  </div>
-                )}
+                  )}
+                  <span>
+                    · {copy.peakRamLabel}:{' '}
+                    <strong className="font-medium text-[var(--app-text)]">
+                      {formatMb(selectedManifest.peakRamMb)}
+                    </strong>
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                data-testid="ai-install-trigger-btn"
+                disabled={!canInstallSelected}
+                onClick={() => {
+                  if (!canInstallSelected) return;
+                  setRiskAccepted(false);
+                  setConfirmManifest(selectedManifest);
+                }}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--app-accent)] px-3.5 py-2 text-xs font-semibold text-[var(--app-accent-fg)] transition-opacity duration-150 ag-hover-accent-glow disabled:cursor-not-allowed disabled:opacity-45 shrink-0"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>
+                  {isSelectedAlreadyActive
+                    ? copy.reverifyButton
+                    : activePkgId
+                      ? activePkgId === selectedManifest.packageId
+                        ? copy.installButton
+                        : copy.switchPackageButton
+                      : copy.setupButton}
+                </span>
               </button>
-            );
-          })}
-        </div>
-
-        {/* Mandatory Persistent Note (Section 14) */}
-        <div
-          data-testid="ai-package-switch-note"
-          data-gradient-transparent="true"
-          className="flex items-start gap-2 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-muted)]/45 p-2.5 text-[11px] text-[var(--app-text-muted)]"
-        >
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
-          <span>{copy.packageSwitchNote}</span>
-        </div>
-      </section>
-
-      {/* Selected Package Summary & Collapsible Read-Only Model List (CLOSED by default) */}
-      {selectedManifest && (
-        <section
-          data-testid="ai-models-readonly"
-          data-gradient-transparent="true"
-          className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4 space-y-3.5 transition-colors duration-200"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 className="text-xs font-semibold text-[var(--app-text)]">
-                {packageLabel(selectedManifest.packageId)}
-              </h4>
-              <p className="text-[11px] text-[var(--app-text-muted)]">{copy.modelsReadOnlyHint}</p>
             </div>
-            <button
-              type="button"
-              data-testid="ai-install-trigger-btn"
-              disabled={!canInstallSelected}
-              onClick={() => {
-                if (!canInstallSelected) return;
-                setRiskAccepted(false);
-                setConfirmManifest(selectedManifest);
-              }}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--app-accent)] px-3.5 py-2 text-xs font-semibold text-[var(--app-accent-fg)] transition-opacity duration-150 ag-hover-accent-glow disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>
-                {isSelectedAlreadyActive
-                  ? copy.reverifyButton
-                  : activePkgId
-                    ? activePkgId === selectedManifest.packageId
-                      ? copy.installButton
-                      : copy.switchPackageButton
-                    : copy.setupButton}
-              </span>
-            </button>
+
+            {selectedManifest.equivalentToPackage && (
+              <p className="text-[11px] text-[var(--app-text-muted)]">
+                {copy.equivalentNotice}{' '}
+                <strong className="text-[var(--app-text)]">
+                  {packageLabel(selectedManifest.equivalentToPackage)}
+                </strong>
+                .
+              </p>
+            )}
+
+            {showSelectedWarnings && (
+              <ul className="space-y-0.5 text-[11px] text-amber-400/90">
+                {localizedReasons.map((reason) => (
+                  <li key={reason}>• {reason}</li>
+                ))}
+              </ul>
+            )}
           </div>
+        )}
 
-          {selectedManifest.equivalentToPackage && (
-            <div
-              data-gradient-transparent="true"
-              className="rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-muted)]/45 p-2.5 text-[11px] text-[var(--app-text-muted)]"
-            >
-              {copy.equivalentNotice}{' '}
-              <strong className="text-[var(--app-text)]">
-                {packageLabel(selectedManifest.equivalentToPackage)}
-              </strong>
-              .
-            </div>
-          )}
-
-          {/* Real Disk / RAM Costs (always visible at a glance) */}
-          <div className="grid grid-cols-2 gap-2 @[520px]:grid-cols-4 text-[11px]">
-            <div
-              data-gradient-transparent="true"
-              className="rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-muted)]/40 p-2.5"
-            >
-              <div className="text-[var(--app-text-muted)]">{copy.incrementalDownloadLabel}</div>
-              <div className="mt-0.5 font-mono-tabular font-semibold text-[var(--app-text)]">
-                {formatBytes(selectedManifest.incrementalDownloadBytes)}
-              </div>
-            </div>
-            <div
-              data-gradient-transparent="true"
-              className="rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-muted)]/40 p-2.5"
-            >
-              <div className="text-[var(--app-text-muted)]">{copy.reusedAssetsLabel}</div>
-              <div className="mt-0.5 font-mono-tabular font-semibold text-[var(--app-text)]">
-                {formatBytes(selectedManifest.reusedBytes)}
-              </div>
-            </div>
-            <div
-              data-gradient-transparent="true"
-              className="rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-muted)]/40 p-2.5"
-            >
-              <div className="text-[var(--app-text-muted)]">{copy.totalDiskLabel}</div>
-              <div className="mt-0.5 font-mono-tabular font-semibold text-[var(--app-text)]">
-                {formatBytes(selectedManifest.totalDiskBytes)}
-              </div>
-            </div>
-            <div
-              data-gradient-transparent="true"
-              className="rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-muted)]/40 p-2.5"
-            >
-              <div className="text-[var(--app-text-muted)]">{copy.peakRamLabel}</div>
-              <div className="mt-0.5 font-mono-tabular font-semibold text-[var(--app-text)]">
-                {formatMb(selectedManifest.peakRamMb)}
-              </div>
-            </div>
-          </div>
-
-          {localizedReasons.length > 0 && (
-            <ul className="space-y-1 text-[11px] text-[var(--app-text-muted)]">
-              {localizedReasons.map((reason) => (
-                <li key={reason}>• {reason}</li>
-              ))}
-            </ul>
-          )}
-
-          {/* Collapsible Verified Model List (CLOSED by default; silky smooth expand/collapse) */}
-          <div
-            data-gradient-transparent="true"
-            className="rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-muted)]/30 overflow-hidden"
-          >
+        {/* Collapsible Verified Models List (CLOSED by default; smooth open/close, NO hover scale) */}
+        {selectedManifest && (
+          <div data-testid="ai-models-readonly">
             <button
               type="button"
               data-testid="ai-models-list-toggle"
               aria-expanded={modelsOpen}
               onClick={() => setModelsOpen((prev) => !prev)}
-              className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-start transition-colors duration-150 ag-hover-crisp"
+              className="flex w-full cursor-pointer items-center justify-between gap-2 px-4 sm:px-5 py-3 text-start transition-colors duration-150 ag-hover-surface"
             >
               <span className="inline-flex items-center gap-2 text-xs font-medium text-[var(--app-text)]">
-                <Layers className="h-3.5 w-3.5 text-[var(--app-accent-text)]" />
+                <Layers className="h-3.5 w-3.5 text-[var(--app-text-muted)] shrink-0" />
                 <span>{copy.modelsListToggleLabel}</span>
-                <span className="rounded-md border border-[var(--app-border)] bg-[var(--app-surface)] px-1.5 py-0.5 font-mono-tabular text-[10.5px] text-[var(--app-text-muted)]">
+                <span className="rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-1.5 py-0.5 font-mono-tabular text-[10.5px] text-[var(--app-text-muted)]">
                   {selectedManifest.bindings.length} {copy.modelsCountUnit}
                 </span>
               </span>
@@ -957,26 +924,20 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
               <div className="ag-collapse-inner">
                 <div
                   data-testid="ai-models-list-panel"
-                  className="space-y-2 border-t border-[var(--app-border)] p-3"
+                  className="divide-y divide-[var(--app-border)] border-t border-[var(--app-border)]"
                 >
                   {selectedManifest.bindings.map((b) => (
-                    <div
-                      key={b.capability}
-                      data-gradient-transparent="true"
-                      className="rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)]/80 p-3 space-y-1"
-                    >
+                    <div key={b.capability} className="px-4 sm:px-5 py-2.5 space-y-0.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-[var(--app-text)]">
+                        <span className="text-xs font-medium text-[var(--app-text)]">
                           {b.displayName}
                         </span>
-                        <span className="font-mono-tabular text-[10.5px] text-[var(--app-text-muted)]">
+                        <span className="font-mono-tabular text-[11px] text-[var(--app-text-muted)]">
                           {b.license} · {formatBytes(b.diskBytes)}
                         </span>
                       </div>
-                      <p className="text-[11px] font-medium text-[var(--app-accent-text)]">
-                        {localizeCapabilityLabel(b.capability, copy)}
-                      </p>
-                      <p className="text-[10.5px] text-[var(--app-text-muted)]">
+                      <p className="text-[11px] text-[var(--app-text-muted)]">
+                        {localizeCapabilityLabel(b.capability, copy)} ·{' '}
                         {localizeModelCoverage(b, copy)}
                       </p>
                     </div>
@@ -985,10 +946,10 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
               </div>
             </div>
           </div>
-        </section>
-      )}
+        )}
+      </section>
 
-      {/* Collapsible Advanced Settings (CLOSED by default - Section 14.1, smooth transition) */}
+      {/* Card 2: Collapsible Advanced Settings (CLOSED by default; smooth open/close, NO hover scale) */}
       <section
         id="ai-advanced"
         data-gradient-transparent="true"
@@ -999,13 +960,13 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
           data-testid="ai-advanced-toggle"
           aria-expanded={advancedOpen}
           onClick={() => setAdvancedOpen((prev) => !prev)}
-          className="flex w-full cursor-pointer items-center justify-between gap-2 px-4 py-3 text-start transition-colors duration-150 ag-hover-crisp"
+          className="flex w-full cursor-pointer items-center justify-between gap-2 px-4 sm:px-5 py-3.5 text-start transition-colors duration-150 ag-hover-surface"
         >
           <div className="min-w-0">
-            <div className="text-xs font-semibold text-[var(--app-text)]">
+            <div className="text-sm font-semibold text-[var(--app-text)]">
               {copy.advancedSettingsTitle}
             </div>
-            <div className="text-[11px] text-[var(--app-text-muted)]">
+            <div className="mt-0.5 text-xs text-[var(--app-text-muted)]">
               {copy.advancedSettingsHint}
             </div>
           </div>
@@ -1021,19 +982,16 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
             {snapshot && (
               <div
                 data-testid="ai-advanced-panel"
-                className="space-y-4 border-t border-[var(--app-border)] p-4"
+                className="divide-y divide-[var(--app-border)] border-t border-[var(--app-border)]"
               >
                 {/* Hardware Profile & Read-Only Internal Reference ID */}
                 {snapshot.hardware && (
-                  <div
-                    data-gradient-transparent="true"
-                    className="space-y-2 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-muted)]/40 p-3 text-[11px]"
-                  >
-                    <div className="flex items-center gap-1.5 font-semibold text-[var(--app-text)]">
-                      <Cpu className="h-3.5 w-3.5 text-[var(--app-accent-text)]" />
+                  <div className="p-4 sm:px-5 space-y-2 text-xs">
+                    <div className="flex items-center gap-2 font-semibold text-[var(--app-text)]">
+                      <Cpu className="h-4 w-4 text-[var(--app-accent-text)] shrink-0" />
                       <span>{copy.hardwareProfileTitle}</span>
                     </div>
-                    <div className="grid grid-cols-1 gap-1.5 @[480px]:grid-cols-2 text-[var(--app-text-muted)]">
+                    <div className="grid grid-cols-1 gap-1.5 @[480px]:grid-cols-2 text-[11px] text-[var(--app-text-muted)]">
                       <div>
                         {copy.hardwareCpuLabel}:{' '}
                         <span className="text-[var(--app-text)]">
@@ -1083,46 +1041,49 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                   </div>
                 )}
 
-                {/* Safe Compute Preference */}
-                <div className="space-y-2">
+                {/* Safe Compute Preference (identical segmented control to SystemUpdatesSettingsTab) */}
+                <div className="p-4 sm:px-5 space-y-2.5">
                   <div className="text-xs font-semibold text-[var(--app-text)]">
                     {copy.computePrefLabel}
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-3 gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] p-1">
                     {(
                       [
                         ['auto', copy.computeAuto],
                         ['cpu_only', copy.computeCpuOnly],
                         ['gpu_preferred', copy.computeGpuPreferred],
                       ] as const
-                    ).map(([val, label]) => (
-                      <button
-                        key={val}
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => void handleComputePreference(val)}
-                        className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 disabled:opacity-50 ${
-                          snapshot.preferences.computePreference === val
-                            ? 'border-[var(--app-accent)] bg-[var(--app-accent)]/12 text-[var(--app-accent-text)]'
-                            : 'border-[var(--app-border)] bg-[var(--app-surface-muted)]/40 text-[var(--app-text-muted)] ag-hover-crisp'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
+                    ).map(([val, label]) => {
+                      const active = snapshot.preferences.computePreference === val;
+                      return (
+                        <button
+                          key={val}
+                          type="button"
+                          disabled={isBusy}
+                          aria-pressed={active}
+                          onClick={() => void handleComputePreference(val)}
+                          className={`min-h-8 cursor-pointer rounded-md border px-2 py-1 text-center text-xs font-medium transition-colors disabled:opacity-50 ${
+                            active
+                              ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
+                              : 'border-transparent bg-transparent text-[var(--app-text-muted)] ag-hover-surface'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                {/* Mod B: User's Own Local Models (Ollama) - Section 13 */}
+                {/* Ollama Custom Provider */}
                 <div
                   id="ai-ollama"
                   data-testid="ai-ollama-section"
-                  data-gradient-transparent="true"
-                  className="space-y-3 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-muted)]/40 p-3.5"
+                  className="p-4 sm:px-5 space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--app-text)]">
-                      <Server className="h-3.5 w-3.5 text-[var(--app-accent-text)]" />
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[var(--app-text)]">
+                      <Server className="h-4 w-4 text-[var(--app-accent-text)] shrink-0" />
                       <span>{copy.modeCustomTitle}</span>
                     </div>
                     {activeMode === 'custom_provider' && (
@@ -1131,7 +1092,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                         data-testid="ai-return-managed-btn"
                         disabled={isBusy}
                         onClick={() => void handleReturnToManaged()}
-                        className="cursor-pointer rounded-md border border-[var(--app-border)] px-2.5 py-1 text-[11px] font-medium text-[var(--app-text)] transition-colors ag-hover-crisp disabled:opacity-50"
+                        className="cursor-pointer rounded-md border border-[var(--app-border)] px-2.5 py-1 text-[11px] font-medium text-[var(--app-text)] transition-colors ag-hover-card-glow disabled:opacity-50"
                       >
                         {copy.returnToManagedButton}
                       </button>
@@ -1148,7 +1109,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                       aria-label={copy.ollamaUrlLabel}
                       value={ollamaUrl}
                       onChange={(e) => setOllamaUrl(e.target.value)}
-                      className="min-w-[200px] flex-1 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-2.5 py-1.5 font-mono-tabular text-xs text-[var(--app-text)]"
+                      className="min-w-[200px] flex-1 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1.5 font-mono-tabular text-xs text-[var(--app-text)]"
                     />
                     <button
                       type="button"
@@ -1201,7 +1162,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                               <select
                                 value={ollamaTaskModel}
                                 onChange={(e) => setOllamaTaskModel(e.target.value)}
-                                className="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-2 py-1.5 text-xs text-[var(--app-text)]"
+                                className="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 py-1.5 text-xs text-[var(--app-text)]"
                               >
                                 <option value="">--</option>
                                 {snapshot.provider.models
@@ -1225,7 +1186,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                               <select
                                 value={ollamaEmbedModel}
                                 onChange={(e) => setOllamaEmbedModel(e.target.value)}
-                                className="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-2 py-1.5 text-xs text-[var(--app-text)]"
+                                className="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 py-1.5 text-xs text-[var(--app-text)]"
                               >
                                 <option value="">--</option>
                                 {snapshot.provider.models
@@ -1249,7 +1210,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                                 type="button"
                                 disabled={isBusy}
                                 onClick={() => void handleHealthTestOllama()}
-                                className="cursor-pointer rounded-md border border-[var(--app-border)] px-2.5 py-1 text-[11px] font-medium text-[var(--app-text)] transition-colors ag-hover-crisp disabled:opacity-50"
+                                className="cursor-pointer rounded-md border border-[var(--app-border)] px-2.5 py-1 text-[11px] font-medium text-[var(--app-text)] transition-colors ag-hover-card-glow disabled:opacity-50"
                               >
                                 {copy.ollamaHealthTestButton}
                               </button>
@@ -1266,14 +1227,11 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                   </div>
                 </div>
 
-                {/* Storage Management & Redacted Diagnostics */}
-                <div
-                  data-gradient-transparent="true"
-                  className="space-y-2.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-muted)]/40 p-3.5"
-                >
+                {/* Storage & Diagnostics */}
+                <div className="p-4 sm:px-5 space-y-2.5">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--app-text)]">
-                      <HardDrive className="h-3.5 w-3.5 text-[var(--app-accent-text)]" />
+                    <span className="inline-flex items-center gap-2 font-semibold text-[var(--app-text)]">
+                      <HardDrive className="h-4 w-4 text-[var(--app-accent-text)] shrink-0" />
                       {copy.storageTitle}
                     </span>
                     <span className="font-mono-tabular text-[11px] text-[var(--app-text-muted)]">
@@ -1286,7 +1244,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                       type="button"
                       disabled={isBusy || snapshot.storage.reclaimableBytes === 0}
                       onClick={() => void handleCleanupStorage()}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--app-border)] px-3 py-1.5 text-xs font-medium text-[var(--app-text)] transition-colors ag-hover-crisp disabled:cursor-not-allowed disabled:opacity-45"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-3 py-1.5 text-xs font-medium text-[var(--app-text)] transition-colors ag-hover-card-glow disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>
@@ -1300,7 +1258,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                         type="button"
                         disabled={isBusy || isInstallingNow}
                         onClick={() => void handleUninstallManaged()}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-500/35 px-3 py-1.5 text-xs font-medium text-rose-400 transition-colors ag-hover-crisp disabled:cursor-not-allowed disabled:opacity-45"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-500/35 px-3 py-1.5 text-xs font-medium text-rose-400 transition-colors ag-hover-danger-glow disabled:cursor-not-allowed disabled:opacity-45"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         <span>{copy.uninstallManagedButton}</span>
@@ -1312,7 +1270,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                       data-testid="ai-copy-diagnostics-btn"
                       disabled={isBusy}
                       onClick={() => void handleCopyDiagnostics()}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--app-border)] px-3 py-1.5 text-xs font-medium text-[var(--app-text)] transition-colors ag-hover-crisp disabled:opacity-50"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-3 py-1.5 text-xs font-medium text-[var(--app-text)] transition-colors ag-hover-card-glow disabled:opacity-50"
                     >
                       {copiedDiag ? (
                         <Check className="h-3.5 w-3.5 text-emerald-400" />

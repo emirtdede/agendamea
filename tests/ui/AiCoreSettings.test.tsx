@@ -213,6 +213,12 @@ describe('Universal AI Core v3.1.0 Settings UI Contract', () => {
       expect(screen.getByTestId('ai-package-card-P03')).toHaveAttribute('aria-pressed', 'true');
     });
 
+    // Zero removed noisy status banner copy
+    const tabRoot = screen.getByTestId('ai-settings-tab');
+    expect(tabRoot.textContent).not.toMatch(
+      /Yerel yapay zekâ henüz kurulmadı|sıfır ücretle çalışır/i,
+    );
+
     // Strictly 4 fixed user-visible packages (Hafif, Dengeli, Güçlü, Maksimum)
     expect(screen.getByTestId('ai-four-packages-grid').querySelectorAll('button')).toHaveLength(4);
     expect(screen.getByTestId('ai-recommended-badge-P03')).toBeInTheDocument();

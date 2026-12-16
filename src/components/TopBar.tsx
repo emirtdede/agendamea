@@ -542,7 +542,7 @@ export function TopBar({
               onClick={onOpenSponsorModal}
               aria-label={t.sponsor}
               title={t.sponsor}
-              className="app-no-drag flex h-7 w-7 cursor-pointer items-center justify-center text-[var(--app-text-muted)] transition-all duration-120 hover:scale-[1.08] hover:text-rose-500 dark:hover:text-rose-400"
+              className="app-no-drag flex h-7 w-7 cursor-pointer items-center justify-center text-[var(--app-text-muted)] transition-colors duration-120 hover:text-rose-500 dark:hover:text-rose-400"
             >
               <Heart className="h-[15px] w-[15px]" />
             </button>

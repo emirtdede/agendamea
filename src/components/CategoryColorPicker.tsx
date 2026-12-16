@@ -81,10 +81,10 @@ export function CategoryColorPicker({ value, onChange, ariaLabel }: CategoryColo
               aria-label={`${t.selectColorLabel}: ${localizedColorName}`}
               title={localizedColorName}
               onClick={() => handleDirectSelect(hex)}
-              className={`flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/20 dark:border-white/25 transition-transform duration-150 ${
+              className={`flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/20 dark:border-white/25 transition-opacity duration-150 ${
                 isSelected
-                  ? 'scale-110 ring-2 ring-[var(--app-text)]/85 shadow-xs'
-                  : 'hover:scale-110'
+                  ? 'ring-2 ring-[var(--app-text)]/85 shadow-xs'
+                  : 'opacity-85 hover:opacity-100'
               }`}
               style={{ backgroundColor: hex }}
             >
