@@ -171,8 +171,7 @@ export interface AiCopyDictionary {
 const EN_AI_COPY: AiCopyDictionary = {
   tabLabel: 'Local AI',
   pageTitle: 'Local AI',
-  pageSubtitle:
-    'Private, offline-first task planning, 21-language voice dictation, and semantic search running strictly on your computer.',
+  pageSubtitle: 'Offline task planning, voice dictation, and semantic search.',
   setupButton: 'Set up AI',
   switchPackageButton: 'Switch package',
   installButton: 'Install',
@@ -345,8 +344,7 @@ const EN_AI_COPY: AiCopyDictionary = {
 const TR_AI_COPY: AiCopyDictionary = {
   tabLabel: 'Yerel Yapay Zekâ',
   pageTitle: 'Yerel Yapay Zekâ',
-  pageSubtitle:
-    'Tamamen bilgisayarınızda çalışan, gizli ve çevrimdışı görev planlama, 21 dilde sesli dikte ve anlamsal arama.',
+  pageSubtitle: 'Çevrimdışı görev planlama, sesli dikte ve anlamsal arama.',
   setupButton: 'Yapay zekâyı kur',
   switchPackageButton: 'Paketi değiştir',
   installButton: 'Yükle',

@@ -13,6 +13,7 @@ import {
   RefreshCw,
   Server,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
   Wrench,
@@ -544,188 +545,187 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
     selectedManifest.compatibility !== 'compatible' &&
     localizedReasons.length > 0;
 
+  const hasTransientBanner = Boolean(statusNotice || errorMsg || repairNeeded);
+  const showInstallProgress = Boolean(isInstallingNow && snapshot);
+
   return (
     <div className="space-y-5 pb-4 animate-tab-enter" data-testid="ai-settings-tab">
-      {/* Unified Settings Tab Header (matches every other Settings tab) */}
-      <SettingsTabHeader
-        subtitle={copy.pageSubtitle}
-        actions={
-          <button
-            type="button"
-            data-testid="ai-redetect-hardware-btn"
-            disabled={isRedetecting || redetectCooldownActive || loading}
-            onClick={() => void handleRedetectHardware()}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] ag-hover-crisp hover:text-[var(--text-primary)] transition-colors shrink-0 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${isRedetecting ? 'animate-spin' : ''}`}
-              aria-hidden="true"
-            />
-            <span>
-              {isRedetecting ? copy.redetectingHardwareButton : copy.redetectHardwareButton}
-            </span>
-          </button>
-        }
-      />
-
-      {/* Transient Feedback & Action Banners (only visible when active, smooth open/close) */}
-      <div
-        className="ag-collapse"
-        data-open={statusNotice || errorMsg || repairNeeded ? 'true' : 'false'}
-      >
-        <div className="ag-collapse-inner space-y-2">
-          {statusNotice && (
-            <div
-              role="status"
-              aria-live="polite"
-              data-testid="ai-status-feedback"
-              data-gradient-transparent="true"
-              className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-400"
+      {/* Unified Settings Tab Header (pixel-identical to every other Settings tab) */}
+      <div>
+        <SettingsTabHeader
+          subtitle={copy.pageSubtitle}
+          actions={
+            <button
+              type="button"
+              data-testid="ai-redetect-hardware-btn"
+              disabled={isRedetecting || redetectCooldownActive || loading}
+              onClick={() => void handleRedetectHardware()}
+              className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] ag-hover-crisp hover:text-[var(--text-primary)] transition-colors shrink-0 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <span className="inline-flex items-center gap-2 min-w-0">
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{statusNotice}</span>
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${isRedetecting ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              <span>
+                {isRedetecting ? copy.redetectingHardwareButton : copy.redetectHardwareButton}
               </span>
-              <button
-                type="button"
-                onClick={() => setStatusNotice(null)}
-                aria-label={copy.cancelButton}
-                className="shrink-0 cursor-pointer text-emerald-400/80 ag-hover-crisp"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          )}
+            </button>
+          }
+        />
 
-          {repairNeeded && (
-            <div
-              data-gradient-transparent="true"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-300"
-            >
-              <span className="inline-flex items-center gap-2 min-w-0">
-                <AlertTriangle className="h-4 w-4 shrink-0" />
-                <span>{copy.statusRepairNeeded}</span>
-              </span>
-              <button
-                type="button"
-                data-testid="ai-repair-btn"
-                disabled={isBusy || isInstallingNow}
-                onClick={() => void handleRepair()}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--app-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--app-accent-fg)] transition-opacity ag-hover-accent-glow disabled:opacity-50"
-              >
-                <Wrench className="h-3.5 w-3.5" />
-                <span>{copy.repairButton}</span>
-              </button>
-            </div>
-          )}
-
-          {errorMsg && (
-            <div
-              role="alert"
-              className="flex items-start justify-between gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-400"
-            >
-              <span className="flex items-start gap-2 min-w-0">
-                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span>{errorMsg}</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setErrorMsg(null)}
-                aria-label={copy.cancelButton}
-                className="shrink-0 cursor-pointer text-rose-400/80 ag-hover-crisp"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Live Installation Progress Card (only visible while downloading/verifying) */}
-      <div className="ag-collapse" data-open={isInstallingNow && snapshot ? 'true' : 'false'}>
-        <div className="ag-collapse-inner">
-          {isInstallingNow && snapshot && (
-            <section
-              data-testid="ai-install-progress"
-              data-gradient-transparent="true"
-              className="rounded-xl border border-[var(--app-accent)]/40 bg-[var(--app-surface)] p-4 sm:p-5 space-y-3"
-            >
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-[var(--app-text)]">
-                  {localizeInstallStageMessage(snapshot.installProgress, copy)}
-                </span>
-                <span className="font-mono-tabular text-[11px] text-[var(--app-text-muted)]">
-                  {formatBytes(snapshot.installProgress.bytesDownloaded)} /{' '}
-                  {formatBytes(snapshot.installProgress.bytesTotal)}
-                </span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--app-surface-muted)]">
+        {/* Transient Feedback & Progress (0px height & 0px margin when idle -> zero ghost gap!) */}
+        <div className="ag-collapse" data-open={hasTransientBanner ? 'true' : 'false'}>
+          <div className="ag-collapse-inner">
+            <div className="space-y-2 pt-4">
+              {statusNotice && (
                 <div
-                  className="h-full rounded-full bg-[var(--app-accent)] transition-all duration-300 ease-out"
-                  style={{
-                    width: `${
-                      snapshot.installProgress.bytesTotal > 0
-                        ? Math.min(
-                            100,
-                            Math.round(
-                              (snapshot.installProgress.bytesDownloaded /
-                                snapshot.installProgress.bytesTotal) *
-                                100,
-                            ),
-                          )
-                        : 15
-                    }%`,
-                  }}
-                />
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--app-text-muted)]">
-                <span className="truncate">
-                  {snapshot.installProgress.currentFile ?? ''} ({snapshot.installProgress.fileIndex}
-                  /{snapshot.installProgress.fileCount})
-                </span>
-                <div className="flex items-center gap-2">
-                  {installStage === 'paused' ? (
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => void handlePauseResumeCancel('resume')}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--app-border)] px-2.5 py-1 text-xs text-[var(--app-text)] transition-colors ag-hover-card-glow disabled:opacity-45"
-                    >
-                      <Play className="h-3 w-3" />
-                      <span>{copy.resumeButton}</span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => void handlePauseResumeCancel('pause')}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--app-border)] px-2.5 py-1 text-xs text-[var(--app-text)] transition-colors ag-hover-card-glow disabled:opacity-45"
-                    >
-                      <Pause className="h-3 w-3" />
-                      <span>{copy.pauseButton}</span>
-                    </button>
-                  )}
+                  role="status"
+                  aria-live="polite"
+                  data-testid="ai-status-feedback"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-400"
+                >
+                  <span className="inline-flex items-center gap-2 min-w-0">
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{statusNotice}</span>
+                  </span>
                   <button
                     type="button"
-                    disabled={isBusy}
-                    onClick={() => void handlePauseResumeCancel('cancel')}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-rose-500/40 px-2.5 py-1 text-xs text-rose-400 transition-colors ag-hover-danger-glow disabled:opacity-45"
+                    onClick={() => setStatusNotice(null)}
+                    aria-label={copy.cancelButton}
+                    className="shrink-0 cursor-pointer text-emerald-400/80 ag-hover-crisp"
                   >
-                    <X className="h-3 w-3" />
-                    <span>{copy.cancelButton}</span>
+                    <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
+              )}
+
+              {repairNeeded && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-300">
+                  <span className="inline-flex items-center gap-2 min-w-0">
+                    <AlertTriangle className="h-4 w-4 shrink-0" />
+                    <span>{copy.statusRepairNeeded}</span>
+                  </span>
+                  <button
+                    type="button"
+                    data-testid="ai-repair-btn"
+                    disabled={isBusy || isInstallingNow}
+                    onClick={() => void handleRepair()}
+                    className="app-accent-bg inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--app-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--app-accent-fg)] transition-opacity ag-hover-accent-glow disabled:opacity-50"
+                  >
+                    <Wrench className="h-3.5 w-3.5" />
+                    <span>{copy.repairButton}</span>
+                  </button>
+                </div>
+              )}
+
+              {errorMsg && (
+                <div
+                  role="alert"
+                  className="flex items-start justify-between gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-400"
+                >
+                  <span className="flex items-start gap-2 min-w-0">
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <span>{errorMsg}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setErrorMsg(null)}
+                    aria-label={copy.cancelButton}
+                    className="shrink-0 cursor-pointer text-rose-400/80 ag-hover-crisp"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="ag-collapse" data-open={showInstallProgress ? 'true' : 'false'}>
+          <div className="ag-collapse-inner">
+            {showInstallProgress && snapshot && (
+              <div className="pt-4">
+                <section
+                  data-testid="ai-install-progress"
+                  className="rounded-xl border border-[var(--app-accent)]/40 bg-[var(--app-surface)] p-4 sm:p-5 space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-[var(--app-text)]">
+                      {localizeInstallStageMessage(snapshot.installProgress, copy)}
+                    </span>
+                    <span className="font-mono-tabular text-[11px] text-[var(--app-text-muted)]">
+                      {formatBytes(snapshot.installProgress.bytesDownloaded)} /{' '}
+                      {formatBytes(snapshot.installProgress.bytesTotal)}
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--app-surface-muted)]">
+                    <div
+                      className="app-accent-bg h-full rounded-full bg-[var(--app-accent)] transition-all duration-300 ease-out"
+                      style={{
+                        width: `${
+                          snapshot.installProgress.bytesTotal > 0
+                            ? Math.min(
+                                100,
+                                Math.round(
+                                  (snapshot.installProgress.bytesDownloaded /
+                                    snapshot.installProgress.bytesTotal) *
+                                    100,
+                                ),
+                              )
+                            : 15
+                        }%`,
+                      }}
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--app-text-muted)]">
+                    <span className="truncate">
+                      {snapshot.installProgress.currentFile ?? ''} (
+                      {snapshot.installProgress.fileIndex}/{snapshot.installProgress.fileCount})
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {installStage === 'paused' ? (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void handlePauseResumeCancel('resume')}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--app-border)] px-2.5 py-1 text-xs text-[var(--app-text)] transition-colors ag-hover-card-glow disabled:opacity-45"
+                        >
+                          <Play className="h-3 w-3" />
+                          <span>{copy.resumeButton}</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void handlePauseResumeCancel('pause')}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--app-border)] px-2.5 py-1 text-xs text-[var(--app-text)] transition-colors ag-hover-card-glow disabled:opacity-45"
+                        >
+                          <Pause className="h-3 w-3" />
+                          <span>{copy.pauseButton}</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => void handlePauseResumeCancel('cancel')}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-rose-500/40 px-2.5 py-1 text-xs text-rose-400 transition-colors ag-hover-danger-glow disabled:opacity-45"
+                      >
+                        <X className="h-3 w-3" />
+                        <span>{copy.cancelButton}</span>
+                      </button>
+                    </div>
+                  </div>
+                </section>
               </div>
-            </section>
-          )}
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Card 1: Packages, Action Summary & Collapsible Verified Models (matches other Settings tabs) */}
+      {/* Card 1: Packages, Action Summary & Collapsible Verified Models (exact same glass card surface as every other Settings tab) */}
       <section
         id="ai-packages"
         data-setting-id="ai-packages"
-        data-gradient-transparent="true"
         className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] divide-y divide-[var(--app-border)]"
       >
         <div className="p-4 sm:p-5 space-y-3.5">
@@ -768,7 +768,6 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                   type="button"
                   aria-pressed={isSelected}
                   data-testid={`ai-package-card-${pkgId}`}
-                  data-gradient-transparent="true"
                   onClick={() => setSelectedPkgId(pkgId)}
                   className={`flex cursor-pointer flex-col justify-between rounded-lg border p-3 text-start transition-colors duration-150 ${
                     isSelected
@@ -785,7 +784,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                         {isRecommended && (
                           <span
                             data-testid={`ai-recommended-badge-${pkgId}`}
-                            className="rounded-md bg-[var(--app-accent)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--app-accent-fg)]"
+                            className="app-accent-bg rounded-md bg-[var(--app-accent)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--app-accent-fg)]"
                           >
                             {copy.recommendedBadge}
                           </span>
@@ -828,7 +827,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
           <div className="p-4 sm:px-5 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-[var(--app-text)]">
+                <div className="text-sm font-medium text-[var(--app-text)]">
                   {packageLabel(selectedManifest.packageId)}
                 </div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono-tabular text-xs text-[var(--app-text-muted)]">
@@ -861,7 +860,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                   setRiskAccepted(false);
                   setConfirmManifest(selectedManifest);
                 }}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--app-accent)] px-3.5 py-2 text-xs font-semibold text-[var(--app-accent-fg)] transition-opacity duration-150 ag-hover-accent-glow disabled:cursor-not-allowed disabled:opacity-45 shrink-0"
+                className="app-accent-bg inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--app-accent)] px-3.5 py-2 text-xs font-semibold text-[var(--app-accent-fg)] transition-opacity duration-150 ag-hover-accent-glow disabled:cursor-not-allowed disabled:opacity-45 shrink-0"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>
@@ -904,10 +903,10 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
               data-testid="ai-models-list-toggle"
               aria-expanded={modelsOpen}
               onClick={() => setModelsOpen((prev) => !prev)}
-              className="flex w-full cursor-pointer items-center justify-between gap-2 px-4 sm:px-5 py-3 text-start transition-colors duration-150 ag-hover-surface"
+              className="flex w-full cursor-pointer items-center justify-between gap-2 px-4 sm:px-5 py-3.5 text-start transition-colors duration-150 ag-hover-surface"
             >
-              <span className="inline-flex items-center gap-2 text-xs font-medium text-[var(--app-text)]">
-                <Layers className="h-3.5 w-3.5 text-[var(--app-text-muted)] shrink-0" />
+              <span className="inline-flex items-center gap-2.5 text-xs font-medium text-[var(--app-text)]">
+                <Layers className="h-4 w-4 text-[var(--app-text-muted)] shrink-0" />
                 <span>{copy.modelsListToggleLabel}</span>
                 <span className="rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-1.5 py-0.5 font-mono-tabular text-[10.5px] text-[var(--app-text-muted)]">
                   {selectedManifest.bindings.length} {copy.modelsCountUnit}
@@ -949,10 +948,9 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
         )}
       </section>
 
-      {/* Card 2: Collapsible Advanced Settings (CLOSED by default; smooth open/close, NO hover scale) */}
+      {/* Card 2: Collapsible Advanced Settings (exact same glass card + icon anatomy as Security / System tabs) */}
       <section
         id="ai-advanced"
-        data-gradient-transparent="true"
         className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] overflow-hidden"
       >
         <button
@@ -960,14 +958,17 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
           data-testid="ai-advanced-toggle"
           aria-expanded={advancedOpen}
           onClick={() => setAdvancedOpen((prev) => !prev)}
-          className="flex w-full cursor-pointer items-center justify-between gap-2 px-4 sm:px-5 py-3.5 text-start transition-colors duration-150 ag-hover-surface"
+          className="flex w-full cursor-pointer items-center justify-between gap-3 p-4 sm:p-5 text-start transition-colors duration-150 ag-hover-surface"
         >
-          <div className="min-w-0">
-            <div className="text-sm font-semibold text-[var(--app-text)]">
-              {copy.advancedSettingsTitle}
-            </div>
-            <div className="mt-0.5 text-xs text-[var(--app-text-muted)]">
-              {copy.advancedSettingsHint}
+          <div className="flex items-start gap-2.5 min-w-0">
+            <SlidersHorizontal className="h-4 w-4 text-[var(--app-text-muted)] mt-0.5 shrink-0" />
+            <div className="min-w-0">
+              <div className="text-sm font-medium text-[var(--app-text)]">
+                {copy.advancedSettingsTitle}
+              </div>
+              <div className="mt-0.5 text-xs text-[var(--app-text-muted)]">
+                {copy.advancedSettingsHint}
+              </div>
             </div>
           </div>
           <ChevronDown
@@ -1116,7 +1117,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                       data-testid="ai-ollama-connect-btn"
                       disabled={isBusy}
                       onClick={() => void handleProbeOllama()}
-                      className="cursor-pointer rounded-lg bg-[var(--app-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--app-accent-fg)] transition-opacity ag-hover-accent-glow disabled:cursor-not-allowed disabled:opacity-50"
+                      className="app-accent-bg cursor-pointer rounded-lg bg-[var(--app-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--app-accent-fg)] transition-opacity ag-hover-accent-glow disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {copy.ollamaConnectButton}
                     </button>
@@ -1326,10 +1327,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
               </button>
             </div>
 
-            <div
-              data-gradient-transparent="true"
-              className="space-y-2 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)]/45 p-3 text-xs"
-            >
+            <div className="space-y-2 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-3 text-xs">
               <div className="flex justify-between">
                 <span className="text-[var(--app-text-muted)]">{copy.packagesSectionTitle}</span>
                 <span className="font-semibold text-[var(--app-text)]">
@@ -1398,7 +1396,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                   isBusy || (dialogManifest.compatibility === 'performance_risk' && !riskAccepted)
                 }
                 onClick={() => void handleStartInstallConfirmed()}
-                className="cursor-pointer rounded-lg bg-[var(--app-accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--app-accent-fg)] transition-opacity ag-hover-accent-glow disabled:cursor-not-allowed disabled:opacity-45"
+                className="app-accent-bg cursor-pointer rounded-lg bg-[var(--app-accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--app-accent-fg)] transition-opacity ag-hover-accent-glow disabled:cursor-not-allowed disabled:opacity-45"
               >
                 {copy.confirmInstallButton}
               </button>
