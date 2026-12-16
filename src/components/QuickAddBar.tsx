@@ -1,10 +1,29 @@
-import { Calendar, Check, ChevronDown, Clock, Flag, Folder, Plus, Search, X } from 'lucide-react';
+import {
+  Calendar,
+  Check,
+  ChevronDown,
+  Clock,
+  Flag,
+  Folder,
+  Loader2,
+  Mic,
+  Plus,
+  Search,
+  Sparkles,
+  Square,
+  X,
+} from 'lucide-react';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { aiClient } from '../api/aiClient';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
+import { getAiCopy } from '../i18n/core/aiCopy';
 import { useI18n } from '../i18n/I18nContext';
 import { usePreferencesSelector } from '../store/preferencesStore';
+import { workspaceUiStore } from '../store/workspaceUiStore';
 import type { Category, Priority } from '../types';
+import type { AiParsedTaskDraft } from '../types/ai';
+import { startOfflineVoiceCapture, type VoiceCaptureSession } from '../utils/audioRecorder';
 import { createClientId } from '../utils/id';
 import {
   addDaysToDateString,
@@ -44,11 +63,17 @@ export const QuickAddBar = React.memo(function QuickAddBar({
   defaultDueDate,
   onAdd,
 }: QuickAddBarProps) {
-  const { t, meta } = useI18n();
+  const { t, lang, meta } = useI18n();
+  const aiCopy = useMemo(() => getAiCopy(lang), [lang]);
   const defaultPriority = usePreferencesSelector((s) => s.defaultPriority, Object.is);
   const timeFormat = usePreferencesSelector((s) => s.timeFormat, Object.is);
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState<Priority>(defaultPriority);
+  const [isRecordingVoice, setIsRecordingVoice] = useState(false);
+  const [isAiBusy, setIsAiBusy] = useState(false);
+  const [aiDraft, setAiDraft] = useState<AiParsedTaskDraft | null>(null);
+  const [aiNotice, setAiNotice] = useState<{ text: string; needsSetup?: boolean } | null>(null);
+  const voiceSessionRef = useRef<VoiceCaptureSession | null>(null);
 
   useEffect(() => {
     setPriority(defaultPriority);
@@ -90,11 +115,120 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
+      voiceSessionRef.current?.cancel();
+      voiceSessionRef.current = null;
     };
   }, []);
 
+  const handleToggleVoiceDictation = useCallback(async () => {
+    setAiNotice(null);
+    if (isRecordingVoice && voiceSessionRef.current) {
+      setIsRecordingVoice(false);
+      setIsAiBusy(true);
+      try {
+        const audio = await voiceSessionRef.current.stop();
+        voiceSessionRef.current = null;
+        if (audio.durationMs < 250) return;
+        const result = await aiClient.transcribeWav(audio.wavBase64, lang);
+        if (!isMountedRef.current) return;
+        if (result.text.trim()) {
+          setTitle((prev) =>
+            prev.trim() ? `${prev.trim()} ${result.text.trim()}` : result.text.trim(),
+          );
+          inputRef.current?.focus();
+        }
+        if (result.fallbackNotice) {
+          setAiNotice({ text: result.fallbackNotice });
+        }
+      } catch (err) {
+        if (!isMountedRef.current) return;
+        const msg = err instanceof Error ? err.message : String(err);
+        setAiNotice({
+          text: msg,
+          needsSetup: /not installed|requires a managed|Settings/i.test(msg),
+        });
+      } finally {
+        if (isMountedRef.current) setIsAiBusy(false);
+      }
+      return;
+    }
+
+    if (!aiClient.isSupported()) {
+      setAiNotice({ text: aiCopy.aiNotInstalledPrompt, needsSetup: true });
+      return;
+    }
+    try {
+      const snap = await aiClient.getSnapshot(false);
+      const voiceReady =
+        snap.capabilitiesReady.voice_dictation_general ||
+        snap.capabilitiesReady.voice_dictation_low_resource;
+      if (!voiceReady) {
+        setAiNotice({ text: aiCopy.aiNotInstalledPrompt, needsSetup: true });
+        return;
+      }
+      const session = await startOfflineVoiceCapture();
+      voiceSessionRef.current = session;
+      setIsRecordingVoice(true);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setAiNotice({ text: msg, needsSetup: /not installed|Settings/i.test(msg) });
+    }
+  }, [isRecordingVoice, lang, inputRef, aiCopy.aiNotInstalledPrompt]);
+
+  const handleAiSmartParse = useCallback(async () => {
+    const raw = title.trim();
+    if (!raw || isAiBusy) return;
+    setAiNotice(null);
+    setAiDraft(null);
+    if (!aiClient.isSupported()) {
+      setAiNotice({ text: aiCopy.aiNotInstalledPrompt, needsSetup: true });
+      return;
+    }
+    setIsAiBusy(true);
+    try {
+      const draft = await aiClient.parseTask(raw, lang, todayStr);
+      if (isMountedRef.current) {
+        setAiDraft(draft);
+      }
+    } catch (err) {
+      if (!isMountedRef.current) return;
+      const msg = err instanceof Error ? err.message : String(err);
+      setAiNotice({
+        text: msg,
+        needsSetup: /not installed|No Ollama|Settings/i.test(msg),
+      });
+    } finally {
+      if (isMountedRef.current) setIsAiBusy(false);
+    }
+  }, [title, isAiBusy, lang, todayStr, aiCopy.aiNotInstalledPrompt]);
+
   const effectiveCategoryId = categoryOverride !== undefined ? categoryOverride : defaultCategoryId;
   const effectiveDueDate = dueDateOverride !== undefined ? dueDateOverride : defaultDueDate;
+
+  const handleApplyAiDraft = useCallback(async () => {
+    if (!aiDraft || isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
+    try {
+      await onAdd({
+        id: createClientId(),
+        title: aiDraft.title,
+        priority: aiDraft.priority,
+        dueDate: aiDraft.dueDate ?? effectiveDueDate,
+        dueTime: aiDraft.dueTime,
+        categoryId: effectiveCategoryId,
+        important: defaultImportant || aiDraft.priority === 'high',
+      });
+      if (isMountedRef.current) {
+        setTitle('');
+        setAiDraft(null);
+        setAiNotice(null);
+      }
+    } finally {
+      isSubmittingRef.current = false;
+      if (isMountedRef.current) setIsSubmitting(false);
+    }
+  }, [aiDraft, onAdd, effectiveDueDate, effectiveCategoryId, defaultImportant]);
 
   const showCatSearch = categories.length > 8;
   const filteredCatEntries = useMemo(() => {
@@ -425,6 +559,42 @@ export const QuickAddBar = React.memo(function QuickAddBar({
           className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--app-text)] placeholder:text-[var(--app-text-muted)] focus:outline-none"
         />
         <button
+          type="button"
+          data-testid="quickadd-voice-btn"
+          disabled={isAiBusy}
+          onClick={() => void handleToggleVoiceDictation()}
+          aria-label={isRecordingVoice ? aiCopy.quickAddMicListening : aiCopy.quickAddMicTitle}
+          title={isRecordingVoice ? aiCopy.quickAddMicListening : aiCopy.quickAddMicTitle}
+          className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center transition-colors disabled:opacity-45 ${
+            isRecordingVoice
+              ? 'text-rose-500 animate-pulse'
+              : 'text-[var(--app-text-muted)] ag-hover-crisp'
+          }`}
+        >
+          {isRecordingVoice ? (
+            <Square className="h-3.5 w-3.5 fill-current" />
+          ) : (
+            <Mic className="h-4 w-4" />
+          )}
+        </button>
+        {title.trim().length >= 3 && (
+          <button
+            type="button"
+            data-testid="quickadd-ai-parse-btn"
+            disabled={isAiBusy}
+            onClick={() => void handleAiSmartParse()}
+            aria-label={aiCopy.quickAddAiParseTitle}
+            title={aiCopy.quickAddAiParseTitle}
+            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center text-[var(--app-accent-text)] ag-hover-crisp disabled:opacity-45"
+          >
+            {isAiBusy ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="h-4 w-4" />
+            )}
+          </button>
+        )}
+        <button
           type="submit"
           disabled={!title.trim() || isSubmitting}
           className="app-accent-bg shrink-0 cursor-pointer rounded-lg px-4 py-1.5 text-sm font-medium whitespace-nowrap ag-hover-accent-glow disabled:cursor-not-allowed disabled:opacity-50"
@@ -433,6 +603,87 @@ export const QuickAddBar = React.memo(function QuickAddBar({
           {t.addButton}
         </button>
       </div>
+
+      {aiNotice && (
+        <div
+          data-testid="quickadd-ai-notice"
+          className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--app-border)] bg-[var(--app-bg)]/60 px-3.5 py-2 text-[11px] text-[var(--app-text-muted)]"
+        >
+          <span>{aiNotice.text}</span>
+          <div className="flex items-center gap-2">
+            {aiNotice.needsSetup && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAiNotice(null);
+                  workspaceUiStore.openSettings('ai');
+                }}
+                className="font-semibold text-[var(--app-accent-text)] ag-hover-crisp"
+              >
+                {aiCopy.openAiSettingsButton}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setAiNotice(null)}
+              aria-label={t.closeMenu}
+              className="text-[var(--app-text-muted)] ag-hover-crisp"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {aiDraft && (
+        <div
+          data-testid="quickadd-ai-draft-preview"
+          className="space-y-2 border-t border-[var(--app-accent)]/35 bg-[var(--app-accent)]/8 px-3.5 py-2.5 text-xs"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--app-accent-text)]">
+              <Sparkles className="h-3.5 w-3.5" />
+              {aiCopy.aiDraftPreviewTitle} · {aiDraft.modelUsed}
+            </span>
+            <button
+              type="button"
+              onClick={() => setAiDraft(null)}
+              className="text-[var(--app-text-muted)] ag-hover-crisp"
+              aria-label={aiCopy.cancelButton}
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <p className="font-semibold text-[var(--app-text)]">{aiDraft.title}</p>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--app-text-muted)]">
+            <span>{aiDraft.priority}</span>
+            {aiDraft.dueDate && <span>· {aiDraft.dueDate}</span>}
+            {aiDraft.dueTime && <span>{aiDraft.dueTime}</span>}
+            {aiDraft.tags.map((tg) => (
+              <span key={tg} className="text-[var(--app-accent-text)]">
+                #{tg}
+              </span>
+            ))}
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setAiDraft(null)}
+              className="rounded-md border border-[var(--app-border)] px-2.5 py-1 text-[11px] text-[var(--app-text-muted)]"
+            >
+              {aiCopy.cancelButton}
+            </button>
+            <button
+              type="button"
+              data-testid="quickadd-ai-apply-btn"
+              onClick={() => void handleApplyAiDraft()}
+              className="rounded-md bg-[var(--app-accent)] px-3 py-1 text-[11px] font-semibold text-[var(--app-accent-fg)]"
+            >
+              {aiCopy.aiApplyDraftButton}
+            </button>
+          </div>
+        </div>
+      )}
 
       <div
         data-gradient-transparent="true"

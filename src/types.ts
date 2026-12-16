@@ -79,6 +79,7 @@ export type SettingsTabId =
   | 'language'
   | 'notifications'
   | 'shortcuts'
+  | 'ai'
   | 'security'
   | 'data'
   | 'trash'

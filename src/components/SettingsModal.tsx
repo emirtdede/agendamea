@@ -20,6 +20,7 @@ import {
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api/client';
+import { getAiCopy } from '../i18n/core/aiCopy';
 import { useI18n } from '../i18n/I18nContext';
 import type { LegalDocId } from '../i18n/translations';
 import { useUpdaterSelector } from '../store/updaterStore';
@@ -68,7 +69,8 @@ export function SettingsModal({
   actions,
   isClosing = false,
 }: SettingsModalProps) {
-  const { t, meta, legalDocs } = useI18n();
+  const { t, lang, meta, legalDocs } = useI18n();
+  const aiCopy = useMemo(() => getAiCopy(lang), [lang]);
   const hasAppUpdate = useUpdaterSelector(
     (s) => s.updateState.status === 'available' || s.updateState.status === 'downloaded',
     Object.is,
@@ -253,6 +255,7 @@ export function SettingsModal({
           { id: 'language', label: t.settingsTabLanguage, icon: Globe },
           { id: 'notifications', label: t.settingsTabNotifications, icon: Bell },
           { id: 'shortcuts', label: t.keyboardShortcutsTitle, icon: Keyboard },
+          { id: 'ai', label: aiCopy.tabLabel, icon: Sparkles },
         ],
       },
       {
@@ -294,6 +297,7 @@ export function SettingsModal({
       t.settingsTabLanguage,
       t.settingsTabNotifications,
       t.keyboardShortcutsTitle,
+      aiCopy.tabLabel,
       t.settingsNavGroupSecurityData,
       t.settingsTabSecurity,
       t.dataAndBackupTitle,
@@ -316,7 +320,7 @@ export function SettingsModal({
     const q = settingsSearch.trim();
     if (!q) return [];
     return SETTINGS_SEARCH_INDEX.filter((entry) => {
-      const label = String(t[entry.labelKey] ?? '');
+      const label = entry.aiCopyKey ? aiCopy[entry.aiCopyKey] : String(t[entry.labelKey] ?? '');
       const tabName = tabLabelById.get(entry.tab) ?? '';
       if (
         matchesLocaleQuery(label, q) ||
@@ -330,7 +334,7 @@ export function SettingsModal({
       }
       return false;
     }).slice(0, 8);
-  }, [settingsSearch, t, tabLabelById]);
+  }, [settingsSearch, t, tabLabelById, aiCopy]);
 
   const handleSelectSearchResult = (entry: SettingsSearchEntry) => {
     navSeqRef.current += 1;
@@ -371,7 +375,7 @@ export function SettingsModal({
 
   const activeNavMeta = navItems.find((item) => item.id === activeTab) ?? navItems[0];
   const ActiveTabIcon = activeNavMeta?.icon ?? Palette;
-  const isWideTab = activeTab === 'about' || activeTab === 'shortcuts';
+  const isWideTab = activeTab === 'about' || activeTab === 'shortcuts' || activeTab === 'ai';
 
   const renderSearchBox = () => (
     <div className="relative">
@@ -418,7 +422,7 @@ export function SettingsModal({
             className="flex w-full flex-col items-start rounded-md px-2.5 py-1.5 text-start ag-hover-crisp transition-colors"
           >
             <span className="text-xs font-medium text-[var(--app-text)]">
-              {String(t[entry.labelKey] ?? '')}
+              {entry.aiCopyKey ? aiCopy[entry.aiCopyKey] : String(t[entry.labelKey] ?? '')}
             </span>
             <span className="text-[10.5px] text-[var(--app-text-muted)]">
               {tabLabelById.get(entry.tab)}

@@ -30,6 +30,8 @@ import {
 } from 'lucide-react';
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { aiClient } from '../api/aiClient';
+import { getAiCopy } from '../i18n/core/aiCopy';
 import { useI18n } from '../i18n/I18nContext';
 import { preferencesStore, usePreferencesSelector } from '../store/preferencesStore';
 import { shortcutStore } from '../store/shortcutStore';
@@ -119,6 +121,7 @@ export function CommandPalette({
   onLockAppNow,
 }: CommandPaletteProps) {
   const { t, lang } = useI18n();
+  const aiCopy = useMemo(() => getAiCopy(lang), [lang]);
   const prefs = usePreferencesSelector((s) => ({
     themeMode: s.themeMode,
     themeId: s.themeId,
@@ -131,6 +134,59 @@ export function CommandPalette({
   const [isClosing, setIsClosing] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [semanticMatchIds, setSemanticMatchIds] = useState<string[]>([]);
+  const [dailyBrief, setDailyBrief] = useState<{
+    summary: string;
+    focusOrder: string[];
+    model: string;
+  } | null>(null);
+  const [briefLoading, setBriefLoading] = useState(false);
+
+  const handleGenerateDailyBrief = useCallback(async () => {
+    if (briefLoading) return;
+    if (!aiClient.isSupported()) {
+      onOpenSettings('ai');
+      return;
+    }
+    setBriefLoading(true);
+    try {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const res = await aiClient.dailyBrief(lang, todayIso);
+      if (res.summary) {
+        setDailyBrief({ summary: res.summary, focusOrder: res.focusOrder, model: res.modelUsed });
+      }
+    } catch {
+      onOpenSettings('ai');
+    } finally {
+      setBriefLoading(false);
+    }
+  }, [briefLoading, lang, onOpenSettings]);
+
+  // Debounced optional local semantic search (Qwen3-Embedding-0.6B / Ollama) merged with lexical search
+  useEffect(() => {
+    const clean = query.trim();
+    if (!open || clean.length < 3 || !aiClient.isSupported()) {
+      setSemanticMatchIds([]);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void aiClient
+        .semanticSearch(clean, 6)
+        .then((res) => {
+          if (!cancelled) {
+            setSemanticMatchIds(res.matches.map((m) => m.todoId));
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setSemanticMatchIds([]);
+        });
+    }, 240);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [open, query]);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -463,6 +519,25 @@ export function CommandPalette({
         onSelect: () => onOpenSettings('trash'),
       },
       {
+        id: 'action-ai-daily-brief',
+        group: 'actions',
+        title: aiCopy.aiDailyBriefTitle,
+        subtitle: aiCopy.aiDailyBriefAction,
+        keywords: 'ai daily brief focus summary plan gunluk ozet odak yapay zeka',
+        icon: <Sparkles className="h-[15px] w-[15px]" />,
+        onSelect: () => void handleGenerateDailyBrief(),
+      },
+      {
+        id: 'nav-settings-ai',
+        group: 'navigation',
+        title: aiCopy.tabLabel,
+        subtitle: t.settingsNavGroupWorkspace,
+        keywords:
+          'local ai yapay zeka qwen gemma whisper omnilingual ollama voice dictation semantic search model',
+        icon: <Sparkles className="h-[15px] w-[15px]" />,
+        onSelect: () => onOpenSettings('ai'),
+      },
+      {
         id: 'nav-settings-system',
         group: 'navigation',
         title: t.settingsTabSystem,
@@ -587,6 +662,9 @@ export function CommandPalette({
 
     return [...actions, ...records, ...navigation, ...themes];
   }, [
+    aiCopy.aiDailyBriefAction,
+    aiCopy.aiDailyBriefTitle,
+    aiCopy.tabLabel,
     categories,
     categoryById,
     counts.categories,
@@ -594,6 +672,7 @@ export function CommandPalette({
     counts.smart.completed,
     counts.smart.important,
     counts.smart.today,
+    handleGenerateDailyBrief,
     lang,
     mounted,
     appLockEnabled,
@@ -633,6 +712,35 @@ export function CommandPalette({
         })
       : allItems;
 
+    // Append verified local semantic matches that were not caught by exact lexical search,
+    // explicitly labeled with the distinct semantic badge (never presented as exact match).
+    const lexicalIds = new Set(filtered.map((item) => item.id));
+    const semanticExtras: CommandItem[] = [];
+    if (hasQuery && semanticMatchIds.length > 0) {
+      const todoById = new Map(todos.map((td) => [td.id, td]));
+      for (const tid of semanticMatchIds) {
+        const recordId = `record-todo-${tid}`;
+        if (lexicalIds.has(recordId)) continue;
+        const td = todoById.get(tid);
+        if (!td || td.deletedAt) continue;
+        semanticExtras.push({
+          id: recordId,
+          group: 'records',
+          title: td.title,
+          subtitle: td.dueDate ?? undefined,
+          keywords: td.title,
+          badge: aiCopy.semanticMatchBadge,
+          icon: td.completed ? (
+            <CheckCircle2 className="h-[15px] w-[15px] text-emerald-500" />
+          ) : (
+            <Sparkles className="h-[15px] w-[15px] text-[var(--app-accent-text)]" />
+          ),
+          onSelect: () => onSelectTodo(td),
+        });
+      }
+    }
+    const mergedFiltered = semanticExtras.length > 0 ? [...filtered, ...semanticExtras] : filtered;
+
     const groupMeta: Array<{ key: CommandGroupKey; label: string; limit: number }> = [
       { key: 'actions', label: t.cmdPaletteGroupActions, limit: hasQuery ? 12 : 6 },
       { key: 'records', label: t.cmdPaletteGroupRecords, limit: hasQuery ? 20 : 6 },
@@ -644,7 +752,7 @@ export function CommandPalette({
     const flat: CommandItem[] = [];
 
     for (const meta of groupMeta) {
-      const bucket = filtered.filter((item) => item.group === meta.key).slice(0, meta.limit);
+      const bucket = mergedFiltered.filter((item) => item.group === meta.key).slice(0, meta.limit);
       if (bucket.length > 0) {
         sections.push({ key: meta.key, label: meta.label, items: bucket });
         for (const item of bucket) flat.push(item);
@@ -653,12 +761,16 @@ export function CommandPalette({
 
     return { groupedSections: sections, flatItems: flat };
   }, [
+    aiCopy.semanticMatchBadge,
     allItems,
+    onSelectTodo,
     query,
+    semanticMatchIds,
     t.cmdPaletteGroupActions,
     t.cmdPaletteGroupNavigation,
     t.cmdPaletteGroupRecords,
     t.cmdPaletteGroupThemes,
+    todos,
   ]);
 
   useEffect(() => {
@@ -773,6 +885,46 @@ export function CommandPalette({
             Esc
           </button>
         </div>
+
+        {(briefLoading || dailyBrief) && (
+          <div
+            data-testid="cmd-palette-ai-brief"
+            className="border-b border-[var(--app-border)] bg-[var(--app-accent)]/8 px-3.5 py-2.5 text-xs space-y-1.5"
+          >
+            <div className="flex items-center justify-between gap-2 font-semibold text-[var(--app-accent-text)]">
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5" />
+                {aiCopy.aiDailyBriefTitle}
+                {dailyBrief ? ` · ${dailyBrief.model}` : ''}
+              </span>
+              <button
+                type="button"
+                onClick={() => setDailyBrief(null)}
+                className="text-[11px] text-[var(--app-text-muted)]"
+              >
+                {aiCopy.cancelButton}
+              </button>
+            </div>
+            {briefLoading ? (
+              <p className="text-[11px] text-[var(--app-text-muted)]">...</p>
+            ) : (
+              dailyBrief && (
+                <>
+                  <p className="text-[11.5px] leading-relaxed text-[var(--app-text)]">
+                    {dailyBrief.summary}
+                  </p>
+                  {dailyBrief.focusOrder.length > 0 && (
+                    <ol className="list-decimal ps-4 text-[11px] text-[var(--app-text-muted)]">
+                      {dailyBrief.focusOrder.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ol>
+                  )}
+                </>
+              )
+            )}
+          </div>
+        )}
 
         <div
           id="command-palette-listbox"

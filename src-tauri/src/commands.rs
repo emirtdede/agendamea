@@ -5,6 +5,11 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, State, Theme};
 
 use crate::AppState;
+use crate::ai_core::types::{
+    AiCoreSnapshot, AiDailyBriefResult, AiManagementMode, AiParsedTaskDraft, AiRuntimePreferences,
+    AiSemanticSearchResult, AiSubtaskSuggestionResult, AiTranscriptionResult, InstallationRecord,
+    PackageId, ProviderBinding,
+};
 use crate::diagnostics::{self, CrashReportInput};
 use crate::error::{AppError, AppResult};
 use crate::icons;
@@ -1097,6 +1102,243 @@ pub fn cmd_updater_quit_and_install(
         return Ok(json!({ "ok": true }));
     }
     Ok(json!({ "ok": false }))
+}
+
+// ============================================================================
+// Universal AI Core v3.1.0 Commands (Managed Packs, Mod B Ollama, Inference)
+// ============================================================================
+
+#[tauri::command]
+pub async fn cmd_ai_get_snapshot(
+    state: State<'_, AppState>,
+    detect_if_missing: Option<bool>,
+) -> AppResult<AiCoreSnapshot> {
+    state.app_lock.ensure_unlocked()?;
+    let ai = std::sync::Arc::clone(&state.ai_core);
+    let detect = detect_if_missing.unwrap_or(true);
+    tokio::task::spawn_blocking(move || ai.snapshot(detect))
+        .await
+        .map_err(|e| AppError::Internal(format!("AI snapshot worker failed: {e}")))
+}
+
+#[tauri::command]
+pub async fn cmd_ai_redetect_hardware(state: State<'_, AppState>) -> AppResult<AiCoreSnapshot> {
+    state.app_lock.ensure_unlocked()?;
+    let ai = std::sync::Arc::clone(&state.ai_core);
+    tokio::task::spawn_blocking(move || ai.redetect_hardware())
+        .await
+        .map_err(|e| AppError::Internal(format!("Hardware redetect worker failed: {e}")))
+}
+
+#[tauri::command]
+pub async fn cmd_ai_install_package(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    package_id: String,
+    accept_performance_risk: Option<bool>,
+) -> AppResult<InstallationRecord> {
+    state.app_lock.ensure_unlocked()?;
+    let parsed_id = PackageId::from_code(&package_id)
+        .ok_or_else(|| AppError::Validation(format!("Invalid AI package ID: {package_id}")))?;
+    state
+        .ai_core
+        .install_package(
+            parsed_id,
+            accept_performance_risk.unwrap_or(false),
+            Some(&app),
+        )
+        .await
+}
+
+#[tauri::command]
+pub fn cmd_ai_pause_install(state: State<'_, AppState>) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    state.ai_core.download_control.request_pause();
+    Ok(json!({ "ok": true, "paused": true }))
+}
+
+#[tauri::command]
+pub fn cmd_ai_resume_install(state: State<'_, AppState>) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    state.ai_core.download_control.request_resume();
+    Ok(json!({ "ok": true, "resumed": true }))
+}
+
+#[tauri::command]
+pub fn cmd_ai_cancel_install(state: State<'_, AppState>) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    state.ai_core.download_control.request_cancel();
+    Ok(json!({ "ok": true, "cancelled": true }))
+}
+
+#[tauri::command]
+pub async fn cmd_ai_repair_package(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> AppResult<InstallationRecord> {
+    state.app_lock.ensure_unlocked()?;
+    state.ai_core.repair_active_package(Some(&app)).await
+}
+
+#[tauri::command]
+pub async fn cmd_ai_uninstall_package(state: State<'_, AppState>) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    let (removed, freed) = state.ai_core.uninstall_managed_package().await?;
+    Ok(json!({ "ok": true, "removedFiles": removed, "freedBytes": freed }))
+}
+
+#[tauri::command]
+pub fn cmd_ai_cleanup_storage(state: State<'_, AppState>) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    let (removed, freed) = state.ai_core.storage.cleanup_unused_blobs()?;
+    Ok(json!({ "ok": true, "removedFiles": removed, "freedBytes": freed }))
+}
+
+#[tauri::command]
+pub fn cmd_ai_update_preferences(
+    state: State<'_, AppState>,
+    preferences: AiRuntimePreferences,
+) -> AppResult<AiRuntimePreferences> {
+    state.app_lock.ensure_unlocked()?;
+    state.ai_core.update_preferences(preferences)
+}
+
+#[tauri::command]
+pub fn cmd_ai_switch_mode(
+    state: State<'_, AppState>,
+    mode: AiManagementMode,
+) -> AppResult<AiRuntimePreferences> {
+    state.app_lock.ensure_unlocked()?;
+    state.ai_core.switch_mode(mode)
+}
+
+#[tauri::command]
+pub async fn cmd_ai_configure_ollama(
+    state: State<'_, AppState>,
+    base_url: String,
+    allow_remote_host: Option<bool>,
+    block_cloud_proxy: Option<bool>,
+    task_assist_model: Option<String>,
+    semantic_search_model: Option<String>,
+) -> AppResult<ProviderBinding> {
+    state.app_lock.ensure_unlocked()?;
+    state
+        .ai_core
+        .configure_and_probe_ollama(
+            base_url,
+            allow_remote_host.unwrap_or(false),
+            block_cloud_proxy.unwrap_or(true),
+            task_assist_model,
+            semantic_search_model,
+        )
+        .await
+}
+
+#[tauri::command]
+pub async fn cmd_ai_test_ollama_health(
+    state: State<'_, AppState>,
+    model_name: String,
+) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    let ms = state.ai_core.test_ollama_health(&model_name).await?;
+    Ok(json!({ "ok": true, "latencyMs": ms }))
+}
+
+#[tauri::command]
+pub fn cmd_ai_export_diagnostics(state: State<'_, AppState>) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    Ok(state.ai_core.build_redacted_diagnostics_report())
+}
+
+#[tauri::command]
+pub async fn cmd_ai_unload_models(state: State<'_, AppState>) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
+    state.ai_core.router.unload_all().await;
+    Ok(json!({ "ok": true }))
+}
+
+#[tauri::command]
+pub async fn cmd_ai_parse_task(
+    state: State<'_, AppState>,
+    text: String,
+    locale: String,
+    today_iso: String,
+) -> AppResult<AiParsedTaskDraft> {
+    state.app_lock.ensure_unlocked()?;
+    let res = state.ai_core.parse_task(&text, &locale, &today_iso).await?;
+    schedule_idle_unload(&state);
+    Ok(res)
+}
+
+#[tauri::command]
+pub async fn cmd_ai_suggest_subtasks(
+    state: State<'_, AppState>,
+    title: String,
+    notes: Option<String>,
+    locale: String,
+) -> AppResult<AiSubtaskSuggestionResult> {
+    state.app_lock.ensure_unlocked()?;
+    let res = state
+        .ai_core
+        .suggest_subtasks(&title, notes.as_deref().unwrap_or(""), &locale)
+        .await?;
+    schedule_idle_unload(&state);
+    Ok(res)
+}
+
+#[tauri::command]
+pub async fn cmd_ai_daily_brief(
+    state: State<'_, AppState>,
+    locale: String,
+    today_iso: String,
+) -> AppResult<AiDailyBriefResult> {
+    state.app_lock.ensure_unlocked()?;
+    let boot = state.db.get_bootstrap()?;
+    let res = state
+        .ai_core
+        .daily_brief(&boot.todos, &locale, &today_iso)
+        .await?;
+    schedule_idle_unload(&state);
+    Ok(res)
+}
+
+#[tauri::command]
+pub async fn cmd_ai_transcribe_wav(
+    state: State<'_, AppState>,
+    wav_base64: String,
+    language: String,
+) -> AppResult<AiTranscriptionResult> {
+    state.app_lock.ensure_unlocked()?;
+    use base64::Engine as _;
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(wav_base64.trim())
+        .map_err(|_| AppError::Validation("Invalid base64 WAV audio payload.".to_string()))?;
+    state.ai_core.transcribe_wav(&bytes, &language).await
+}
+
+#[tauri::command]
+pub async fn cmd_ai_semantic_search(
+    state: State<'_, AppState>,
+    query: String,
+    top_k: Option<usize>,
+) -> AppResult<AiSemanticSearchResult> {
+    state.app_lock.ensure_unlocked()?;
+    let boot = state.db.get_bootstrap()?;
+    let res = state
+        .ai_core
+        .semantic_search(&query, &boot.todos, top_k.unwrap_or(8))
+        .await?;
+    schedule_idle_unload(&state);
+    Ok(res)
+}
+
+fn schedule_idle_unload(state: &AppState) {
+    let ai = std::sync::Arc::clone(&state.ai_core);
+    let secs = ai.storage.load_preferences().idle_unload_seconds.max(30);
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_secs(secs + 2)).await;
+        ai.router.unload_if_idle(secs).await;
+    });
 }
 
 #[cfg(test)]

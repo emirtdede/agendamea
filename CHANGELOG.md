@@ -7,10 +7,11 @@ All notable changes to **Agendamea** are documented in this file.
 ### Breaking Changes
 
 - **Full Native Rust + Tauri v2 Desktop Architecture:** Replaced the Electron + Node.js/Express runtime (`better-sqlite3` loopback HTTP server) with a single native Rust + Tauri v2 Windows binary (`Agendamea.exe`, ~9.8 MB; Store MSIX ~5.8 MB). Existing `%APPDATA%\agendamea\agendamea.db` databases, `window-prefs.json`, and App Lock `scrypt` PIN/password hashes upgrade seamlessly with zero data loss.
-- **Focused Scope & Removed Legacy Surfaces:** Permanently removed Local AI / RAG / Voice Dictation / TTS, terminal CLI (`ag.exe`), built-in MCP server, webhooks (`ag serve`), Eisenhower Matrix view, standalone Portable SFX2 launcher, and 52 secondary locales to eliminate background overhead and focus strictly on fast, reliable daily task management.
+- **Focused Scope & Removed Legacy Surfaces:** Permanently removed legacy Node/Electron AI/RAG/TTS pipelines, terminal CLI (`ag.exe`), built-in MCP server, webhooks (`ag serve`), Eisenhower Matrix view, standalone Portable SFX2 launcher, and 52 secondary locales to eliminate background overhead and focus strictly on fast, reliable daily task management.
 
 ### Added
 
+- **Universal AI Core v3.1.0 (Optional Local-First AI, 100% Apache 2.0 / MIT):** Added native Rust `ai_core` with Win32 DXGI/CPUID/RAM hardware detection (4-trigger lifecycle, 0 startup scan/RAM overhead), 4 user-visible packages (`Light`, `Balanced`, `Powerful`, `Maximum`) backed by 24 internal reference profiles (`P01-V01..P04-V06`) and dynamic optimization, verified 2026 multilingual models covering all 21 global languages (**Qwen3.5** `0.8B/2B/4B/9B`, **Gemma 4** `E2B/E4B/12B`, **Whisper Large-v3-Turbo**, specialist **Meta Omnilingual ASR 300M INT8** via `sherpa-onnx` for Amharic/Swahili/Afrikaans, and **Qwen3-Embedding 0.6B** hybrid semantic search), resumable SHA-256 download/repair/rollback, and Mode B **Ollama** loopback integration.
 - **Windows 11 Acrylic & Mica Surface Materials:** Added orthogonal **Window Surface** selector (**Opaque**, **Windows Acrylic**, **Windows Mica**) that combines freely with all 20 solid color presets, Custom 2D HSV HEX, Match-Icon, and 24 multi-stop Gradients, with **Windows Acrylic + Ocean Gradient** and OS auto-detected language (English fallback) as clean defaults.
 - **Customizable Priority Colors:** Users can customize High, Normal, and Low priority badge/dot colors in **Settings -> Tasks & View** via preset swatches, 2D HSV picker, or HEX input.
 - **Theme-Matched DatePicker & Calendar Month/Year Jumper:** Replaced all native browser date popups with a custom Acrylic/theme-harmonized `DatePickerField` featuring 1-click 12-Month and 12-Year (`2020 - 2031`) quick-jump grids, plus a clickable Month/Year quick jumper on the main Calendar view.
@@ -21,7 +22,7 @@ All notable changes to **Agendamea** are documented in this file.
 
 - **Half-Screen Windows Snap Responsiveness (`640px` / `768px` / `960px`):** Lowered minimum window width to `640x520`, upgraded Kanban, Calendar, and all 12 Settings tabs to CSS `@container` container queries (all 7 calendar days visible without horizontal clipping even at `640px`), and fixed multi-tag task row alignment with zero orphaned separators.
 - **Notification Anti-Spam:** Deduplicates and coalesces repeated notifications per task/event, clears stale completion alerts when a task is unchecked, and enforces per-signature cooldown throttling on in-app toasts and Windows native notifications.
-- **Frameless Window & Microsoft Store Hardening:** Eliminated maximized DWM ghost caption buttons, synced TopBar bare logo stroke/gradient dynamically with active theme, enforced strict Tauri v2 CSP & minimal capabilities, hid external Sponsor links across both TopBar and About under Store packaging (Policy 10.8.7), and compiled PE32+ with High-Entropy ASLR, DEP, and Control Flow Guard (CFG).
+- **Frameless Window & Microsoft Store Hardening:** Eliminated maximized DWM ghost caption buttons, synced TopBar bare logo stroke/gradient dynamically with active theme, enforced strict Tauri v2 CSP & minimal capabilities, hid both TopBar GitHub and Sponsor buttons in Microsoft Store builds while preserving both links in About & Legal, and compiled PE32+ with High-Entropy ASLR, DEP, and Control Flow Guard (CFG).
 
 ## [1.1.0] - 2026-11-28
 

@@ -57,7 +57,7 @@
 <div align="center">
   <img src="assets/agendamea-logo-white.svg" alt="Agendamea White Logo" width="108" height="108" />
   <h3>Agendamea - Fast, Local-First Daily Task Manager for Windows</h3>
-  <p><em>Tauri v2 + Rust Core + List / Kanban / Calendar + 21 Global Languages + Zero-Seam Theme &amp; Gradient Studio + Local SQLite WAL</em></p>
+  <p><em>Tauri v2 + Rust Core + Optional Local AI (Universal AI Core v3.1.0) + List / Kanban / Calendar + 21 Global Languages + Windows Acrylic / Mica</em></p>
   <p><strong>Windows Desktop &amp; Microsoft Store &bull; Engineered &amp; Published by <a href="https://vellium.dev">Vellium</a></strong></p>
 </div>
 
@@ -92,6 +92,12 @@ Every surface follows strict accessibility, localization, and security boundarie
 - **Notification Matrix:** Five preset profiles (Balanced, All, Focus, Silent In-App, Custom), side-by-side event and channel controls (Desktop, In-App, Both, Off), reminder lead time, Quiet Hours, Daily Digest, and an in-app Notification Center backed by native Windows WinRT Toast notifications.
 - **Interactive Shortcuts & Live Key Tester:** Rebind in-app shortcuts and Windows-wide Quick Add (`Ctrl+Alt+N` with conflict auto-resolution), inspect live key combinations in the built-in Key Tester, execute commands directly, or export bindings to JSON.
 - **21 Global Languages & 10-Step Welcome Wizard:** Native all-continent coverage across Europe, the Americas, Asia, Africa, and Oceania (TR, EN, DE, FR, ES, IT, PT, PT-BR, NL, PL, RU, ZH-CN, ZH-TW, JA, KO, HI, ID, AR with RTL, SW, AM, AF) across the desktop UI and Windows Setup/Uninstaller, paired with a replayable 10-step first-run wizard.
+
+### <img src="assets/icons/ai.svg" width="18" height="18" align="absmiddle" alt="" /> Optional Local-First AI (Universal AI Core v3.1.0)
+
+- **4 Simple User Packages, 24 Internal Profiles:** Automatic Win32 DXGI/CPUID/RAM hardware profiling recommends **Light**, **Balanced**, **Powerful**, or **Maximum** without exposing VRAM or quantization jargon. Zero models are loaded at startup; lazy loading and idle unload keep idle RAM minimal.
+- **2026 Commercial-Safe Multilingual Models (All 21 Global Languages):** Uses Apache 2.0 / MIT local models (**Qwen3.5** `0.8B/2B/4B/9B` and **Gemma 4** `E2B/E4B/12B` via `llama.cpp`, **Whisper Large-v3-Turbo** via `whisper.cpp`, specialist **Meta Omnilingual ASR 300M INT8** via `sherpa-onnx` for Amharic/Swahili/Afrikaans, and **Qwen3-Embedding 0.6B** for optional hybrid semantic search in `Ctrl+K`), plus Mode B **Ollama** loopback support.
+- **Zero Cloud Cost & Safe Previews:** Resumable SHA-256 verified downloads with atomic package rollback; natural-language task parsing, subtask suggestions, and offline daily focus briefs always preview before applying.
 
 ### <img src="assets/icons/shield.svg" width="18" height="18" align="absmiddle" alt="" /> Local Privacy, App Lock & Safe Backups
 
@@ -287,7 +293,7 @@ Licensed under the **MIT License**. See [LICENSE](LICENSE) for details.
 <div align="center">
   <img src="assets/agendamea-logo-white.svg" alt="Agendamea Beyaz Logo" width="108" height="108" />
   <h3>Agendamea - Windows İçin Hızlı, Yerel Öncelikli Günlük Görev Yöneticisi</h3>
-  <p><em>Tauri v2 + Rust Çekirdek + Liste / Kanban / Takvim + 21 Küresel Dil + Sıfır Sızıntı Tema &amp; Gradyan Stüdyosu + Yerel SQLite WAL</em></p>
+  <p><em>Tauri v2 + Rust Çekirdek + İsteğe Bağlı Yerel Yapay Zekâ (Universal AI Core v3.1.0) + Liste / Kanban / Takvim + 21 Küresel Dil + Windows Cam / Mica</em></p>
   <p><strong>Windows Masaüstü &amp; Microsoft Store &bull; Geliştiren ve Yayınlayan: <a href="https://vellium.dev">Vellium</a></strong></p>
 </div>
 
@@ -322,6 +328,12 @@ Uygulama genelinde Avrupa, Amerika, Asya, Afrika ve Okyanusya kıtalarını kaps
 - **Esnek Bildirim Matrisi:** 5 hazır profil, yan yana Bildirim Türleri ve Kanallar kontrolü (Masaüstü, Uygulama İçi, Her İkisi, Kapalı), ön hatırlatma süresi, Sessiz Saatler, Günlük Özet ve yerel Windows WinRT Toast bildirimleri.
 - **Etkileşimli Kısayollar & Canlı Tuş Testi:** Uygulama içi ve Windows geneli hızlı ekleme (`Ctrl+Alt+N`, otomatik çakışma çözücülü) kısayollarını özelleştirin, Canlı Tuş Test Alanı ile tuşları anında doğrulayın veya JSON olarak dışa aktarın.
 - **21 Küresel Dil ve 10 Adımlı Hoş Geldiniz Sihirbazı:** Tüm yerleşik kıtaları kapsayan ana dillerde (TR, EN, DE, FR, ES, IT, PT, PT-BR, NL, PL, RU, ZH-CN, ZH-TW, JA, KO, HI, ID, AR/RTL, SW, AM, AF) masaüstü arayüzü ve kurulum sihirbazı desteği.
+
+### <img src="assets/icons/ai.svg" width="18" height="18" align="absmiddle" alt="" /> İsteğe Bağlı Yerel Yapay Zekâ (Universal AI Core v3.1.0)
+
+- **4 Sade Ana Paket, 24 Dahili Referans Profili:** Yerel Win32 DXGI/CPUID/RAM donanım tespiti cihazınız için **Hafif**, **Dengeli**, **Güçlü** veya **Maksimum** paketlerinden en uygununu otomatik önerir. Açılışta hiçbir model belleğe yüklenmez; isteğe bağlı yükleme ve boşta boşaltma ile RAM tüketimi minimumda kalır.
+- **21 Küresel Dil İçin 2026 Güncel Modeller (Apache 2.0 / MIT):** **Qwen3.5** (`0.8B/2B/4B/9B`) ve **Gemma 4** (`E2B/E4B/12B`) görev planlama, **Whisper Large-v3-Turbo** sesli dikte, Amharca/Svahili/Afrikaans için uzman **Meta Omnilingual ASR 300M INT8** (`sherpa-onnx`), `Ctrl+K` anlamsal arama için **Qwen3-Embedding 0.6B** ve Mod B yerel **Ollama** desteği.
+- **Sıfır Bulut Ücreti ve Güvenli Önizleme:** Kesintiye dayanıklı SHA-256 doğrulamalı kurulum, atomik geri alma ve tüm AI görev/alt görev önerilerinde kaydetmeden önce kullanıcı önizlemesi.
 
 ### <img src="assets/icons/shield.svg" width="18" height="18" align="absmiddle" alt="" /> Yerel Gizlilik, Uygulama Kilidi ve Güvenli Yedekleme
 

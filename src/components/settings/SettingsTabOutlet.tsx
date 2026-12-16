@@ -8,6 +8,7 @@ import type { BootstrapPayload, OneDriveStatus, SettingsTabId } from '../../type
 import type { ShortcutActionId } from '../../utils/shortcuts';
 import { AboutLegalSettingsTab } from './AboutLegalSettingsTab';
 import { AccessibilitySettingsTab } from './AccessibilitySettingsTab';
+import { AiSettingsTab } from './AiSettingsTab';
 import { AppearanceSettingsTab } from './AppearanceSettingsTab';
 import { AppIconSettingsTab } from './AppIconSettingsTab';
 import { DataBackupSettingsTab, type PendingImportState } from './DataBackupSettingsTab';
@@ -396,6 +397,8 @@ export const SettingsTabOutlet = React.memo(function SettingsTabOutlet({
         return <ConnectedShortcutsTab onExecuteShortcutAction={actions.onExecuteShortcutAction} />;
       case 'notifications':
         return <ConnectedNotificationsTab onSendTest={actions.onSendTestNotification} />;
+      case 'ai':
+        return <AiSettingsTab onNotifyInfo={actions.onNotifyInfo} />;
       case 'security':
         return (
           <ConnectedSecurityTab

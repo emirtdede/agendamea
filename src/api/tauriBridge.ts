@@ -56,7 +56,10 @@ export async function tauriInvoke<T>(cmd: string, args?: Record<string, unknown>
   return invoke<T>(cmd, args);
 }
 
-function subscribeTauriEvent<T>(eventName: string, callback: (payload: T) => void): () => void {
+export function subscribeTauriEvent<T>(
+  eventName: string,
+  callback: (payload: T) => void,
+): () => void {
   let disposed = false;
   let unlisten: UnlistenFn | null = null;
 
