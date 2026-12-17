@@ -11,6 +11,19 @@ import './index.css';
 // Mount Tauri v2 native window bridge synchronously before React renders
 installTauriWindowBridge();
 
+// Suppress raw Microsoft Edge WebView2 browser context menu ("Reload / Print / Save As / View Source")
+// on empty app chrome while preserving custom Agendamea menus and native Cut/Copy/Paste on inputs/selections.
+if (typeof document !== 'undefined') {
+  document.addEventListener('contextmenu', (e) => {
+    if (e.defaultPrevented) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('input, textarea, [contenteditable="true"]')) return;
+    const selection = window.getSelection?.()?.toString();
+    if (selection && selection.length > 0) return;
+    e.preventDefault();
+  });
+}
+
 // Clean up any legacy Service Worker from earlier versions so localhost assets never serve stale bundles
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
   void navigator.serviceWorker

@@ -175,26 +175,106 @@ pub fn sync_frameless_caption_for_maximized(win: &tauri::WebviewWindow, is_maxim
     }
 }
 
-/// Hardens WebView2 desktop shell UX so accidental browser gestures (two-finger swipe navigation,
-/// pinch-to-zoom viewport shifting, hover URL status bar) never distort the frameless app shell.
-/// Explicit Accessibility Zoom (`set_zoom`) continues to work unaffected.
+/// Strictly validates that a WebView2 URI belongs to our bundled local application origin
+/// (never an external website or lookalike subdomain such as `http://tauri.localhost.evil.com`).
+pub(crate) fn is_trusted_webview_origin(uri: &str) -> bool {
+    let trimmed = uri.trim();
+    let Ok(parsed) = url::Url::parse(trimmed) else {
+        return false;
+    };
+    let scheme = parsed.scheme();
+    let host = parsed.host_str().unwrap_or("");
+    let is_bundled_origin = ((scheme == "http" || scheme == "https")
+        && host.eq_ignore_ascii_case("tauri.localhost"))
+        || (scheme == "tauri" && host.eq_ignore_ascii_case("localhost"));
+    if is_bundled_origin && parsed.port().is_none() {
+        return true;
+    }
+    if cfg!(debug_assertions)
+        && scheme == "http"
+        && (host.eq_ignore_ascii_case("localhost") || host == "127.0.0.1")
+    {
+        return true;
+    }
+    false
+}
+
+/// Hardens WebView2 desktop shell UX so the app behaves 100% as a native Windows desktop product:
+/// - Suppresses every raw `http://tauri.localhost wants to...` Edge permission bubble via
+///   `ICoreWebView2::add_PermissionRequested` (grants only Microphone & Clipboard Read strictly
+///   for our own app origin while Windows Privacy Settings + MSIX `microphone` capability enforce
+///   OS-level consent; explicitly denies all other permissions & any untrusted origin).
+/// - Disables Edge status bar, script dialogs (`tauri.localhost says:`), password autosave,
+///   general autofill, browser accelerator keys (`F5`/`Ctrl+P`/`Ctrl+S`/`Ctrl+F`/`F12`),
+///   DevTools in release builds, pinch-to-zoom viewport shifting, and swipe navigation.
+/// - Explicit Accessibility Zoom (`set_zoom`) and standard text editing (`Ctrl+C`/`V`/`X`/`A`/`Z`)
+///   continue to work unaffected.
 pub fn configure_webview2_desktop_ux(win: &tauri::WebviewWindow) {
     #[cfg(windows)]
     {
         use webview2_com::Microsoft::Web::WebView2::Win32::{
-            ICoreWebView2Settings5, ICoreWebView2Settings6,
+            COREWEBVIEW2_PERMISSION_KIND, COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ,
+            COREWEBVIEW2_PERMISSION_KIND_MICROPHONE, COREWEBVIEW2_PERMISSION_STATE_ALLOW,
+            COREWEBVIEW2_PERMISSION_STATE_DENY, ICoreWebView2PermissionRequestedEventArgs2,
+            ICoreWebView2Settings3, ICoreWebView2Settings4, ICoreWebView2Settings5,
+            ICoreWebView2Settings6,
         };
-        use windows::core::Interface;
+        use webview2_com::{PermissionRequestedEventHandler, take_pwstr};
+        use windows::core::{Interface, PWSTR};
 
         let _ = win.with_webview(move |webview| unsafe {
             let controller = webview.controller();
             let Ok(core) = controller.CoreWebView2() else {
                 return;
             };
+
+            // Intercept ALL WebView2 permission requests so the raw Edge `http://tauri.localhost`
+            // browser permission popup can NEVER appear to the end user.
+            let mut token: i64 = 0;
+            let handler = PermissionRequestedEventHandler::create(Box::new(move |_wv, args| {
+                if let Some(args) = args {
+                    let mut uri_ptr = PWSTR::null();
+                    let uri = if args.Uri(&mut uri_ptr).is_ok() {
+                        take_pwstr(uri_ptr)
+                    } else {
+                        String::new()
+                    };
+                    let mut kind = COREWEBVIEW2_PERMISSION_KIND(0);
+                    let kind_ok = args.PermissionKind(&mut kind).is_ok();
+
+                    let allow = kind_ok
+                        && is_trusted_webview_origin(&uri)
+                        && (kind == COREWEBVIEW2_PERMISSION_KIND_MICROPHONE
+                            || kind == COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ);
+
+                    let next_state = if allow {
+                        COREWEBVIEW2_PERMISSION_STATE_ALLOW
+                    } else {
+                        COREWEBVIEW2_PERMISSION_STATE_DENY
+                    };
+                    let _ = args.SetState(next_state);
+                    if let Ok(args2) = args.cast::<ICoreWebView2PermissionRequestedEventArgs2>() {
+                        let _ = args2.SetHandled(true);
+                    }
+                }
+                Ok(())
+            }));
+            let _ = core.add_PermissionRequested(&handler, &mut token);
+
             let Ok(settings) = core.Settings() else {
                 return;
             };
             let _ = settings.SetIsStatusBarEnabled(false);
+            let _ = settings.SetAreDefaultScriptDialogsEnabled(false);
+            let _ = settings.SetAreDevToolsEnabled(cfg!(debug_assertions));
+            let _ = settings.SetIsBuiltInErrorPageEnabled(false);
+            if let Ok(s3) = settings.cast::<ICoreWebView2Settings3>() {
+                let _ = s3.SetAreBrowserAcceleratorKeysEnabled(false);
+            }
+            if let Ok(s4) = settings.cast::<ICoreWebView2Settings4>() {
+                let _ = s4.SetIsPasswordAutosaveEnabled(false);
+                let _ = s4.SetIsGeneralAutofillEnabled(false);
+            }
             if let Ok(s5) = settings.cast::<ICoreWebView2Settings5>() {
                 let _ = s5.SetIsPinchZoomEnabled(false);
             }
@@ -1182,5 +1262,22 @@ fn update_windows_jump_list_sta(icon_path: Option<&Path>, labels: &TrayLabels) {
                 let _ = cdl.AbortList();
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_trusted_webview_origin;
+
+    #[test]
+    fn trusted_webview_origin_allows_exact_app_origin_and_blocks_spoofing() {
+        assert!(is_trusted_webview_origin("http://tauri.localhost/"));
+        assert!(is_trusted_webview_origin("https://tauri.localhost/index.html"));
+        assert!(is_trusted_webview_origin("tauri://localhost/"));
+        assert!(!is_trusted_webview_origin("http://tauri.localhost.evil.com/"));
+        assert!(!is_trusted_webview_origin("http://tauri.localhost:8080/"));
+        assert!(!is_trusted_webview_origin("https://example.com/"));
+        assert!(!is_trusted_webview_origin("file:///C:/Windows/win.ini"));
+        assert!(!is_trusted_webview_origin(""));
     }
 }

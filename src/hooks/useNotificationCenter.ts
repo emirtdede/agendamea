@@ -263,7 +263,7 @@ export function useNotificationCenter({
           .catch(() => {
             /* ignore */
           });
-      } else if (typeof Notification !== 'undefined') {
+      } else if (!isTauriRuntime() && typeof Notification !== 'undefined') {
         const openBrowserTestNotif = () => {
           try {
             const browserNotif = new Notification(dict.notificationsTestTitle, {

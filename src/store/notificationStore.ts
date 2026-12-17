@@ -1,4 +1,5 @@
 import { api } from '../api/client';
+import { isTauriRuntime } from '../api/tauriBridge';
 import type {
   AppSettings,
   NotificationChannelMode,
@@ -132,6 +133,7 @@ function persistInbox(items: NotificationInboxItem[]): void {
 
 function requestBrowserNotificationPermissionIfNeeded(wantsDesktop: boolean): void {
   if (!wantsDesktop) return;
+  if (isTauriRuntime()) return;
   if (typeof window !== 'undefined' && window.agendameaWindow?.showDesktopNotification) return;
   if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
     void Notification.requestPermission().catch(() => {
