@@ -1246,4 +1246,45 @@ export const TR_DICTIONARY: UiDictionary = {
   priorityColorsTitle: 'Öncelik Renkleri',
   priorityColorsDesc:
     'Yüksek, normal ve düşük öncelik etiketlerinin liste, Kanban ve detay panelindeki renklerini özelleştirin.',
+  nlpDetectedLabel: 'Akıllı yakalama',
+  nlpDismissChip: 'Öneriyi kaldır',
+  nlpSuggestedCategory: 'Önerilen: {name}',
+  nlpImportantChip: 'Önemli',
+  dictationButtonTitle: 'Sesle yazma (Windows Win + H)',
+  dictationHelpButtonTitle: 'Sesle yazma rehberi',
+  dictationGuideTitle: 'Windows Sesle Yazma',
+  dictationGuideDesc:
+    'Windows 11 Sesle Yazma (Win + H) ile doğrudan görev kutusuna konuşarak yazabilirsiniz. İnternet bağlantısı ve Windows Çevrimiçi Konuşma Tanıma ayarının açık olması gerekir.',
+  dictationGuidePrivacyOff:
+    'Windows Ayarları içinde Çevrimiçi Konuşma Tanıma şu an kapalı. Sesle yazmayı kullanmak için bir kez etkinleştirin.',
+  dictationGuidePrivacyOn:
+    'Bu bilgisayarda Çevrimiçi Konuşma Tanıma etkin. İstediğiniz zaman mikrofona tıklayın veya Win + H tuşlarına basın.',
+  dictationOpenSpeechSettings: 'Windows Konuşma Ayarlarını Aç',
+  dictationStartNow: 'Sesle Yazmayı Başlat',
+  dictationReopenHint:
+    'Bu rehberi istediğiniz zaman mikrofon yanındaki yardım simgesinden veya Genel Ayarlar bölümünden yeniden açabilirsiniz.',
+  dictationSettingsRowTitle: 'Windows Sesle Yazma Rehberi',
+  dictationSettingsRowDesc:
+    'Sesle yazma gereksinimlerini, kısayolu (Win + H) ve Windows konuşma gizliliği ayarlarını görüntüleyin.',
+  dictationSettingsOpenGuideBtn: 'Rehberi aç',
+  spellcheckButtonLabel: 'Yazım denetimi',
+  spellcheckBatchTitle: 'Not ve Görev Yazım Denetimi',
+  spellcheckBatchDesc:
+    'Çevrimdışı Windows sözlüğünü kullanarak yazım düzeltmeleri önerir. Siz onaylayana kadar hiçbir kayıt değişmez.',
+  spellcheckScanning: 'Yazım denetleniyor...',
+  spellcheckNoIssues: 'Yazım hatası bulunamadı.',
+  spellcheckPackMissingTitle: 'Bu dil için Windows yazım sözlüğü yüklü değil',
+  spellcheckPackMissingDesc:
+    'Çevrimdışı yazım denetimini etkinleştirmek için Windows Ayarları > Saat ve Dil bölümünden ücretsiz dil paketini yükleyin.',
+  spellcheckOpenLanguageSettings: 'Windows Dil Ayarlarını Aç',
+  spellcheckApplySelected: 'Seçilenleri uygula ({count})',
+  spellcheckAppliedToast: '{count} yazım düzeltmesi uygulandı.',
+  spellcheckUndoButton: 'Geri al',
+  spellcheckFieldTitle: 'Başlık',
+  spellcheckFieldNotes: 'Notlar',
+  spellcheckSelectAll: 'Tümünü seç',
+  spellcheckClearSelection: 'Temizle',
+  spellcheckIssuesCount: '{count} öneri',
+  cmdProofreadNotesTitle: 'Notlarda yazım denetimi yap',
+  cmdProofreadNotesDesc: 'Çevrimdışı Windows sözlüğü ile yazım hatalarını tara',
 };

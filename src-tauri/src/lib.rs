@@ -2,6 +2,7 @@ pub mod cloud_sync;
 pub mod commands;
 pub mod db;
 pub mod diagnostics;
+pub mod dictation;
 pub mod error;
 pub mod fs_util;
 pub mod icons;
@@ -1048,6 +1049,8 @@ pub fn run() {
             commands::cmd_nlp_parse_task,
             commands::cmd_nlp_spellcheck_text,
             commands::cmd_nlp_spellcheck_batch,
+            commands::cmd_dictation_status,
+            commands::cmd_dictation_launch,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Agendamea Tauri application");

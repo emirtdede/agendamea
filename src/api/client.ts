@@ -3,12 +3,17 @@ import type {
   AppLockStatus,
   AppLockType,
   AppSettings,
+  BatchSpellcheckResult,
   BootstrapPayload,
   Category,
   CategoryPatch,
   CloudBackupFileEntry,
+  DictationLaunchResult,
+  DictationStatus,
   OneDriveStatus,
+  ParsedTaskResult,
   Priority,
+  SpellcheckTextResult,
   Subtask,
   SubtaskPatch,
   SystemInfoPayload,
@@ -740,5 +745,73 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify(input),
     });
+  },
+
+  async parseTaskNlp(input: string, todayIso?: string): Promise<ParsedTaskResult | null> {
+    if (!isTauriRuntime()) {
+      return null;
+    }
+    return invokeTauri<ParsedTaskResult>('cmd_nlp_parse_task', {
+      input,
+      todayIso: todayIso ?? null,
+    });
+  },
+
+  async spellcheckText(text: string, language: string): Promise<SpellcheckTextResult> {
+    if (!isTauriRuntime()) {
+      return {
+        available: false,
+        localeUsed: '',
+        requestedLocale: language,
+        issues: [],
+        latencyUs: 0,
+      };
+    }
+    return invokeTauri<SpellcheckTextResult>('cmd_nlp_spellcheck_text', {
+      text,
+      language,
+    });
+  },
+
+  async spellcheckBatch(language: string, maxTodos = 250): Promise<BatchSpellcheckResult> {
+    if (!isTauriRuntime()) {
+      return {
+        available: false,
+        localeUsed: '',
+        requestedLocale: language,
+        scannedTodos: 0,
+        items: [],
+        latencyUs: 0,
+      };
+    }
+    return invokeTauri<BatchSpellcheckResult>('cmd_nlp_spellcheck_batch', {
+      language,
+      maxTodos,
+    });
+  },
+
+  async getDictationStatus(language: string): Promise<DictationStatus> {
+    if (!isTauriRuntime()) {
+      return {
+        supportedForLocale: false,
+        isWindows: false,
+        onlineSpeechEnabled: null,
+        privacySettingsUri: 'ms-settings:privacy-speech',
+        languageSettingsUri: 'ms-settings:regionlanguage',
+        shortcutHint: 'Win + H',
+      };
+    }
+    return invokeTauri<DictationStatus>('cmd_dictation_status', { language });
+  },
+
+  async launchDictation(language: string): Promise<DictationLaunchResult> {
+    if (!isTauriRuntime()) {
+      return {
+        launched: false,
+        method: 'unsupported',
+        onlineSpeechEnabled: null,
+      };
+    }
+    return invokeTauri<DictationLaunchResult>('cmd_dictation_launch', { language });
   },
 };

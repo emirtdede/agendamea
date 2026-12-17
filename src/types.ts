@@ -465,6 +465,73 @@ export interface NativeWindowBridge {
   onUpdateError?: (cb: (message: string) => void) => (() => void) | undefined;
 }
 
+export interface ParsedTaskResult {
+  rawInput: string;
+  cleanTitle: string;
+  dueDate: string | null;
+  dueTime: string | null;
+  priority: Priority | null;
+  important: boolean;
+  tags: string[];
+  suggestedCategoryId: string | null;
+  suggestedCategoryName: string | null;
+  suggestedCategoryScore: number;
+  suggestedCategorySource: string | null;
+  matchedDatePhrase: string | null;
+  matchedTimePhrase: string | null;
+  matchedPriorityPhrase: string | null;
+  latencyUs: number;
+}
+
+export interface SpellIssue {
+  word: string;
+  startUtf16: number;
+  endUtf16: number;
+  action: 'replace' | 'delete' | 'none';
+  suggestions: string[];
+}
+
+export interface SpellcheckTextResult {
+  available: boolean;
+  localeUsed: string;
+  requestedLocale: string;
+  issues: SpellIssue[];
+  latencyUs: number;
+}
+
+export interface BatchSpellcheckItem {
+  todoId: string;
+  todoTitle: string;
+  field: 'title' | 'notes';
+  originalText: string;
+  proposedText: string;
+  issues: SpellIssue[];
+}
+
+export interface BatchSpellcheckResult {
+  available: boolean;
+  localeUsed: string;
+  requestedLocale: string;
+  scannedTodos: number;
+  items: BatchSpellcheckItem[];
+  latencyUs: number;
+}
+
+export interface DictationStatus {
+  supportedForLocale: boolean;
+  isWindows: boolean;
+  onlineSpeechEnabled: boolean | null;
+  privacySettingsUri: string;
+  languageSettingsUri: string;
+  shortcutHint: string;
+}
+
+export interface DictationLaunchResult {
+  launched: boolean;
+  method: string;
+  onlineSpeechEnabled: boolean | null;
+}
+
 declare global {
   interface Window {
     agendameaWindow?: NativeWindowBridge;

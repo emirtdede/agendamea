@@ -1306,6 +1306,25 @@ pub async fn cmd_nlp_spellcheck_batch(
     .map_err(|e| AppError::Internal(e.to_string()))
 }
 
+#[tauri::command]
+pub fn cmd_dictation_status(
+    state: State<'_, AppState>,
+    language: String,
+) -> AppResult<crate::dictation::DictationStatus> {
+    state.app_lock.ensure_unlocked()?;
+    Ok(crate::dictation::get_dictation_status(&language))
+}
+
+#[tauri::command]
+pub fn cmd_dictation_launch(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    language: String,
+) -> AppResult<crate::dictation::DictationLaunchResult> {
+    state.app_lock.ensure_unlocked()?;
+    Ok(crate::dictation::launch_windows_dictation(&app, &language))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

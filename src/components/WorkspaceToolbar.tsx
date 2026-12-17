@@ -6,6 +6,7 @@ import {
   Hash,
   List,
   SlidersHorizontal,
+  SpellCheck2,
   Trash2,
   X,
 } from 'lucide-react';
@@ -13,6 +14,7 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState
 import { createPortal } from 'react-dom';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { useI18n } from '../i18n/I18nContext';
+import { workspaceUiStore } from '../store/workspaceUiStore';
 import type { LayoutMode, SortOption, StatusFilter } from '../types';
 import { DatePickerField } from './DatePickerField';
 
@@ -275,6 +277,17 @@ export const WorkspaceToolbar = React.memo(function WorkspaceToolbar({
               <X className="h-3 w-3 shrink-0 text-[var(--text-muted)]" />
             </button>
           )}
+
+          <button
+            type="button"
+            data-testid="tasks-batch-spellcheck-btn"
+            aria-label={t.spellcheckBatchTitle}
+            onClick={() => workspaceUiStore.setIsSpellcheckModalOpen(true)}
+            title={t.spellcheckBatchTitle}
+            className="relative inline-flex h-7 w-7 cursor-pointer items-center justify-center text-[var(--app-text-muted)] transition-colors ag-hover-crisp"
+          >
+            <SpellCheck2 className="h-3.5 w-3.5 shrink-0" />
+          </button>
 
           <button
             type="button"

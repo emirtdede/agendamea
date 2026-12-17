@@ -1,7 +1,27 @@
-import { Check, Copy, Pencil, Pin, Star, Trash2, X } from 'lucide-react';
+import {
+  Check,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
+  Loader2,
+  Pencil,
+  Pin,
+  SpellCheck2,
+  Star,
+  Trash2,
+  X,
+} from 'lucide-react';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { api } from '../api/client';
 import { useI18n } from '../i18n/I18nContext';
-import type { Category, Subtask, Todo, TodoPatch } from '../types';
+import type {
+  Category,
+  SpellcheckTextResult,
+  SpellIssue,
+  Subtask,
+  Todo,
+  TodoPatch,
+} from '../types';
 import { getCachedDateTimeFormatter } from '../utils/intlCache';
 import { addDaysToDateString, sanitizeTags } from '../utils/todoLogic';
 import { ContextMenu } from './ContextMenu';
@@ -57,9 +77,14 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
   onRenameSubtask,
   onDeleteSubtask,
 }: TodoDetailPanelProps) {
-  const { t, meta } = useI18n();
+  const { t, lang, meta } = useI18n();
   const [title, setTitle] = useState(todo.title);
   const [notes, setNotes] = useState(todo.notes);
+  const [spellState, setSpellState] = useState<{
+    loading: boolean;
+    field: 'title' | 'notes';
+    result: SpellcheckTextResult | null;
+  }>({ loading: false, field: 'notes', result: null });
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
   const [editingSubtaskId, setEditingSubtaskId] = useState<string | null>(null);
   const [editingSubtaskTitle, setEditingSubtaskTitle] = useState('');
@@ -237,6 +262,46 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
     [todo.createdAt, meta.intlLocale],
   );
   const currentTags = todo.tags ?? [];
+
+  useEffect(() => {
+    void todo.id;
+    setSpellState({ loading: false, field: 'notes', result: null });
+  }, [todo.id]);
+
+  const handleCheckSingleSpell = async () => {
+    const field: 'title' | 'notes' = notes.trim().length > 0 ? 'notes' : 'title';
+    const targetText = field === 'notes' ? notes : title;
+    if (!targetText.trim()) return;
+    setSpellState({ loading: true, field, result: null });
+    try {
+      const result = await api.spellcheckText(targetText, lang);
+      if (isMountedRef.current) {
+        setSpellState({ loading: false, field, result });
+      }
+    } catch {
+      if (isMountedRef.current) {
+        setSpellState({ loading: false, field, result: null });
+      }
+    }
+  };
+
+  const handleApplySingleSpellIssue = (issue: SpellIssue, replacement: string) => {
+    const isNotes = spellState.field === 'notes';
+    const current = isNotes ? notes : title;
+    const next =
+      issue.action === 'delete'
+        ? current.slice(0, issue.startUtf16) + current.slice(issue.endUtf16)
+        : current.slice(0, issue.startUtf16) + replacement + current.slice(issue.endUtf16);
+    if (isNotes) {
+      setNotes(next);
+      scheduleAutoSave(title, next);
+    } else {
+      const cleaned = next.replace(/[\r\n]+/g, ' ');
+      setTitle(cleaned);
+      scheduleAutoSave(cleaned, notes);
+    }
+    setSpellState({ loading: false, field: spellState.field, result: null });
+  };
 
   const handleAddTag = (e: React.FormEvent) => {
     e.preventDefault();
@@ -418,6 +483,8 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
               }
             }}
             maxLength={300}
+            spellCheck
+            lang={meta.intlLocale}
             aria-label={t.taskTitlePlaceholder}
             placeholder={t.taskTitlePlaceholder}
             className={`block w-full resize-none overflow-hidden bg-transparent font-display text-lg font-semibold leading-snug text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none break-words ${
@@ -431,15 +498,126 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
             onChange={(e) => {
               const val = e.target.value;
               setNotes(val);
+              setSpellState((prev) => (prev.result ? { ...prev, result: null } : prev));
               scheduleAutoSave(title, val);
             }}
             onBlur={() => flushChangesFor(todo.id, title, notes)}
             rows={3}
             maxLength={10000}
+            spellCheck
+            lang={meta.intlLocale}
             aria-label={t.notesPlaceholder}
             placeholder={t.notesPlaceholder}
             className="w-full resize-y min-h-[84px] max-h-[280px] rounded-lg border border-[var(--border)] bg-[var(--canvas)] px-3 py-2 text-sm leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--border-strong)] focus:outline-none"
           />
+
+          {(notes.trim().length > 0 || title.trim().length > 0) && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-end">
+                <button
+                  type="button"
+                  data-testid="detail-spellcheck-btn"
+                  disabled={spellState.loading}
+                  onClick={() => void handleCheckSingleSpell()}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-[11.5px] font-medium text-[var(--text-muted)] transition-colors ag-hover-crisp disabled:opacity-50"
+                >
+                  {spellState.loading ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--app-accent-text)]" />
+                  ) : (
+                    <SpellCheck2 className="h-3.5 w-3.5 text-[var(--app-accent-text)]" />
+                  )}
+                  <span>{t.spellcheckButtonLabel}</span>
+                </button>
+              </div>
+
+              {spellState.result && (
+                <div
+                  data-testid="detail-spellcheck-result"
+                  className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--canvas)] p-2.5 text-xs"
+                >
+                  {!spellState.result.available ? (
+                    <div className="space-y-1.5">
+                      <p className="font-medium text-[var(--text-primary)]">
+                        {t.spellcheckPackMissingTitle}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.agendameaWindow?.openExternalUrl) {
+                            void window.agendameaWindow.openExternalUrl(
+                              'ms-settings:regionlanguage',
+                            );
+                          }
+                        }}
+                        className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[var(--app-accent-text)] hover:underline"
+                      >
+                        <ExternalLink className="h-3 w-3" />
+                        <span>{t.spellcheckOpenLanguageSettings}</span>
+                      </button>
+                    </div>
+                  ) : spellState.result.issues.length === 0 ? (
+                    <div className="flex items-center justify-between gap-2 text-emerald-700 dark:text-emerald-400">
+                      <span className="inline-flex items-center gap-1.5 font-medium">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        {t.spellcheckNoIssues}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSpellState({ loading: false, field: 'notes', result: null })
+                        }
+                        aria-label={t.closeMenu}
+                        className="cursor-pointer text-[var(--text-muted)]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                          {t.spellcheckIssuesCount.replace(
+                            '{count}',
+                            String(spellState.result.issues.length),
+                          )}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSpellState({ loading: false, field: 'notes', result: null })
+                          }
+                          aria-label={t.closeMenu}
+                          className="cursor-pointer text-[var(--text-muted)]"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      {spellState.result.issues.slice(0, 6).map((issue) => (
+                        <div
+                          key={`${issue.startUtf16}-${issue.word}`}
+                          className="flex flex-wrap items-center gap-1.5"
+                        >
+                          <span className="rounded bg-rose-500/12 px-1.5 py-0.5 font-medium text-rose-700 line-through dark:text-rose-300">
+                            {issue.word}
+                          </span>
+                          {issue.suggestions.slice(0, 3).map((sug) => (
+                            <button
+                              key={sug}
+                              type="button"
+                              onClick={() => handleApplySingleSpellIssue(issue, sug)}
+                              className="cursor-pointer rounded border border-[var(--app-accent)]/40 bg-[var(--app-accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--app-text)] transition-colors hover:border-[var(--app-accent)]"
+                            >
+                              {sug}
+                            </button>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <TodoSubtaskList

@@ -23,6 +23,7 @@ import {
   Shield,
   SlidersHorizontal,
   Sparkles,
+  SpellCheck2,
   Star,
   Sun,
   Trash2,
@@ -33,6 +34,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 import { preferencesStore, usePreferencesSelector } from '../store/preferencesStore';
 import { useShortcutSelector } from '../store/shortcutStore';
+import { workspaceUiStore } from '../store/workspaceUiStore';
 import type {
   ActiveView,
   Category,
@@ -256,6 +258,15 @@ export function CommandPalette({
           <Moon className="h-[15px] w-[15px]" />
         ),
         onSelect: () => preferencesStore.setThemeMode(isDarkEffective ? 'light' : 'dark'),
+      },
+      {
+        id: 'act-proofread-notes',
+        group: 'actions',
+        title: t.cmdProofreadNotesTitle,
+        subtitle: t.cmdProofreadNotesDesc,
+        keywords: 'spellcheck proofread spelling typo yazim denetimi imla kontrol duzeltme',
+        icon: <SpellCheck2 className="h-[15px] w-[15px]" />,
+        onSelect: () => workspaceUiStore.setIsSpellcheckModalOpen(true),
       },
       {
         id: 'act-welcome-wizard',

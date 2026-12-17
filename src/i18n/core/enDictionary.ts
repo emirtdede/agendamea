@@ -1237,4 +1237,45 @@ export const EN_DICTIONARY: UiDictionary = {
   priorityColorsTitle: 'Priority Colors',
   priorityColorsDesc:
     'Customize High, Normal, and Low priority colors across the task list, Kanban board, and detail panel.',
+  nlpDetectedLabel: 'Smart capture',
+  nlpDismissChip: 'Remove suggestion',
+  nlpSuggestedCategory: 'Suggested: {name}',
+  nlpImportantChip: 'Important',
+  dictationButtonTitle: 'Voice typing (Windows Win + H)',
+  dictationHelpButtonTitle: 'Voice typing guide',
+  dictationGuideTitle: 'Windows Voice Typing',
+  dictationGuideDesc:
+    'Speak directly into the task box using Windows 11 Voice Typing (Win + H). Requires an internet connection and Windows Online Speech Recognition.',
+  dictationGuidePrivacyOff:
+    'Online Speech Recognition is currently turned off in Windows Settings. Enable it once to use Voice Typing.',
+  dictationGuidePrivacyOn:
+    'Online Speech Recognition is enabled on this PC. Click the microphone or press Win + H anytime.',
+  dictationOpenSpeechSettings: 'Open Windows Speech Settings',
+  dictationStartNow: 'Start Voice Typing',
+  dictationReopenHint:
+    'You can reopen this guide anytime via the help icon next to the microphone or in General Settings.',
+  dictationSettingsRowTitle: 'Windows Voice Typing Guide',
+  dictationSettingsRowDesc:
+    'Review voice typing requirements, shortcut (Win + H), and Windows speech privacy settings.',
+  dictationSettingsOpenGuideBtn: 'Open guide',
+  spellcheckButtonLabel: 'Check spelling',
+  spellcheckBatchTitle: 'Proofread Notes & Tasks',
+  spellcheckBatchDesc:
+    'Uses the offline Windows dictionary to suggest spelling fixes. Nothing changes until you confirm.',
+  spellcheckScanning: 'Checking spelling...',
+  spellcheckNoIssues: 'No spelling issues found.',
+  spellcheckPackMissingTitle: 'Windows dictionary not installed for this language',
+  spellcheckPackMissingDesc:
+    'Install the free Windows language pack in Settings > Time & Language to enable offline spell checking.',
+  spellcheckOpenLanguageSettings: 'Open Windows Language Settings',
+  spellcheckApplySelected: 'Apply selected ({count})',
+  spellcheckAppliedToast: '{count} spelling updates applied.',
+  spellcheckUndoButton: 'Undo',
+  spellcheckFieldTitle: 'Title',
+  spellcheckFieldNotes: 'Notes',
+  spellcheckSelectAll: 'Select all',
+  spellcheckClearSelection: 'Clear',
+  spellcheckIssuesCount: '{count} suggestions',
+  cmdProofreadNotesTitle: 'Proofread notes & tasks',
+  cmdProofreadNotesDesc: 'Scan tasks and notes with the offline Windows spell checker',
 };

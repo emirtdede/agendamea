@@ -1,9 +1,12 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { api } from '../../src/api/client';
+import { DictationGuideModal } from '../../src/components/DictationGuideModal';
 import { QuickAddBar } from '../../src/components/QuickAddBar';
 import { I18nProvider } from '../../src/i18n/I18nContext';
+import { workspaceUiStore } from '../../src/store/workspaceUiStore';
 import type { Category } from '../../src/types';
 
 const SAMPLE_CATEGORIES: Category[] = [
@@ -163,5 +166,166 @@ describe('QuickAddBar (React 19 UI Contract)', () => {
     expect(onAdd).toHaveBeenCalledTimes(2);
     expect(onAdd.mock.calls[0]?.[0]?.id).toBe(onAdd.mock.calls[1]?.[0]?.id);
     expect(input.value).toBe('');
+  });
+
+  it('displays live Rust NLP chips, supports 1-click dismiss and category accept, and submits cleanly in one action', async () => {
+    const user = userEvent.setup();
+    const onAdd = vi.fn().mockResolvedValue({ id: 'todo-nlp-1' });
+    const inputRef = React.createRef<HTMLInputElement>();
+
+    vi.spyOn(api, 'parseTaskNlp').mockResolvedValue({
+      rawInput: "Gelecek Pazartesi 1.30'da önemli toplantım #iş",
+      cleanTitle: 'Önemli toplantım',
+      dueDate: '2026-12-21',
+      dueTime: '13:30',
+      priority: 'high',
+      important: true,
+      tags: ['iş'],
+      suggestedCategoryId: 'cat-work',
+      suggestedCategoryName: 'Work',
+      suggestedCategoryScore: 0.91,
+      suggestedCategorySource: 'lexicon',
+      matchedDatePhrase: 'Gelecek Pazartesi',
+      matchedTimePhrase: "1.30'da",
+      matchedPriorityPhrase: 'önemli',
+      latencyUs: 180,
+    });
+
+    render(
+      <I18nProvider lang="tr" onChangeLanguage={vi.fn()}>
+        <QuickAddBar
+          inputRef={inputRef}
+          categories={SAMPLE_CATEGORIES}
+          todayStr="2026-12-18"
+          defaultCategoryId={null}
+          defaultImportant={false}
+          defaultDueDate={null}
+          onAdd={onAdd}
+        />
+      </I18nProvider>,
+    );
+
+    const input = screen.getByRole('textbox');
+    await user.type(input, "Gelecek Pazartesi 1.30'da önemli toplantım #iş");
+
+    expect(await screen.findByTestId('quickadd-nlp-chips')).toBeInTheDocument();
+    expect(screen.getByTestId('nlp-chip-schedule')).toBeInTheDocument();
+    expect(screen.getByTestId('nlp-chip-priority')).toBeInTheDocument();
+    expect(screen.getByTestId('nlp-chip-important')).toBeInTheDocument();
+    expect(screen.getByTestId('nlp-chip-tag-iş')).toBeInTheDocument();
+
+    // Accept suggested category chip in 1 click
+    await user.click(screen.getByTestId('nlp-chip-category-accept'));
+    expect(screen.queryByTestId('nlp-chip-category')).not.toBeInTheDocument();
+
+    // Dismiss priority chip only -> priority falls back to normal while schedule/important/tags remain
+    await user.click(screen.getByTestId('nlp-chip-priority-dismiss'));
+    expect(screen.queryByTestId('nlp-chip-priority')).not.toBeInTheDocument();
+
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(onAdd).toHaveBeenCalledTimes(1));
+    expect(onAdd).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Önemli toplantım',
+        dueDate: '2026-12-21',
+        dueTime: '13:30',
+        priority: 'normal',
+        important: true,
+        tags: ['iş'],
+        categoryId: 'cat-work',
+      }),
+    );
+  });
+
+  it('shows Windows dictation mic & re-openable help button on supported locales and hides both on unsupported locales', async () => {
+    const user = userEvent.setup();
+    const inputRef = React.createRef<HTMLInputElement>();
+    workspaceUiStore.setIsDictationGuideOpen(false);
+
+    vi.spyOn(api, 'getDictationStatus').mockResolvedValue({
+      supportedForLocale: true,
+      isWindows: true,
+      onlineSpeechEnabled: false,
+      privacySettingsUri: 'ms-settings:privacy-speech',
+      languageSettingsUri: 'ms-settings:regionlanguage',
+      shortcutHint: 'Win + H',
+    });
+
+    const { unmount } = render(
+      <I18nProvider lang="tr" onChangeLanguage={vi.fn()}>
+        <QuickAddBar
+          inputRef={inputRef}
+          categories={SAMPLE_CATEGORIES}
+          todayStr="2026-12-18"
+          defaultCategoryId={null}
+          defaultImportant={false}
+          defaultDueDate={null}
+          onAdd={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+
+    expect(screen.getByTestId('quickadd-dictation-btn')).toBeInTheDocument();
+    expect(screen.getByTestId('quickadd-dictation-help-btn')).toBeInTheDocument();
+
+    // Clicking mic when Online Speech Privacy is off opens the re-openable Dictation Guide
+    await user.click(screen.getByTestId('quickadd-dictation-btn'));
+    await waitFor(() => expect(workspaceUiStore.getState().isDictationGuideOpen).toBe(true));
+
+    // Closing and re-opening via ? help button always works
+    workspaceUiStore.setIsDictationGuideOpen(false);
+    await user.click(screen.getByTestId('quickadd-dictation-help-btn'));
+    expect(workspaceUiStore.getState().isDictationGuideOpen).toBe(true);
+    unmount();
+
+    // Unsupported locale (e.g. Arabic) MUST completely hide both microphone and help icons
+    render(
+      <I18nProvider lang="ar" onChangeLanguage={vi.fn()}>
+        <QuickAddBar
+          inputRef={inputRef}
+          categories={SAMPLE_CATEGORIES}
+          todayStr="2026-12-18"
+          defaultCategoryId={null}
+          defaultImportant={false}
+          defaultDueDate={null}
+          onAdd={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+
+    expect(screen.queryByTestId('quickadd-dictation-btn')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('quickadd-dictation-help-btn')).not.toBeInTheDocument();
+  });
+
+  it('DictationGuideModal shows privacy warning with ms-settings link and launches dictation on Start', async () => {
+    const user = userEvent.setup();
+    const openExternalUrl = vi.fn().mockResolvedValue({ ok: true });
+    window.agendameaWindow = { openExternalUrl };
+    const onClose = vi.fn();
+    const onStartDictation = vi.fn();
+
+    vi.spyOn(api, 'getDictationStatus').mockResolvedValue({
+      supportedForLocale: true,
+      isWindows: true,
+      onlineSpeechEnabled: false,
+      privacySettingsUri: 'ms-settings:privacy-speech',
+      languageSettingsUri: 'ms-settings:regionlanguage',
+      shortcutHint: 'Win + H',
+    });
+
+    render(
+      <I18nProvider lang="tr" onChangeLanguage={vi.fn()}>
+        <DictationGuideModal onClose={onClose} onStartDictation={onStartDictation} />
+      </I18nProvider>,
+    );
+
+    expect(await screen.findByTestId('dictation-privacy-off-banner')).toBeInTheDocument();
+    await user.click(screen.getByTestId('dictation-open-privacy-settings-btn'));
+    expect(openExternalUrl).toHaveBeenCalledWith('ms-settings:privacy-speech');
+
+    await user.click(screen.getByTestId('dictation-guide-start-btn'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onStartDictation).toHaveBeenCalledTimes(1);
+    delete window.agendameaWindow;
   });
 });

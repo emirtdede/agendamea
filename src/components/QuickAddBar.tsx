@@ -1,10 +1,28 @@
-import { Calendar, Check, ChevronDown, Clock, Flag, Folder, Plus, Search, X } from 'lucide-react';
+import {
+  Calendar,
+  Check,
+  ChevronDown,
+  Clock,
+  Flag,
+  Folder,
+  Hash,
+  HelpCircle,
+  Mic,
+  Plus,
+  Search,
+  Sparkles,
+  Star,
+  X,
+} from 'lucide-react';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { api } from '../api/client';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { useI18n } from '../i18n/I18nContext';
 import { usePreferencesSelector } from '../store/preferencesStore';
-import type { Category, Priority } from '../types';
+import { workspaceUiStore } from '../store/workspaceUiStore';
+import type { Category, ParsedTaskResult, Priority } from '../types';
+import { isWindowsDictationSupported } from '../utils/dictationSupport';
 import { createClientId } from '../utils/id';
 import {
   addDaysToDateString,
@@ -48,14 +66,28 @@ export const QuickAddBar = React.memo(function QuickAddBar({
   defaultDueDate,
   onAdd,
 }: QuickAddBarProps) {
-  const { t, meta } = useI18n();
+  const { t, lang, meta } = useI18n();
   const defaultPriority = usePreferencesSelector((s) => s.defaultPriority, Object.is);
   const timeFormat = usePreferencesSelector((s) => s.timeFormat, Object.is);
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState<Priority>(defaultPriority);
+  const [priorityManuallySet, setPriorityManuallySet] = useState(false);
+  const [nlpResult, setNlpResult] = useState<ParsedTaskResult | null>(null);
+  const [dismissedNlp, setDismissedNlp] = useState<{
+    date?: boolean;
+    time?: boolean;
+    priority?: boolean;
+    important?: boolean;
+    category?: boolean;
+    tags?: string[];
+  }>({});
+  const nlpSeqRef = useRef(0);
+  const dictationGuideAutoShownRef = useRef(false);
+  const dictationSupported = useMemo(() => isWindowsDictationSupported(lang), [lang]);
 
   useEffect(() => {
     setPriority(defaultPriority);
+    setPriorityManuallySet(false);
   }, [defaultPriority]);
 
   const [startDate, setStartDate] = useState<string | null>(null);
@@ -96,6 +128,49 @@ export const QuickAddBar = React.memo(function QuickAddBar({
       isMountedRef.current = false;
     };
   }, []);
+
+  // Live < 1 ms Pure-Rust deterministic NLP & Adaptive Category Classifier (80ms debounced)
+  useEffect(() => {
+    const trimmed = title.trim();
+    if (trimmed.length < 2) {
+      nlpSeqRef.current += 1;
+      setNlpResult(null);
+      setDismissedNlp({});
+      return;
+    }
+    const reqSeq = ++nlpSeqRef.current;
+    const timer = window.setTimeout(() => {
+      void api
+        .parseTaskNlp(trimmed, todayStr)
+        .then((res) => {
+          if (!isMountedRef.current || nlpSeqRef.current !== reqSeq) return;
+          setNlpResult(res);
+        })
+        .catch(() => {
+          if (isMountedRef.current && nlpSeqRef.current === reqSeq) {
+            setNlpResult(null);
+          }
+        });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [title, todayStr]);
+
+  const handleTriggerWindowsDictation = useCallback(async () => {
+    if (!dictationSupported) return;
+    inputRef.current?.focus();
+    try {
+      const status = await api.getDictationStatus(lang);
+      if (!isMountedRef.current) return;
+      if (status.onlineSpeechEnabled === false && !dictationGuideAutoShownRef.current) {
+        dictationGuideAutoShownRef.current = true;
+        workspaceUiStore.setIsDictationGuideOpen(true);
+        return;
+      }
+      await api.launchDictation(lang);
+    } catch {
+      /* ignore */
+    }
+  }, [dictationSupported, inputRef, lang]);
 
   const effectiveCategoryId = categoryOverride !== undefined ? categoryOverride : defaultCategoryId;
   const effectiveDueDate = dueDateOverride !== undefined ? dueDateOverride : defaultDueDate;
@@ -315,6 +390,52 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     updateDatePopoverPos,
   ]);
 
+  const activeNlp = useMemo(() => {
+    const trimmed = title.trim();
+    if (!nlpResult || nlpResult.rawInput.trim() !== trimmed) return null;
+    const dueDate =
+      !dismissedNlp.date && dueDateOverride === undefined && !startDate ? nlpResult.dueDate : null;
+    const dueTimeVal = !dismissedNlp.time && !dueTime ? nlpResult.dueTime : null;
+    const prio =
+      !dismissedNlp.priority && !priorityManuallySet && nlpResult.priority
+        ? nlpResult.priority
+        : null;
+    const imp = !dismissedNlp.important && nlpResult.important && !defaultImportant;
+    const dismissedTags = new Set(dismissedNlp.tags ?? []);
+    const tags = nlpResult.tags.filter((tg) => !dismissedTags.has(tg));
+    const suggestedCategory =
+      !dismissedNlp.category &&
+      categoryOverride === undefined &&
+      nlpResult.suggestedCategoryId &&
+      nlpResult.suggestedCategoryName &&
+      nlpResult.suggestedCategoryId !== effectiveCategoryId
+        ? { id: nlpResult.suggestedCategoryId, name: nlpResult.suggestedCategoryName }
+        : null;
+    const hasAppliedMetadata = Boolean(dueDate || dueTimeVal || prio || imp || tags.length > 0);
+    const hasAnyChip = hasAppliedMetadata || Boolean(suggestedCategory);
+    return {
+      cleanTitle: hasAppliedMetadata ? nlpResult.cleanTitle : trimmed,
+      dueDate,
+      dueTime: dueTimeVal,
+      priority: prio,
+      important: imp,
+      tags,
+      suggestedCategory,
+      hasAnyChip,
+    };
+  }, [
+    title,
+    nlpResult,
+    dismissedNlp,
+    dueDateOverride,
+    startDate,
+    dueTime,
+    priorityManuallySet,
+    defaultImportant,
+    categoryOverride,
+    effectiveCategoryId,
+  ]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmittingRef.current) return;
@@ -325,22 +446,33 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     setIsSubmitting(true);
     const id = pendingTodoIdRef.current ?? createClientId('todo');
     pendingTodoIdRef.current = id;
-    const normalizedDates = normalizeDateRange(startDate, effectiveDueDate);
+    const finalDueDate = activeNlp?.dueDate ?? effectiveDueDate;
+    const finalDueTime = activeNlp?.dueTime ?? dueTime;
+    const finalPriority = activeNlp?.priority ?? priority;
+    const finalImportant = defaultImportant || Boolean(activeNlp?.important);
+    const finalTitle = activeNlp?.cleanTitle || trimmed;
+    const finalTags = activeNlp && activeNlp.tags.length > 0 ? activeNlp.tags : undefined;
+    const normalizedDates = normalizeDateRange(startDate, finalDueDate);
 
     try {
       await onAdd({
         id,
-        title: trimmed,
-        priority,
+        title: finalTitle,
+        priority: finalPriority,
         startDate: normalizedDates.startDate,
         dueDate: normalizedDates.dueDate,
-        dueTime,
+        dueTime: finalDueTime,
+        tags: finalTags,
         categoryId: effectiveCategoryId,
-        important: defaultImportant,
+        important: finalImportant,
       });
       if (!isMountedRef.current) return;
+      nlpSeqRef.current += 1;
+      setNlpResult(null);
+      setDismissedNlp({});
       setTitle('');
       setPriority(defaultPriority);
+      setPriorityManuallySet(false);
       setStartDate(null);
       setDueDateOverride(undefined);
       setDueTime(null);
@@ -360,7 +492,10 @@ export const QuickAddBar = React.memo(function QuickAddBar({
   const cyclePriority = () => {
     const idx = PRIORITY_CYCLE.indexOf(priority);
     const nextPriority = PRIORITY_CYCLE[(idx + 1) % PRIORITY_CYCLE.length];
-    if (nextPriority) setPriority(nextPriority);
+    if (nextPriority) {
+      setPriority(nextPriority);
+      setPriorityManuallySet(true);
+    }
   };
 
   const tomorrowStr = useMemo(() => addDaysToDateString(todayStr, 1), [todayStr]);
@@ -422,12 +557,39 @@ export const QuickAddBar = React.memo(function QuickAddBar({
           ref={inputRef}
           type="text"
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            if (!e.target.value.trim()) setDismissedNlp({});
+          }}
           maxLength={300}
           placeholder={t.addTaskPlaceholder}
           aria-label={t.addTaskPlaceholder}
           className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--app-text)] placeholder:text-[var(--app-text-muted)] focus:outline-none"
         />
+        {dictationSupported && (
+          <div className="flex shrink-0 items-center gap-0.5">
+            <button
+              type="button"
+              data-testid="quickadd-dictation-btn"
+              onClick={() => void handleTriggerWindowsDictation()}
+              aria-label={t.dictationButtonTitle}
+              title={t.dictationButtonTitle}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--app-text-muted)] transition-colors ag-hover-crisp"
+            >
+              <Mic className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              data-testid="quickadd-dictation-help-btn"
+              onClick={() => workspaceUiStore.setIsDictationGuideOpen(true)}
+              aria-label={t.dictationHelpButtonTitle}
+              title={t.dictationHelpButtonTitle}
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[var(--app-text-muted)]/75 transition-colors ag-hover-crisp"
+            >
+              <HelpCircle className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
         <button
           type="submit"
           disabled={!title.trim() || isSubmitting}
@@ -436,6 +598,165 @@ export const QuickAddBar = React.memo(function QuickAddBar({
         >
           {t.addButton}
         </button>
+      </div>
+
+      {/* Live < 1 ms Pure-Rust NLP Smart Chips (1-click dismissible, single unified submit) */}
+      <div className="ag-collapse" data-open={activeNlp?.hasAnyChip ? 'true' : 'false'}>
+        <div className="ag-collapse-inner">
+          {activeNlp?.hasAnyChip && (
+            <div
+              data-testid="quickadd-nlp-chips"
+              className="flex flex-wrap items-center gap-1.5 px-3.5 pb-2.5 text-[11.5px] @[520px]:px-4"
+            >
+              {(activeNlp.dueDate || activeNlp.dueTime) && (
+                <span
+                  data-testid="nlp-chip-schedule"
+                  className="inline-flex items-center gap-1 rounded-md border border-[var(--app-accent)]/35 bg-[var(--app-accent-soft)] px-2 py-0.5 font-medium text-[var(--app-text)]"
+                >
+                  <Calendar className="h-3 w-3 shrink-0 text-[var(--app-accent-text)]" />
+                  <span>
+                    {formatTodoDateSchedule(
+                      null,
+                      activeNlp.dueDate,
+                      todayStr,
+                      meta.intlLocale,
+                      { today: t.today, tomorrow: t.tomorrow, yesterday: t.yesterday },
+                      activeNlp.dueTime,
+                      timeFormat,
+                    )?.label ?? [activeNlp.dueDate, activeNlp.dueTime].filter(Boolean).join(' ')}
+                  </span>
+                  <button
+                    type="button"
+                    data-testid="nlp-chip-schedule-dismiss"
+                    onClick={() => {
+                      setDismissedNlp((prev) => ({ ...prev, date: true, time: true }));
+                      inputRef.current?.focus();
+                    }}
+                    aria-label={t.nlpDismissChip}
+                    className="ms-0.5 cursor-pointer text-[var(--app-text-muted)] hover:text-[var(--app-text)]"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              )}
+
+              {activeNlp.priority && (
+                <span
+                  data-testid="nlp-chip-priority"
+                  className="inline-flex items-center gap-1 rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-2 py-0.5 font-medium"
+                  style={{ color: `var(--app-priority-${activeNlp.priority}-text)` }}
+                >
+                  <Flag
+                    className="h-3 w-3 shrink-0"
+                    style={{ color: `var(--app-priority-${activeNlp.priority})` }}
+                  />
+                  <span>
+                    {activeNlp.priority === 'high'
+                      ? t.priorityHigh
+                      : activeNlp.priority === 'low'
+                        ? t.priorityLow
+                        : t.priorityNormal}
+                  </span>
+                  <button
+                    type="button"
+                    data-testid="nlp-chip-priority-dismiss"
+                    onClick={() => {
+                      setDismissedNlp((prev) => ({ ...prev, priority: true }));
+                      inputRef.current?.focus();
+                    }}
+                    aria-label={t.nlpDismissChip}
+                    className="ms-0.5 cursor-pointer text-[var(--app-text-muted)] hover:text-[var(--app-text)]"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              )}
+
+              {activeNlp.important && (
+                <span
+                  data-testid="nlp-chip-important"
+                  className="inline-flex items-center gap-1 rounded-md border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 font-medium text-amber-700 dark:text-amber-300"
+                >
+                  <Star className="h-3 w-3 shrink-0 fill-current" />
+                  <span>{t.nlpImportantChip}</span>
+                  <button
+                    type="button"
+                    data-testid="nlp-chip-important-dismiss"
+                    onClick={() => {
+                      setDismissedNlp((prev) => ({ ...prev, important: true }));
+                      inputRef.current?.focus();
+                    }}
+                    aria-label={t.nlpDismissChip}
+                    className="ms-0.5 cursor-pointer opacity-75 hover:opacity-100"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              )}
+
+              {activeNlp.tags.map((tg) => (
+                <span
+                  key={tg}
+                  data-testid={`nlp-chip-tag-${tg}`}
+                  className="inline-flex items-center gap-1 rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-2 py-0.5 font-medium text-[var(--app-accent-text)]"
+                >
+                  <Hash className="h-3 w-3 shrink-0" />
+                  <span>{tg}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDismissedNlp((prev) => ({
+                        ...prev,
+                        tags: [...(prev.tags ?? []), tg],
+                      }));
+                      inputRef.current?.focus();
+                    }}
+                    aria-label={t.nlpDismissChip}
+                    className="ms-0.5 cursor-pointer text-[var(--app-text-muted)] hover:text-[var(--app-text)]"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              ))}
+
+              {activeNlp.suggestedCategory && (
+                <span
+                  data-testid="nlp-chip-category"
+                  className="inline-flex items-center gap-1 rounded-md border border-[var(--app-accent)]/40 bg-[var(--app-bg)] px-2 py-0.5 font-medium text-[var(--app-text)]"
+                >
+                  <button
+                    type="button"
+                    data-testid="nlp-chip-category-accept"
+                    onClick={() => {
+                      if (activeNlp.suggestedCategory) {
+                        setCategoryOverride(activeNlp.suggestedCategory.id);
+                      }
+                      inputRef.current?.focus();
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1 hover:text-[var(--app-accent-text)]"
+                  >
+                    <Sparkles className="h-3 w-3 shrink-0 text-[var(--app-accent-text)]" />
+                    <span>
+                      {t.nlpSuggestedCategory.replace('{name}', activeNlp.suggestedCategory.name)}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="nlp-chip-category-dismiss"
+                    onClick={() => {
+                      setDismissedNlp((prev) => ({ ...prev, category: true }));
+                      inputRef.current?.focus();
+                    }}
+                    aria-label={t.nlpDismissChip}
+                    className="ms-0.5 cursor-pointer text-[var(--app-text-muted)] hover:text-[var(--app-text)]"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       <div

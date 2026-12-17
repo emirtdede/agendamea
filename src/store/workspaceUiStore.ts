@@ -63,6 +63,8 @@ export interface WorkspaceUiState {
   isCommandPaletteOpen: boolean;
   isWelcomeOpen: boolean;
   isCloseModalOpen: boolean;
+  isDictationGuideOpen: boolean;
+  isSpellcheckModalOpen: boolean;
   isMobileSidebarOpen: boolean;
   todoContextMenu: TodoContextMenuState | null;
   dayContextMenu: DayContextMenuState | null;
@@ -96,6 +98,8 @@ export interface WorkspaceUiStore extends SelectorStore<WorkspaceUiState> {
   setIsCommandPaletteOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
   setIsWelcomeOpen: (open: boolean) => void;
   setIsCloseModalOpen: (open: boolean) => void;
+  setIsDictationGuideOpen: (open: boolean) => void;
+  setIsSpellcheckModalOpen: (open: boolean) => void;
   setIsMobileSidebarOpen: (open: boolean) => void;
   setTodoContextMenu: (menu: TodoContextMenuState | null) => void;
   setDayContextMenu: (menu: DayContextMenuState | null) => void;
@@ -158,6 +162,8 @@ function getInitialWorkspaceUiState(): WorkspaceUiState {
     isCommandPaletteOpen: false,
     isWelcomeOpen: false,
     isCloseModalOpen: false,
+    isDictationGuideOpen: false,
+    isSpellcheckModalOpen: false,
     isMobileSidebarOpen: false,
     todoContextMenu: null,
     dayContextMenu: null,
@@ -398,7 +404,17 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
       isCommandPaletteOpen: false,
       isWelcomeOpen: false,
       isCloseModalOpen: false,
+      isDictationGuideOpen: false,
+      isSpellcheckModalOpen: false,
     });
+  };
+
+  const setIsDictationGuideOpen = (open: boolean) => {
+    base.patchState({ isDictationGuideOpen: open });
+  };
+
+  const setIsSpellcheckModalOpen = (open: boolean) => {
+    base.patchState({ isSpellcheckModalOpen: open });
   };
 
   return {
@@ -430,6 +446,8 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
     setIsCommandPaletteOpen,
     setIsWelcomeOpen,
     setIsCloseModalOpen,
+    setIsDictationGuideOpen,
+    setIsSpellcheckModalOpen,
     setIsMobileSidebarOpen,
     setTodoContextMenu,
     setDayContextMenu,
