@@ -355,24 +355,25 @@ test('Windows Acrylic and Mica keep all surfaces strictly neutral glass while co
   assert.equal(legacyMica.id, 'palette-black');
   assert.notEqual(legacyMica.accent.toLowerCase(), '#005fb8');
 
-  // Verify left sidebar glass parity, stacked modal & drawer recession, frosted popovers, and toast layering
+  // Verify left sidebar glass parity, non-destructive modal scrim blur (zero workspace fade-out), frosted popovers, and toast layering
   const appSrc = fs.readFileSync(path.join(process.cwd(), 'src', 'App.tsx'), 'utf8');
   const cssSrc = fs.readFileSync(path.join(process.cwd(), 'src', 'index.css'), 'utf8');
   assert.ok(appSrc.includes('data-workspace-shell="true"'));
   assert.ok(appSrc.includes('data-workspace-main="true"'));
-  // ToastContainer must render AFTER SettingsModal (outside data-workspace-shell) so modal blur never dims toasts
+  // ToastContainer must render AFTER SettingsModal (outside data-workspace-shell) so modal scrim never covers toasts
   assert.ok(
     appSrc.indexOf('<ToastContainer') > appSrc.indexOf('<SettingsModal'),
     'ToastContainer must render outside data-workspace-shell so settings toasts stay crisp and visible',
   );
-  assert.ok(cssSrc.includes('[data-workspace-shell="true"]'));
-  assert.ok(cssSrc.includes('[data-workspace-main="true"]'));
-  assert.ok(cssSrc.includes('[data-testid="settings-page"]'));
-  assert.ok(cssSrc.includes('[data-testid="todo-detail-shell"]:not([data-phase="closing"])'));
-  assert.ok(cssSrc.includes('[data-mobile-drawer="true"]:not(.animate-slide-out-left)'));
+  assert.ok(cssSrc.includes('.ag-modal-scrim'));
+  assert.ok(cssSrc.includes('backdrop-filter: blur(10px) !important;'));
+  assert.equal(
+    cssSrc.includes('opacity: 0.14'),
+    false,
+    'Glass modal overlay must never fade [data-workspace-shell] to pale washed-out fog',
+  );
   assert.ok(cssSrc.includes('rgba(22, 23, 28, 0.88)'));
   assert.ok(cssSrc.includes('rgba(26, 27, 32, 0.91)'));
-  assert.ok(cssSrc.includes('filter: blur(12px)'));
   assert.equal(
     /\[data-modal-surface="true"\]\s+\[data-gradient-feathered="left"\][^}]*rgba\(0,\s*0,\s*0,\s*0\.16\)/.test(
       cssSrc,

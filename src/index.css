@@ -537,6 +537,11 @@ textarea::-webkit-resizer {
   color: #ffffff;
 }
 
+/* Active keyboard highlight inside Command Palette uses subtle translucent accent glass */
+[data-testid="command-palette"] .ag-menu-item[data-highlighted="true"]:not(:disabled) {
+  background-color: var(--app-accent-soft);
+}
+
 .ag-menu-item[data-selected="true"] {
   color: var(--app-accent-text);
   font-weight: 600;
@@ -1467,83 +1472,18 @@ html[data-theme-backdrop-active="true"]:not(.high-contrast) [data-gradient-trans
   background-image: none !important;
 }
 
-/* Softly recess & blur underlying DOM layers whenever a modal, stacked dialog, or mobile/half-screen
-   slide-over drawer opens in Glass/Mica mode. This prevents crisp task text, settings controls, and
-   bright accent buttons from bleeding/glowing through translucent surfaces on transparent Windows 11
-   DWM WebView2, while keeping the live native OS Mica/Acrylic glass material 100% clear underneath. */
-html[data-theme-backdrop-active="true"]:not(.high-contrast)
-  :is(
-    [data-workspace-shell="true"],
-    [data-workspace-main="true"],
-    [data-testid="app-top-bar"],
-    [data-testid="settings-page"]
-  ) {
-  transition:
-    opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 180ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-html[data-theme-backdrop-active="true"]:not(.high-contrast):has(
-    [data-modal-surface="true"]:not(.animate-modal-out),
-    [data-testid="command-palette"]:not(.animate-cmd-panel-out)
-  )
-  [data-workspace-shell="true"] {
-  opacity: 0.14;
-  filter: blur(12px);
-}
-
-html[data-theme-backdrop-active="true"]:not(.high-contrast):has(
-    [data-modal-surface="true"]:not(.animate-modal-out),
-    [data-testid="command-palette"]:not(.animate-cmd-panel-out)
-  )
-  [data-testid="app-top-bar"] {
-  opacity: 0.38;
-  filter: blur(4px);
-}
-
-/* Stacked secondary dialogs (ConfirmDialog, AI dialogs, AppLockModal, LanguageRestartModal,
-   ExternalLinkModal, CloseActionModal, CommandPalette) recess SettingsModal cleanly underneath */
-html[data-theme-backdrop-active="true"]:not(.high-contrast):has(
-    [data-modal-surface="true"]:not([data-testid="settings-page"]):not(.animate-modal-out),
-    [data-testid="command-palette"]:not(.animate-cmd-panel-out)
-  )
-  [data-testid="settings-page"] {
-  opacity: 0.14;
-  filter: blur(12px);
-}
-
-/* Responsive slide-over drawers (<1024px TodoDetailPanel and <768px mobile Sidebar) recess only the
-   underlying main task list so half-screen Windows snap never suffers text-on-text bleed */
-@media (max-width: 1023px) {
-  html[data-theme-backdrop-active="true"]:not(.high-contrast):has(
-      [data-testid="todo-detail-shell"]:not([data-phase="closing"])
-    )
-    [data-workspace-main="true"] {
-    opacity: 0.16;
-    filter: blur(10px);
-  }
-}
-
-@media (max-width: 767px) {
-  html[data-theme-backdrop-active="true"]:not(.high-contrast):has(
-      [data-mobile-drawer="true"]:not(.animate-slide-out-left)
-    )
-    [data-workspace-main="true"] {
-    opacity: 0.16;
-    filter: blur(10px);
-  }
-}
-
-/* Modal overlay scrims stay airy in Glass mode so Windows Acrylic/Mica shines cleanly through popups */
+/* Clean Glass/Mica modal scrims: preserve full dark/light glass shell opacity underneath
+   (never fade [data-workspace-shell] or blur [data-testid="app-top-bar"] into pale edge halos),
+   while softly blurring & dimming underlying DOM content right behind modals and drawers. */
 html.dark[data-theme-backdrop-active="true"]:not(.high-contrast) .ag-modal-scrim {
-  background-color: rgba(8, 9, 12, 0.24) !important;
+  background-color: rgba(8, 9, 13, 0.28) !important;
   -webkit-backdrop-filter: blur(10px) !important;
   backdrop-filter: blur(10px) !important;
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
   .ag-modal-scrim {
-  background-color: rgba(15, 23, 42, 0.1) !important;
+  background-color: rgba(15, 23, 42, 0.14) !important;
   -webkit-backdrop-filter: blur(10px) !important;
   backdrop-filter: blur(10px) !important;
 }
@@ -1609,14 +1549,14 @@ html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(
     [data-testid="command-palette"],
     [data-mobile-drawer="true"] aside
   ) {
-  background-color: rgba(16, 17, 22, 0.72) !important;
+  background-color: rgba(20, 21, 27, 0.56) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: blur(48px) saturate(185%) !important;
-  backdrop-filter: blur(48px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(170%) !important;
+  backdrop-filter: blur(36px) saturate(170%) !important;
   border-color: rgba(255, 255, 255, 0.16) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.13),
-    0 24px 64px rgba(0, 0, 0, 0.52);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 64px rgba(0, 0, 0, 0.48);
 }
 
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast)
@@ -1625,14 +1565,14 @@ html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.hi
     [data-testid="command-palette"],
     [data-mobile-drawer="true"] aside
   ) {
-  background-color: rgba(20, 21, 26, 0.7) !important;
+  background-color: rgba(22, 23, 29, 0.6) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: blur(40px) saturate(150%) !important;
-  backdrop-filter: blur(40px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(150%) !important;
+  backdrop-filter: blur(32px) saturate(150%) !important;
   border-color: rgba(255, 255, 255, 0.15) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.11),
-    0 24px 64px rgba(0, 0, 0, 0.5);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 24px 64px rgba(0, 0, 0, 0.46);
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(
