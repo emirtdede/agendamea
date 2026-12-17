@@ -300,6 +300,8 @@ pub struct WindowPrefs {
     pub window_bg_hex: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub window_backdrop: Option<String>,
+    #[serde(default)]
+    pub high_contrast: bool,
 }
 
 impl Default for WindowPrefs {
@@ -315,6 +317,7 @@ impl Default for WindowPrefs {
             last_jumplist_sig: None,
             window_bg_hex: None,
             window_backdrop: Some("acrylic".to_string()),
+            high_contrast: false,
         }
     }
 }

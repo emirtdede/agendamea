@@ -1346,4 +1346,78 @@ mod tests {
         assert_eq!(snap.todos.len(), 1);
         assert_eq!(snap.todos[0].title, "Must Survive Oversized Import");
     }
+
+    #[test]
+    fn accessibility_defaults_roundtrip_explicitly_after_toggling_off() {
+        let db = AppDatabase::open_in_memory().unwrap();
+        db.update_settings(&json!({
+            "zoomPercent": 125,
+            "highContrast": true,
+            "reducedMotion": true,
+            "strongFocusRing": true
+        }))
+        .unwrap();
+
+        let enabled = db.get_settings().unwrap();
+        assert_eq!(enabled.zoom_percent, Some(125));
+        assert_eq!(enabled.high_contrast, Some(true));
+        assert_eq!(enabled.reduced_motion, Some(true));
+        assert_eq!(enabled.strong_focus_ring, Some(true));
+
+        db.update_settings(&json!({
+            "zoomPercent": 100,
+            "highContrast": false,
+            "reducedMotion": false,
+            "strongFocusRing": false
+        }))
+        .unwrap();
+
+        let reset = db.get_settings().unwrap();
+        assert_eq!(reset.zoom_percent, Some(100));
+        assert_eq!(reset.high_contrast, Some(false));
+        assert_eq!(reset.reduced_motion, Some(false));
+        assert_eq!(reset.strong_focus_ring, Some(false));
+    }
+
+    #[test]
+    fn import_backup_resets_omitted_appearance_settings_while_preserving_device_keys() {
+        let db = AppDatabase::open_in_memory().unwrap();
+        db.update_settings(&json!({
+            "themeMode": "dark",
+            "themeId": "palette-red",
+            "windowBackdrop": "mica",
+            "buttonTextColorMode": "white",
+            "highContrast": true,
+            "zoomPercent": 125,
+            "onedriveCustomPath": "C:\\Backups\\Agendamea"
+        }))
+        .unwrap();
+        db.write_raw_settings_tx(&[("appLockEnabled", Some("true"))])
+            .unwrap();
+
+        // Older backup omits buttonTextColorMode, highContrast, zoomPercent, windowBackdrop
+        let older_backup = json!({
+            "categories": [],
+            "todos": [],
+            "settings": {
+                "themeMode": "light",
+                "themeId": "palette-blue"
+            }
+        });
+        db.import_backup(&older_backup).unwrap();
+
+        let after = db.get_settings().unwrap();
+        assert_eq!(after.theme_mode, "light");
+        assert_eq!(after.theme_id, "palette-blue");
+        assert_eq!(after.window_backdrop, None);
+        assert_eq!(after.button_text_color_mode, None);
+        assert_eq!(after.high_contrast, None);
+        assert_eq!(after.zoom_percent, None);
+        assert_eq!(
+            after.onedrive_custom_path.as_deref(),
+            Some("C:\\Backups\\Agendamea")
+        );
+        let raw_lock = db.read_raw_setting("appLockEnabled").unwrap();
+        assert_eq!(raw_lock.as_deref(), Some("true"));
+    }
 }

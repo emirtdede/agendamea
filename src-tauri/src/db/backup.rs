@@ -428,6 +428,20 @@ pub fn import_backup_tx(conn: &mut Connection, payload: &Value) -> AppResult<()>
     if let Some(settings_val) = obj.get("settings")
         && settings_val.is_object()
     {
+        // Clear portable user preference keys before applying the backup snapshot so
+        // omitted/default fields in older backups never inherit newer local overrides
+        // (e.g. highContrast, buttonTextColorMode, priorityColors, zoomPercent), while
+        // preserving machine-local sync folder binding, app lock secrets, and caches.
+        tx.execute(
+            "DELETE FROM settings WHERE key NOT IN (
+                'language', 'onboardingCompleted',
+                'onedriveAutoSync', 'onedriveCustomPath',
+                'appLockEnabled', 'appLockType', 'appLockAutoLockMinutes',
+                'appLockOnMinimize', 'appLockSecretHash', 'appLockRecoveryHash',
+                'sentReminderKeys', 'updaterEtagCache'
+            )",
+            [],
+        )?;
         apply_settings_patch_to_db(&tx, settings_val)?;
     }
 

@@ -1,5 +1,5 @@
 import { ArrowLeftRight, Plus, X } from 'lucide-react';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { GradientAngle, GradientSpec } from '../../types';
 import {
   EXTRA_STOP_PALETTE,
@@ -11,6 +11,7 @@ import {
   normalizeHexColor,
   sanitizeGradientSpec,
 } from '../../utils/themes';
+import { ColorSpectrumPicker } from '../ColorSpectrumPicker';
 
 interface GradientStudioProps {
   spec: GradientSpec;
@@ -48,6 +49,19 @@ export const GradientStudio = React.memo(function GradientStudio({
   const angle = (clean.angle ?? 135) as GradientAngle;
   const cssBg = useMemo(() => gradientToCss(clean), [clean]);
 
+  const [drafts, setDrafts] = useState<string[]>(() => stops.map((s) => s.toUpperCase()));
+  const [editingIdx, setEditingIdx] = useState<number | null>(null);
+  const [activePickerIdx, setActivePickerIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    setDrafts((prev) =>
+      stops.map((hex, idx) =>
+        editingIdx === idx && prev[idx] !== undefined ? prev[idx] : hex.toUpperCase(),
+      ),
+    );
+    setActivePickerIdx((prev) => (prev !== null && prev >= stops.length ? stops.length - 1 : prev));
+  }, [stops, editingIdx]);
+
   const emit = (nextStops: string[], nextAngle: number = angle) => {
     const valid = nextStops.slice(0, MAX_GRADIENT_STOPS);
     const first = valid[0];
@@ -82,12 +96,34 @@ export const GradientStudio = React.memo(function GradientStudio({
   const handleRemoveStop = (index: number) => {
     if (stops.length <= 2) return;
     const next = stops.filter((_, i) => i !== index);
+    if (activePickerIdx === index) {
+      setActivePickerIdx(null);
+    } else if (activePickerIdx !== null && activePickerIdx > index) {
+      setActivePickerIdx(activePickerIdx - 1);
+    }
+    if (editingIdx === index) {
+      setEditingIdx(null);
+    }
     emit(next);
   };
 
   const handleReverse = () => {
+    setEditingIdx(null);
     emit([...stops].reverse());
   };
+
+  const activePickerStopHex =
+    activePickerIdx !== null && stops[activePickerIdx]
+      ? stops[activePickerIdx]
+      : (stops[0] ?? '#3b82f6');
+  const activePickerStopLabel =
+    activePickerIdx === null
+      ? startLabel
+      : stops.length === 2
+        ? activePickerIdx === 0
+          ? startLabel
+          : endLabel
+        : colorIndexLabel(activePickerIdx + 1);
 
   return (
     <div
@@ -127,15 +163,16 @@ export const GradientStudio = React.memo(function GradientStudio({
               aria-label={presetAriaLabel}
               aria-pressed={isMatch}
               title={presetAriaLabel}
-              onClick={() =>
+              onClick={() => {
+                setEditingIdx(null);
                 onChange({
                   from: preset.from,
                   to: preset.to,
                   stops: [...preset.stops],
                   angle,
-                })
-              }
-              className={`h-7 w-full cursor-pointer rounded-md border border-[var(--app-border)] transition-transform hover:scale-[1.04] ${
+                });
+              }}
+              className={`h-7 w-full cursor-pointer rounded-md border border-[var(--app-border)] transition-colors hover:border-[var(--app-text)] ${
                 isMatch
                   ? 'ring-2 ring-[var(--app-accent)] ring-offset-1 ring-offset-[var(--app-bg)]'
                   : ''
@@ -152,25 +189,29 @@ export const GradientStudio = React.memo(function GradientStudio({
           const stopLabel =
             stops.length === 2 ? (index === 0 ? startLabel : endLabel) : colorIndexLabel(index + 1);
           const slotKey = `${testIdPrefix}-stop-${index}`;
+          const isPickerOpen = activePickerIdx === index;
+          const draftVal = drafts[index] ?? stopHex.toUpperCase();
           return (
             <div
               key={slotKey}
-              className="flex items-center gap-2 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-2 py-1.5"
+              className={`flex items-center gap-2 rounded-lg border bg-[var(--app-surface)] px-2 py-1.5 transition-colors ${
+                isPickerOpen ? 'border-[var(--app-accent)]' : 'border-[var(--app-border)]'
+              }`}
             >
-              <label className="relative h-8 w-8 shrink-0 cursor-pointer overflow-hidden rounded-md border border-[var(--app-border-strong)]">
-                <input
-                  type="color"
-                  aria-label={stopLabel}
-                  value={stopHex}
-                  onChange={(e) => handleStopChange(index, e.target.value)}
-                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                />
-                <span
-                  aria-hidden="true"
-                  className="block h-full w-full"
-                  style={{ backgroundColor: stopHex }}
-                />
-              </label>
+              <button
+                type="button"
+                data-testid={`${testIdPrefix}-stop-swatch-${index}`}
+                aria-label={stopLabel}
+                aria-expanded={isPickerOpen}
+                title={stopLabel}
+                onClick={() => setActivePickerIdx((prev) => (prev === index ? null : index))}
+                className={`h-8 w-8 shrink-0 cursor-pointer overflow-hidden rounded-md border transition-colors ${
+                  isPickerOpen
+                    ? 'border-[var(--app-accent)] ring-2 ring-[var(--app-accent-ring)]'
+                    : 'border-[var(--app-border-strong)] hover:border-[var(--app-text)]'
+                }`}
+                style={{ backgroundColor: stopHex }}
+              />
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-1">
@@ -195,25 +236,60 @@ export const GradientStudio = React.memo(function GradientStudio({
                   dir="ltr"
                   spellCheck={false}
                   maxLength={7}
+                  data-testid={`${testIdPrefix}-stop-hex-${index}`}
                   aria-label={`${stopLabel} HEX`}
-                  defaultValue={stopHex.toUpperCase()}
-                  key={`${slotKey}-${stopHex}`}
-                  onBlur={(e) => {
-                    const norm = normalizeHexColor(e.target.value);
+                  value={draftVal}
+                  onFocus={() => setEditingIdx(index)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setDrafts((prev) => {
+                      const next = [...prev];
+                      next[index] = val;
+                      return next;
+                    });
+                    const trimmed = val.trim();
+                    if (/^#?[0-9a-fA-F]{6}$/.test(trimmed)) {
+                      const norm = normalizeHexColor(trimmed);
+                      if (norm) {
+                        handleStopChange(index, norm);
+                      }
+                    }
+                  }}
+                  onBlur={() => {
+                    setEditingIdx((prev) => (prev === index ? null : prev));
+                    const norm = normalizeHexColor(draftVal);
                     if (norm) {
                       handleStopChange(index, norm);
+                      setDrafts((prev) => {
+                        const next = [...prev];
+                        next[index] = norm.toUpperCase();
+                        return next;
+                      });
                     } else {
-                      e.target.value = stopHex.toUpperCase();
+                      setDrafts((prev) => {
+                        const next = [...prev];
+                        next[index] = stopHex.toUpperCase();
+                        return next;
+                      });
                     }
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
-                      const el = e.target as HTMLInputElement;
-                      const norm = normalizeHexColor(el.value);
+                      e.preventDefault();
+                      const norm = normalizeHexColor(draftVal);
                       if (norm) {
                         handleStopChange(index, norm);
+                        setDrafts((prev) => {
+                          const next = [...prev];
+                          next[index] = norm.toUpperCase();
+                          return next;
+                        });
                       } else {
-                        el.value = stopHex.toUpperCase();
+                        setDrafts((prev) => {
+                          const next = [...prev];
+                          next[index] = stopHex.toUpperCase();
+                          return next;
+                        });
                       }
                     }
                   }}
@@ -223,6 +299,38 @@ export const GradientStudio = React.memo(function GradientStudio({
             </div>
           );
         })}
+      </div>
+
+      {/* In-app themed HSV spectrum picker for active gradient stop (replaces unstyled OS <input type="color">) */}
+      <div className="app-collapsible" data-open={activePickerIdx !== null ? 'true' : 'false'}>
+        <div className="app-collapsible-inner">
+          <div
+            data-testid={`${testIdPrefix}-gradient-stop-picker`}
+            className="rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] p-2.5 space-y-2"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-medium text-[var(--app-text-muted)]">
+                {activePickerStopLabel}
+              </span>
+              <span className="font-mono-tabular text-[11px] font-semibold uppercase text-[var(--app-text)]">
+                {activePickerStopHex}
+              </span>
+            </div>
+            <ColorSpectrumPicker
+              value={activePickerStopHex}
+              onChange={(hex) => {
+                if (activePickerIdx !== null) {
+                  handleStopChange(activePickerIdx, hex);
+                }
+              }}
+              hexInputLabel={`${activePickerStopLabel} HEX`}
+              ariaLabel={activePickerStopLabel}
+              compact
+              hideFooter
+              paletteHeightClass="h-28"
+            />
+          </div>
+        </div>
       </div>
 
       {/* Bottom toolbar: Add Stop + Swap | Angles */}

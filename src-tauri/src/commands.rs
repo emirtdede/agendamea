@@ -963,6 +963,7 @@ pub async fn cmd_apply_app_icon(
     state: State<'_, AppState>,
     bg: String,
     fg: String,
+    border: Option<String>,
     gradient: Option<GradientSpec>,
 ) -> AppResult<Value> {
     // Clamp gradient stops to max 6 before hashing/rasterizing
@@ -973,7 +974,7 @@ pub async fn cmd_apply_app_icon(
         g
     });
     // Fast hash pre-check: avoid 32x32 + 64x64 SDF rasterization & disk I/O when icon is unchanged!
-    let target_hash = icons::compute_icon_hash(&bg, &fg, safe_gradient.as_ref());
+    let target_hash = icons::compute_icon_hash(&bg, &fg, border.as_deref(), safe_gradient.as_ref());
     let expected_ico = icons::icon_ico_path_for_hash(&state.data_dir, &target_hash);
     if let Ok(last_hash) = state.last_applied_icon_hash.lock()
         && last_hash.as_deref() == Some(target_hash.as_str())
@@ -987,7 +988,13 @@ pub async fn cmd_apply_app_icon(
 
     let data_dir = state.data_dir.clone();
     let generated = tokio::task::spawn_blocking(move || {
-        icons::ensure_dynamic_icon_files(&data_dir, &bg, &fg, safe_gradient.as_ref())
+        icons::ensure_dynamic_icon_files(
+            &data_dir,
+            &bg,
+            &fg,
+            border.as_deref(),
+            safe_gradient.as_ref(),
+        )
     })
     .await
     .map_err(|e| AppError::Internal(e.to_string()))??;
@@ -1058,6 +1065,7 @@ pub fn cmd_set_window_theme_mode(
     bg_hex: Option<String>,
     backdrop: Option<String>,
     effective_dark: Option<bool>,
+    high_contrast: Option<bool>,
 ) -> AppResult<Value> {
     let clean = match mode.as_str() {
         "dark" => "dark",
@@ -1076,6 +1084,7 @@ pub fn cmd_set_window_theme_mode(
         Some("mica") => Some("mica".to_string()),
         _ => None,
     };
+    let hc_active = high_contrast.unwrap_or(false);
 
     let mut changed = false;
     if let Ok(mut prefs) = state.window_prefs.lock() {
@@ -1089,7 +1098,12 @@ pub fn cmd_set_window_theme_mode(
             prefs.window_bg_hex = Some(bg.clone());
             changed = true;
         }
-        if prefs.window_backdrop != clean_backdrop {
+        if prefs.high_contrast != hc_active {
+            prefs.high_contrast = hc_active;
+            changed = true;
+        }
+        // Preserve saved Acrylic/Mica preference while High Contrast temporarily forces opaque
+        if !hc_active && prefs.window_backdrop != clean_backdrop {
             prefs.window_backdrop = clean_backdrop.clone();
             changed = true;
         }
@@ -1097,6 +1111,12 @@ pub fn cmd_set_window_theme_mode(
     if changed {
         state.save_window_prefs();
     }
+
+    let effective_backdrop = if hc_active {
+        "none"
+    } else {
+        clean_backdrop.as_deref().unwrap_or("none")
+    };
 
     let mut backdrop_applied = false;
     if let Some(win) = app.get_webview_window("main") {
@@ -1113,12 +1133,8 @@ pub fn cmd_set_window_theme_mode(
             _ => shell_win::detect_os_dark_mode(),
         });
         let fallback_bg = crate::parse_bg_color(clean_bg.as_deref(), clean);
-        backdrop_applied = shell_win::apply_window_backdrop(
-            &win,
-            clean_backdrop.as_deref().unwrap_or("none"),
-            is_dark,
-            fallback_bg,
-        );
+        backdrop_applied =
+            shell_win::apply_window_backdrop(&win, effective_backdrop, is_dark, fallback_bg);
     }
     Ok(json!({ "ok": true, "backdropApplied": backdrop_applied }))
 }

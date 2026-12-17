@@ -11,7 +11,7 @@ use crate::error::AppResult;
 use crate::models::GradientSpec;
 
 const ICO_SIZES: &[u32] = &[16, 24, 32, 48, 64, 128, 256];
-const ICON_EMBLEM_VERSION: &str = "v2";
+const ICON_EMBLEM_VERSION: &str = "v3";
 
 /// Canonical Agendamea vector emblem polygons normalized into a 512x512 coordinate space
 /// (derived directly from vellium-tasks.svg with optical centering).
@@ -252,6 +252,8 @@ const EMBLEM_POLYGONS: &[&[(f64, f64)]] = &[
 pub struct SavedActiveIconMeta {
     pub bg: String,
     pub fg: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub border: Option<String>,
     pub gradient: Option<GradientSpec>,
     pub hash: String,
     pub ico_path: String,
@@ -393,11 +395,45 @@ fn resolve_gradient_stops(gradient: Option<&GradientSpec>) -> Option<Vec<String>
     None
 }
 
+fn resolve_border_rgba(bg: [f64; 3], explicit_border: Option<&str>) -> Option<[f64; 4]> {
+    if let Some(raw) = explicit_border {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("transparent") {
+            return None;
+        }
+        let clean = trimmed.trim_start_matches('#');
+        if clean.len() == 6 && clean.bytes().all(|b| b.is_ascii_hexdigit()) {
+            let rgb = parse_hex_rgb(trimmed, [63.0, 63.0, 70.0]);
+            return Some([rgb[0], rgb[1], rgb[2], 1.0]);
+        }
+    }
+    // Mirror React computeIconBorderColor: dark icons get #3f3f46, very light get #d4d4d8, mid-tones none
+    let lum = {
+        let to_lin = |v: f64| {
+            let s = v / 255.0;
+            if s <= 0.03928 {
+                s / 12.92
+            } else {
+                ((s + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        0.2126 * to_lin(bg[0]) + 0.7152 * to_lin(bg[1]) + 0.0722 * to_lin(bg[2])
+    };
+    if lum < 0.06 {
+        Some([63.0, 63.0, 70.0, 1.0])
+    } else if lum > 0.72 {
+        Some([212.0, 212.0, 216.0, 1.0])
+    } else {
+        None
+    }
+}
+
 pub fn render_agendamea_rgba(
     size: u32,
     bg_hex: &str,
     fg_hex: &str,
     gradient: Option<&GradientSpec>,
+    border_hex: Option<&str>,
 ) -> Vec<u8> {
     let bg = parse_hex_rgb(bg_hex, [24.0, 24.0, 27.0]);
     let fg = parse_hex_rgb(fg_hex, [255.0, 255.0, 255.0]);
@@ -408,13 +444,9 @@ pub fn render_agendamea_rgba(
     let grad_rad = (angle_deg - 90.0).to_radians();
     let grad_cos = grad_rad.cos();
     let grad_sin = grad_rad.sin();
+    let grad_extent = (grad_cos.abs() + grad_sin.abs()).max(1e-6);
 
-    let is_light_bg = 0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2] > 170.0;
-    let (border_r, border_g, border_b, border_alpha) = if is_light_bg {
-        (200.0, 202.0, 208.0, 0.55)
-    } else {
-        (255.0, 255.0, 255.0, 0.14)
-    };
+    let border_rgba = resolve_border_rgba(bg, border_hex);
 
     let emblem_polys = bounded_emblem_polygons();
     let sub_samples: u32 = if size <= 48 { 4 } else { 3 };
@@ -423,7 +455,7 @@ pub fn render_agendamea_rgba(
     let scale_to_512 = 512.0 / f64::from(size);
     let half_extent = 244.0;
     let corner_radius = 108.0;
-    let border_width = if size <= 32 { 18.0 } else { 10.0 };
+    let border_width = if size <= 32 { 18.0 } else { 14.0 };
 
     let mut rgba = vec![0u8; (size * size * 4) as usize];
 
@@ -457,16 +489,18 @@ pub fn render_agendamea_rgba(
                         let base = if let Some(ref stops) = grad_stops {
                             let nx = (px - 256.0) / 512.0;
                             let ny = (py - 256.0) / 512.0;
-                            let proj = nx * grad_cos + ny * grad_sin + 0.5;
+                            let proj = (nx * grad_cos + ny * grad_sin) / grad_extent + 0.5;
                             sample_gradient(stops, proj)
                         } else {
                             bg
                         };
-                        if d_box > -border_width {
+                        if let Some([br, bg_c, bb, ba]) = border_rgba
+                            && d_box > -border_width
+                        {
                             (
-                                base[0] * (1.0 - border_alpha) + border_r * border_alpha,
-                                base[1] * (1.0 - border_alpha) + border_g * border_alpha,
-                                base[2] * (1.0 - border_alpha) + border_b * border_alpha,
+                                base[0] * (1.0 - ba) + br * ba,
+                                base[1] * (1.0 - ba) + bg_c * ba,
+                                base[2] * (1.0 - ba) + bb * ba,
                             )
                         } else {
                             (base[0], base[1], base[2])
@@ -565,7 +599,12 @@ pub fn read_saved_active_icon(user_data_dir: &Path) -> Option<SavedActiveIconMet
     let meta_path = user_data_dir.join("dynamic-icons").join("active-icon.json");
     let raw = fs::read_to_string(meta_path).ok()?;
     let meta: SavedActiveIconMeta = serde_json::from_str(&raw).ok()?;
-    let expected_hash = compute_icon_hash(&meta.bg, &meta.fg, meta.gradient.as_ref());
+    let expected_hash = compute_icon_hash(
+        &meta.bg,
+        &meta.fg,
+        meta.border.as_deref(),
+        meta.gradient.as_ref(),
+    );
     if meta.hash == expected_hash
         && Path::new(&meta.ico_path).exists()
         && Path::new(&meta.tray_png_path).exists()
@@ -574,12 +613,18 @@ pub fn read_saved_active_icon(user_data_dir: &Path) -> Option<SavedActiveIconMet
         return Some(meta);
     }
     // Auto-migrate stale emblem/hash cache seamlessly on first launch after a logo upgrade
-    let regenerated =
-        ensure_dynamic_icon_files(user_data_dir, &meta.bg, &meta.fg, meta.gradient.as_ref())
-            .ok()?;
+    let regenerated = ensure_dynamic_icon_files(
+        user_data_dir,
+        &meta.bg,
+        &meta.fg,
+        meta.border.as_deref(),
+        meta.gradient.as_ref(),
+    )
+    .ok()?;
     Some(SavedActiveIconMeta {
         bg: meta.bg,
         fg: meta.fg,
+        border: meta.border,
         gradient: meta.gradient,
         hash: regenerated.hash,
         ico_path: regenerated.ico_path.to_string_lossy().to_string(),
@@ -588,7 +633,12 @@ pub fn read_saved_active_icon(user_data_dir: &Path) -> Option<SavedActiveIconMet
     })
 }
 
-pub fn compute_icon_hash(bg_hex: &str, fg_hex: &str, gradient: Option<&GradientSpec>) -> String {
+pub fn compute_icon_hash(
+    bg_hex: &str,
+    fg_hex: &str,
+    border_hex: Option<&str>,
+    gradient: Option<&GradientSpec>,
+) -> String {
     let grad_sig = gradient
         .map(|g| {
             let stops = resolve_gradient_stops(Some(g))
@@ -597,8 +647,11 @@ pub fn compute_icon_hash(bg_hex: &str, fg_hex: &str, gradient: Option<&GradientS
             format!("{}:{stops}", g.angle.unwrap_or(135))
         })
         .unwrap_or_default();
+    let border_sig = border_hex.unwrap_or("").trim().to_ascii_lowercase();
     let mut hasher = Sha256::new();
-    hasher.update(format!("{ICON_EMBLEM_VERSION}|{bg_hex}|{fg_hex}|{grad_sig}").as_bytes());
+    hasher.update(
+        format!("{ICON_EMBLEM_VERSION}|{bg_hex}|{fg_hex}|{border_sig}|{grad_sig}").as_bytes(),
+    );
     hex::encode(&hasher.finalize()[..8])
 }
 
@@ -612,19 +665,20 @@ pub fn ensure_dynamic_icon_files(
     user_data_dir: &Path,
     bg_hex: &str,
     fg_hex: &str,
+    border_hex: Option<&str>,
     gradient: Option<&GradientSpec>,
 ) -> AppResult<GeneratedIcons> {
     let icons_dir = user_data_dir.join("dynamic-icons");
     fs::create_dir_all(&icons_dir)?;
 
-    let hash = compute_icon_hash(bg_hex, fg_hex, gradient);
+    let hash = compute_icon_hash(bg_hex, fg_hex, border_hex, gradient);
 
     let ico_path = icons_dir.join(format!("agendamea-{hash}.ico"));
     let tray_png_path = icons_dir.join(format!("tray-{hash}.png"));
     let notif_png_path = icons_dir.join(format!("notif-{hash}.png"));
 
-    let tray_rgba = render_agendamea_rgba(32, bg_hex, fg_hex, gradient);
-    let window_rgba = render_agendamea_rgba(64, bg_hex, fg_hex, gradient);
+    let tray_rgba = render_agendamea_rgba(32, bg_hex, fg_hex, gradient, border_hex);
+    let window_rgba = render_agendamea_rgba(64, bg_hex, fg_hex, gradient, border_hex);
 
     let mut changed = false;
     if !ico_path.exists() || !tray_png_path.exists() || !notif_png_path.exists() {
@@ -639,7 +693,7 @@ pub fn ensure_dynamic_icon_files(
             } else if sz == 64 {
                 window_rgba.clone()
             } else {
-                render_agendamea_rgba(sz, bg_hex, fg_hex, gradient)
+                render_agendamea_rgba(sz, bg_hex, fg_hex, gradient, border_hex)
             };
             let png = encode_rgba_to_png(sz, sz, &rgba)?;
             if sz == 32 {
@@ -671,6 +725,7 @@ pub fn ensure_dynamic_icon_files(
     let meta = SavedActiveIconMeta {
         bg: bg_hex.to_string(),
         fg: fg_hex.to_string(),
+        border: border_hex.map(ToString::to_string),
         gradient: gradient.cloned(),
         hash: hash.clone(),
         ico_path: ico_path.to_string_lossy().to_string(),
@@ -711,7 +766,14 @@ mod tests {
             stops: Some(vec!["#3b82f6".to_string(), "#14b8a6".to_string()]),
             angle: Some(135),
         };
-        let out = ensure_dynamic_icon_files(dir.path(), "#3b82f6", "#ffffff", Some(&grad)).unwrap();
+        let out = ensure_dynamic_icon_files(
+            dir.path(),
+            "#3b82f6",
+            "#ffffff",
+            Some("transparent"),
+            Some(&grad),
+        )
+        .unwrap();
         assert!(out.ico_path.exists());
         assert!(out.tray_png_path.exists());
         assert!(out.notif_png_path.exists());
@@ -740,8 +802,14 @@ mod tests {
         );
 
         // Second identical invocation must be a zero-disk-write no-op
-        let out2 =
-            ensure_dynamic_icon_files(dir.path(), "#3b82f6", "#ffffff", Some(&grad)).unwrap();
+        let out2 = ensure_dynamic_icon_files(
+            dir.path(),
+            "#3b82f6",
+            "#ffffff",
+            Some("transparent"),
+            Some(&grad),
+        )
+        .unwrap();
         assert!(!out2.changed);
         assert_eq!(out2.hash, out.hash);
 
@@ -754,6 +822,7 @@ mod tests {
         let stale_meta = SavedActiveIconMeta {
             bg: "#3b82f6".to_string(),
             fg: "#ffffff".to_string(),
+            border: Some("transparent".to_string()),
             gradient: Some(grad.clone()),
             hash: "deadbeef00000000".to_string(),
             ico_path: stale_ico.to_string_lossy().to_string(),
@@ -768,5 +837,45 @@ mod tests {
         let migrated = read_saved_active_icon(dir.path()).unwrap();
         assert_eq!(migrated.hash, out.hash);
         assert!(Path::new(&migrated.ico_path).exists());
+    }
+
+    #[test]
+    fn icon_border_parity_respects_transparent_and_explicit_hex() {
+        let dir = tempdir().unwrap();
+        let no_border =
+            ensure_dynamic_icon_files(dir.path(), "#2563eb", "#ffffff", Some("transparent"), None)
+                .unwrap();
+        let explicit_border =
+            ensure_dynamic_icon_files(dir.path(), "#2563eb", "#ffffff", Some("#ffffff"), None)
+                .unwrap();
+        assert_ne!(no_border.hash, explicit_border.hash);
+
+        // Edge pixel dead-center inside rounded box border band (y=2 in 64x64 -> py=16..24, box top=12, border_width=14 -> 12..26)
+        let edge_idx = ((2 * 64 + 32) * 4) as usize;
+        // Transparent border keeps vivid blue (#2563eb -> r=37, g=99, b=235)
+        assert!(
+            no_border.window_rgba[edge_idx] < 60 && no_border.window_rgba[edge_idx + 2] > 210,
+            "Mid-tone transparent border icon must not paint a white halo"
+        );
+        // Explicit white border paints bright edge
+        assert!(
+            explicit_border.window_rgba[edge_idx] > 220
+                && explicit_border.window_rgba[edge_idx + 1] > 220,
+            "Explicit white border must paint visible border band"
+        );
+
+        // None border on vivid blue matches transparent (no halo)
+        let auto_mid = render_agendamea_rgba(64, "#2563eb", "#ffffff", None, None);
+        assert_eq!(
+            auto_mid[edge_idx..edge_idx + 4],
+            no_border.window_rgba[edge_idx..edge_idx + 4]
+        );
+
+        // None border on pure black adds subtle zinc outline (#3f3f46 -> r=63)
+        let auto_dark = render_agendamea_rgba(64, "#000000", "#ffffff", None, None);
+        assert!(
+            auto_dark[edge_idx] >= 55 && auto_dark[edge_idx] <= 75,
+            "Near-black icon with None border must get subtle #3f3f46 outline"
+        );
     }
 }

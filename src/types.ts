@@ -434,6 +434,7 @@ export interface NativeWindowBridge {
     bgHex?: string,
     backdrop?: WindowBackdropKind,
     effectiveDark?: boolean,
+    highContrast?: boolean,
   ) => Promise<{ ok: boolean; backdropApplied?: boolean }>;
   windowReady?: () => Promise<void>;
   getInitialLocale?: () => Promise<{

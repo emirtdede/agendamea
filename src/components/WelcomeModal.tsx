@@ -1,10 +1,10 @@
 import { ArrowRight, Check, ChevronLeft, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 import { preferencesStore, usePreferencesSelector } from '../store/preferencesStore';
 import { useShortcutSelector } from '../store/shortcutStore';
-import type { SettingsTabId } from '../types';
-import { resolveEffectiveThemeMode } from '../utils/themes';
+import type { EffectiveThemeMode, SettingsTabId } from '../types';
+import { getEffectiveSystemModeSnapshot, subscribeDocumentThemeMode } from '../utils/themes';
 import { BrandMark } from './BrandMark';
 import { WelcomeFeatureSteps } from './welcome/WelcomeFeatureSteps';
 import { WelcomeIconStep } from './welcome/WelcomeIconStep';
@@ -21,15 +21,32 @@ const STEP_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
 export function WelcomeModal({ onComplete, isClosing = false }: WelcomeModalProps) {
   const { t, meta } = useI18n();
-  const { themeMode, themeId, customThemeColor, appIconMode, appIconPresetId, customIconColor } =
-    usePreferencesSelector((s) => ({
-      themeMode: s.themeMode,
-      themeId: s.themeId,
-      customThemeColor: s.customThemeColor,
-      appIconMode: s.appIconMode,
-      appIconPresetId: s.appIconPresetId,
-      customIconColor: s.customIconColor,
-    }));
+  const {
+    themeMode,
+    themeId,
+    windowBackdrop,
+    highContrast,
+    customThemeColor,
+    themeGradient,
+    appIconMode,
+    appIconPresetId,
+    customIconColor,
+  } = usePreferencesSelector((s) => ({
+    themeMode: s.themeMode,
+    themeId: s.themeId,
+    windowBackdrop: s.windowBackdrop,
+    highContrast: s.highContrast,
+    customThemeColor: s.customThemeColor,
+    themeGradient: s.themeGradient,
+    appIconMode: s.appIconMode,
+    appIconPresetId: s.appIconPresetId,
+    customIconColor: s.customIconColor,
+  }));
+  const systemEffectiveMode = useSyncExternalStore(
+    subscribeDocumentThemeMode,
+    getEffectiveSystemModeSnapshot,
+    () => 'light' as EffectiveThemeMode,
+  );
   const customShortcuts = useShortcutSelector((s) => s.customShortcuts);
   const [step, setStep] = useState(0);
 
@@ -113,7 +130,8 @@ export function WelcomeModal({ onComplete, isClosing = false }: WelcomeModalProp
 
   const isFirst = step === 0;
   const isLast = step === TOTAL_STEPS - 1;
-  const effectiveMode = resolveEffectiveThemeMode(themeMode);
+  const effectiveMode: EffectiveThemeMode =
+    themeMode === 'system' ? systemEffectiveMode : themeMode;
 
   return (
     <div
@@ -229,9 +247,13 @@ export function WelcomeModal({ onComplete, isClosing = false }: WelcomeModalProp
                   <WelcomeThemeStep
                     themeMode={themeMode}
                     effectiveMode={effectiveMode}
+                    windowBackdrop={windowBackdrop}
+                    highContrast={highContrast}
                     themeId={themeId}
+                    themeGradient={themeGradient}
                     customThemeColor={customThemeColor}
                     onChangeMode={preferencesStore.setThemeMode}
+                    onChangeWindowBackdrop={preferencesStore.setWindowBackdrop}
                     onChangeTheme={preferencesStore.setThemeId}
                     onChangeCustomThemeColor={preferencesStore.setCustomThemeColor}
                   />

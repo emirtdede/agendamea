@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   Check,
   ChevronDown,
   Copy,
@@ -10,12 +11,13 @@ import {
   Square,
   Sun,
 } from 'lucide-react';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useI18n } from '../../i18n/I18nContext';
 import type {
   AppIconMode,
   ButtonTextColorMode,
   ColorThemePresetId,
+  EffectiveThemeMode,
   GradientSpec,
   ThemeId,
   ThemeMode,
@@ -23,10 +25,15 @@ import type {
 } from '../../types';
 import {
   COLOR_THEME_PRESETS,
+  computeButtonTextContrastInfo,
   getColorPreset,
+  getDocumentBackdropApplied,
+  getEffectiveSystemModeSnapshot,
   gradientToCss,
   normalizeHexColor,
   resolveTheme,
+  subscribeDocumentBackdropApplied,
+  subscribeDocumentThemeMode,
 } from '../../utils/themes';
 import { BrandMark } from '../BrandMark';
 import { ColorSpectrumPicker } from '../ColorSpectrumPicker';
@@ -37,6 +44,7 @@ interface AppearanceSettingsTabProps {
   themeMode: ThemeMode;
   themeId: ThemeId;
   windowBackdrop: WindowBackdropKind;
+  highContrast?: boolean;
   customThemeColor: string;
   themeGradient: GradientSpec;
   buttonTextColorMode?: ButtonTextColorMode;
@@ -66,6 +74,7 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
   themeMode,
   themeId,
   windowBackdrop,
+  highContrast = false,
   customThemeColor,
   themeGradient,
   buttonTextColorMode = 'auto',
@@ -90,6 +99,20 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
   const copyTimerRef = useRef<number | null>(null);
   const copyButtonTextTimerRef = useRef<number | null>(null);
   const isMountedRef = useRef(true);
+
+  const systemEffectiveMode = useSyncExternalStore(
+    subscribeDocumentThemeMode,
+    getEffectiveSystemModeSnapshot,
+    () => 'light' as EffectiveThemeMode,
+  );
+  const backdropApplied = useSyncExternalStore(
+    subscribeDocumentBackdropApplied,
+    getDocumentBackdropApplied,
+    () => null,
+  );
+  const effectiveThemeMode: EffectiveThemeMode =
+    themeMode === 'system' ? systemEffectiveMode : themeMode;
+  const effectiveWindowBackdrop: WindowBackdropKind = highContrast ? 'none' : windowBackdrop;
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -120,8 +143,8 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
     () =>
       resolveTheme({
         themeId,
-        themeMode,
-        windowBackdrop,
+        themeMode: effectiveThemeMode,
+        windowBackdrop: effectiveWindowBackdrop,
         customThemeColor,
         themeGradient,
         buttonTextColorMode,
@@ -130,14 +153,19 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
       }),
     [
       themeId,
-      themeMode,
-      windowBackdrop,
+      effectiveThemeMode,
+      effectiveWindowBackdrop,
       customThemeColor,
       themeGradient,
       buttonTextColorMode,
       customButtonTextColor,
       appIconConfig,
     ],
+  );
+
+  const buttonTextContrast = useMemo(
+    () => computeButtonTextContrastInfo(resolvedTheme),
+    [resolvedTheme],
   );
 
   const isGradientTheme = themeId === 'gradient';
@@ -270,15 +298,17 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
               },
             ] as const
           ).map(({ id, label, Icon, testId }) => {
-            const active = windowBackdrop === id;
+            const disabled = highContrast && id !== 'none';
+            const active = highContrast ? id === 'none' : windowBackdrop === id;
             return (
               <button
                 key={id}
                 type="button"
                 aria-pressed={active}
+                disabled={disabled}
                 data-testid={testId}
                 onClick={() => onChangeWindowBackdrop(id)}
-                className={`flex min-h-9 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-1.5 py-1.5 text-center text-[11.5px] leading-tight font-medium transition-colors @[540px]:px-2 @[540px]:text-xs ${
+                className={`flex min-h-9 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-1.5 py-1.5 text-center text-[11.5px] leading-tight font-medium transition-colors @[540px]:px-2 @[540px]:text-xs disabled:cursor-not-allowed disabled:opacity-45 ${
                   active
                     ? ACTIVE_BTN_CLS
                     : 'border-transparent bg-transparent text-[var(--app-text-muted)] ag-hover-surface'
@@ -290,6 +320,31 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
             );
           })}
         </fieldset>
+        {highContrast ? (
+          <p
+            data-testid="backdrop-high-contrast-hint"
+            className="mt-1.5 text-[11px] leading-snug text-[var(--app-text-muted)]"
+          >
+            {t.appearanceBackdropHighContrastHint}
+          </p>
+        ) : windowBackdrop !== 'none' &&
+          backdropApplied === false &&
+          typeof window !== 'undefined' &&
+          window.agendameaWindow?.setWindowThemeMode ? (
+          <p
+            data-testid="backdrop-os-disabled-hint"
+            className="mt-1.5 text-[11px] leading-snug text-[var(--app-text-muted)]"
+          >
+            {t.appearanceBackdropOsDisabledHint}
+          </p>
+        ) : windowBackdrop !== 'none' ? (
+          <p
+            data-testid="backdrop-accent-only-hint"
+            className="mt-1.5 text-[11px] leading-snug text-[var(--app-text-muted)]"
+          >
+            {t.appearanceBackdropAccentOnlyHint}
+          </p>
+        ) : null}
       </section>
 
       {/* Card 3: Color Theme (Match Icon + Gradient Studio + 20 Solid Colors + Custom 2D HSV) */}
@@ -629,6 +684,32 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
             )}
           </button>
         </div>
+
+        {/* Low-contrast legibility warning with one-click Auto contrast recovery */}
+        {buttonTextColorMode !== 'auto' && buttonTextContrast.isLowContrast && (
+          <div
+            role="status"
+            data-testid="button-text-contrast-warning"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/45 bg-amber-500/10 px-3 py-2 text-xs text-[var(--app-text)]"
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden="true" />
+              <span className="leading-snug">
+                {t.buttonTextContrastWarning.replace('{ratio}', String(buttonTextContrast.ratio))}
+              </span>
+            </span>
+            {onChangeButtonTextColorMode && (
+              <button
+                type="button"
+                data-testid="button-text-contrast-auto-btn"
+                onClick={() => onChangeButtonTextColorMode('auto')}
+                className="shrink-0 cursor-pointer rounded-md border border-[var(--app-border-strong)] bg-[var(--app-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--app-text)] transition-colors ag-hover-card-glow"
+              >
+                {t.buttonTextColorAuto}
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Collapsible Custom Button Text Color (HEX) Picker */}
         <div className="app-collapsible" data-open={isCustomButtonText ? 'true' : 'false'}>

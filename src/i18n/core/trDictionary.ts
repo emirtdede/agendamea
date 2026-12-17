@@ -265,6 +265,7 @@ export const TR_DICTIONARY: UiDictionary = {
   buttonTextColorAuto: 'Otomatik',
   buttonTextColorCustomHexTitle: 'Özel Buton Yazı Rengi (HEX)',
   buttonTextColorCustomHexDesc: 'İstediğiniz HEX renk kodunu girin veya paletten seçin.',
+  buttonTextContrastWarning: 'Düşük kontrast ({ratio}:1). Buton metni zor okunabilir.',
   appIconSectionTitle: 'Uygulama İkonu',
   appIconSectionDesc:
     'Masaüstü kısayolu, görev çubuğu, sistem tepsisi ve pencere ikonunu anında değiştirir.',
@@ -1189,6 +1190,12 @@ export const TR_DICTIONARY: UiDictionary = {
   appearanceBackdropOpaqueLabel: 'Opak',
   appearanceBackdropAcrylicLabel: 'Windows Cam (Acrylic)',
   appearanceBackdropMicaLabel: 'Windows Mica',
+  appearanceBackdropHighContrastHint:
+    'Yüksek Kontrast modu en yüksek okunabilirlik için opak yüzey kullanır.',
+  appearanceBackdropOsDisabledHint:
+    'Windows Saydamlık efektleri sistem ayarlarında kapalı olduğu için opak yüzey kullanılıyor.',
+  appearanceBackdropAccentOnlyHint:
+    'Cam ve Mica pencere yüzeylerini nötr saydam tutar ve tema renklerini vurgulara uygular; tam arka plan rengi için Opak seçeneğini kullanın.',
   appearanceThemeGradientTitle: 'Tema Gradyanı',
   appearanceIconGradientTitle: 'Uygulama İkonu Gradyanı',
   appearanceGradientHint: '2 ila 6 renk durağı ve açı ile özel gradyan oluşturun.',

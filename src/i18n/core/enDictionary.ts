@@ -260,6 +260,7 @@ export const EN_DICTIONARY: UiDictionary = {
   buttonTextColorAuto: 'Automatic',
   buttonTextColorCustomHexTitle: 'Custom Button Text Color (HEX)',
   buttonTextColorCustomHexDesc: 'Enter any HEX color code or choose one from the palette.',
+  buttonTextContrastWarning: 'Low contrast ({ratio}:1). Button text may be hard to read.',
   appIconSectionTitle: 'App Icon',
   appIconSectionDesc:
     'Synchronizes the window, taskbar, system tray, and Desktop / Start Menu shortcut icons live.',
@@ -1181,6 +1182,12 @@ export const EN_DICTIONARY: UiDictionary = {
   appearanceBackdropOpaqueLabel: 'Opaque',
   appearanceBackdropAcrylicLabel: 'Windows Glass (Acrylic)',
   appearanceBackdropMicaLabel: 'Windows Mica',
+  appearanceBackdropHighContrastHint:
+    'High Contrast mode uses opaque surfaces for maximum legibility.',
+  appearanceBackdropOsDisabledHint:
+    'Windows Transparency Effects are turned off in system settings; using opaque surface.',
+  appearanceBackdropAccentOnlyHint:
+    'Glass and Mica keep window surfaces translucent neutral and apply theme colors to accents; switch to Opaque for full background colors.',
   appearanceThemeGradientTitle: 'Theme Gradient',
   appearanceIconGradientTitle: 'App Icon Gradient',
   appearanceGradientHint: 'Build a custom gradient with 2 to 6 color stops and angle.',

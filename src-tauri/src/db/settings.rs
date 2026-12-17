@@ -508,20 +508,17 @@ pub fn read_settings_from_db(conn: &Connection) -> AppResult<AppSettings> {
     if let Some(raw) = map.get("zoomPercent")
         && let Ok(n) = raw.parse::<i64>()
     {
-        let clamped = clamp_zoom(n);
-        if clamped != 100 {
-            settings.zoom_percent = Some(clamped);
-        }
+        settings.zoom_percent = Some(clamp_zoom(n));
     }
 
-    if parse_bool(map.get("highContrast")) {
-        settings.high_contrast = Some(true);
+    if let Some(raw) = map.get("highContrast") {
+        settings.high_contrast = Some(raw == "1" || raw == "true");
     }
-    if parse_bool(map.get("reducedMotion")) {
-        settings.reduced_motion = Some(true);
+    if let Some(raw) = map.get("reducedMotion") {
+        settings.reduced_motion = Some(raw == "1" || raw == "true");
     }
-    if parse_bool(map.get("strongFocusRing")) {
-        settings.strong_focus_ring = Some(true);
+    if let Some(raw) = map.get("strongFocusRing") {
+        settings.strong_focus_ring = Some(raw == "1" || raw == "true");
     }
 
     if let Some(cb) = map.get("closeBehavior")

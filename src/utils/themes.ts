@@ -46,10 +46,12 @@ export interface ResolvedTheme {
   accent: string;
   accentHover: string;
   accentFg: string;
+  accentFgAuto: string;
   accentSoft: string;
   accentRing: string;
   accentText: string;
   accentGradient: string;
+  ctaStops?: string[];
   bgGradient: string;
   surfaceGradient: string;
   displayHex: string;
@@ -530,6 +532,31 @@ export function resolveButtonTextColor(
   return autoFg;
 }
 
+export interface ButtonTextContrastInfo {
+  ratio: number;
+  isLowContrast: boolean;
+  isCritical: boolean;
+}
+
+export function computeButtonTextContrastInfo(
+  resolved: Pick<ResolvedTheme, 'accent' | 'accentFg' | 'isGradient' | 'ctaStops'>,
+): ButtonTextContrastInfo {
+  const samples =
+    resolved.isGradient && resolved.ctaStops && resolved.ctaStops.length >= 2
+      ? [resolved.accent, ...resolved.ctaStops]
+      : [resolved.accent];
+  let minRatio = Infinity;
+  for (const bg of samples) {
+    minRatio = Math.min(minRatio, computeContrastRatio(bg, resolved.accentFg));
+  }
+  const safeRatio = Number.isFinite(minRatio) ? Math.round(minRatio * 10) / 10 : 1;
+  return {
+    ratio: safeRatio,
+    isLowContrast: safeRatio < 4.5,
+    isCritical: safeRatio < 3.0,
+  };
+}
+
 export function computeIconBorderColor(bgHex: string): string {
   const lum = relativeLuminance(bgHex);
   if (lum < 0.06) return '#3f3f46';
@@ -777,6 +804,7 @@ export function buildTintedPaletteTheme(
     accent,
     accentHover,
     accentFg,
+    accentFgAuto: accentFg,
     accentSoft,
     accentRing,
     accentText,
@@ -884,11 +912,13 @@ export function buildGradientTheme(
     accent,
     accentHover,
     accentFg,
+    accentFgAuto: accentFg,
     text,
     textSecondary,
     textMuted,
     accentText,
     accentGradient: `linear-gradient(${angle}deg, ${ctaStops.join(', ')})`,
+    ctaStops,
     bgGradient: `linear-gradient(${angle}deg, ${bgStops.join(', ')})`,
     surfaceGradient: `linear-gradient(${angle}deg, ${surfStops.join(', ')})`,
     displayHex: formatGradientLabel(spec),
@@ -975,14 +1005,20 @@ export function resolveTheme(params: {
     });
   }
 
+  const autoAccentFg = resolved.accentFgAuto ?? resolved.accentFg;
   const effectiveAccentFg = resolveButtonTextColor(
     params.buttonTextColorMode,
     params.customButtonTextColor,
-    resolved.accentFg,
+    autoAccentFg,
   );
 
   if (effectiveBackdrop === 'none') {
-    return { ...resolved, accentFg: effectiveAccentFg, backdrop: 'none' };
+    return {
+      ...resolved,
+      accentFg: effectiveAccentFg,
+      accentFgAuto: autoAccentFg,
+      backdrop: 'none',
+    };
   }
 
   // Windows Acrylic / Mica glass mode: keep EVERY structural surface strictly neutral
@@ -1009,6 +1045,7 @@ export function resolveTheme(params: {
   return {
     ...resolved,
     accentFg: effectiveAccentFg,
+    accentFgAuto: autoAccentFg,
     bg: neutral.bg,
     surface: neutral.surface,
     surfaceMuted: neutral.surfaceMuted,
@@ -1066,6 +1103,14 @@ export function resolveBareBrandStroke(rawHex: string, isDark: boolean): string 
     }
   }
   return 'currentColor';
+}
+
+export function resolveBareBrandGradientStops(stops: readonly string[], isDark: boolean): string[] {
+  const fallback = isDark ? '#fafafa' : '#09090b';
+  return stops.map((stop) => {
+    const adjusted = resolveBareBrandStroke(stop, isDark);
+    return adjusted === 'currentColor' ? fallback : adjusted;
+  });
 }
 
 export function resolveAppIcon(
@@ -1220,11 +1265,82 @@ export function applyAppIconToDocument(icon: ResolvedAppIcon): void {
 // DOM Theme & Accessibility Application (Spec Section 5 + Legacy Token Bridge)
 // ============================================================================
 
-export function applyThemeToDocument(resolved: ResolvedTheme, rawMode: ThemeMode): void {
+let currentDocumentEffectiveDark =
+  typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
+const themeModeListeners = new Set<() => void>();
+let sharedSystemMql: MediaQueryList | null = null;
+
+function notifyThemeModeListeners(): void {
+  for (const listener of themeModeListeners) {
+    listener();
+  }
+}
+
+export function getDocumentEffectiveDark(): boolean {
+  return currentDocumentEffectiveDark;
+}
+
+export function getEffectiveSystemModeSnapshot(): EffectiveThemeMode {
+  return resolveEffectiveThemeMode('system');
+}
+
+export function subscribeDocumentThemeMode(listener: () => void): () => void {
+  if (
+    themeModeListeners.size === 0 &&
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function'
+  ) {
+    sharedSystemMql = window.matchMedia('(prefers-color-scheme: dark)');
+    sharedSystemMql.addEventListener?.('change', notifyThemeModeListeners);
+  }
+  themeModeListeners.add(listener);
+  return () => {
+    themeModeListeners.delete(listener);
+    if (themeModeListeners.size === 0 && sharedSystemMql) {
+      sharedSystemMql.removeEventListener?.('change', notifyThemeModeListeners);
+      sharedSystemMql = null;
+    }
+  };
+}
+
+let currentDocumentBackdropApplied: boolean | null = null;
+const backdropAppliedListeners = new Set<() => void>();
+
+export function getDocumentBackdropApplied(): boolean | null {
+  return currentDocumentBackdropApplied;
+}
+
+export function setDocumentBackdropApplied(applied: boolean | null): void {
+  if (currentDocumentBackdropApplied === applied) return;
+  currentDocumentBackdropApplied = applied;
+  for (const listener of backdropAppliedListeners) {
+    listener();
+  }
+}
+
+export function subscribeDocumentBackdropApplied(listener: () => void): () => void {
+  backdropAppliedListeners.add(listener);
+  return () => {
+    backdropAppliedListeners.delete(listener);
+  };
+}
+
+export function applyThemeToDocument(
+  resolved: ResolvedTheme,
+  rawMode: ThemeMode,
+  options?: { persistBackdrop?: boolean },
+): void {
+  const nextDark = resolved.mode === 'dark';
+  if (currentDocumentEffectiveDark !== nextDark) {
+    currentDocumentEffectiveDark = nextDark;
+    for (const listener of themeModeListeners) {
+      listener();
+    }
+  }
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
 
-  root.classList.toggle('dark', resolved.mode === 'dark');
+  root.classList.toggle('dark', nextDark);
   root.style.colorScheme = resolved.mode;
   root.dataset.themeMode = resolved.mode;
   root.dataset.themeId = resolved.id;
@@ -1246,6 +1362,7 @@ export function applyThemeToDocument(resolved: ResolvedTheme, rawMode: ThemeMode
     '--app-accent': resolved.accent,
     '--app-accent-hover': resolved.accentHover,
     '--app-accent-fg': resolved.accentFg,
+    '--app-accent-fg-auto': resolved.accentFgAuto ?? resolved.accentFg,
     '--app-accent-soft': resolved.accentSoft,
     '--app-accent-ring': resolved.accentRing,
     '--app-accent-text': resolved.accentText,
@@ -1281,8 +1398,10 @@ export function applyThemeToDocument(resolved: ResolvedTheme, rawMode: ThemeMode
   safeSetLocalStorage('agendamea-theme-mode', rawMode);
   safeSetLocalStorage('agendamea-theme-id', resolved.id);
   safeSetLocalStorage('agendamea-theme-gradient-active', resolved.isGradient ? 'true' : 'false');
-  safeSetLocalStorage('agendamea-window-backdrop', resolved.backdrop ?? 'none');
-  safeSetLocalStorage('agendamea-theme-backdrop', resolved.backdrop ?? 'none');
+  if (options?.persistBackdrop !== false) {
+    safeSetLocalStorage('agendamea-window-backdrop', resolved.backdrop ?? 'none');
+    safeSetLocalStorage('agendamea-theme-backdrop', resolved.backdrop ?? 'none');
+  }
   safeSetLocalStorage('agendamea-theme-tokens', JSON.stringify(vars));
 }
 
@@ -1357,4 +1476,8 @@ export function applyAccessibilityToDocument(options: {
   safeSetLocalStorage('agendamea-zoom-percent', String(zoom));
   safeSetLocalStorage('agendamea-high-contrast', String(Boolean(options.highContrast)));
   safeSetLocalStorage('agendamea-reduced-motion', String(Boolean(options.reducedMotion)));
+  safeSetLocalStorage('agendamea-strong-focus-ring', String(Boolean(options.strongFocusRing)));
+  if (options.listDensity) {
+    safeSetLocalStorage('agendamea-list-density', options.listDensity);
+  }
 }

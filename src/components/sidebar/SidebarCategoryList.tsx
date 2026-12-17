@@ -111,8 +111,10 @@ export function SidebarCategoryList({
               }`}
             >
               <span
-                className={`inline-flex items-center justify-center rounded-full transition-transform duration-150 ${
-                  isActive ? 'scale-125' : 'group-hover:scale-115'
+                className={`inline-flex items-center justify-center rounded-full transition-opacity ${
+                  isActive
+                    ? 'ring-2 ring-[var(--app-accent)] ring-offset-1 ring-offset-[var(--app-bg)]'
+                    : 'opacity-85 group-hover:opacity-100'
                 }`}
                 style={
                   isActive

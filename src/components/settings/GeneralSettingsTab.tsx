@@ -368,10 +368,10 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
                           aria-label={`${label}: ${colorName}`}
                           title={colorName}
                           onClick={() => onChangePriorityColor?.(level, swatch.hex)}
-                          className={`flex h-[22px] w-[22px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/20 dark:border-white/25 transition-transform duration-150 ${
+                          className={`flex h-[22px] w-[22px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/20 dark:border-white/25 transition-opacity ${
                             isSelected
-                              ? 'scale-110 ring-2 ring-[var(--app-text)]/85 shadow-sm'
-                              : 'hover:scale-110'
+                              ? 'ring-2 ring-[var(--app-text)]/85 ring-offset-1 ring-offset-[var(--app-bg)] shadow-sm'
+                              : 'opacity-85 hover:opacity-100'
                           }`}
                           style={{ backgroundColor: swatch.hex }}
                         >

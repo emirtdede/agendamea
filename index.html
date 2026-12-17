@@ -81,6 +81,13 @@
           if (localStorage.getItem('agendamea-reduced-motion') === 'true') {
             root.classList.add('reduce-motion');
           }
+          if (localStorage.getItem('agendamea-strong-focus-ring') === 'true') {
+            root.classList.add('strong-focus-ring');
+          }
+          const savedDensity = localStorage.getItem('agendamea-list-density');
+          if (savedDensity === 'compact' || savedDensity === 'comfortable' || savedDensity === 'spacious') {
+            root.setAttribute('data-density', savedDensity);
+          }
           const rawTokens = localStorage.getItem('agendamea-theme-tokens');
           if (rawTokens) {
             const tokens = JSON.parse(rawTokens);

@@ -50,6 +50,7 @@ export function WelcomeIconStep({
           {(
             [
               { id: 'match-theme' as const, label: t.appIconMatchTheme },
+              { id: 'gradient' as const, label: t.appearanceGradientLabel },
               { id: 'preset' as const, label: t.colorThemeTitle },
               { id: 'custom' as const, label: t.appIconCustom },
             ] as const
@@ -60,8 +61,9 @@ export function WelcomeIconStep({
                 key={modeOpt.id}
                 type="button"
                 data-testid={`welcome-app-icon-${modeOpt.id}`}
+                aria-pressed={active}
                 onClick={() => onChangeAppIconMode(modeOpt.id)}
-                className={`h-7 rounded-md px-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`h-7 cursor-pointer rounded-md px-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   active ? 'app-accent-bg' : 'text-[var(--app-text-muted)] ag-hover-crisp'
                 }`}
                 style={
@@ -89,10 +91,10 @@ export function WelcomeIconStep({
               aria-label={label}
               aria-pressed={selected}
               onClick={() => onChangeAppIconPresetId(preset.id)}
-              className={`rounded-xl p-0.5 transition-transform ${
+              className={`cursor-pointer rounded-xl p-0.5 transition-opacity ${
                 selected
-                  ? 'scale-110 ring-2 ring-[var(--app-accent)]'
-                  : 'opacity-90 hover:opacity-100'
+                  ? 'ring-2 ring-[var(--app-accent)] ring-offset-1 ring-offset-[var(--app-surface)]'
+                  : 'opacity-85 hover:opacity-100'
               }`}
             >
               <BrandMark
@@ -108,10 +110,7 @@ export function WelcomeIconStep({
       <div className="border-t border-[var(--app-border)] pt-4">
         <ColorSpectrumPicker
           value={customIconColor}
-          onChange={(hex) => {
-            if (appIconMode !== 'custom') onChangeAppIconMode('custom');
-            onChangeCustomIconColor(hex);
-          }}
+          onChange={onChangeCustomIconColor}
           hexInputLabel={`${t.appIconCustom} (HEX)`}
           hexInputTestId="welcome-custom-icon-hex"
           paletteHeightClass="h-[92px]"

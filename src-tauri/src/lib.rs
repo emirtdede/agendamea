@@ -323,6 +323,10 @@ fn read_window_prefs(data_dir: &Path) -> (WindowPrefs, Option<String>) {
         last_jumplist_sig,
         window_bg_hex,
         window_backdrop,
+        high_contrast: val
+            .get("highContrast")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false),
     };
     let canonical = serde_json::to_string(&parsed).ok();
     let saved_match = if canonical.as_deref() == Some(raw.trim()) {
@@ -418,7 +422,12 @@ pub fn parse_bg_color(bg_hex: Option<&str>, theme_mode: &str) -> Color {
             return Color(r, g, b, 255);
         }
     }
-    if theme_mode == "light" {
+    let is_light = match theme_mode {
+        "light" => true,
+        "dark" => false,
+        _ => !shell_win::detect_os_dark_mode(),
+    };
+    if is_light {
         Color(255, 255, 255, 255)
     } else {
         Color(0, 0, 0, 255)
@@ -438,42 +447,42 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
     }
 
     let is_store = shell_win::is_windows_store_runtime();
-    let (init_script, theme_mode, bg_hex, window_backdrop, data_dir, initial_epoch) = if let Some(
-        st,
-    ) =
-        app.try_state::<AppState>()
-    {
-        st.reset_window_revealed();
-        let script = build_initialization_script(&st.db, &st.app_lock, is_store);
-        let epoch = st.suspend_epoch.load(Ordering::SeqCst);
-        let (theme, bg, backdrop) = st
-            .window_prefs
-            .lock()
-            .map(|p| {
-                (
-                    p.theme_mode.clone(),
-                    p.window_bg_hex.clone(),
-                    p.window_backdrop.clone(),
-                )
-            })
-            .unwrap_or_else(|_| ("system".to_string(), None, None));
-        (script, theme, bg, backdrop, st.data_dir.clone(), epoch)
-    } else {
-        (
-            format!(
-                "window.__AGENDAMEA_INITIAL_LOCK__ = null; window.__AGENDAMEA_INITIAL_LANG__ = null; window.__AGENDAMEA_WINDOWS_STORE__ = {};",
-                if is_store { "true" } else { "false" }
-            ),
-            "system".to_string(),
-            None,
-            None,
-            resolve_data_dir(),
-            0,
-        )
-    };
+    let (init_script, theme_mode, bg_hex, window_backdrop, high_contrast, data_dir, initial_epoch) =
+        if let Some(st) = app.try_state::<AppState>() {
+            st.reset_window_revealed();
+            let script = build_initialization_script(&st.db, &st.app_lock, is_store);
+            let epoch = st.suspend_epoch.load(Ordering::SeqCst);
+            let (theme, bg, backdrop, hc) = st
+                .window_prefs
+                .lock()
+                .map(|p| {
+                    (
+                        p.theme_mode.clone(),
+                        p.window_bg_hex.clone(),
+                        p.window_backdrop.clone(),
+                        p.high_contrast,
+                    )
+                })
+                .unwrap_or_else(|_| ("system".to_string(), None, None, false));
+            (script, theme, bg, backdrop, hc, st.data_dir.clone(), epoch)
+        } else {
+            (
+                format!(
+                    "window.__AGENDAMEA_INITIAL_LOCK__ = null; window.__AGENDAMEA_INITIAL_LANG__ = null; window.__AGENDAMEA_WINDOWS_STORE__ = {};",
+                    if is_store { "true" } else { "false" }
+                ),
+                "system".to_string(),
+                None,
+                None,
+                false,
+                resolve_data_dir(),
+                0,
+            )
+        };
 
     let fallback_bg_color = parse_bg_color(bg_hex.as_deref(), &theme_mode);
-    let wants_backdrop = matches!(window_backdrop.as_deref(), Some("acrylic" | "mica"))
+    let wants_backdrop = !high_contrast
+        && matches!(window_backdrop.as_deref(), Some("acrylic" | "mica"))
         && shell_win::is_windows_transparency_enabled();
     let initial_bg_color = if wants_backdrop {
         Color(0, 0, 0, 0)
@@ -547,7 +556,7 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
         "light" => false,
         _ => shell_win::detect_os_dark_mode(),
     };
-    if let Some(ref backdrop) = window_backdrop {
+    if !high_contrast && let Some(ref backdrop) = window_backdrop {
         let _ = shell_win::apply_window_backdrop(
             &main_win,
             backdrop,
@@ -558,7 +567,13 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
 
     let saved_icon = icons::read_saved_active_icon(&data_dir);
     if let Some(ref meta) = saved_icon {
-        let rgba = icons::render_agendamea_rgba(64, &meta.bg, &meta.fg, meta.gradient.as_ref());
+        let rgba = icons::render_agendamea_rgba(
+            64,
+            &meta.bg,
+            &meta.fg,
+            meta.gradient.as_ref(),
+            meta.border.as_deref(),
+        );
         let _ = main_win.set_icon(tauri::image::Image::new_owned(rgba, 64, 64));
     } else if let Some(default_icon) = app.default_window_icon() {
         let _ = main_win.set_icon(default_icon.clone());
@@ -778,6 +793,7 @@ pub fn run() {
                     &saved_icon.bg,
                     &saved_icon.fg,
                     saved_icon.gradient.as_ref(),
+                    saved_icon.border.as_deref(),
                 );
                 tray_builder = tray_builder.icon(tauri::image::Image::new_owned(tray_rgba, 32, 32));
             } else if let Some(default_icon) = app.default_window_icon().cloned() {

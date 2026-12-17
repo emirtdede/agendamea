@@ -2,14 +2,18 @@ import { useId, useSyncExternalStore } from 'react';
 import type { GradientSpec } from '../types';
 import { BRAND_EMBLEM_PATHS_512 } from '../utils/brandEmblemPaths';
 import {
+  averageHexStops,
   computeIconBorderColor,
   getContrastingForeground,
   getDocumentAppIcon,
+  getDocumentEffectiveDark,
   getGradientStops,
   gradientAngleToSvgCoords,
   pickGradientFgColor,
+  resolveBareBrandGradientStops,
   resolveBareBrandStroke,
   subscribeDocumentAppIcon,
+  subscribeDocumentThemeMode,
 } from '../utils/themes';
 
 interface BrandMarkProps {
@@ -42,18 +46,23 @@ export function BrandMark({
     getDocumentAppIcon,
     getDocumentAppIcon,
   );
+  const isDarkDoc = useSyncExternalStore(
+    subscribeDocumentThemeMode,
+    getDocumentEffectiveDark,
+    getDocumentEffectiveDark,
+  );
 
   const hasExplicitVisual = Boolean(bgColor || gradient);
   const activeGradient =
     gradient !== undefined ? gradient : hasExplicitVisual ? null : liveIcon.gradient;
-  const stops = activeGradient ? getGradientStops(activeGradient) : null;
+  const rawStops = activeGradient ? getGradientStops(activeGradient) : null;
   const coords = activeGradient ? gradientAngleToSvgCoords(activeGradient.angle ?? 135) : null;
-  const isDarkDoc =
-    typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
 
   const fillBg = bgColor ?? liveIcon.bg;
   const gradId = `ag-brand-grad-${gradUid}`;
-  const hasGradientGlyph = Boolean(bare && !fgColor && stops && coords);
+  const hasGradientGlyph = Boolean(bare && !fgColor && rawStops && coords);
+  const stops =
+    rawStops && hasGradientGlyph ? resolveBareBrandGradientStops(rawStops, isDarkDoc) : rawStops;
   const glyphFill = bare
     ? fgColor
       ? fgColor
@@ -70,7 +79,7 @@ export function BrandMark({
     borderColor !== undefined
       ? borderColor
       : hasExplicitVisual
-        ? computeIconBorderColor(bgColor ?? stops?.[0] ?? '#000000')
+        ? computeIconBorderColor(bgColor ?? (rawStops ? averageHexStops(rawStops) : '#000000'))
         : liveIcon.border;
 
   const sizeStyle = size ? { width: `${size}px`, height: `${size}px` } : undefined;

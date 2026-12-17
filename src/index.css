@@ -198,7 +198,7 @@
 
   ::selection {
     background-color: var(--app-accent);
-    color: var(--app-accent-fg);
+    color: var(--app-accent-fg-auto, var(--app-accent-fg));
   }
 
   button:focus-visible,
@@ -444,6 +444,7 @@ textarea::-webkit-resizer {
 
 /* ============================================================================
    COLLAPSIBLE SECTION (Smooth 0fr -> 1fr accordion for Gradient Studio & HSV Picker)
+   Removes closed items from keyboard Tab order & assistive tech via visibility: hidden.
    ============================================================================ */
 .app-collapsible {
   display: grid;
@@ -451,15 +452,23 @@ textarea::-webkit-resizer {
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   opacity: 0;
+  visibility: hidden;
   transition:
     grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    margin 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    margin 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0ms linear 240ms;
 }
 
 .app-collapsible[data-open="true"] {
   grid-template-rows: 1fr;
   opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0ms linear 0ms;
 }
 
 .app-collapsible-inner {
@@ -1103,7 +1112,7 @@ html.dark .ag-toggle-thumb[data-checked="false"] {
 }
 
 .ag-toggle-thumb[data-checked="true"] {
-  background-color: var(--app-accent-fg);
+  background-color: var(--app-accent-fg-auto, var(--app-accent-fg));
 }
 
 /* Native date & time picker icons: Chromium renders crisp light icons via color-scheme: dark */
@@ -1714,8 +1723,10 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contr
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 }
@@ -1724,8 +1735,10 @@ html.reduce-motion *,
 html.reduce-motion *::before,
 html.reduce-motion *::after {
   animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
   scroll-behavior: auto !important;
 }
 
@@ -1755,21 +1768,25 @@ html.dark.high-contrast {
   --text-muted: #d4d4d8 !important;
 }
 
-/* Keep gradient high-contrast borders translucent yet crisp (exact Spec 9.3 #2) */
-html.dark[data-theme-gradient="true"][data-high-contrast="true"] {
-  --app-border: rgba(255, 255, 255, 0.28) !important;
-  --app-border-strong: rgba(255, 255, 255, 0.36) !important;
-  --app-menu-border: rgba(255, 255, 255, 0.36) !important;
-  --border: rgba(255, 255, 255, 0.28) !important;
-  --border-strong: rgba(255, 255, 255, 0.36) !important;
+/* Keep gradient high-contrast borders genuinely high-contrast on opaque gradients (never dim on neutral glass) */
+html.dark[data-theme-gradient="true"][data-high-contrast="true"]:not(
+  [data-theme-backdrop="acrylic"]
+):not([data-theme-backdrop="mica"]) {
+  --app-border: rgba(255, 255, 255, 0.58) !important;
+  --app-border-strong: rgba(255, 255, 255, 0.84) !important;
+  --app-menu-border: rgba(255, 255, 255, 0.84) !important;
+  --border: rgba(255, 255, 255, 0.58) !important;
+  --border-strong: rgba(255, 255, 255, 0.84) !important;
 }
 
-html[data-theme-mode="light"][data-theme-gradient="true"][data-high-contrast="true"] {
-  --app-border: rgba(0, 0, 0, 0.28) !important;
-  --app-border-strong: rgba(0, 0, 0, 0.36) !important;
-  --app-menu-border: rgba(0, 0, 0, 0.36) !important;
-  --border: rgba(0, 0, 0, 0.28) !important;
-  --border-strong: rgba(0, 0, 0, 0.36) !important;
+html[data-theme-mode="light"][data-theme-gradient="true"][data-high-contrast="true"]:not(
+  [data-theme-backdrop="acrylic"]
+):not([data-theme-backdrop="mica"]) {
+  --app-border: rgba(0, 0, 0, 0.52) !important;
+  --app-border-strong: rgba(0, 0, 0, 0.82) !important;
+  --app-menu-border: rgba(0, 0, 0, 0.82) !important;
+  --border: rgba(0, 0, 0, 0.52) !important;
+  --border-strong: rgba(0, 0, 0, 0.82) !important;
 }
 
 html.high-contrast button:focus-visible,
@@ -2223,10 +2240,14 @@ html[data-theme-gradient="true"]:not([data-theme-backdrop="acrylic"]):not(
   min-height: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .ag-collapse {
+  .ag-collapse,
+  .app-collapsible,
+  .app-collapsible-inner {
     transition: none;
   }
 }
-html.reduced-motion .ag-collapse {
+html.reduce-motion .ag-collapse,
+html.reduce-motion .app-collapsible,
+html.reduce-motion .app-collapsible-inner {
   transition: none;
 }

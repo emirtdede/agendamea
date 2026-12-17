@@ -205,18 +205,56 @@ function readInitialAccessibility(): {
   zoomPercent: number;
   highContrast: boolean;
   reducedMotion: boolean;
+  strongFocusRing: boolean;
+  listDensity: ListDensity;
 } {
   try {
+    const rawDensity = localStorage.getItem('agendamea-list-density');
+    const listDensity: ListDensity =
+      rawDensity === 'compact' || rawDensity === 'spacious' ? rawDensity : 'comfortable';
     return {
       zoomPercent: clampZoomPercent(localStorage.getItem('agendamea-zoom-percent') ?? 100),
       highContrast: localStorage.getItem('agendamea-high-contrast') === 'true',
       reducedMotion: localStorage.getItem('agendamea-reduced-motion') === 'true',
+      strongFocusRing: localStorage.getItem('agendamea-strong-focus-ring') === 'true',
+      listDensity,
     };
   } catch {
     return {
       zoomPercent: 100,
       highContrast: false,
       reducedMotion: false,
+      strongFocusRing: false,
+      listDensity: 'comfortable',
+    };
+  }
+}
+
+function readInitialAppIcon(): {
+  appIconMode: AppIconMode;
+  appIconPresetId: ColorThemePresetId;
+  customIconColor: string;
+  appIconGradient: GradientSpec;
+} {
+  try {
+    const rawMode = localStorage.getItem('agendamea-app-icon-mode');
+    const rawPreset = localStorage.getItem('agendamea-app-icon-preset');
+    const rawCustom = normalizeHexColor(localStorage.getItem('agendamea-custom-icon-color') ?? '');
+    const rawGrad = localStorage.getItem('agendamea-app-icon-gradient');
+    return {
+      appIconMode: isValidAppIconMode(rawMode) ? rawMode : 'match-theme',
+      appIconPresetId: isValidColorPresetId(rawPreset) ? rawPreset : 'black',
+      customIconColor: rawCustom ?? '#ad4040',
+      appIconGradient: rawGrad
+        ? sanitizeGradientSpec(JSON.parse(rawGrad))
+        : sanitizeGradientSpec(DEFAULT_GRADIENT),
+    };
+  } catch {
+    return {
+      appIconMode: 'match-theme',
+      appIconPresetId: 'black',
+      customIconColor: '#ad4040',
+      appIconGradient: sanitizeGradientSpec(DEFAULT_GRADIENT),
     };
   }
 }
@@ -244,6 +282,7 @@ function readInitialPriorityColors(): PriorityColors {
 function buildInitialPreferencesState(): PreferencesStoreState {
   const initialTheme = readInitialTheme();
   const initialAccessibility = readInitialAccessibility();
+  const initialAppIcon = readInitialAppIcon();
   const initialLang = readInitialLanguage();
   return {
     hydrated: false,
@@ -254,16 +293,16 @@ function buildInitialPreferencesState(): PreferencesStoreState {
     themeGradient: initialTheme.themeGradient,
     buttonTextColorMode: initialTheme.buttonTextColorMode,
     customButtonTextColor: initialTheme.customButtonTextColor,
-    appIconMode: 'match-theme',
-    appIconPresetId: 'black',
-    customIconColor: '#ad4040',
-    appIconGradient: sanitizeGradientSpec(DEFAULT_GRADIENT),
-    listDensity: 'comfortable',
+    appIconMode: initialAppIcon.appIconMode,
+    appIconPresetId: initialAppIcon.appIconPresetId,
+    customIconColor: initialAppIcon.customIconColor,
+    appIconGradient: initialAppIcon.appIconGradient,
+    listDensity: initialAccessibility.listDensity,
     showMenuCounts: true,
     zoomPercent: initialAccessibility.zoomPercent,
     highContrast: initialAccessibility.highContrast,
     reducedMotion: initialAccessibility.reducedMotion,
-    strongFocusRing: false,
+    strongFocusRing: initialAccessibility.strongFocusRing,
     closeBehavior: 'ask',
     launchAtStartup: false,
     launchMinimizedToTray: false,
@@ -507,11 +546,13 @@ export function createPreferencesStore(
         markDirty('themeId');
       }
       base.patchState({ ...themePatch, appIconMode: 'match-theme' });
+      safeSetLocalStorage('agendamea-app-icon-mode', 'match-theme');
       void persistSettings(persistPatch).catch(onError);
       return;
     }
 
     base.patchState({ appIconMode: nextMode });
+    safeSetLocalStorage('agendamea-app-icon-mode', nextMode);
     void persistSettings({ appIconMode: nextMode }).catch(onError);
   };
 
@@ -520,6 +561,8 @@ export function createPreferencesStore(
     clearIconTimers();
     markDirty('appIconMode', 'appIconPresetId');
     base.patchState({ appIconMode: 'preset', appIconPresetId: presetId });
+    safeSetLocalStorage('agendamea-app-icon-mode', 'preset');
+    safeSetLocalStorage('agendamea-app-icon-preset', presetId);
     void persistSettings({ appIconMode: 'preset', appIconPresetId: presetId }).catch(onError);
   };
 
@@ -528,6 +571,8 @@ export function createPreferencesStore(
     if (!norm) return;
     markDirty('customIconColor', 'appIconMode');
     base.patchState({ customIconColor: norm, appIconMode: 'custom' });
+    safeSetLocalStorage('agendamea-app-icon-mode', 'custom');
+    safeSetLocalStorage('agendamea-custom-icon-color', norm);
     if (customIconSaveTimer !== null) clearTimeout(customIconSaveTimer);
     customIconSaveTimer = setTimeout(() => {
       customIconSaveTimer = null;
@@ -542,6 +587,8 @@ export function createPreferencesStore(
       appIconGradient: clean,
       ...(activate ? { appIconMode: 'gradient' } : {}),
     });
+    safeSetLocalStorage('agendamea-app-icon-gradient', JSON.stringify(clean));
+    if (activate) safeSetLocalStorage('agendamea-app-icon-mode', 'gradient');
     if (iconGradientSaveTimer !== null) clearTimeout(iconGradientSaveTimer);
     iconGradientSaveTimer = setTimeout(() => {
       iconGradientSaveTimer = null;
@@ -555,6 +602,7 @@ export function createPreferencesStore(
   const setListDensity = (density: ListDensity): void => {
     markDirty('listDensity');
     base.patchState({ listDensity: density });
+    safeSetLocalStorage('agendamea-list-density', density);
     void persistSettings({ listDensity: density }).catch(onError);
   };
 
@@ -612,6 +660,10 @@ export function createPreferencesStore(
       customIconColor: '#ad4040',
       appIconGradient: defGrad,
     });
+    safeSetLocalStorage('agendamea-app-icon-mode', 'match-theme');
+    safeSetLocalStorage('agendamea-app-icon-preset', 'black');
+    safeSetLocalStorage('agendamea-custom-icon-color', '#ad4040');
+    safeSetLocalStorage('agendamea-app-icon-gradient', JSON.stringify(defGrad));
     void persistSettings({
       appIconMode: 'match-theme',
       appIconPresetId: 'black',
@@ -966,10 +1018,15 @@ export function createPreferencesStore(
 
     if (settings.customThemeColor) {
       const norm = normalizeHexColor(settings.customThemeColor);
-      if (norm) patch.customThemeColor = norm;
+      if (norm) {
+        patch.customThemeColor = norm;
+        safeSetLocalStorage('agendamea-custom-theme-color', norm);
+      }
     }
     if (settings.themeGradient) {
-      patch.themeGradient = sanitizeGradientSpec(settings.themeGradient);
+      const cleanGrad = sanitizeGradientSpec(settings.themeGradient);
+      patch.themeGradient = cleanGrad;
+      safeSetLocalStorage('agendamea-theme-gradient', JSON.stringify(cleanGrad));
     }
     if (settings.buttonTextColorMode !== undefined) {
       const cleanBtnMode = sanitizeButtonTextColorMode(settings.buttonTextColorMode);
@@ -988,25 +1045,32 @@ export function createPreferencesStore(
     }
     if (settings.appIconMode && isValidAppIconMode(settings.appIconMode)) {
       patch.appIconMode = settings.appIconMode;
+      safeSetLocalStorage('agendamea-app-icon-mode', settings.appIconMode);
+    } else if (fromExternalSse) {
+      patch.appIconMode = 'match-theme';
+      safeSetLocalStorage('agendamea-app-icon-mode', 'match-theme');
     }
     if (settings.appIconPresetId && isValidColorPresetId(settings.appIconPresetId)) {
       patch.appIconPresetId = settings.appIconPresetId;
+      safeSetLocalStorage('agendamea-app-icon-preset', settings.appIconPresetId);
     }
     if (settings.customIconColor) {
       const norm = normalizeHexColor(settings.customIconColor);
-      if (norm) patch.customIconColor = norm;
+      if (norm) {
+        patch.customIconColor = norm;
+        safeSetLocalStorage('agendamea-custom-icon-color', norm);
+      }
     }
     if (settings.appIconGradient) {
-      patch.appIconGradient = sanitizeGradientSpec(settings.appIconGradient);
+      const cleanIconGrad = sanitizeGradientSpec(settings.appIconGradient);
+      patch.appIconGradient = cleanIconGrad;
+      safeSetLocalStorage('agendamea-app-icon-gradient', JSON.stringify(cleanIconGrad));
     }
-    if (typeof settings.zoomPercent === 'number') {
-      patch.zoomPercent = clampZoomPercent(settings.zoomPercent);
-    }
-    if (typeof settings.highContrast === 'boolean') patch.highContrast = settings.highContrast;
-    if (typeof settings.reducedMotion === 'boolean') patch.reducedMotion = settings.reducedMotion;
-    if (typeof settings.strongFocusRing === 'boolean') {
-      patch.strongFocusRing = settings.strongFocusRing;
-    }
+    // Always sync authoritative accessibility values from DB (even when reset to 100 / false)
+    patch.zoomPercent = clampZoomPercent(settings.zoomPercent ?? 100);
+    patch.highContrast = Boolean(settings.highContrast);
+    patch.reducedMotion = Boolean(settings.reducedMotion);
+    patch.strongFocusRing = Boolean(settings.strongFocusRing);
     if (
       settings.closeBehavior === 'ask' ||
       settings.closeBehavior === 'tray' ||
@@ -1155,7 +1219,12 @@ export function createPreferencesStore(
         storedTheme.mode !== settings.themeMode ||
         storedTheme.themeId !== dbThemeId ||
         storedTheme.windowBackdrop !== dbBackdrop;
-      if (!settings.themeCustomized && storedTheme.hasStoredPreference && differsFromDb) {
+      if (
+        !settings.themeCustomized &&
+        !settings.onboardingCompleted &&
+        storedTheme.hasStoredPreference &&
+        differsFromDb
+      ) {
         patch.themeMode = storedTheme.mode;
         patch.themeId = storedTheme.themeId;
         patch.windowBackdrop = storedTheme.windowBackdrop;
@@ -1220,12 +1289,29 @@ export function createPreferencesStore(
     const restoredButtonTextColorMode = sanitizeButtonTextColorMode(settings.buttonTextColorMode);
     const restoredCustomButtonTextColor =
       normalizeHexColor(settings.customButtonTextColor ?? '') ?? '#000000';
+    const restoredAppIconMode: AppIconMode =
+      settings.appIconMode && isValidAppIconMode(settings.appIconMode)
+        ? settings.appIconMode
+        : 'match-theme';
+    const restoredAppIconPresetId: ColorThemePresetId =
+      settings.appIconPresetId && isValidColorPresetId(settings.appIconPresetId)
+        ? settings.appIconPresetId
+        : 'black';
+    const restoredCustomIconColor = normalizeHexColor(settings.customIconColor ?? '') ?? '#ad4040';
+    const restoredAppIconGradient = sanitizeGradientSpec(settings.appIconGradient);
+    const restoredListDensity: ListDensity = settings.listDensity ?? 'comfortable';
     const restoredPriorityColors = sanitizePriorityColors(settings.priorityColors);
     safeSetLocalStorage('agendamea-window-backdrop', restoredBackdrop);
     safeSetLocalStorage('agendamea-custom-theme-color', restoredCustomThemeColor);
     safeSetLocalStorage('agendamea-theme-gradient', JSON.stringify(restoredThemeGradient));
     safeSetLocalStorage('agendamea-button-text-color-mode', restoredButtonTextColorMode);
     safeSetLocalStorage('agendamea-custom-button-text-color', restoredCustomButtonTextColor);
+    safeSetLocalStorage('agendamea-app-icon-mode', restoredAppIconMode);
+    safeSetLocalStorage('agendamea-app-icon-preset', restoredAppIconPresetId);
+    safeSetLocalStorage('agendamea-custom-icon-color', restoredCustomIconColor);
+    safeSetLocalStorage('agendamea-app-icon-gradient', JSON.stringify(restoredAppIconGradient));
+    safeSetLocalStorage('agendamea-list-density', restoredListDensity);
+    safeSetLocalStorage('agendamea-strong-focus-ring', String(Boolean(settings.strongFocusRing)));
     safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(restoredPriorityColors));
 
     base.patchState({
@@ -1240,17 +1326,11 @@ export function createPreferencesStore(
       themeGradient: restoredThemeGradient,
       buttonTextColorMode: restoredButtonTextColorMode,
       customButtonTextColor: restoredCustomButtonTextColor,
-      appIconMode:
-        settings.appIconMode && isValidAppIconMode(settings.appIconMode)
-          ? settings.appIconMode
-          : 'match-theme',
-      appIconPresetId:
-        settings.appIconPresetId && isValidColorPresetId(settings.appIconPresetId)
-          ? settings.appIconPresetId
-          : 'black',
-      customIconColor: normalizeHexColor(settings.customIconColor ?? '') ?? '#ad4040',
-      appIconGradient: sanitizeGradientSpec(settings.appIconGradient),
-      listDensity: settings.listDensity ?? 'comfortable',
+      appIconMode: restoredAppIconMode,
+      appIconPresetId: restoredAppIconPresetId,
+      customIconColor: restoredCustomIconColor,
+      appIconGradient: restoredAppIconGradient,
+      listDensity: restoredListDensity,
       showMenuCounts: settings.showMenuCounts ?? true,
       zoomPercent: clampZoomPercent(settings.zoomPercent ?? 100),
       highContrast: Boolean(settings.highContrast),

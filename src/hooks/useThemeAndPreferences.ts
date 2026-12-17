@@ -14,6 +14,7 @@ import {
   applyThemeToDocument,
   resolveAppIcon,
   resolveTheme,
+  setDocumentBackdropApplied,
 } from '../utils/themes';
 
 export { readInitialTheme };
@@ -65,10 +66,11 @@ export function useThemeAndPreferences() {
           : ''
       }`;
 
+      const effectiveBackdropInput = s.highContrast ? 'none' : s.windowBackdrop;
       const resolvedTheme = resolveTheme({
         themeId: s.themeId,
         themeMode: s.themeMode,
-        windowBackdrop: s.windowBackdrop,
+        windowBackdrop: effectiveBackdropInput,
         customThemeColor: s.customThemeColor,
         themeGradient: s.themeGradient,
         buttonTextColorMode: s.buttonTextColorMode,
@@ -80,11 +82,14 @@ export function useThemeAndPreferences() {
 
       if (forceSystemTick || themeKey !== prevThemeKey) {
         prevThemeKey = themeKey;
-        applyThemeToDocument(resolvedTheme, s.themeMode);
+        applyThemeToDocument(resolvedTheme, s.themeMode, {
+          persistBackdrop: !s.highContrast,
+        });
         if (requestedBackdrop === 'none') {
           backdropReqSeq += 1;
           document.documentElement.dataset.themeBackdropActive = 'false';
           safeSetLocalStorage('agendamea-theme-backdrop-active', 'false');
+          setDocumentBackdropApplied(false);
         }
       }
 
@@ -96,8 +101,9 @@ export function useThemeAndPreferences() {
         const bridgeCall = window.agendameaWindow?.setWindowThemeMode?.(
           s.themeMode,
           resolvedTheme.bg,
-          requestedBackdrop,
+          s.windowBackdrop,
           resolvedTheme.mode === 'dark',
+          s.highContrast,
         );
         if (bridgeCall) {
           void bridgeCall
@@ -106,15 +112,18 @@ export function useThemeAndPreferences() {
               const applied = Boolean(res?.backdropApplied) && requestedBackdrop !== 'none';
               document.documentElement.dataset.themeBackdropActive = applied ? 'true' : 'false';
               safeSetLocalStorage('agendamea-theme-backdrop-active', applied ? 'true' : 'false');
+              setDocumentBackdropApplied(applied);
             })
             .catch(() => {
               if (reqId !== backdropReqSeq) return;
               document.documentElement.dataset.themeBackdropActive = 'false';
               safeSetLocalStorage('agendamea-theme-backdrop-active', 'false');
+              setDocumentBackdropApplied(false);
             });
         } else {
           document.documentElement.dataset.themeBackdropActive = 'false';
           safeSetLocalStorage('agendamea-theme-backdrop-active', 'false');
+          setDocumentBackdropApplied(null);
         }
       }
 

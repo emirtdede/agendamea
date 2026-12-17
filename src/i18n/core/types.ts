@@ -265,6 +265,7 @@ export interface UiDictionary {
   buttonTextColorAuto: string;
   buttonTextColorCustomHexTitle: string;
   buttonTextColorCustomHexDesc: string;
+  buttonTextContrastWarning: string;
   appIconSectionTitle: string;
   appIconSectionDesc: string;
   appIconMatchTheme: string;
@@ -1054,6 +1055,9 @@ export interface UiDictionary {
   appearanceBackdropOpaqueLabel: string;
   appearanceBackdropAcrylicLabel: string;
   appearanceBackdropMicaLabel: string;
+  appearanceBackdropHighContrastHint: string;
+  appearanceBackdropOsDisabledHint: string;
+  appearanceBackdropAccentOnlyHint: string;
   appearanceThemeGradientTitle: string;
   appearanceIconGradientTitle: string;
   appearanceGradientHint: string;

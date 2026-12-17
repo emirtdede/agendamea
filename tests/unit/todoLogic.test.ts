@@ -11,11 +11,13 @@ import { normalizeShortcutString } from '../../src/utils/shortcuts';
 import {
   CATEGORY_COLORS,
   COLOR_THEME_PRESETS,
+  computeButtonTextContrastInfo,
   computeContrastRatio,
   GRADIENT_PRESETS,
   isValidThemeId,
   normalizeHexColor,
   resolveAppIcon,
+  resolveBareBrandGradientStops,
   resolveTheme,
 } from '../../src/utils/themes';
 import {
@@ -564,4 +566,79 @@ test('Button Text Color mode overrides accentFg across Opaque, Acrylic, Mica, So
     customButtonTextColor: 'not-a-hex',
   });
   assert.equal(fallbackCustom.accentFg, autoRef.accentFg);
+});
+
+test('AP-01/AP-06: button text contrast diagnostics & bare gradient brand mark contrast guards', () => {
+  const blackOnBlack = resolveTheme({
+    themeMode: 'light',
+    themeId: 'palette-black',
+    windowBackdrop: 'none',
+    buttonTextColorMode: 'black',
+  });
+  const blackInfo = computeButtonTextContrastInfo(blackOnBlack);
+  assert.equal(blackInfo.isLowContrast, true);
+  assert.equal(blackInfo.isCritical, true);
+  assert.ok(blackInfo.ratio <= 1.2);
+  assert.equal(blackOnBlack.accentFgAuto, '#ffffff');
+
+  const autoBlack = resolveTheme({
+    themeMode: 'light',
+    themeId: 'palette-black',
+    windowBackdrop: 'none',
+    buttonTextColorMode: 'auto',
+  });
+  const autoInfo = computeButtonTextContrastInfo(autoBlack);
+  assert.equal(autoInfo.isLowContrast, false);
+  assert.ok(autoInfo.ratio >= 4.5);
+
+  const ivoryGold = GRADIENT_PRESETS.find((g) => g.id === 'ivory-gold');
+  const obsidianCrimson = GRADIENT_PRESETS.find((g) => g.id === 'obsidian-crimson');
+  assert.ok(ivoryGold && obsidianCrimson);
+
+  const bareLightStops = resolveBareBrandGradientStops([...ivoryGold.stops], false);
+  for (const stop of bareLightStops) {
+    assert.ok(
+      computeContrastRatio(stop, '#ffffff') >= 3.2,
+      `Ivory Gold bare light stop ${stop} contrast against #ffffff < 3.2`,
+    );
+  }
+
+  const bareDarkStops = resolveBareBrandGradientStops([...obsidianCrimson.stops], true);
+  for (const stop of bareDarkStops) {
+    assert.ok(
+      computeContrastRatio(stop, '#0c0d10') >= 3.2,
+      `Obsidian Crimson bare dark stop ${stop} contrast against #0c0d10 < 3.2`,
+    );
+  }
+});
+
+test('AP-05/AP-08/AP-11: CSS collapsible keyboard visibility, reduced-motion selector, and zero hover zoom', () => {
+  const root = path.resolve(process.cwd());
+  const css = fs.readFileSync(path.join(root, 'src', 'index.css'), 'utf8');
+
+  assert.match(css, /\.app-collapsible\s*\{[\s\S]*?visibility:\s*hidden;/);
+  assert.match(
+    css,
+    /\.app-collapsible\[data-open=["']true["']\]\s*\{[\s\S]*?visibility:\s*visible;/,
+  );
+
+  assert.equal(css.includes('html.reduced-motion'), false);
+  assert.match(css, /html\.reduce-motion\s+\.ag-collapse/);
+  assert.match(css, /transition-delay:\s*0ms\s*!important/);
+
+  const checkedFiles = [
+    'src/components/settings/GradientStudio.tsx',
+    'src/components/settings/GeneralSettingsTab.tsx',
+    'src/components/sidebar/SidebarCategoryList.tsx',
+    'src/components/welcome/WelcomeThemeStep.tsx',
+    'src/components/welcome/WelcomeIconStep.tsx',
+  ];
+  for (const rel of checkedFiles) {
+    const src = fs.readFileSync(path.join(root, rel), 'utf8');
+    assert.equal(
+      /\b(?:hover:|group-hover:|active:)?scale-(?:105|110|115|125|\[1\.04\])\b/.test(src),
+      false,
+      `${rel} must not contain hover/active scale zoom classes`,
+    );
+  }
 });

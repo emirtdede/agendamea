@@ -1,19 +1,24 @@
 import { Check, ChevronDown, Copy, Palette } from 'lucide-react';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useI18n } from '../../i18n/I18nContext';
 import type {
   AppIconMode,
+  ButtonTextColorMode,
   ColorThemePresetId,
+  EffectiveThemeMode,
   GradientSpec,
   ThemeId,
   ThemeMode,
+  WindowBackdropKind,
 } from '../../types';
 import {
   COLOR_THEME_PRESETS,
   getColorPreset,
+  getEffectiveSystemModeSnapshot,
   normalizeHexColor,
   resolveAppIcon,
   resolveTheme,
+  subscribeDocumentThemeMode,
 } from '../../utils/themes';
 import { BrandMark } from '../BrandMark';
 import { ColorSpectrumPicker } from '../ColorSpectrumPicker';
@@ -23,8 +28,12 @@ import { SettingsTabHeader } from './SettingsTabHeader';
 interface AppIconSettingsTabProps {
   themeMode: ThemeMode;
   themeId: ThemeId;
+  windowBackdrop?: WindowBackdropKind;
+  highContrast?: boolean;
   customThemeColor: string;
   themeGradient: GradientSpec;
+  buttonTextColorMode?: ButtonTextColorMode;
+  customButtonTextColor?: string;
   appIconMode: AppIconMode;
   appIconPresetId: ColorThemePresetId;
   customIconColor: string;
@@ -46,8 +55,12 @@ const STD_TILE_CLS =
 export const AppIconSettingsTab = React.memo(function AppIconSettingsTab({
   themeMode,
   themeId,
+  windowBackdrop = 'none',
+  highContrast = false,
   customThemeColor,
   themeGradient,
+  buttonTextColorMode = 'auto',
+  customButtonTextColor = '#000000',
   appIconMode,
   appIconPresetId,
   customIconColor,
@@ -63,6 +76,15 @@ export const AppIconSettingsTab = React.memo(function AppIconSettingsTab({
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
   const isMountedRef = useRef(true);
+
+  const systemEffectiveMode = useSyncExternalStore(
+    subscribeDocumentThemeMode,
+    getEffectiveSystemModeSnapshot,
+    () => 'light' as EffectiveThemeMode,
+  );
+  const effectiveThemeMode: EffectiveThemeMode =
+    themeMode === 'system' ? systemEffectiveMode : themeMode;
+  const effectiveBackdrop: WindowBackdropKind = highContrast ? 'none' : windowBackdrop;
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -89,12 +111,24 @@ export const AppIconSettingsTab = React.memo(function AppIconSettingsTab({
     () =>
       resolveTheme({
         themeId,
-        themeMode,
+        themeMode: effectiveThemeMode,
+        windowBackdrop: effectiveBackdrop,
         customThemeColor,
         themeGradient,
+        buttonTextColorMode,
+        customButtonTextColor,
         appIcon: appIconConfig,
       }),
-    [themeId, themeMode, customThemeColor, themeGradient, appIconConfig],
+    [
+      themeId,
+      effectiveThemeMode,
+      effectiveBackdrop,
+      customThemeColor,
+      themeGradient,
+      buttonTextColorMode,
+      customButtonTextColor,
+      appIconConfig,
+    ],
   );
 
   const resolvedIcon = useMemo(

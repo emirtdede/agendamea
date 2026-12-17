@@ -2,12 +2,25 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { AppearanceSettingsTab } from '../../src/components/settings/AppearanceSettingsTab';
+import { GradientStudio } from '../../src/components/settings/GradientStudio';
+import { WelcomeThemeStep } from '../../src/components/welcome/WelcomeThemeStep';
 import { I18nProvider } from '../../src/i18n/I18nContext';
 import { createPreferencesStore } from '../../src/store/preferencesStore';
-import type { AppSettings, ButtonTextColorMode } from '../../src/types';
+import type {
+  AppSettings,
+  ButtonTextColorMode,
+  GradientSpec,
+  ThemeId,
+  WindowBackdropKind,
+} from '../../src/types';
 import { DEFAULT_GRADIENT } from '../../src/utils/themes';
 
-function Harness({ initialMode = 'auto' as ButtonTextColorMode }) {
+function Harness({
+  initialMode = 'auto' as ButtonTextColorMode,
+  themeId = 'palette-red' as ThemeId,
+  windowBackdrop = 'none' as WindowBackdropKind,
+  highContrast = false,
+}) {
   const [btnMode, setBtnMode] = useState<ButtonTextColorMode>(initialMode);
   const [btnHex, setBtnHex] = useState('#000000');
 
@@ -15,8 +28,9 @@ function Harness({ initialMode = 'auto' as ButtonTextColorMode }) {
     <I18nProvider lang="tr" onChangeLanguage={vi.fn()}>
       <AppearanceSettingsTab
         themeMode="light"
-        themeId="palette-red"
-        windowBackdrop="none"
+        themeId={themeId}
+        windowBackdrop={windowBackdrop}
+        highContrast={highContrast}
         customThemeColor="#fef2f2"
         themeGradient={DEFAULT_GRADIENT}
         buttonTextColorMode={btnMode}
@@ -39,6 +53,28 @@ function Harness({ initialMode = 'auto' as ButtonTextColorMode }) {
           setBtnMode('auto');
           setBtnHex('#000000');
         }}
+      />
+    </I18nProvider>
+  );
+}
+
+function GradientHarness() {
+  const [spec, setSpec] = useState<GradientSpec>(DEFAULT_GRADIENT);
+  return (
+    <I18nProvider lang="tr" onChangeLanguage={vi.fn()}>
+      <GradientStudio
+        spec={spec}
+        onChange={setSpec}
+        title="Tema Gradyanı"
+        hint="Açıklama"
+        startLabel="Başlangıç"
+        endLabel="Bitiş"
+        colorIndexLabel={(n) => `Renk ${n}`}
+        addColorLabel="Renk Ekle"
+        removeColorLabel="Rengi Kaldır"
+        swapColorsLabel="Değiştir"
+        angleLabel="Açı"
+        testIdPrefix="test"
       />
     </I18nProvider>
   );
@@ -118,5 +154,128 @@ describe('Button Text Color card & preferencesStore persistence', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('AP-01: shows low-contrast warning for black text on black accent and recovers via Auto button', () => {
+    render(<Harness themeId="palette-black" />);
+
+    expect(screen.queryByTestId('button-text-contrast-warning')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('button-text-mode-black'));
+    const warning = screen.getByTestId('button-text-contrast-warning');
+    expect(warning).toBeInTheDocument();
+    expect(warning).toHaveTextContent('1:1');
+
+    fireEvent.click(screen.getByTestId('button-text-contrast-auto-btn'));
+    expect(screen.queryByTestId('button-text-contrast-warning')).not.toBeInTheDocument();
+    expect(screen.getByTestId('button-text-mode-auto')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('AP-04: disables Acrylic and Mica in High Contrast mode and displays explicit guidance', () => {
+    render(<Harness windowBackdrop="acrylic" highContrast={true} />);
+
+    expect(screen.getByTestId('window-backdrop-acrylic')).toBeDisabled();
+    expect(screen.getByTestId('window-backdrop-mica')).toBeDisabled();
+    expect(screen.getByTestId('window-backdrop-none')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('backdrop-high-contrast-hint')).toBeInTheDocument();
+  });
+
+  it('AP-02 & AP-14: syncFromBootstrap resets stale accessibility state and skips migration after onboarding', () => {
+    const patches: Array<Partial<AppSettings>> = [];
+    localStorage.setItem('agendamea-theme-id', 'palette-red');
+    localStorage.setItem('agendamea-high-contrast', 'true');
+    localStorage.setItem('agendamea-zoom-percent', '125');
+
+    try {
+      const store = createPreferencesStore(async (patch) => {
+        patches.push(patch);
+        return {
+          themeMode: 'system',
+          themeId: 'gradient',
+          sidebarCollapsed: false,
+          ...patch,
+        } as AppSettings;
+      });
+
+      expect(store.getState().highContrast).toBe(true);
+      expect(store.getState().zoomPercent).toBe(125);
+
+      // DB was reset (onboardingCompleted: true, themeCustomized: false, highContrast: false, zoomPercent: 100)
+      act(() => {
+        store.syncFromBootstrap({
+          themeMode: 'system',
+          themeId: 'gradient',
+          windowBackdrop: 'acrylic',
+          sidebarCollapsed: false,
+          onboardingCompleted: true,
+          themeCustomized: false,
+          highContrast: false,
+          reducedMotion: false,
+          strongFocusRing: false,
+          zoomPercent: 100,
+        });
+      });
+
+      expect(store.getState().highContrast).toBe(false);
+      expect(store.getState().zoomPercent).toBe(100);
+      expect(store.getState().themeId).toBe('gradient');
+      // Must NOT overwrite reset DB with stale localStorage palette-red!
+      expect(patches.some((p) => p.themeId === 'palette-red')).toBe(false);
+      store.disposeTimers();
+    } finally {
+      localStorage.removeItem('agendamea-theme-id');
+      localStorage.removeItem('agendamea-high-contrast');
+      localStorage.removeItem('agendamea-zoom-percent');
+    }
+  });
+
+  it('AP-12: GradientStudio preserves HEX input focus on Enter and opens in-app spectrum picker without OS color input', () => {
+    const { container } = render(<GradientHarness />);
+    expect(container.querySelector('input[type="color"]')).toBeNull();
+
+    const hexInput = screen.getByTestId('test-stop-hex-0') as HTMLInputElement;
+    hexInput.focus();
+    expect(document.activeElement).toBe(hexInput);
+
+    fireEvent.change(hexInput, { target: { value: '#10b981' } });
+    fireEvent.keyDown(hexInput, { key: 'Enter' });
+    expect(document.activeElement).toBe(hexInput);
+    expect(hexInput.value).toBe('#10B981');
+
+    const swatchBtn = screen.getByTestId('test-stop-swatch-0');
+    expect(swatchBtn).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(swatchBtn);
+    expect(swatchBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByTestId('test-gradient-stop-picker')).toBeInTheDocument();
+  });
+
+  it('AP-09: WelcomeThemeStep exposes Window Surface toggles and active Ocean Gradient swatch', () => {
+    const onBackdrop = vi.fn();
+    const onTheme = vi.fn();
+    render(
+      <I18nProvider lang="tr" onChangeLanguage={vi.fn()}>
+        <WelcomeThemeStep
+          themeMode="system"
+          effectiveMode="dark"
+          windowBackdrop="acrylic"
+          themeId="gradient"
+          themeGradient={DEFAULT_GRADIENT}
+          customThemeColor="#1d4ed8"
+          onChangeMode={vi.fn()}
+          onChangeWindowBackdrop={onBackdrop}
+          onChangeTheme={onTheme}
+          onChangeCustomThemeColor={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+
+    expect(screen.getByTestId('welcome-gradient-theme-btn')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByTestId('welcome-backdrop-acrylic')).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(screen.getByTestId('welcome-backdrop-none'));
+    expect(onBackdrop).toHaveBeenCalledWith('none');
   });
 });
