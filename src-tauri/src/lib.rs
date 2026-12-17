@@ -102,6 +102,61 @@ impl AppState {
         self.set_cloud_sync_enabled(enabled);
     }
 
+    pub fn sync_window_prefs_from_settings(&self, settings: &AppSettings, clear_bg_cache: bool) {
+        let next_mode = match settings.theme_mode.as_str() {
+            "dark" => "dark",
+            "light" => "light",
+            _ => "system",
+        };
+        let next_backdrop = match settings.window_backdrop.as_deref() {
+            Some("acrylic") => Some("acrylic".to_string()),
+            Some("mica") => Some("mica".to_string()),
+            Some("none") => None,
+            _ => Some("acrylic".to_string()),
+        };
+        let next_hc = settings.high_contrast.unwrap_or(false);
+        let next_zoom = settings
+            .zoom_percent
+            .map(|z| z.clamp(80, 150) as u16)
+            .unwrap_or(100);
+        let next_close = match settings.close_behavior.as_deref() {
+            Some("tray") => "tray",
+            Some("quit") => "quit",
+            _ => "ask",
+        };
+
+        let mut changed = false;
+        if let Ok(mut prefs) = self.window_prefs.lock() {
+            if prefs.theme_mode != next_mode {
+                prefs.theme_mode = next_mode.to_string();
+                changed = true;
+            }
+            if prefs.window_backdrop != next_backdrop {
+                prefs.window_backdrop = next_backdrop;
+                changed = true;
+            }
+            if prefs.high_contrast != next_hc {
+                prefs.high_contrast = next_hc;
+                changed = true;
+            }
+            if prefs.zoom_percent != next_zoom {
+                prefs.zoom_percent = next_zoom;
+                changed = true;
+            }
+            if prefs.close_behavior != next_close {
+                prefs.close_behavior = next_close.to_string();
+                changed = true;
+            }
+            if clear_bg_cache && prefs.window_bg_hex.is_some() {
+                prefs.window_bg_hex = None;
+                changed = true;
+            }
+        }
+        if changed {
+            self.save_window_prefs();
+        }
+    }
+
     pub fn set_pending_ui_intent(&self, intent: PendingUiIntent) {
         if let Ok(mut guard) = self.pending_ui_intent.lock() {
             *guard = Some(intent);
@@ -327,6 +382,11 @@ fn read_window_prefs(data_dir: &Path) -> (WindowPrefs, Option<String>) {
             .get("highContrast")
             .and_then(|v| v.as_bool())
             .unwrap_or(false),
+        zoom_percent: val
+            .get("zoomPercent")
+            .and_then(|v| v.as_u64())
+            .map(|z| (z as u16).clamp(80, 150))
+            .unwrap_or(100),
     };
     let canonical = serde_json::to_string(&parsed).ok();
     let saved_match = if canonical.as_deref() == Some(raw.trim()) {
@@ -447,38 +507,57 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
     }
 
     let is_store = shell_win::is_windows_store_runtime();
-    let (init_script, theme_mode, bg_hex, window_backdrop, high_contrast, data_dir, initial_epoch) =
-        if let Some(st) = app.try_state::<AppState>() {
-            st.reset_window_revealed();
-            let script = build_initialization_script(&st.db, &st.app_lock, is_store);
-            let epoch = st.suspend_epoch.load(Ordering::SeqCst);
-            let (theme, bg, backdrop, hc) = st
-                .window_prefs
-                .lock()
-                .map(|p| {
-                    (
-                        p.theme_mode.clone(),
-                        p.window_bg_hex.clone(),
-                        p.window_backdrop.clone(),
-                        p.high_contrast,
-                    )
-                })
-                .unwrap_or_else(|_| ("system".to_string(), None, None, false));
-            (script, theme, bg, backdrop, hc, st.data_dir.clone(), epoch)
-        } else {
-            (
-                format!(
-                    "window.__AGENDAMEA_INITIAL_LOCK__ = null; window.__AGENDAMEA_INITIAL_LANG__ = null; window.__AGENDAMEA_WINDOWS_STORE__ = {};",
-                    if is_store { "true" } else { "false" }
-                ),
-                "system".to_string(),
-                None,
-                None,
-                false,
-                resolve_data_dir(),
-                0,
-            )
-        };
+    let (
+        init_script,
+        theme_mode,
+        bg_hex,
+        window_backdrop,
+        high_contrast,
+        zoom_percent,
+        data_dir,
+        initial_epoch,
+    ) = if let Some(st) = app.try_state::<AppState>() {
+        st.reset_window_revealed();
+        let script = build_initialization_script(&st.db, &st.app_lock, is_store);
+        let epoch = st.suspend_epoch.load(Ordering::SeqCst);
+        let (theme, bg, backdrop, hc, zoom) = st
+            .window_prefs
+            .lock()
+            .map(|p| {
+                (
+                    p.theme_mode.clone(),
+                    p.window_bg_hex.clone(),
+                    p.window_backdrop.clone(),
+                    p.high_contrast,
+                    p.zoom_percent.clamp(80, 150),
+                )
+            })
+            .unwrap_or_else(|_| ("system".to_string(), None, None, false, 100));
+        (
+            script,
+            theme,
+            bg,
+            backdrop,
+            hc,
+            zoom,
+            st.data_dir.clone(),
+            epoch,
+        )
+    } else {
+        (
+            format!(
+                "window.__AGENDAMEA_INITIAL_LOCK__ = null; window.__AGENDAMEA_INITIAL_LANG__ = null; window.__AGENDAMEA_WINDOWS_STORE__ = {};",
+                if is_store { "true" } else { "false" }
+            ),
+            "system".to_string(),
+            None,
+            None,
+            false,
+            100,
+            resolve_data_dir(),
+            0,
+        )
+    };
 
     let fallback_bg_color = parse_bg_color(bg_hex.as_deref(), &theme_mode);
     let wants_backdrop = !high_contrast
@@ -550,20 +629,28 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
 
     let main_win = win_builder.build()?;
     shell_win::configure_webview2_desktop_ux(&main_win);
+    if zoom_percent != 100 {
+        let _ = main_win.set_zoom((zoom_percent as f64) / 100.0);
+    }
 
     let effective_dark = match theme_mode.as_str() {
         "dark" => true,
         "light" => false,
         _ => shell_win::detect_os_dark_mode(),
     };
-    if !high_contrast && let Some(ref backdrop) = window_backdrop {
-        let _ = shell_win::apply_window_backdrop(
-            &main_win,
-            backdrop,
-            effective_dark,
-            fallback_bg_color,
-        );
-    }
+    // VA-04: Always run apply_window_backdrop on startup (including Opaque & High Contrast)
+    // so Windows 11 rounded corners, immersive dark frame, and frameless drop shadow apply from frame 0.
+    let effective_backdrop = if high_contrast {
+        "none"
+    } else {
+        window_backdrop.as_deref().unwrap_or("none")
+    };
+    let _ = shell_win::apply_window_backdrop(
+        &main_win,
+        effective_backdrop,
+        effective_dark,
+        fallback_bg_color,
+    );
 
     let saved_icon = icons::read_saved_active_icon(&data_dir);
     if let Some(ref meta) = saved_icon {

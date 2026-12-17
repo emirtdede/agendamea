@@ -95,6 +95,13 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
   const { t, getThemeDisplayName } = useI18n();
   const [themeGradientOpen, setThemeGradientOpen] = useState(themeId === 'gradient');
   const [copiedTheme, setCopiedTheme] = useState(false);
+
+  // VA-12: Resync local collapsible state when theme changes externally (resetAppearance, CommandPalette, restore)
+  useEffect(() => {
+    if (themeId !== 'gradient') {
+      setThemeGradientOpen(false);
+    }
+  }, [themeId]);
   const [copiedButtonText, setCopiedButtonText] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
   const copyButtonTextTimerRef = useRef<number | null>(null);
@@ -253,7 +260,7 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
                 aria-pressed={active}
                 data-testid={`theme-mode-${id}`}
                 onClick={() => onChangeThemeMode(id)}
-                className={`flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg border text-xs font-medium transition-colors ${
+                className={`flex h-9 cursor-pointer items-center justify-center gap-1 @[340px]:gap-2 rounded-lg border px-1 @[340px]:px-2 text-xs font-medium transition-colors ${
                   active
                     ? ACTIVE_BTN_CLS
                     : 'border-transparent bg-transparent text-[var(--app-text-muted)] ag-hover-surface'
@@ -274,7 +281,7 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
         </h3>
         <fieldset
           aria-label={t.appearanceWindowSurfaceTitle}
-          className="m-0 grid grid-cols-3 gap-1 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-1"
+          className="m-0 grid grid-cols-1 gap-1 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-1 @[340px]:grid-cols-3"
         >
           {(
             [
@@ -623,7 +630,8 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
             <span className="flex min-w-0 items-center gap-2">
               <span
                 aria-hidden="true"
-                className="h-3.5 w-3.5 shrink-0 rounded-full bg-white ring-1 ring-black/25 dark:ring-white/30"
+                className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-black/25 dark:ring-white/30"
+                style={{ backgroundColor: '#ffffff' }}
               />
               <span className="truncate">{t.colorWhite}</span>
             </span>
@@ -644,7 +652,8 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
             <span className="flex min-w-0 items-center gap-2">
               <span
                 aria-hidden="true"
-                className="h-3.5 w-3.5 shrink-0 rounded-full bg-black ring-1 ring-black/25 dark:ring-white/30"
+                className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-black/25 dark:ring-white/30"
+                style={{ backgroundColor: '#000000' }}
               />
               <span className="truncate">{t.colorBlack}</span>
             </span>

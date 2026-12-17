@@ -118,11 +118,12 @@ export const AiInstallConfirmModal = React.memo(function AiInstallConfirmModal({
         )}
 
         {dialogManifest.compatibility === 'performance_risk' && (
-          <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 p-2.5 text-[11px] text-amber-300">
+          <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 p-2.5 text-[11px] text-amber-800 dark:text-amber-300">
             <input
               type="checkbox"
               checked={riskAccepted}
               onChange={(e) => onChangeRiskAccepted(e.target.checked)}
+              className="mt-0.5 h-3.5 w-3.5 accent-[var(--app-accent)] cursor-pointer"
             />
             <span>{copy.performanceRiskAck}</span>
           </label>

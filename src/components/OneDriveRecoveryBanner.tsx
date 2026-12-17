@@ -30,7 +30,7 @@ export const OneDriveRecoveryBanner = React.memo(function OneDriveRecoveryBanner
         <div className="flex items-start gap-3 min-w-0">
           <div
             className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-            style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+            style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--app-accent-text)' }}
           >
             <Cloud className="h-4 w-4" />
           </div>

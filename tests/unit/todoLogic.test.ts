@@ -642,3 +642,78 @@ test('AP-05/AP-08/AP-11: CSS collapsible keyboard visibility, reduced-motion sel
     );
   }
 });
+
+test('VA-07/VA-08 & APCA: optimal button text readability and zero WCAG contrast regressions across all themes', () => {
+  // Perceptually crisp white button ink on medium/saturated themes (including Light Gray!)
+  for (const id of [
+    'palette-gray',
+    'palette-red',
+    'palette-blue',
+    'palette-orange',
+    'palette-pink',
+    'palette-khaki',
+  ] as const) {
+    for (const mode of ['light', 'dark'] as const) {
+      const t = resolveTheme({ themeId: id, themeMode: mode, windowBackdrop: 'none' });
+      assert.equal(
+        t.accentFg,
+        '#ffffff',
+        `${id} (${mode}) must default to crisp white button text`,
+      );
+      assert.ok(
+        computeContrastRatio(t.accent, t.accentFg) >= 4.5,
+        `${id} (${mode}) white button text must satisfy WCAG AA >= 4.5`,
+      );
+    }
+  }
+
+  // Bright/light hues keep vibrant hue + crisp dark ink
+  for (const id of ['palette-yellow', 'palette-beige', 'palette-gold', 'palette-lilac'] as const) {
+    const t = resolveTheme({ themeId: id, themeMode: 'light', windowBackdrop: 'none' });
+    assert.equal(t.accentFg, '#09090b', `${id} (light) must keep crisp dark button ink`);
+    assert.ok(computeContrastRatio(t.accent, t.accentFg) >= 4.5);
+  }
+
+  // VA-07: Dark mode cream/navy surfaceMuted contrast & Light custom #cccccc separation
+  const darkCream = resolveTheme({
+    themeId: 'palette-cream',
+    themeMode: 'dark',
+    windowBackdrop: 'none',
+  });
+  assert.ok(computeContrastRatio(darkCream.textMuted, darkCream.surfaceMuted) >= 4.5);
+  const darkNavy = resolveTheme({
+    themeId: 'palette-navy',
+    themeMode: 'dark',
+    windowBackdrop: 'none',
+  });
+  assert.ok(computeContrastRatio(darkNavy.accentText, darkNavy.surfaceMuted) >= 4.5);
+  const lightMidGray = resolveTheme({
+    themeId: 'custom',
+    themeMode: 'light',
+    customThemeColor: '#cccccc',
+    windowBackdrop: 'none',
+  });
+  assert.ok(computeContrastRatio(lightMidGray.accent, lightMidGray.bg) >= 2.0);
+  assert.ok(computeContrastRatio(lightMidGray.accent, lightMidGray.accentFg) >= 4.5);
+
+  // VA-08: All 24 gradients bare brand mark passes >= 3.0 against actual header bgStops[0]
+  for (const mode of ['light', 'dark'] as const) {
+    for (const g of GRADIENT_PRESETS) {
+      const t = resolveTheme({
+        themeId: 'gradient',
+        themeMode: mode,
+        themeGradient: g,
+        windowBackdrop: 'none',
+      });
+      const bg0 = t.bgStops?.[0] ?? t.bg;
+      const adjusted = resolveBareBrandGradientStops(g.stops, mode === 'dark', bg0);
+      for (const s of adjusted) {
+        assert.ok(
+          computeContrastRatio(s, bg0) >= 3.0,
+          `${g.id} (${mode}) bare brand stop ${s} on ${bg0} < 3.0`,
+        );
+      }
+      assert.ok(computeContrastRatio(t.accent, t.accentFg) >= 4.5);
+    }
+  }
+});

@@ -341,14 +341,16 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
           >
             <span
               className={`flex h-4 w-4 items-center justify-center rounded-full border ${
-                todo.completed ? 'app-accent-bg' : 'border-[var(--app-text-muted)]/60'
+                todo.completed
+                  ? 'app-accent-bg ag-accent-auto-fg'
+                  : 'border-[var(--app-text-muted)]/60'
               }`}
               style={
                 todo.completed
                   ? {
                       backgroundColor: 'var(--app-accent)',
                       borderColor: 'var(--app-accent)',
-                      color: 'var(--app-accent-fg)',
+                      color: 'var(--app-accent-fg-auto)',
                     }
                   : undefined
               }

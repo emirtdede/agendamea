@@ -53,6 +53,7 @@ export interface ResolvedTheme {
   accentGradient: string;
   ctaStops?: string[];
   bgGradient: string;
+  bgStops?: string[];
   surfaceGradient: string;
   displayHex: string;
   gradientSpec?: GradientSpec;
@@ -564,10 +565,35 @@ export function computeIconBorderColor(bgHex: string): string {
   return 'transparent';
 }
 
+function apcaRelativeY(hex: string): number {
+  const { r, g, b } = hexToRgb(hex);
+  const f = (c: number) => (c / 255) ** 2.4;
+  const y = 0.2126729 * f(r) + 0.7151522 * f(g) + 0.072175 * f(b);
+  // biome-ignore lint/suspicious/noApproximativeNumericConstant: exact APCA W3 0.0.98G-4g blkClmp exponent (1.414)
+  return y < 0.022 ? y + (0.022 - y) ** 1.414 : y;
+}
+
+/**
+ * APCA W3 0.0.98G-4g perceptual lightness contrast (Lc).
+ * Accurately models human polarity perception on saturated mid-tones (gray, red, blue, orange, pink, khaki)
+ * where legacy WCAG 2.1 midpoint luminance incorrectly favors dark ink over crisp white text.
+ */
+export function computeApcaLc(textHex: string, bgHex: string): number {
+  const yTxt = apcaRelativeY(textHex);
+  const yBg = apcaRelativeY(bgHex);
+  if (Math.abs(yBg - yTxt) < 0.0005) return 0;
+  if (yBg > yTxt) {
+    const sapc = (yBg ** 0.56 - yTxt ** 0.57) * 1.14;
+    return sapc < 0.1 ? 0 : (sapc - 0.027) * 100;
+  }
+  const sapc = (yBg ** 0.65 - yTxt ** 0.62) * 1.14;
+  return sapc > -0.1 ? 0 : (sapc + 0.027) * 100;
+}
+
 export function getContrastingForeground(hex: string): string {
-  const cWhite = computeContrastRatio(hex, '#ffffff');
-  const cDark = computeContrastRatio(hex, '#09090b');
-  return cWhite >= cDark ? '#ffffff' : '#09090b';
+  const lcWhite = Math.abs(computeApcaLc('#ffffff', hex));
+  const lcDark = Math.abs(computeApcaLc('#09090b', hex));
+  return lcWhite >= lcDark ? '#ffffff' : '#09090b';
 }
 
 export function averageHexStops(stops: readonly string[]): string {
@@ -596,18 +622,52 @@ export function isOceanGradientSpec(spec: GradientSpec): boolean {
 export function pickGradientFgColor(spec: GradientSpec): '#ffffff' | '#09090b' {
   if (isOceanGradientSpec(spec)) return '#ffffff';
   const stops = getGradientStops(spec);
-  let minWhite = Infinity;
-  let minDark = Infinity;
+  let minWhiteLc = Infinity;
+  let minDarkLc = Infinity;
   for (const s of stops) {
-    minWhite = Math.min(minWhite, computeContrastRatio(s, '#ffffff'));
-    minDark = Math.min(minDark, computeContrastRatio(s, '#09090b'));
+    minWhiteLc = Math.min(minWhiteLc, Math.abs(computeApcaLc('#ffffff', s)));
+    minDarkLc = Math.min(minDarkLc, Math.abs(computeApcaLc('#09090b', s)));
   }
-  return minWhite >= minDark ? '#ffffff' : '#09090b';
+  return minWhiteLc >= minDarkLc ? '#ffffff' : '#09090b';
+}
+
+function adjustColorForFgContrast(
+  baseHex: string,
+  fgHex: '#ffffff' | '#09090b',
+  minFgContrast = 4.55,
+  referenceCanvas?: string,
+  minCanvasContrast = 2.0,
+): string {
+  if (
+    computeContrastRatio(baseHex, fgHex) >= minFgContrast &&
+    (!referenceCanvas || computeContrastRatio(baseHex, referenceCanvas) >= minCanvasContrast)
+  ) {
+    return baseHex;
+  }
+  const { r, g, b } = hexToRgb(baseHex);
+  const { h, s, l } = rgbToHsl(r, g, b);
+  const stepDir = fgHex === '#ffffff' ? -1 : 1;
+  // Slightly keep saturation vivid when deepening so reds/blues/oranges stay crisp instead of dulling
+  const targetS = s <= 0.02 ? 0 : Math.min(0.92, s);
+  let best = baseHex;
+  for (let step = 1; step <= 26; step += 1) {
+    const nextL = Math.max(0.06, Math.min(0.94, l + stepDir * step * 0.025));
+    const candidate = hslToHex(h, targetS, nextL);
+    best = candidate;
+    if (
+      computeContrastRatio(candidate, fgHex) >= minFgContrast &&
+      (!referenceCanvas || computeContrastRatio(candidate, referenceCanvas) >= minCanvasContrast)
+    ) {
+      return candidate;
+    }
+  }
+  return best;
 }
 
 export function ensureAccessibleAccent(
   baseHex: string,
   mode: EffectiveThemeMode,
+  referenceLightSurface?: string,
 ): { accent: string; accentFg: string; accentHover: string } {
   const norm = normalizeHexColor(baseHex) ?? '#3b82f6';
   const lum = relativeLuminance(norm);
@@ -624,18 +684,25 @@ export function ensureAccessibleAccent(
   if (mode === 'dark' && computeContrastRatio(accent, '#0b0a0c') < 2.2) {
     accent = mixHex(norm, '#ffffff', 0.68);
   }
-  if (mode === 'light' && computeContrastRatio(accent, '#ffffff') < 1.38) {
-    // Deepen very pale/pastel colors along their own hue so light-mode CTA buttons stay crisp
-    // and clearly distinct from pastel backgrounds without shifting hue to muddy brown.
+  const lightCanvasRef = referenceLightSurface ?? '#ffffff';
+  if (
+    mode === 'light' &&
+    (computeContrastRatio(accent, '#ffffff') < 1.38 ||
+      computeContrastRatio(accent, lightCanvasRef) < 1.35)
+  ) {
+    // Deepen very pale/pastel or mid-light colors (including #cccccc) along their own hue
+    // so light-mode CTA buttons stay clearly distinct from luminance-adaptive pastel canvases
+    // without distorting vibrant mid-light presets (yellow, beige, lilac, gold).
     const { r, g, b } = hexToRgb(norm);
     const { h, s, l } = rgbToHsl(r, g, b);
     const chroma = Math.max(r, g, b) - Math.min(r, g, b);
     const boostedS = chroma <= 6 ? 0 : Math.min(0.76, Math.max(s * 0.9, 0.46));
-    let targetL = Math.min(l, 0.56);
-    for (let step = 0; step < 8; step += 1) {
+    let targetL = Math.min(l, 0.62);
+    for (let step = 0; step < 12; step += 1) {
       const candidate = hslToHex(h, boostedS, targetL);
       if (
-        computeContrastRatio(candidate, '#ffffff') >= 2.2 &&
+        computeContrastRatio(candidate, '#ffffff') >= 2.0 &&
+        computeContrastRatio(candidate, lightCanvasRef) >= 1.8 &&
         Math.max(
           computeContrastRatio(candidate, '#ffffff'),
           computeContrastRatio(candidate, '#09090b'),
@@ -644,19 +711,29 @@ export function ensureAccessibleAccent(
         accent = candidate;
         break;
       }
-      targetL -= 0.04;
+      targetL -= 0.035;
     }
   }
 
-  // Guarantee >= 4.5:1 against either #ffffff or #09090b
-  for (let i = 0; i < 6; i += 1) {
-    const cWhite = computeContrastRatio(accent, '#ffffff');
-    const cDark = computeContrastRatio(accent, '#09090b');
-    if (Math.max(cWhite, cDark) >= 4.5) break;
-    accent = mode === 'dark' ? mixHex(accent, '#ffffff', 0.65) : mixHex(accent, '#000000', 0.65);
+  // Pick perceptually optimal button ink via APCA, then gently align button surface
+  // along its own hue so it simultaneously passes APCA AND WCAG 2.1 AA >= 4.5:1.
+  let accentFg = getContrastingForeground(accent) as '#ffffff' | '#09090b';
+  const canvasRef = mode === 'dark' ? '#0b0a0c' : lightCanvasRef;
+  if (computeContrastRatio(accent, accentFg) < 4.5) {
+    const tuned = adjustColorForFgContrast(accent, accentFg, 4.55, canvasRef, 2.0);
+    if (
+      computeContrastRatio(tuned, accentFg) >= 4.5 &&
+      computeContrastRatio(tuned, canvasRef) >= 1.9
+    ) {
+      accent = tuned;
+    } else {
+      // Fallback: if chosen polarity cannot simultaneously separate from canvas (e.g. near-black dark mode),
+      // switch to opposite polarity and verify >= 4.5:1.
+      accentFg = accentFg === '#ffffff' ? '#09090b' : '#ffffff';
+      accent = adjustColorForFgContrast(accent, accentFg, 4.55, canvasRef, 2.0);
+    }
   }
 
-  const accentFg = getContrastingForeground(accent);
   const accentHover =
     mode === 'dark' ? mixHex(accent, '#ffffff', 0.86) : mixHex(accent, '#000000', 0.84);
   return { accent, accentFg, accentHover };
@@ -690,8 +767,6 @@ export function buildTintedPaletteTheme(
   const mono =
     options?.isMonochrome ??
     (mode === 'light' ? isNearExtremeMonochrome(norm) : isNeutralHex(norm));
-  const { accent, accentFg, accentHover } = ensureAccessibleAccent(norm, mode);
-  const accentRgb = hexToRgb(accent);
 
   let bg: string;
   let surface: string;
@@ -717,16 +792,28 @@ export function buildTintedPaletteTheme(
       textSecondary = '#d4d4d8';
       textMuted = '#a1a1aa';
     } else {
-      accentSoft = mixHex(norm, '#121012', 0.28);
-      bg = mixHex(norm, '#0b0a0c', 0.12);
-      surface = mixHex(norm, '#111013', 0.15);
-      surfaceMuted = mixHex(norm, '#1a181c', 0.2);
-      surfaceHover = mixHex(norm, '#242228', 0.24);
-      border = mixHex(norm, '#29262c', 0.28);
-      borderStrong = mixHex(norm, '#3c3840', 0.34);
+      // Scale dark surface tint slightly down for high-luminance hues (cream, yellow, pastel pink)
+      // so surfaceMuted never lifts too bright and textMuted stays >= 4.5:1 across every color.
+      const baseLum = relativeLuminance(norm);
+      const tintScale = baseLum > 0.55 ? 0.62 : baseLum > 0.35 ? 0.82 : 1;
+      accentSoft = mixHex(norm, '#121012', 0.28 * tintScale);
+      bg = mixHex(norm, '#0b0a0c', 0.12 * tintScale);
+      surface = mixHex(norm, '#111013', 0.15 * tintScale);
+      surfaceMuted = mixHex(norm, '#1a181c', 0.2 * tintScale);
+      surfaceHover = mixHex(norm, '#242228', 0.24 * tintScale);
+      border = mixHex(norm, '#29262c', 0.28 * tintScale);
+      borderStrong = mixHex(norm, '#3c3840', 0.34 * tintScale);
       text = mixHex(norm, '#fafafa', 0.04);
       textSecondary = mixHex(norm, '#d4d4dc', 0.1);
       textMuted = mixHex(norm, '#a1a1aa', 0.16);
+      if (computeContrastRatio(textMuted, surfaceMuted) < 4.6) {
+        textMuted = computeAccessibleAccentText(
+          textMuted,
+          [bg, surface, surfaceMuted],
+          'dark',
+          '#d4d4dc',
+        );
+      }
     }
   } else if (mono && options?.id !== 'palette-gray') {
     bg = '#ffffff';
@@ -785,7 +872,19 @@ export function buildTintedPaletteTheme(
     textMuted = mixHex(inkAnchor, '#475569', 0.14);
   }
 
-  const accentText = computeAccessibleAccentText(accent, [bg, surface, accentSoft], mode, text);
+  const { accent, accentFg, accentHover } = ensureAccessibleAccent(
+    norm,
+    mode,
+    mode === 'light' ? surface : undefined,
+  );
+  const accentRgb = hexToRgb(accent);
+
+  const accentText = computeAccessibleAccentText(
+    accent,
+    [bg, surface, surfaceMuted, accentSoft],
+    mode,
+    text,
+  );
   const accentRing = `rgba(${accentRgb.r}, ${accentRgb.g}, ${accentRgb.b}, ${mode === 'dark' ? '0.32' : '0.26'})`;
 
   return {
@@ -827,30 +926,37 @@ export function buildGradientTheme(
   const base = buildTintedPaletteTheme(midHex, mode, { isMonochrome: false, id });
 
   const isOcean = isOceanGradientSpec(spec);
-  const accentFg = isOcean ? '#ffffff' : base.accentFg;
+  const accentFg = pickGradientFgColor(spec);
   const contrastTarget = accentFg === '#ffffff' ? '#000000' : '#ffffff';
   const weights = [0.88, 0.84, 0.8, 0.75, 0.72, 0.65, 0.55, 0.45, 0.35, 0.2];
 
-  // Ensure solid accent button background satisfies >= 4.5:1 against accentFg (e.g. pure white in Ocean)
+  // Ensure solid accent button background satisfies >= 4.5:1 against APCA-optimal accentFg
+  // while remaining clearly visible (>= 2.2:1) against dark canvases (e.g. velvet-noir).
   let accent = isOcean ? midHex : base.accent;
-  if (computeContrastRatio(accent, accentFg) < 4.5) {
-    for (const w of weights) {
-      const candidate = mixHex(accent, contrastTarget, w);
-      if (computeContrastRatio(candidate, accentFg) >= 4.5) {
-        accent = candidate;
-        break;
+  const gradCanvasRef = mode === 'dark' ? '#0b0a0c' : undefined;
+  if (
+    computeContrastRatio(accent, accentFg) < 4.5 ||
+    (gradCanvasRef && computeContrastRatio(accent, gradCanvasRef) < 2.2)
+  ) {
+    accent = adjustColorForFgContrast(accent, accentFg, 4.55, gradCanvasRef, 2.2);
+    if (computeContrastRatio(accent, accentFg) < 4.5) {
+      for (const w of weights) {
+        const candidate = mixHex(accent, contrastTarget, w);
+        if (computeContrastRatio(candidate, accentFg) >= 4.5) {
+          accent = candidate;
+          break;
+        }
       }
     }
   }
-  const accentHover = isOcean
-    ? mode === 'dark'
-      ? mixHex(accent, '#ffffff', 0.86)
-      : mixHex(accent, '#000000', 0.84)
-    : base.accentHover;
+  const accentHover =
+    mode === 'dark' ? mixHex(accent, '#ffffff', 0.86) : mixHex(accent, '#000000', 0.84);
 
   // Canonical Spec 4.4 #2: every CTA stop passes >= 4.5:1 against accentFg while preserving vivid gradient hues
   const ctaStops = stops.map((stop) => {
     if (computeContrastRatio(stop, accentFg) >= 4.5) return stop;
+    const tuned = adjustColorForFgContrast(stop, accentFg, 4.55);
+    if (computeContrastRatio(tuned, accentFg) >= 4.5) return tuned;
     for (const w of weights) {
       const candidate = mixHex(stop, contrastTarget, w);
       if (computeContrastRatio(candidate, accentFg) >= 4.5) return candidate;
@@ -897,8 +1003,8 @@ export function buildGradientTheme(
   }
 
   const accentText = computeAccessibleAccentText(
-    base.accent,
-    [...bgStops, ...surfStops, base.accentSoft],
+    accent,
+    [...bgStops, ...surfStops, base.surfaceMuted, base.accentSoft],
     mode,
     text,
   );
@@ -920,6 +1026,7 @@ export function buildGradientTheme(
     accentGradient: `linear-gradient(${angle}deg, ${ctaStops.join(', ')})`,
     ctaStops,
     bgGradient: `linear-gradient(${angle}deg, ${bgStops.join(', ')})`,
+    bgStops,
     surfaceGradient: `linear-gradient(${angle}deg, ${surfStops.join(', ')})`,
     displayHex: formatGradientLabel(spec),
     gradientSpec: spec,
@@ -1085,18 +1192,23 @@ export function gradientAngleToSvgCoords(angleDeg = 135): {
   };
 }
 
-export function resolveBareBrandStroke(rawHex: string, isDark: boolean): string {
+export function resolveBareBrandStroke(
+  rawHex: string,
+  isDark: boolean,
+  headerBg?: string | null,
+): string {
   const norm = normalizeHexColor(rawHex);
   if (!norm) return 'currentColor';
   if ((isDark && (norm === '#000000' || norm === '#09090b')) || (!isDark && norm === '#ffffff')) {
     return 'currentColor';
   }
-  const refSurface = isDark ? '#12161f' : '#f8fafc';
+  const refSurface =
+    (headerBg ? normalizeHexColor(headerBg) : null) ?? (isDark ? '#12161f' : '#f8fafc');
   if (computeContrastRatio(norm, refSurface) >= 3.2) {
     return norm;
   }
   const target = isDark ? '#ffffff' : '#09090b';
-  for (let step = 0.2; step <= 0.85; step += 0.1) {
+  for (let step = 0.15; step <= 0.92; step += 0.08) {
     const candidate = mixHex(target, norm, step);
     if (computeContrastRatio(candidate, refSurface) >= 3.6) {
       return candidate;
@@ -1105,10 +1217,14 @@ export function resolveBareBrandStroke(rawHex: string, isDark: boolean): string 
   return 'currentColor';
 }
 
-export function resolveBareBrandGradientStops(stops: readonly string[], isDark: boolean): string[] {
+export function resolveBareBrandGradientStops(
+  stops: readonly string[],
+  isDark: boolean,
+  headerBg?: string | null,
+): string[] {
   const fallback = isDark ? '#fafafa' : '#09090b';
   return stops.map((stop) => {
-    const adjusted = resolveBareBrandStroke(stop, isDark);
+    const adjusted = resolveBareBrandStroke(stop, isDark, headerBg);
     return adjusted === 'currentColor' ? fallback : adjusted;
   });
 }
@@ -1267,6 +1383,7 @@ export function applyAppIconToDocument(icon: ResolvedAppIcon): void {
 
 let currentDocumentEffectiveDark =
   typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
+let currentDocumentHeaderBg: string = currentDocumentEffectiveDark ? '#12161f' : '#f8fafc';
 const themeModeListeners = new Set<() => void>();
 let sharedSystemMql: MediaQueryList | null = null;
 
@@ -1278,6 +1395,10 @@ function notifyThemeModeListeners(): void {
 
 export function getDocumentEffectiveDark(): boolean {
   return currentDocumentEffectiveDark;
+}
+
+export function getDocumentHeaderBg(): string {
+  return currentDocumentHeaderBg;
 }
 
 export function getEffectiveSystemModeSnapshot(): EffectiveThemeMode {
@@ -1331,8 +1452,17 @@ export function applyThemeToDocument(
   options?: { persistBackdrop?: boolean },
 ): void {
   const nextDark = resolved.mode === 'dark';
-  if (currentDocumentEffectiveDark !== nextDark) {
+  const nextHeaderBg =
+    resolved.backdrop && resolved.backdrop !== 'none'
+      ? nextDark
+        ? '#12161f'
+        : '#f8fafc'
+      : resolved.isGradient && resolved.bgStops && resolved.bgStops.length > 0
+        ? (resolved.bgStops[0] ?? resolved.bg)
+        : resolved.bg;
+  if (currentDocumentEffectiveDark !== nextDark || currentDocumentHeaderBg !== nextHeaderBg) {
     currentDocumentEffectiveDark = nextDark;
+    currentDocumentHeaderBg = nextHeaderBg;
     for (const listener of themeModeListeners) {
       listener();
     }
@@ -1403,6 +1533,7 @@ export function applyThemeToDocument(
     safeSetLocalStorage('agendamea-theme-backdrop', resolved.backdrop ?? 'none');
   }
   safeSetLocalStorage('agendamea-theme-tokens', JSON.stringify(vars));
+  safeSetLocalStorage('agendamea-theme-tokens-mode', resolved.mode);
 }
 
 export function applyPriorityColorsToDocument(
@@ -1423,21 +1554,27 @@ export function applyPriorityColorsToDocument(
     ['low', clean.low],
   ];
 
+  const cachedPriorityVars: Record<string, string> = {};
   for (const [level, hex] of entries) {
     const { r, g, b } = hexToRgb(hex);
     const softAlpha = resolved.mode === 'dark' ? 0.16 : 0.11;
     const borderAlpha = resolved.mode === 'dark' ? 0.42 : 0.34;
     const textHex = computeAccessibleAccentText(hex, surfaces, resolved.mode, resolved.text);
+    const softVal = `rgba(${r}, ${g}, ${b}, ${softAlpha})`;
+    const borderVal = `rgba(${r}, ${g}, ${b}, ${borderAlpha})`;
     root.style.setProperty(`--app-priority-${level}`, hex);
     root.style.setProperty(`--app-priority-${level}-text`, textHex);
-    root.style.setProperty(`--app-priority-${level}-soft`, `rgba(${r}, ${g}, ${b}, ${softAlpha})`);
-    root.style.setProperty(
-      `--app-priority-${level}-border`,
-      `rgba(${r}, ${g}, ${b}, ${borderAlpha})`,
-    );
+    root.style.setProperty(`--app-priority-${level}-soft`, softVal);
+    root.style.setProperty(`--app-priority-${level}-border`, borderVal);
+    cachedPriorityVars[`--app-priority-${level}`] = hex;
+    cachedPriorityVars[`--app-priority-${level}-text`] = textHex;
+    cachedPriorityVars[`--app-priority-${level}-soft`] = softVal;
+    cachedPriorityVars[`--app-priority-${level}-border`] = borderVal;
   }
 
   safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(clean));
+  safeSetLocalStorage('agendamea-priority-tokens', JSON.stringify(cachedPriorityVars));
+  safeSetLocalStorage('agendamea-priority-tokens-mode', resolved.mode);
 }
 
 let lastDesktopZoomFactor = 1;
@@ -1462,6 +1599,7 @@ export function applyAccessibilityToDocument(options: {
   const desktopBridge = window.agendameaWindow;
   if (desktopBridge && typeof desktopBridge.setZoomFactor === 'function') {
     root.style.zoom = '';
+    root.style.setProperty('--app-css-zoom', '1');
     const nextFactor = zoom / 100;
     if (lastDesktopZoomFactor !== nextFactor) {
       lastDesktopZoomFactor = nextFactor;
@@ -1471,6 +1609,7 @@ export function applyAccessibilityToDocument(options: {
     }
   } else {
     root.style.zoom = zoom === 100 ? '' : `${zoom}%`;
+    root.style.setProperty('--app-css-zoom', String(zoom / 100));
   }
 
   safeSetLocalStorage('agendamea-zoom-percent', String(zoom));

@@ -7,6 +7,7 @@ import {
   getContrastingForeground,
   getDocumentAppIcon,
   getDocumentEffectiveDark,
+  getDocumentHeaderBg,
   getGradientStops,
   gradientAngleToSvgCoords,
   pickGradientFgColor,
@@ -51,6 +52,11 @@ export function BrandMark({
     getDocumentEffectiveDark,
     getDocumentEffectiveDark,
   );
+  const headerBgDoc = useSyncExternalStore(
+    subscribeDocumentThemeMode,
+    getDocumentHeaderBg,
+    getDocumentHeaderBg,
+  );
 
   const hasExplicitVisual = Boolean(bgColor || gradient);
   const activeGradient =
@@ -62,13 +68,15 @@ export function BrandMark({
   const gradId = `ag-brand-grad-${gradUid}`;
   const hasGradientGlyph = Boolean(bare && !fgColor && rawStops && coords);
   const stops =
-    rawStops && hasGradientGlyph ? resolveBareBrandGradientStops(rawStops, isDarkDoc) : rawStops;
+    rawStops && hasGradientGlyph
+      ? resolveBareBrandGradientStops(rawStops, isDarkDoc, headerBgDoc)
+      : rawStops;
   const glyphFill = bare
     ? fgColor
       ? fgColor
       : hasGradientGlyph
         ? `url(#${gradId})`
-        : resolveBareBrandStroke(fillBg, isDarkDoc)
+        : resolveBareBrandStroke(fillBg, isDarkDoc, headerBgDoc)
     : (fgColor ??
       (activeGradient
         ? pickGradientFgColor(activeGradient)

@@ -398,7 +398,11 @@ export function SettingsModal({
   return (
     <div
       data-testid="settings-popup-overlay"
-      className={`fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-3.5 md:p-5 ${
+      style={{
+        width: 'calc(100vw / var(--app-css-zoom, 1))',
+        height: 'calc(100vh / var(--app-css-zoom, 1))',
+      }}
+      className={`fixed top-0 left-0 z-[60] flex items-center justify-center p-2 sm:p-3.5 md:p-5 ${
         isClosing ? 'pointer-events-none' : ''
       }`}
     >
@@ -419,7 +423,11 @@ export function SettingsModal({
         aria-labelledby="settings-page-title"
         data-testid="settings-page"
         data-modal-surface="true"
-        className={`relative z-10 flex h-[min(820px,calc(100vh-16px))] sm:h-[min(820px,calc(100vh-28px))] w-full max-w-[1060px] flex-row overflow-hidden rounded-2xl border border-[var(--app-border-strong)] bg-[var(--app-bg)] shadow-2xl ${
+        style={{
+          height: 'min(820px, calc((100vh / var(--app-css-zoom, 1)) - 16px))',
+          maxHeight: 'calc((100vh / var(--app-css-zoom, 1)) - 16px)',
+        }}
+        className={`relative z-10 flex w-full max-w-[1060px] flex-row overflow-hidden rounded-2xl border border-[var(--app-border-strong)] bg-[var(--app-bg)] shadow-2xl ${
           isClosing ? 'animate-modal-out' : 'animate-modal-pop'
         }`}
       >
@@ -427,7 +435,7 @@ export function SettingsModal({
         <aside
           aria-label={t.settings}
           data-gradient-feathered="left"
-          className="flex w-[172px] sm:w-[188px] md:w-[200px] lg:w-[228px] shrink-0 flex-col border-e border-[var(--app-border)] bg-[var(--app-surface)] select-none"
+          className="flex w-[136px] min-[520px]:w-[172px] sm:w-[188px] md:w-[200px] lg:w-[228px] shrink-0 flex-col border-e border-[var(--app-border)] bg-[var(--app-surface)] select-none"
         >
           <div className="flex h-12 sm:h-13 shrink-0 items-center gap-2 border-b border-[var(--app-border)] px-3.5 lg:px-4">
             <Settings className="h-4 w-4 shrink-0 text-[var(--app-accent-text)]" />

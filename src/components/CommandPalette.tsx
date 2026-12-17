@@ -129,6 +129,7 @@ export function CommandPalette({
     themeMode: s.themeMode,
     themeId: s.themeId,
     windowBackdrop: s.windowBackdrop,
+    highContrast: s.highContrast,
     sidebarCollapsed: s.sidebarCollapsed,
     showMenuCounts: s.showMenuCounts,
   }));
@@ -692,30 +693,37 @@ export function CommandPalette({
         title: t.appearanceBackdropOpaqueLabel,
         subtitle: t.appearanceWindowSurfaceTitle,
         keywords: 'opaque solid window surface opak standart pencere yuzey',
-        badge: prefs.windowBackdrop === 'none' ? t.cmdPaletteActiveBadge : undefined,
+        badge:
+          prefs.highContrast || prefs.windowBackdrop === 'none'
+            ? t.cmdPaletteActiveBadge
+            : undefined,
         icon: <Sparkles className="h-[15px] w-[15px]" />,
         onSelect: () => preferencesStore.setWindowBackdrop('none'),
       },
-      {
-        id: 'theme-backdrop-acrylic',
-        group: 'themes' as const,
-        title: t.appearanceBackdropAcrylicLabel,
-        subtitle: t.appearanceWindowSurfaceTitle,
-        keywords: 'windows acrylic glass blur transparent cam seffaf saydam pencere yuzey',
-        badge: prefs.windowBackdrop === 'acrylic' ? t.cmdPaletteActiveBadge : undefined,
-        icon: <Sparkles className="h-[15px] w-[15px]" />,
-        onSelect: () => preferencesStore.setWindowBackdrop('acrylic'),
-      },
-      {
-        id: 'theme-backdrop-mica',
-        group: 'themes' as const,
-        title: t.appearanceBackdropMicaLabel,
-        subtitle: t.appearanceWindowSurfaceTitle,
-        keywords: 'windows mica backdrop transparent cam seffaf saydam pencere yuzey',
-        badge: prefs.windowBackdrop === 'mica' ? t.cmdPaletteActiveBadge : undefined,
-        icon: <Sparkles className="h-[15px] w-[15px]" />,
-        onSelect: () => preferencesStore.setWindowBackdrop('mica'),
-      },
+      ...(prefs.highContrast
+        ? []
+        : [
+            {
+              id: 'theme-backdrop-acrylic',
+              group: 'themes' as const,
+              title: t.appearanceBackdropAcrylicLabel,
+              subtitle: t.appearanceWindowSurfaceTitle,
+              keywords: 'windows acrylic glass blur transparent cam seffaf saydam pencere yuzey',
+              badge: prefs.windowBackdrop === 'acrylic' ? t.cmdPaletteActiveBadge : undefined,
+              icon: <Sparkles className="h-[15px] w-[15px]" />,
+              onSelect: () => preferencesStore.setWindowBackdrop('acrylic'),
+            },
+            {
+              id: 'theme-backdrop-mica',
+              group: 'themes' as const,
+              title: t.appearanceBackdropMicaLabel,
+              subtitle: t.appearanceWindowSurfaceTitle,
+              keywords: 'windows mica backdrop transparent cam seffaf saydam pencere yuzey',
+              badge: prefs.windowBackdrop === 'mica' ? t.cmdPaletteActiveBadge : undefined,
+              icon: <Sparkles className="h-[15px] w-[15px]" />,
+              onSelect: () => preferencesStore.setWindowBackdrop('mica'),
+            },
+          ]),
       ...COLOR_THEME_PRESETS.map((preset) => {
         const tid = `palette-${preset.id}` as ThemeId;
         const isCurrent = prefs.themeId === tid;
@@ -773,6 +781,7 @@ export function CommandPalette({
     onSelectTodo,
     onSelectView,
     open,
+    prefs.highContrast,
     prefs.sidebarCollapsed,
     prefs.showMenuCounts,
     prefs.themeId,

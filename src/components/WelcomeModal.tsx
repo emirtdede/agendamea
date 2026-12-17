@@ -139,7 +139,11 @@ export function WelcomeModal({ onComplete, isClosing = false }: WelcomeModalProp
       aria-modal="true"
       aria-labelledby="welcome-modal-title"
       data-testid="welcome-modal"
-      className={`fixed inset-0 z-[65] flex items-center justify-center p-4 ${
+      style={{
+        width: 'calc(100vw / var(--app-css-zoom, 1))',
+        height: 'calc(100vh / var(--app-css-zoom, 1))',
+      }}
+      className={`fixed top-0 left-0 z-[65] flex items-center justify-center p-2 sm:p-4 ${
         isClosing ? 'pointer-events-none' : ''
       }`}
       onMouseDown={(e) => {
@@ -157,7 +161,11 @@ export function WelcomeModal({ onComplete, isClosing = false }: WelcomeModalProp
       />
       <div
         data-modal-surface="true"
-        className={`relative z-10 flex h-[560px] max-h-[calc(100vh-20px)] w-full max-w-[700px] flex-col overflow-hidden rounded-2xl border border-[var(--app-border-strong)] bg-[var(--app-surface)] shadow-2xl ${
+        style={{
+          height: 'min(560px, calc((100vh / var(--app-css-zoom, 1)) - 20px))',
+          maxHeight: 'calc((100vh / var(--app-css-zoom, 1)) - 20px)',
+        }}
+        className={`relative z-10 flex w-full max-w-[700px] flex-col overflow-hidden rounded-2xl border border-[var(--app-border-strong)] bg-[var(--app-surface)] shadow-2xl ${
           isClosing ? 'animate-modal-out' : 'animate-modal-pop'
         }`}
       >

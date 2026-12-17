@@ -59,7 +59,7 @@ export const GradientStudio = React.memo(function GradientStudio({
         editingIdx === idx && prev[idx] !== undefined ? prev[idx] : hex.toUpperCase(),
       ),
     );
-    setActivePickerIdx((prev) => (prev !== null && prev >= stops.length ? stops.length - 1 : prev));
+    setActivePickerIdx((prev) => (prev !== null && prev >= stops.length ? null : prev));
   }, [stops, editingIdx]);
 
   const emit = (nextStops: string[], nextAngle: number = angle) => {
@@ -293,7 +293,7 @@ export const GradientStudio = React.memo(function GradientStudio({
                       }
                     }
                   }}
-                  className="mt-0.5 w-full bg-transparent font-mono-tabular text-xs font-semibold uppercase text-[var(--app-text)]"
+                  className="mt-0.5 w-full bg-transparent font-mono-tabular text-xs font-semibold uppercase text-[var(--app-text)] rtl:text-right"
                 />
               </div>
             </div>

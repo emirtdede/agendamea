@@ -278,4 +278,63 @@ describe('Button Text Color card & preferencesStore persistence', () => {
     fireEvent.click(screen.getByTestId('welcome-backdrop-none'));
     expect(onBackdrop).toHaveBeenCalledWith('none');
   });
+
+  it('VA-01: White button text swatch uses inline #ffffff style rather than theme-overridden .bg-white class', () => {
+    render(<Harness themeId="palette-black" />);
+    const whiteBtn = screen.getByTestId('button-text-mode-white');
+    const dot = whiteBtn.querySelector('span > span') as HTMLElement | null;
+    expect(dot).not.toBeNull();
+    expect(dot?.className).not.toContain('bg-white');
+    expect(dot?.style.backgroundColor).toBe('rgb(255, 255, 255)');
+  });
+
+  it('VA-02 & VA-05: syncFromBootstrap resets omitted appearance fields from stale localStorage and highContrast blocks glass persistence', () => {
+    localStorage.setItem('agendamea-button-text-color-mode', 'black');
+    localStorage.setItem('agendamea-app-icon-mode', 'custom');
+    localStorage.setItem('agendamea-list-density', 'compact');
+    try {
+      const store = createPreferencesStore(
+        async (patch) =>
+          ({
+            themeMode: 'system',
+            themeId: 'gradient',
+            sidebarCollapsed: false,
+            ...patch,
+          }) as AppSettings,
+      );
+
+      expect(store.getState().buttonTextColorMode).toBe('black');
+      expect(store.getState().appIconMode).toBe('custom');
+      expect(store.getState().listDensity).toBe('compact');
+
+      act(() => {
+        store.syncFromBootstrap({
+          themeMode: 'system',
+          themeId: 'gradient',
+          windowBackdrop: 'acrylic',
+          sidebarCollapsed: false,
+          onboardingCompleted: true,
+          highContrast: true,
+          zoomPercent: 100,
+        });
+      });
+
+      expect(store.getState().buttonTextColorMode).toBe('auto');
+      expect(store.getState().appIconMode).toBe('match-theme');
+      expect(store.getState().listDensity).toBe('comfortable');
+
+      // VA-05: High Contrast blocks switching backdrop to acrylic/mica
+      act(() => {
+        store.setWindowBackdrop('none');
+        store.setWindowBackdrop('mica');
+      });
+      expect(store.getState().windowBackdrop).toBe('none');
+      store.disposeTimers();
+    } finally {
+      localStorage.removeItem('agendamea-button-text-color-mode');
+      localStorage.removeItem('agendamea-app-icon-mode');
+      localStorage.removeItem('agendamea-list-density');
+      localStorage.removeItem('agendamea-window-backdrop');
+    }
+  });
 });

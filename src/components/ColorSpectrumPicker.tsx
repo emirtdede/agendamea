@@ -181,6 +181,7 @@ export function ColorSpectrumPicker({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(hsv.s * 100)}
+        aria-valuetext={`${normalized.toUpperCase()}, S ${Math.round(hsv.s * 100)}%, V ${Math.round(hsv.v * 100)}%`}
         data-testid="color-spectrum-sv"
         onPointerDown={(e) => {
           e.preventDefault();

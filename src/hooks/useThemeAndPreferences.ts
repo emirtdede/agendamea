@@ -93,10 +93,11 @@ export function useThemeAndPreferences() {
         }
       }
 
-      // Sync native DWM backdrop & window theme once hydrated (even if themeKey matches
-      // pre-hydration localStorage cache) so OS transparency toggles never drift out of sync.
-      if (s.hydrated && (forceSystemTick || themeKey !== prevNativeThemeKey)) {
-        prevNativeThemeKey = themeKey;
+      // Sync native DWM backdrop & window theme immediately (including while locked on AppLockScreen)
+      // and re-sync once hydrated with authoritative DB preferences so OS transparency never drifts.
+      const nativeThemeKey = `${s.hydrated ? '1' : '0'}|${themeKey}`;
+      if (forceSystemTick || nativeThemeKey !== prevNativeThemeKey) {
+        prevNativeThemeKey = nativeThemeKey;
         const reqId = ++backdropReqSeq;
         const bridgeCall = window.agendameaWindow?.setWindowThemeMode?.(
           s.themeMode,

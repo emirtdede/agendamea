@@ -51,7 +51,11 @@ export const BulkSelectionBar = React.memo(function BulkSelectionBar({
 }: BulkSelectionBarProps) {
   const { t } = useI18n();
   const [catOpen, setCatOpen] = useState(false);
-  const [catPos, setCatPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
+  const [catPos, setCatPos] = useState<{ left: number; top: number; isRtl: boolean }>({
+    left: 0,
+    top: 0,
+    isRtl: false,
+  });
   const catBtnRef = useRef<HTMLButtonElement | null>(null);
   const catMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -62,12 +66,11 @@ export const BulkSelectionBar = React.memo(function BulkSelectionBar({
     const pad = 8;
     const panelW = catMenuRef.current?.offsetWidth || 200;
     const panelH = catMenuRef.current?.offsetHeight || 180;
-    const left = Math.min(
-      Math.max(pad, rect.left),
-      Math.max(pad, window.innerWidth - panelW - pad),
-    );
+    const isRtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
+    const rawLeft = isRtl ? rect.right - panelW : rect.left;
+    const left = Math.min(Math.max(pad, rawLeft), Math.max(pad, window.innerWidth - panelW - pad));
     const top = Math.max(pad, rect.top - panelH - 8);
-    setCatPos({ left, top });
+    setCatPos({ left, top, isRtl });
   }, []);
 
   useEffect(() => {
@@ -263,7 +266,7 @@ export const BulkSelectionBar = React.memo(function BulkSelectionBar({
               ref={catMenuRef}
               role="menu"
               aria-label={t.categories}
-              data-menu-origin="bottom-left"
+              data-menu-origin={catPos.isRtl ? 'bottom-right' : 'bottom-left'}
               style={{
                 position: 'fixed',
                 left: `${catPos.left}px`,

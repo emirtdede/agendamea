@@ -283,6 +283,10 @@ pub struct UpdateCheckResult {
     pub error: Option<String>,
 }
 
+fn default_zoom_percent() -> u16 {
+    100
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WindowPrefs {
@@ -302,6 +306,8 @@ pub struct WindowPrefs {
     pub window_backdrop: Option<String>,
     #[serde(default)]
     pub high_contrast: bool,
+    #[serde(default = "default_zoom_percent")]
+    pub zoom_percent: u16,
 }
 
 impl Default for WindowPrefs {
@@ -318,6 +324,7 @@ impl Default for WindowPrefs {
             window_bg_hex: None,
             window_backdrop: Some("acrylic".to_string()),
             high_contrast: false,
+            zoom_percent: 100,
         }
     }
 }

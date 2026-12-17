@@ -1017,10 +1017,16 @@ html[data-theme-gradient="true"]
     .bg-blue-700,
     .bg-blue-600,
     .bg-slate-900
-  ) {
+  ):not(.ag-accent-auto-fg) {
   background-image: var(--app-accent-gradient) !important;
   background-attachment: scroll !important;
   color: var(--app-accent-fg) !important;
+}
+
+html[data-theme-gradient="true"] .ag-accent-auto-fg {
+  background-image: var(--app-accent-gradient) !important;
+  background-attachment: scroll !important;
+  color: var(--app-accent-fg-auto) !important;
 }
 
 html[data-theme-gradient="true"]
@@ -1792,7 +1798,10 @@ html[data-theme-mode="light"][data-theme-gradient="true"][data-high-contrast="tr
 html.high-contrast button:focus-visible,
 html.high-contrast a:focus-visible,
 html.high-contrast input:focus-visible,
-html.high-contrast select:focus-visible {
+html.high-contrast select:focus-visible,
+html.high-contrast textarea:focus-visible,
+html.high-contrast [role="slider"]:focus-visible,
+html.high-contrast [tabindex="0"]:focus-visible {
   box-shadow: 0 0 0 3px var(--app-accent) !important;
 }
 
@@ -1820,7 +1829,9 @@ html.strong-focus-ring button:focus-visible,
 html.strong-focus-ring a:focus-visible,
 html.strong-focus-ring input:focus-visible,
 html.strong-focus-ring select:focus-visible,
-html.strong-focus-ring textarea:focus-visible {
+html.strong-focus-ring textarea:focus-visible,
+html.strong-focus-ring [role="slider"]:focus-visible,
+html.strong-focus-ring [tabindex="0"]:focus-visible {
   outline: 3px solid var(--app-accent) !important;
   outline-offset: 2px !important;
 }
@@ -1833,6 +1844,26 @@ html[data-density="compact"] .ag-todo-row {
 html[data-density="spacious"] .ag-todo-row {
   padding-top: 1.05rem !important;
   padding-bottom: 1.05rem !important;
+}
+
+html[data-density="compact"] .ag-kanban-card {
+  padding: 0.5rem 0.625rem !important;
+  gap: 0.25rem !important;
+}
+
+html[data-density="spacious"] .ag-kanban-card {
+  padding: 1rem !important;
+  gap: 0.75rem !important;
+}
+
+html[data-density="compact"] .ag-calendar-pill {
+  padding-top: 0.0625rem !important;
+  padding-bottom: 0.0625rem !important;
+}
+
+html[data-density="spacious"] .ag-calendar-pill {
+  padding-top: 0.3rem !important;
+  padding-bottom: 0.3rem !important;
 }
 
 /* ============================================================================

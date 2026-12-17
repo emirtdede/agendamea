@@ -239,7 +239,7 @@ export const TodoItemView = React.memo(function TodoItemView({
         aria-pressed={todo.completed}
         className={`mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors duration-150 ${
           todo.completed
-            ? 'app-accent-bg'
+            ? 'app-accent-bg ag-accent-auto-fg'
             : 'border-[var(--app-text-muted)]/60 hover:border-[var(--app-accent-text)]'
         }`}
         style={
@@ -247,7 +247,7 @@ export const TodoItemView = React.memo(function TodoItemView({
             ? {
                 backgroundColor: 'var(--app-accent)',
                 borderColor: 'var(--app-accent)',
-                color: 'var(--app-accent-fg)',
+                color: 'var(--app-accent-fg-auto)',
               }
             : { backgroundColor: 'transparent' }
         }

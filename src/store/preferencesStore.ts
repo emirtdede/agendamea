@@ -392,6 +392,10 @@ export function createPreferencesStore(
 
   const setWindowBackdrop = (rawBackdrop: WindowBackdropKind): void => {
     const nextBackdrop = sanitizeWindowBackdrop(rawBackdrop);
+    // VA-05: Never persist glass/mica while High Contrast enforces Opaque
+    if (base.getState().highContrast && nextBackdrop !== 'none') {
+      return;
+    }
     themeDirty = true;
     markDirty('windowBackdrop');
     base.patchState({ windowBackdrop: nextBackdrop });
@@ -416,17 +420,22 @@ export function createPreferencesStore(
       const iconPatch: Partial<PreferencesStoreState> = {};
       const persistPatch: Partial<AppSettings> = { themeId: 'match-icon', themeCustomized: true };
       if (prev.themeId === 'gradient') {
+        const cleanGrad = sanitizeGradientSpec(prev.themeGradient);
         iconPatch.appIconMode = 'gradient';
-        iconPatch.appIconGradient = sanitizeGradientSpec(prev.themeGradient);
+        iconPatch.appIconGradient = cleanGrad;
         persistPatch.appIconMode = 'gradient';
-        persistPatch.appIconGradient = iconPatch.appIconGradient;
+        persistPatch.appIconGradient = cleanGrad;
         markDirty('appIconMode', 'appIconGradient');
+        safeSetLocalStorage('agendamea-app-icon-mode', 'gradient');
+        safeSetLocalStorage('agendamea-app-icon-gradient', JSON.stringify(cleanGrad));
       } else if (prev.themeId === 'custom') {
         iconPatch.appIconMode = 'custom';
         iconPatch.customIconColor = prev.customThemeColor;
         persistPatch.appIconMode = 'custom';
         persistPatch.customIconColor = prev.customThemeColor;
         markDirty('appIconMode', 'customIconColor');
+        safeSetLocalStorage('agendamea-app-icon-mode', 'custom');
+        safeSetLocalStorage('agendamea-custom-icon-color', prev.customThemeColor);
       } else {
         const preset = getColorPreset(prev.themeId);
         iconPatch.appIconMode = 'preset';
@@ -434,7 +443,10 @@ export function createPreferencesStore(
         persistPatch.appIconMode = 'preset';
         persistPatch.appIconPresetId = preset.id;
         markDirty('appIconMode', 'appIconPresetId');
+        safeSetLocalStorage('agendamea-app-icon-mode', 'preset');
+        safeSetLocalStorage('agendamea-app-icon-preset', preset.id);
       }
+      safeSetLocalStorage('agendamea-theme-id', 'match-icon');
       base.patchState({ ...iconPatch, themeId: 'match-icon' });
       void persistSettings(persistPatch).catch(onError);
       return;
@@ -528,22 +540,28 @@ export function createPreferencesStore(
         themeCustomized: true,
       };
       if (prev.appIconMode === 'gradient') {
+        const cleanGrad = sanitizeGradientSpec(prev.appIconGradient);
         themePatch.themeId = 'gradient';
-        themePatch.themeGradient = sanitizeGradientSpec(prev.appIconGradient);
+        themePatch.themeGradient = cleanGrad;
         persistPatch.themeId = 'gradient';
-        persistPatch.themeGradient = themePatch.themeGradient;
+        persistPatch.themeGradient = cleanGrad;
         markDirty('themeId', 'themeGradient');
+        safeSetLocalStorage('agendamea-theme-id', 'gradient');
+        safeSetLocalStorage('agendamea-theme-gradient', JSON.stringify(cleanGrad));
       } else if (prev.appIconMode === 'custom') {
         themePatch.themeId = 'custom';
         themePatch.customThemeColor = prev.customIconColor;
         persistPatch.themeId = 'custom';
         persistPatch.customThemeColor = prev.customIconColor;
         markDirty('themeId', 'customThemeColor');
+        safeSetLocalStorage('agendamea-theme-id', 'custom');
+        safeSetLocalStorage('agendamea-custom-theme-color', prev.customIconColor);
       } else {
         const preset = getColorPreset(prev.appIconPresetId);
         themePatch.themeId = `palette-${preset.id}`;
         persistPatch.themeId = themePatch.themeId;
         markDirty('themeId');
+        safeSetLocalStorage('agendamea-theme-id', themePatch.themeId);
       }
       base.patchState({ ...themePatch, appIconMode: 'match-theme' });
       safeSetLocalStorage('agendamea-app-icon-mode', 'match-theme');
@@ -1016,56 +1034,68 @@ export function createPreferencesStore(
     }
     const patch: Partial<PreferencesStoreState> = {};
 
-    if (settings.customThemeColor) {
-      const norm = normalizeHexColor(settings.customThemeColor);
-      if (norm) {
-        patch.customThemeColor = norm;
-        safeSetLocalStorage('agendamea-custom-theme-color', norm);
-      }
+    // VA-02: Always sync authoritative appearance fields from DB bootstrap (dirtyFields protects
+    // in-flight local edits), resetting omitted DB fields to canonical defaults so stale localStorage
+    // never resurrects after DB resets, older backups, or profile swaps.
+    const nextCustomThemeColor =
+      (settings.customThemeColor ? normalizeHexColor(settings.customThemeColor) : null) ??
+      '#1d4ed8';
+    patch.customThemeColor = nextCustomThemeColor;
+    if (!dirtyFields.has('customThemeColor')) {
+      safeSetLocalStorage('agendamea-custom-theme-color', nextCustomThemeColor);
     }
-    if (settings.themeGradient) {
-      const cleanGrad = sanitizeGradientSpec(settings.themeGradient);
-      patch.themeGradient = cleanGrad;
-      safeSetLocalStorage('agendamea-theme-gradient', JSON.stringify(cleanGrad));
+
+    const nextThemeGradient = sanitizeGradientSpec(settings.themeGradient);
+    patch.themeGradient = nextThemeGradient;
+    if (!dirtyFields.has('themeGradient')) {
+      safeSetLocalStorage('agendamea-theme-gradient', JSON.stringify(nextThemeGradient));
     }
-    if (settings.buttonTextColorMode !== undefined) {
-      const cleanBtnMode = sanitizeButtonTextColorMode(settings.buttonTextColorMode);
-      patch.buttonTextColorMode = cleanBtnMode;
+
+    const cleanBtnMode = sanitizeButtonTextColorMode(settings.buttonTextColorMode);
+    patch.buttonTextColorMode = cleanBtnMode;
+    if (!dirtyFields.has('buttonTextColorMode')) {
       safeSetLocalStorage('agendamea-button-text-color-mode', cleanBtnMode);
-    } else if (fromExternalSse) {
-      patch.buttonTextColorMode = 'auto';
-      safeSetLocalStorage('agendamea-button-text-color-mode', 'auto');
     }
-    if (settings.customButtonTextColor) {
-      const norm = normalizeHexColor(settings.customButtonTextColor);
-      if (norm) {
-        patch.customButtonTextColor = norm;
-        safeSetLocalStorage('agendamea-custom-button-text-color', norm);
-      }
+
+    const nextCustomBtnText =
+      (settings.customButtonTextColor ? normalizeHexColor(settings.customButtonTextColor) : null) ??
+      '#000000';
+    patch.customButtonTextColor = nextCustomBtnText;
+    if (!dirtyFields.has('customButtonTextColor')) {
+      safeSetLocalStorage('agendamea-custom-button-text-color', nextCustomBtnText);
     }
-    if (settings.appIconMode && isValidAppIconMode(settings.appIconMode)) {
-      patch.appIconMode = settings.appIconMode;
-      safeSetLocalStorage('agendamea-app-icon-mode', settings.appIconMode);
-    } else if (fromExternalSse) {
-      patch.appIconMode = 'match-theme';
-      safeSetLocalStorage('agendamea-app-icon-mode', 'match-theme');
+
+    const nextAppIconMode: AppIconMode =
+      settings.appIconMode && isValidAppIconMode(settings.appIconMode)
+        ? settings.appIconMode
+        : 'match-theme';
+    patch.appIconMode = nextAppIconMode;
+    if (!dirtyFields.has('appIconMode')) {
+      safeSetLocalStorage('agendamea-app-icon-mode', nextAppIconMode);
     }
-    if (settings.appIconPresetId && isValidColorPresetId(settings.appIconPresetId)) {
-      patch.appIconPresetId = settings.appIconPresetId;
-      safeSetLocalStorage('agendamea-app-icon-preset', settings.appIconPresetId);
+
+    const nextAppIconPresetId: ColorThemePresetId =
+      settings.appIconPresetId && isValidColorPresetId(settings.appIconPresetId)
+        ? settings.appIconPresetId
+        : 'black';
+    patch.appIconPresetId = nextAppIconPresetId;
+    if (!dirtyFields.has('appIconPresetId')) {
+      safeSetLocalStorage('agendamea-app-icon-preset', nextAppIconPresetId);
     }
-    if (settings.customIconColor) {
-      const norm = normalizeHexColor(settings.customIconColor);
-      if (norm) {
-        patch.customIconColor = norm;
-        safeSetLocalStorage('agendamea-custom-icon-color', norm);
-      }
+
+    const nextCustomIconColor =
+      (settings.customIconColor ? normalizeHexColor(settings.customIconColor) : null) ?? '#ad4040';
+    patch.customIconColor = nextCustomIconColor;
+    if (!dirtyFields.has('customIconColor')) {
+      safeSetLocalStorage('agendamea-custom-icon-color', nextCustomIconColor);
     }
-    if (settings.appIconGradient) {
-      const cleanIconGrad = sanitizeGradientSpec(settings.appIconGradient);
-      patch.appIconGradient = cleanIconGrad;
-      safeSetLocalStorage('agendamea-app-icon-gradient', JSON.stringify(cleanIconGrad));
+
+    const nextIconGradient = sanitizeGradientSpec(settings.appIconGradient);
+    patch.appIconGradient = nextIconGradient;
+    if (!dirtyFields.has('appIconGradient')) {
+      safeSetLocalStorage('agendamea-app-icon-gradient', JSON.stringify(nextIconGradient));
     }
+
     // Always sync authoritative accessibility values from DB (even when reset to 100 / false)
     patch.zoomPercent = clampZoomPercent(settings.zoomPercent ?? 100);
     patch.highContrast = Boolean(settings.highContrast);
@@ -1084,7 +1114,14 @@ export function createPreferencesStore(
     if (typeof settings.launchMinimizedToTray === 'boolean') {
       patch.launchMinimizedToTray = settings.launchMinimizedToTray;
     }
-    if (settings.listDensity) patch.listDensity = settings.listDensity;
+    const nextListDensity: ListDensity =
+      settings.listDensity === 'compact' || settings.listDensity === 'spacious'
+        ? settings.listDensity
+        : 'comfortable';
+    patch.listDensity = nextListDensity;
+    if (!dirtyFields.has('listDensity')) {
+      safeSetLocalStorage('agendamea-list-density', nextListDensity);
+    }
     if (typeof settings.showMenuCounts === 'boolean') {
       patch.showMenuCounts = settings.showMenuCounts;
     }
@@ -1099,10 +1136,12 @@ export function createPreferencesStore(
       patch.defaultLayoutMode = settings.defaultLayoutMode;
     }
     if (settings.defaultPriority) patch.defaultPriority = settings.defaultPriority;
-    if (settings.priorityColors) {
-      patch.priorityColors = sanitizePriorityColors(settings.priorityColors);
-    } else if (fromExternalSse) {
-      patch.priorityColors = { ...DEFAULT_PRIORITY_COLORS };
+    const nextPriorityColors = settings.priorityColors
+      ? sanitizePriorityColors(settings.priorityColors)
+      : { ...DEFAULT_PRIORITY_COLORS };
+    patch.priorityColors = nextPriorityColors;
+    if (!dirtyFields.has('priorityColors')) {
+      safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(nextPriorityColors));
     }
     if (settings.completedTaskBehavior) {
       patch.completedTaskBehavior = settings.completedTaskBehavior;
@@ -1301,6 +1340,19 @@ export function createPreferencesStore(
     const restoredAppIconGradient = sanitizeGradientSpec(settings.appIconGradient);
     const restoredListDensity: ListDensity = settings.listDensity ?? 'comfortable';
     const restoredPriorityColors = sanitizePriorityColors(settings.priorityColors);
+    const restoredThemeMode: ThemeMode = settings.themeMode ?? 'system';
+    const restoredThemeId: ThemeId =
+      restoredNormId === 'backdrop-acrylic' || restoredNormId === 'backdrop-mica'
+        ? 'palette-black'
+        : restoredNormId;
+    const restoredZoom = clampZoomPercent(settings.zoomPercent ?? 100);
+    const restoredHighContrast = Boolean(settings.highContrast);
+    const restoredReducedMotion = Boolean(settings.reducedMotion);
+    safeSetLocalStorage('agendamea-theme-mode', restoredThemeMode);
+    safeSetLocalStorage('agendamea-theme-id', restoredThemeId);
+    safeSetLocalStorage('agendamea-zoom-percent', String(restoredZoom));
+    safeSetLocalStorage('agendamea-high-contrast', String(restoredHighContrast));
+    safeSetLocalStorage('agendamea-reduced-motion', String(restoredReducedMotion));
     safeSetLocalStorage('agendamea-window-backdrop', restoredBackdrop);
     safeSetLocalStorage('agendamea-custom-theme-color', restoredCustomThemeColor);
     safeSetLocalStorage('agendamea-theme-gradient', JSON.stringify(restoredThemeGradient));
@@ -1316,11 +1368,8 @@ export function createPreferencesStore(
 
     base.patchState({
       hydrated: true,
-      themeMode: settings.themeMode ?? 'system',
-      themeId:
-        restoredNormId === 'backdrop-acrylic' || restoredNormId === 'backdrop-mica'
-          ? 'palette-black'
-          : restoredNormId,
+      themeMode: restoredThemeMode,
+      themeId: restoredThemeId,
       windowBackdrop: restoredBackdrop,
       customThemeColor: restoredCustomThemeColor,
       themeGradient: restoredThemeGradient,
@@ -1332,9 +1381,9 @@ export function createPreferencesStore(
       appIconGradient: restoredAppIconGradient,
       listDensity: restoredListDensity,
       showMenuCounts: settings.showMenuCounts ?? true,
-      zoomPercent: clampZoomPercent(settings.zoomPercent ?? 100),
-      highContrast: Boolean(settings.highContrast),
-      reducedMotion: Boolean(settings.reducedMotion),
+      zoomPercent: restoredZoom,
+      highContrast: restoredHighContrast,
+      reducedMotion: restoredReducedMotion,
       strongFocusRing: Boolean(settings.strongFocusRing),
       closeBehavior: nextCloseBehavior,
       launchAtStartup: nextLaunchAtStartup,

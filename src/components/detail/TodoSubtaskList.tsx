@@ -78,7 +78,7 @@ export function TodoSubtaskList({
               aria-label={sub.title}
               className={`flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded border transition-colors ${
                 sub.completed
-                  ? 'app-accent-bg'
+                  ? 'app-accent-bg ag-accent-auto-fg'
                   : 'border-[var(--app-text-muted)]/60 hover:border-[var(--app-accent-text)]'
               }`}
               style={
@@ -86,7 +86,7 @@ export function TodoSubtaskList({
                   ? {
                       backgroundColor: 'var(--app-accent)',
                       borderColor: 'var(--app-accent)',
-                      color: 'var(--app-accent-fg)',
+                      color: 'var(--app-accent-fg-auto)',
                     }
                   : undefined
               }

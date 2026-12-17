@@ -93,6 +93,7 @@ pub fn cmd_reset_settings_only(state: State<'_, AppState>) -> AppResult<Bootstra
     state.app_lock.ensure_unlocked()?;
     let fresh = state.db.reset_settings_only()?;
     state.sync_cloud_enabled_flag(&fresh.settings);
+    state.sync_window_prefs_from_settings(&fresh.settings, true);
     notify_data_changed(&state, true, true);
     Ok(fresh)
 }
@@ -342,6 +343,7 @@ pub async fn cmd_import_backup(
         .await
         .map_err(|e| AppError::Internal(e.to_string()))??;
     state.sync_cloud_enabled_flag(&restored.settings);
+    state.sync_window_prefs_from_settings(&restored.settings, true);
     notify_data_changed(&state, true, true);
     Ok(restored)
 }
@@ -356,6 +358,7 @@ pub fn cmd_reset_all_data(
     let fresh = state.db.reset_all_data(reset_flag)?;
     if reset_flag {
         state.app_lock.reset_lock_state();
+        state.sync_window_prefs_from_settings(&fresh.settings, true);
     }
     state.sync_cloud_enabled_flag(&fresh.settings);
     state.reminders.clear_sent_keys(&state.db);
@@ -1046,11 +1049,26 @@ pub async fn cmd_apply_app_icon(
 }
 
 #[tauri::command]
-pub fn cmd_set_zoom_factor(app: AppHandle, factor: f64) -> AppResult<Value> {
+pub fn cmd_set_zoom_factor(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    factor: f64,
+) -> AppResult<Value> {
     if !factor.is_finite() {
         return Ok(json!({ "ok": false }));
     }
     let clamped = factor.clamp(0.8, 1.5);
+    let zoom_pct = (clamped * 100.0).round() as u16;
+    let mut changed = false;
+    if let Ok(mut prefs) = state.window_prefs.lock()
+        && prefs.zoom_percent != zoom_pct
+    {
+        prefs.zoom_percent = zoom_pct;
+        changed = true;
+    }
+    if changed {
+        state.save_window_prefs();
+    }
     if let Some(win) = app.get_webview_window("main") {
         let _ = win.set_zoom(clamped);
     }

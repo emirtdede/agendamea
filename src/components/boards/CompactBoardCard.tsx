@@ -122,7 +122,7 @@ export const CompactBoardCard = React.memo(function CompactBoardCard({
         e.stopPropagation();
         onContextMenu(e, todo);
       }}
-      className={`group relative flex flex-col gap-2 rounded-xl border p-3 transition-colors duration-150 ${
+      className={`ag-kanban-card group relative flex flex-col gap-2 rounded-xl border p-3 transition-colors duration-150 ${
         isMultiSelected
           ? 'border-[var(--accent)] bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]/40'
           : isSelected
@@ -142,7 +142,7 @@ export const CompactBoardCard = React.memo(function CompactBoardCard({
           aria-pressed={todo.completed}
           className={`mt-0.5 flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors ${
             todo.completed
-              ? 'app-accent-bg'
+              ? 'app-accent-bg ag-accent-auto-fg'
               : 'border-[var(--app-text-muted)]/60 hover:border-[var(--app-accent-text)]'
           }`}
           style={
@@ -150,7 +150,7 @@ export const CompactBoardCard = React.memo(function CompactBoardCard({
               ? {
                   backgroundColor: 'var(--app-accent)',
                   borderColor: 'var(--app-accent)',
-                  color: 'var(--app-accent-fg)',
+                  color: 'var(--app-accent-fg-auto)',
                 }
               : { backgroundColor: 'transparent' }
           }

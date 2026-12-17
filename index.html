@@ -64,7 +64,8 @@
             localStorage.getItem('agendamea-theme-backdrop') ||
             'acrylic';
           const savedHighContrast = localStorage.getItem('agendamea-high-contrast') === 'true';
-          root.setAttribute('data-theme-backdrop', savedBackdrop);
+          const effectiveBackdropAttr = savedHighContrast ? 'none' : savedBackdrop;
+          root.setAttribute('data-theme-backdrop', effectiveBackdropAttr);
           if (
             !savedHighContrast &&
             (savedBackdrop === 'acrylic' || savedBackdrop === 'mica') &&
@@ -77,6 +78,8 @@
           if (savedHighContrast) {
             root.classList.add('high-contrast');
             root.setAttribute('data-high-contrast', 'true');
+          } else {
+            root.setAttribute('data-high-contrast', 'false');
           }
           if (localStorage.getItem('agendamea-reduced-motion') === 'true') {
             root.classList.add('reduce-motion');
@@ -88,8 +91,10 @@
           if (savedDensity === 'compact' || savedDensity === 'comfortable' || savedDensity === 'spacious') {
             root.setAttribute('data-density', savedDensity);
           }
+          const effectiveModeStr = effectiveDark ? 'dark' : 'light';
+          const cachedTokensMode = localStorage.getItem('agendamea-theme-tokens-mode');
           const rawTokens = localStorage.getItem('agendamea-theme-tokens');
-          if (rawTokens) {
+          if (rawTokens && (!cachedTokensMode || cachedTokensMode === effectiveModeStr)) {
             const tokens = JSON.parse(rawTokens);
             if (tokens && typeof tokens === 'object') {
               for (const k of Object.keys(tokens)) {
@@ -110,14 +115,26 @@
               }
             }
           }
-          const rawPriorityColors = localStorage.getItem('agendamea-priority-colors');
-          if (rawPriorityColors) {
-            const pc = JSON.parse(rawPriorityColors);
-            if (pc && typeof pc === 'object') {
-              for (const lvl of ['high', 'normal', 'low']) {
-                if (typeof pc[lvl] === 'string' && /^#[0-9a-fA-F]{6}$/.test(pc[lvl])) {
-                  root.style.setProperty(`--app-priority-${lvl}`, pc[lvl]);
-                  root.style.setProperty(`--app-priority-${lvl}-text`, pc[lvl]);
+          const cachedPriorityMode = localStorage.getItem('agendamea-priority-tokens-mode');
+          const rawPriorityTokens = localStorage.getItem('agendamea-priority-tokens');
+          if (rawPriorityTokens && (!cachedPriorityMode || cachedPriorityMode === effectiveModeStr)) {
+            const pTokens = JSON.parse(rawPriorityTokens);
+            if (pTokens && typeof pTokens === 'object') {
+              for (const k of Object.keys(pTokens)) {
+                if (k.startsWith('--app-priority-') && typeof pTokens[k] === 'string') {
+                  root.style.setProperty(k, pTokens[k]);
+                }
+              }
+            }
+          } else {
+            const rawPriorityColors = localStorage.getItem('agendamea-priority-colors');
+            if (rawPriorityColors) {
+              const pc = JSON.parse(rawPriorityColors);
+              if (pc && typeof pc === 'object') {
+                for (const lvl of ['high', 'normal', 'low']) {
+                  if (typeof pc[lvl] === 'string' && /^#[0-9a-fA-F]{6}$/.test(pc[lvl])) {
+                    root.style.setProperty(`--app-priority-${lvl}`, pc[lvl]);
+                  }
                 }
               }
             }

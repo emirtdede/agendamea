@@ -74,6 +74,13 @@ export const AppIconSettingsTab = React.memo(function AppIconSettingsTab({
   const { t, getThemeDisplayName } = useI18n();
   const [iconGradientOpen, setIconGradientOpen] = useState(appIconMode === 'gradient');
   const [copied, setCopied] = useState(false);
+
+  // VA-12: Resync local collapsible state when icon mode changes externally (reset/restore)
+  useEffect(() => {
+    if (appIconMode !== 'gradient') {
+      setIconGradientOpen(false);
+    }
+  }, [appIconMode]);
   const copyTimerRef = useRef<number | null>(null);
   const isMountedRef = useRef(true);
 

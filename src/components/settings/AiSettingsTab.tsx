@@ -43,6 +43,7 @@ import type {
 import { formatByteSize as formatBytes } from '../../utils/formatBytes';
 import { getCachedDateTimeFormatter } from '../../utils/intlCache';
 import { ConfirmDialog } from '../ConfirmDialog';
+import { SelectField } from '../SelectField';
 import { AiCapabilitiesModal, AiInstallConfirmModal } from './ai/AiSettingsModals';
 import { SettingsTabHeader } from './SettingsTabHeader';
 
@@ -694,7 +695,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                   role="status"
                   aria-live="polite"
                   data-testid="ai-status-feedback"
-                  className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-400"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-700 dark:text-emerald-400"
                 >
                   <span className="inline-flex items-center gap-2 min-w-0">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
@@ -704,7 +705,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                     type="button"
                     onClick={() => setStatusNotice(null)}
                     aria-label={copy.cancelButton}
-                    className="shrink-0 cursor-pointer text-emerald-400/80 ag-hover-crisp"
+                    className="shrink-0 cursor-pointer text-emerald-700/80 dark:text-emerald-400/80 ag-hover-crisp"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -712,7 +713,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
               )}
 
               {repairNeeded && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-300">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-300">
                   <span className="inline-flex items-center gap-2 min-w-0">
                     <AlertTriangle className="h-4 w-4 shrink-0" />
                     <span>{copy.statusRepairNeeded}</span>
@@ -733,7 +734,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
               {errorMsg && (
                 <div
                   role="alert"
-                  className="flex items-start justify-between gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-400"
+                  className="flex items-start justify-between gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-700 dark:text-rose-400"
                 >
                   <span className="flex items-start gap-2 min-w-0">
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -743,7 +744,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                     type="button"
                     onClick={() => setErrorMsg(null)}
                     aria-label={copy.cancelButton}
-                    className="shrink-0 cursor-pointer text-rose-400/80 ag-hover-crisp"
+                    className="shrink-0 cursor-pointer text-rose-700/80 dark:text-rose-400/80 ag-hover-crisp"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -820,7 +821,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                         type="button"
                         disabled={isControlBusy}
                         onClick={() => void handlePauseResumeCancel('cancel')}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-rose-500/40 px-2.5 py-1 text-xs text-rose-400 transition-colors ag-hover-danger-glow disabled:opacity-45"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-rose-500/40 px-2.5 py-1 text-xs text-rose-700 dark:text-rose-400 transition-colors ag-hover-danger-glow disabled:opacity-45"
                       >
                         <X className="h-3 w-3" />
                         <span>{copy.cancelButton}</span>
@@ -849,7 +850,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
               </h3>
             </div>
             {activeMode === 'custom_provider' && snapshot?.provider.connected ? (
-              <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
+              <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
                 <CheckCircle2 className="h-3 w-3" />
                 Ollama
               </span>
@@ -902,7 +903,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                           </span>
                         )}
                         {isActive && (
-                          <span className="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-400">
+                          <span className="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
                             {copy.activeBadge}
                           </span>
                         )}
@@ -970,7 +971,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                     data-testid="ai-uninstall-quick-btn"
                     disabled={isBusy || isInstallingNow}
                     onClick={() => setUninstallConfirmOpen(true)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-500/35 px-3 py-2 text-xs font-medium text-rose-400 transition-colors ag-hover-danger-glow disabled:cursor-not-allowed disabled:opacity-45 shrink-0"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-500/35 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-400 transition-colors ag-hover-danger-glow disabled:cursor-not-allowed disabled:opacity-45 shrink-0"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>{copy.uninstallConfirmButton}</span>
@@ -1012,7 +1013,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
             )}
 
             {showSelectedWarnings && (
-              <ul className="space-y-0.5 text-[11px] text-amber-400/90">
+              <ul className="space-y-0.5 text-[11px] text-amber-800 dark:text-amber-400/90">
                 {localizedReasons.map((reason) => (
                   <li key={reason}>• {reason}</li>
                 ))}
@@ -1261,6 +1262,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                           ollamaFormDirtyRef.current = true;
                           setBlockCloudProxy(e.target.checked);
                         }}
+                        className="h-3.5 w-3.5 accent-[var(--app-accent)] cursor-pointer"
                       />
                       <span>{copy.ollamaBlockCloudLabel}</span>
                     </label>
@@ -1272,6 +1274,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                           ollamaFormDirtyRef.current = true;
                           setAllowRemoteHost(e.target.checked);
                         }}
+                        className="h-3.5 w-3.5 accent-[var(--app-accent)] cursor-pointer"
                       />
                       <span>{copy.ollamaRemoteConsentLabel}</span>
                     </label>
@@ -1284,24 +1287,25 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                     <div className="ag-collapse-inner">
                       {snapshot.provider.connected && (
                         <div className="space-y-2 border-t border-[var(--app-border)] pt-2.5">
-                          <div className="text-[11px] text-emerald-400">
+                          <div className="text-[11px] text-emerald-700 dark:text-emerald-400">
                             {copy.ollamaConnectedLabel} · Ollama{' '}
                             {snapshot.provider.serverVersion ?? ''} (
                             {snapshot.provider.models.length})
                           </div>
 
                           <div className="grid grid-cols-1 gap-2 @[480px]:grid-cols-2">
-                            <label className="space-y-1 text-[11px]">
-                              <span className="text-[var(--app-text-muted)]">
+                            <div className="space-y-1 text-[11px]">
+                              <span className="block text-[var(--app-text-muted)]">
                                 {copy.ollamaTaskModelLabel}
                               </span>
-                              <select
+                              <SelectField
+                                aria-label={copy.ollamaTaskModelLabel}
                                 value={ollamaTaskModel}
                                 disabled={isBusy}
                                 onChange={(e) =>
                                   void handleSelectOllamaModels(e.target.value, ollamaEmbedModel)
                                 }
-                                className="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 py-1.5 text-xs text-[var(--app-text)] disabled:opacity-50"
+                                selectClassName="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 py-1.5 text-xs text-[var(--app-text)] disabled:opacity-50"
                               >
                                 <option value="">--</option>
                                 {snapshot.provider.models
@@ -1315,20 +1319,21 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                                       )
                                     </option>
                                   ))}
-                              </select>
-                            </label>
+                              </SelectField>
+                            </div>
 
-                            <label className="space-y-1 text-[11px]">
-                              <span className="text-[var(--app-text-muted)]">
+                            <div className="space-y-1 text-[11px]">
+                              <span className="block text-[var(--app-text-muted)]">
                                 {copy.ollamaEmbedModelLabel}
                               </span>
-                              <select
+                              <SelectField
+                                aria-label={copy.ollamaEmbedModelLabel}
                                 value={ollamaEmbedModel}
                                 disabled={isBusy}
                                 onChange={(e) =>
                                   void handleSelectOllamaModels(ollamaTaskModel, e.target.value)
                                 }
-                                className="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 py-1.5 text-xs text-[var(--app-text)] disabled:opacity-50"
+                                selectClassName="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 py-1.5 text-xs text-[var(--app-text)] disabled:opacity-50"
                               >
                                 <option value="">--</option>
                                 {snapshot.provider.models
@@ -1342,8 +1347,8 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                                       )
                                     </option>
                                   ))}
-                              </select>
-                            </label>
+                              </SelectField>
+                            </div>
                           </div>
 
                           {ollamaTaskModel && (
@@ -1401,7 +1406,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                         data-testid="ai-uninstall-advanced-btn"
                         disabled={isBusy || isInstallingNow}
                         onClick={() => setUninstallConfirmOpen(true)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-500/35 px-3 py-1.5 text-xs font-medium text-rose-400 transition-colors ag-hover-danger-glow disabled:cursor-not-allowed disabled:opacity-45"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-500/35 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-400 transition-colors ag-hover-danger-glow disabled:cursor-not-allowed disabled:opacity-45"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         <span>{copy.uninstallManagedButton}</span>
@@ -1416,7 +1421,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                       className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-3 py-1.5 text-xs font-medium text-[var(--app-text)] transition-colors ag-hover-card-glow disabled:opacity-50"
                     >
                       {copiedDiag ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}

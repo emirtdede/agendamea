@@ -645,7 +645,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                     <span
                       className={`inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 font-mono-tabular text-[11px] font-medium ${
                         cell.isToday
-                          ? 'app-accent-bg bg-[var(--app-accent)] text-[var(--app-accent-fg)] font-bold'
+                          ? 'app-accent-bg ag-accent-auto-fg bg-[var(--app-accent)] text-[var(--app-accent-fg-auto)] font-bold'
                           : cell.inCurrentMonth
                             ? 'text-[var(--text-primary)]'
                             : 'text-[var(--text-muted)]/60'
@@ -677,7 +677,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                             onTodoContextMenu(e, todo);
                           }}
                           title={formattedTime ? `${formattedTime} ${todo.title}` : todo.title}
-                          className={`group flex min-w-0 items-center gap-1 rounded-md border px-1 py-0.5 text-[10.5px] transition-colors @[560px]:px-1.5 @[560px]:text-[11px] ${
+                          className={`ag-calendar-pill group flex min-w-0 items-center gap-1 rounded-md border px-1 py-0.5 text-[10.5px] transition-colors @[560px]:px-1.5 @[560px]:text-[11px] ${
                             selected
                               ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
                               : 'border-[var(--border)] bg-[var(--canvas)] text-[var(--text-primary)] ag-hover-surface'
