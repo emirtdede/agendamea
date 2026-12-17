@@ -191,6 +191,68 @@ impl AppDatabase {
         build_bootstrap(&conn)
     }
 
+    /// Lightweight read-only query exclusively for the Rust NLP classifier & spellchecker:
+    /// avoids loading subtasks, settings, and trashed records on live keystroke parsing.
+    pub fn get_nlp_corpus(&self) -> AppResult<(Vec<Category>, Vec<Todo>)> {
+        let conn = self.lock_conn()?;
+        let mut cat_stmt = conn.prepare(
+            "SELECT id, name, color, pinned, sort_order, created_at
+             FROM categories
+             WHERE deleted_at IS NULL
+             ORDER BY sort_order ASC, created_at ASC",
+        )?;
+        let categories: Vec<Category> = cat_stmt
+            .query_map([], |r| {
+                Ok(Category {
+                    id: r.get(0)?,
+                    name: r.get(1)?,
+                    color: r.get(2)?,
+                    pinned: r.get::<_, i64>(3)? != 0,
+                    sort_order: r.get(4)?,
+                    created_at: r.get(5)?,
+                    deleted_at: None,
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+
+        let mut todo_stmt = conn.prepare(
+            "SELECT id, title, notes, completed, important, pinned, priority,
+                    start_date, due_date, due_time, tags, category_id, sort_order,
+                    created_at, updated_at
+             FROM todos
+             WHERE deleted_at IS NULL
+             ORDER BY updated_at DESC
+             LIMIT 1000",
+        )?;
+        let todos: Vec<Todo> = todo_stmt
+            .query_map([], |r| {
+                let tags_raw: String = r.get::<_, Option<String>>(10)?.unwrap_or_default();
+                let tags: Vec<String> = serde_json::from_str(&tags_raw).unwrap_or_default();
+                Ok(Todo {
+                    id: r.get(0)?,
+                    title: r.get(1)?,
+                    notes: r.get::<_, Option<String>>(2)?.unwrap_or_default(),
+                    completed: r.get::<_, i64>(3)? != 0,
+                    important: r.get::<_, i64>(4)? != 0,
+                    pinned: r.get::<_, i64>(5)? != 0,
+                    priority: r.get(6)?,
+                    start_date: r.get(7)?,
+                    due_date: r.get(8)?,
+                    due_time: r.get(9)?,
+                    tags,
+                    category_id: r.get(11)?,
+                    sort_order: r.get(12)?,
+                    created_at: r.get(13)?,
+                    updated_at: r.get(14)?,
+                    deleted_at: None,
+                    subtasks: Vec::new(),
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+
+        Ok((categories, todos))
+    }
+
     /// Narrow read-only query exclusively for `ReminderScheduler`: avoids loading notes,
     /// JSON tags, subtasks, categories, and trashed records on every reminder evaluation.
     pub fn get_reminder_candidates(&self) -> AppResult<(Vec<ReminderTodoRow>, AppSettings)> {

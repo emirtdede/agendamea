@@ -6,6 +6,7 @@ pub mod error;
 pub mod fs_util;
 pub mod icons;
 pub mod models;
+pub mod nlp;
 pub mod reminders;
 pub mod security;
 pub mod shell_win;
@@ -1044,6 +1045,9 @@ pub fn run() {
             commands::cmd_updater_download_and_install,
             commands::cmd_updater_cancel_download,
             commands::cmd_updater_quit_and_install,
+            commands::cmd_nlp_parse_task,
+            commands::cmd_nlp_spellcheck_text,
+            commands::cmd_nlp_spellcheck_batch,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Agendamea Tauri application");
