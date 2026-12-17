@@ -12,8 +12,8 @@ public sealed class InstallerLocale
     [JsonPropertyName("nativeName")] public string NativeName { get; set; } = "English";
     [JsonPropertyName("englishName")] public string EnglishName { get; set; } = "English";
     [JsonPropertyName("dir")] public string Dir { get; set; } = "ltr";
-    [JsonPropertyName("windowTitle")] public string WindowTitle { get; set; } = "Agendamea Setup";
-    [JsonPropertyName("uninstallWindowTitle")] public string UninstallWindowTitle { get; set; } = "Uninstall Agendamea";
+    [JsonPropertyName("windowTitle")] public string WindowTitle { get; set; } = "Vellium Tasks Setup";
+    [JsonPropertyName("uninstallWindowTitle")] public string UninstallWindowTitle { get; set; } = "Uninstall Vellium Tasks";
     [JsonPropertyName("tagline")] public string Tagline { get; set; } = "Fast, offline-first daily task manager.";
     [JsonPropertyName("installButton")] public string InstallButton { get; set; } = "Install";
     [JsonPropertyName("optionsButton")] public string OptionsButton { get; set; } = "Options";
@@ -27,21 +27,21 @@ public sealed class InstallerLocale
     [JsonPropertyName("launchAtStartupLabel")] public string LaunchAtStartupLabel { get; set; } = "Launch at Windows startup";
     [JsonPropertyName("diskRequiredLabel")] public string DiskRequiredLabel { get; set; } = "Required space";
     [JsonPropertyName("stepPreparing")] public string StepPreparing { get; set; } = "Preparing installation...";
-    [JsonPropertyName("stepClosingApp")] public string StepClosingApp { get; set; } = "Closing running Agendamea...";
+    [JsonPropertyName("stepClosingApp")] public string StepClosingApp { get; set; } = "Closing running Vellium Tasks...";
     [JsonPropertyName("stepExtracting")] public string StepExtracting { get; set; } = "Extracting application files...";
     [JsonPropertyName("stepIntegrating")] public string StepIntegrating { get; set; } = "Creating shortcuts and registration...";
     [JsonPropertyName("stepFinalizing")] public string StepFinalizing { get; set; } = "Finalizing installation...";
-    [JsonPropertyName("doneTitle")] public string DoneTitle { get; set; } = "Agendamea is ready";
+    [JsonPropertyName("doneTitle")] public string DoneTitle { get; set; } = "Vellium Tasks is ready";
     [JsonPropertyName("doneSubtitle")] public string DoneSubtitle { get; set; } = "Installation finished cleanly.";
     [JsonPropertyName("closeButton")] public string CloseButton { get; set; } = "Close";
-    [JsonPropertyName("launchButton")] public string LaunchButton { get; set; } = "Launch Agendamea";
-    [JsonPropertyName("uninstallTitle")] public string UninstallTitle { get; set; } = "Uninstall Agendamea";
+    [JsonPropertyName("launchButton")] public string LaunchButton { get; set; } = "Launch Vellium Tasks";
+    [JsonPropertyName("uninstallTitle")] public string UninstallTitle { get; set; } = "Uninstall Vellium Tasks";
     [JsonPropertyName("uninstallSubtitle")] public string UninstallSubtitle { get; set; } = "Application files and shortcuts will be removed.";
     [JsonPropertyName("deleteUserDataLabel")] public string DeleteUserDataLabel { get; set; } = "Also delete local user data and tasks";
     [JsonPropertyName("cancelButton")] public string CancelButton { get; set; } = "Cancel";
     [JsonPropertyName("uninstallButton")] public string UninstallButton { get; set; } = "Uninstall";
-    [JsonPropertyName("uninstallingStep")] public string UninstallingStep { get; set; } = "Removing Agendamea...";
-    [JsonPropertyName("uninstalledTitle")] public string UninstalledTitle { get; set; } = "Agendamea was uninstalled";
+    [JsonPropertyName("uninstallingStep")] public string UninstallingStep { get; set; } = "Removing Vellium Tasks...";
+    [JsonPropertyName("uninstalledTitle")] public string UninstalledTitle { get; set; } = "Vellium Tasks was uninstalled";
     [JsonPropertyName("uninstalledSubtitle")] public string UninstalledSubtitle { get; set; } = "All application files have been removed cleanly.";
     [JsonPropertyName("errorTitle")] public string ErrorTitle { get; set; } = "Setup could not finish";
     [JsonPropertyName("retryButton")] public string RetryButton { get; set; } = "Retry";
@@ -74,7 +74,11 @@ public static class LocaleManager
         try
         {
             var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            var langFile = Path.Combine(appData, "Agendamea", "installer-language.txt");
+            var langFile = Path.Combine(appData, "vellium-tasks", "installer-language.txt");
+            if (!File.Exists(langFile))
+            {
+                langFile = Path.Combine(appData, "Agendamea", "installer-language.txt");
+            }
             if (File.Exists(langFile))
             {
                 var saved = File.ReadAllText(langFile).Trim();

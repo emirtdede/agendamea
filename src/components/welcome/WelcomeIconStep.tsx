@@ -43,7 +43,7 @@ export function WelcomeIconStep({
         <div className="flex items-center gap-3 min-w-0">
           <BrandMark className="h-12 w-12 shrink-0" />
           <span className="font-display text-sm font-semibold text-[var(--app-text)] truncate">
-            Agendamea
+            Vellium Tasks
           </span>
         </div>
         <div className="inline-flex max-w-full flex-wrap items-center rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] p-1">

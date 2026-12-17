@@ -16,7 +16,7 @@ function ErrorBoundaryFallback({ onRecover }: { onRecover: () => void }) {
         <div className="app-drag-region flex flex-1 items-center gap-2.5 h-full">
           <BrandMark className="h-5 w-5 rounded-md" />
           <span className="font-display text-xs font-semibold tracking-tight text-[var(--text-primary)]">
-            Agendamea
+            Vellium Tasks
           </span>
           <span dir="ltr" className="font-mono-tabular text-[10px] text-[var(--text-muted)]">
             v{APP_VERSION}
@@ -75,7 +75,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   }
 
   override componentDidCatch(error: Error, info: React.ErrorInfo): void {
-    console.error('Agendamea UI ErrorBoundary:', error, info.componentStack);
+    console.error('Vellium Tasks UI ErrorBoundary:', error, info.componentStack);
     try {
       const report = {
         source: 'renderer-error-boundary',

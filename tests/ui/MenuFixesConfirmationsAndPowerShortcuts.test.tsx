@@ -214,10 +214,10 @@ describe('Antigravity TopBar, Popups, Menus, Confirmations & Power Shortcuts', (
     );
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('https://github.com/emirtdede/agendamea')).toBeInTheDocument();
+    expect(screen.getByText('https://github.com/emirtdede/vellium-tasks')).toBeInTheDocument();
     await user.click(screen.getByTestId('external-modal-open-btn'));
     expect(openSpy).toHaveBeenCalledWith(
-      'https://github.com/emirtdede/agendamea',
+      'https://github.com/emirtdede/vellium-tasks',
       '_blank',
       'noopener,noreferrer',
     );

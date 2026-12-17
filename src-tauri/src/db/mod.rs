@@ -1159,7 +1159,7 @@ mod tests {
         .unwrap();
 
         let (json_text, file_name) = db.export_backup().unwrap();
-        assert!(file_name.starts_with("agendamea-backup-"));
+        assert!(file_name.starts_with("vellium-tasks-backup-"));
         assert!(file_name.ends_with(".json"));
         let parsed: Value = serde_json::from_str(&json_text).unwrap();
 

@@ -312,7 +312,7 @@ mod tests {
 
         // Live Windows COM test (gracefully passes whether tr-TR or en-US language pack is installed)
         let res = spellcheck::check_text(
-            "Teh quik brwn fox #agendamea https://vellium.dev API tecton",
+            "Teh quik brwn fox #vellium https://vellium.dev API tecton",
             "en",
             &["tecton".to_string()],
         );

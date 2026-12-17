@@ -70,12 +70,16 @@ public sealed class InstallEngine
                 }
             }
 
-            var appExePath = Path.Combine(installDir, "Agendamea.exe");
+            var appExePath = Path.Combine(installDir, "VelliumTasks.exe");
             // Use exact byte total accumulated during extraction instead of re-walking 1,000+ files
             var installedBytes = extractedBytes + uninstallBytes;
 
             if (!options.SkipWindowsIntegration)
             {
+                // Clean legacy Agendamea shortcuts on upgrade so users never see duplicate icons
+                TryDeleteFile(ShellIntegration.GetLegacyDesktopShortcutPath());
+                TryDeleteFile(ShellIntegration.GetLegacyStartMenuShortcutPath());
+
                 ShellIntegration.WriteUninstallRegistry(
                     installDir,
                     appExePath,
@@ -89,7 +93,7 @@ public sealed class InstallEngine
                         ShellIntegration.GetDesktopShortcutPath(),
                         appExePath,
                         installDir,
-                        "Agendamea - Local-First Task Manager");
+                        "Vellium Tasks - Local-First Task Manager");
                 }
 
                 if (options.CreateStartMenuShortcut)
@@ -98,7 +102,7 @@ public sealed class InstallEngine
                         ShellIntegration.GetStartMenuShortcutPath(),
                         appExePath,
                         installDir,
-                        "Agendamea - Local-First Task Manager");
+                        "Vellium Tasks - Local-First Task Manager");
                 }
 
                 ShellIntegration.SetLaunchAtStartup(options.LaunchAtStartup, appExePath);
@@ -129,6 +133,8 @@ public sealed class InstallEngine
             {
                 TryDeleteFile(ShellIntegration.GetDesktopShortcutPath());
                 TryDeleteFile(ShellIntegration.GetStartMenuShortcutPath());
+                TryDeleteFile(ShellIntegration.GetLegacyDesktopShortcutPath());
+                TryDeleteFile(ShellIntegration.GetLegacyStartMenuShortcutPath());
                 ShellIntegration.SetLaunchAtStartup(false);
                 ShellIntegration.RemoveUninstallRegistry();
             }
@@ -199,7 +205,7 @@ public sealed class InstallEngine
 
     public static void LaunchInstalledApp(string installDir)
     {
-        var appExe = Path.Combine(installDir, "Agendamea.exe");
+        var appExe = Path.Combine(installDir, "VelliumTasks.exe");
         if (!File.Exists(appExe)) return;
         try
         {
@@ -219,25 +225,28 @@ public sealed class InstallEngine
     private static void CloseRunningAgendameaProcesses()
     {
         var currentPid = Environment.ProcessId;
-        foreach (var proc in Process.GetProcessesByName("Agendamea"))
+        foreach (var procName in new[] { "VelliumTasks", "Agendamea" })
         {
-            try
+            foreach (var proc in Process.GetProcessesByName(procName))
             {
-                if (proc.Id == currentPid) continue;
-                proc.CloseMainWindow();
-                if (!proc.WaitForExit(2500))
+                try
                 {
-                    proc.Kill(entireProcessTree: true);
-                    proc.WaitForExit(1500);
+                    if (proc.Id == currentPid) continue;
+                    proc.CloseMainWindow();
+                    if (!proc.WaitForExit(2500))
+                    {
+                        proc.Kill(entireProcessTree: true);
+                        proc.WaitForExit(1500);
+                    }
                 }
-            }
-            catch
-            {
-                // Ignore already exited processes
-            }
-            finally
-            {
-                proc.Dispose();
+                catch
+                {
+                    // Ignore already exited processes
+                }
+                finally
+                {
+                    proc.Dispose();
+                }
             }
         }
     }

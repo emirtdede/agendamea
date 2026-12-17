@@ -4,17 +4,17 @@ PackageVersion: 2.0.0
 PackageLocale: en-US
 Publisher: Vellium
 PublisherUrl: https://vellium.dev
-PublisherSupportUrl: https://github.com/emirtdede/agendamea/issues
+PublisherSupportUrl: https://github.com/emirtdede/vellium-tasks/issues
 PrivacyUrl: https://vellium.dev/en/legal/privacy
 Author: Vellium
-PackageName: Agendamea
-PackageUrl: https://github.com/emirtdede/agendamea
+PackageName: Vellium Tasks
+PackageUrl: https://github.com/emirtdede/vellium-tasks
 License: MIT
-LicenseUrl: https://github.com/emirtdede/agendamea/blob/main/LICENSE
+LicenseUrl: https://github.com/emirtdede/vellium-tasks/blob/main/LICENSE
 Copyright: Copyright (c) 2026 Vellium (vellium.dev)
 ShortDescription: Fast, local-first daily task manager built with native Rust and Tauri v2 for Windows 10/11.
-Description: Agendamea is a free, open-source, local-first daily task manager for Windows 10/11 built with native Rust and Tauri v2 featuring bundled SQLite WAL persistence, List, Kanban, and Calendar views with fast Month/Year jumping, Spotlight Command Palette (Ctrl+K), Windows 11 Acrylic and Mica surfaces with customizable colors and multi-stop gradients, customizable priority colors, optional PIN/Password App Lock with Recovery Code, anti-spam Notification Center with Quiet Hours and Daily Digest, customizable keyboard shortcuts, optional user-chosen backup folder sync, 21 global languages, and a native 640x420 WPF installer.
-Moniker: agendamea
+Description: Vellium Tasks is a free, open-source, local-first daily task manager for Windows 10/11 built with native Rust and Tauri v2 featuring bundled SQLite WAL persistence, pure-Rust smart natural-language task parsing, adaptive category suggestions, offline Windows spell checking, List, Kanban, and Calendar views, Spotlight Command Palette (Ctrl+K), Windows 11 Acrylic and Mica surfaces with customizable colors and multi-stop gradients, optional PIN/Password App Lock with Recovery Code, Notification Center with Quiet Hours and Daily Digest, optional user-chosen backup folder sync, 73 global languages, and a native 640x420 WPF installer.
+Moniker: vellium-tasks
 Tags:
   - todo
   - tasks

@@ -12,10 +12,12 @@ namespace Agendamea.Setup.Engine;
 /// </summary>
 public static class ShellIntegration
 {
-    public const string UninstallRegPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Agendamea";
+    public const string UninstallRegPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\VelliumTasks";
+    public const string LegacyUninstallRegPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Agendamea";
     public const string RunRegPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    public const string RunValueName = "Agendamea";
-    public const string AppUserModelId = "dev.vellium.agendamea";
+    public const string RunValueName = "VelliumTasks";
+    public const string LegacyRunValueName = "Agendamea";
+    public const string AppUserModelId = "dev.vellium.tasks";
 
     private static readonly PropertyKey PkeyAppUserModelId = new()
     {
@@ -131,9 +133,17 @@ public static class ShellIntegration
     }
 
     public static string GetDesktopShortcutPath() =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Vellium Tasks.lnk");
+
+    public static string GetLegacyDesktopShortcutPath() =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Agendamea.lnk");
 
     public static string GetStartMenuShortcutPath() =>
+        Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.Programs),
+            "Vellium Tasks.lnk");
+
+    public static string GetLegacyStartMenuShortcutPath() =>
         Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.Programs),
             "Agendamea.lnk");
@@ -145,10 +155,18 @@ public static class ShellIntegration
         string version,
         long installedBytes)
     {
+        try
+        {
+            Registry.CurrentUser.DeleteSubKeyTree(LegacyUninstallRegPath, throwOnMissingSubKey: false);
+        }
+        catch
+        {
+            // Ignore legacy cleanup errors
+        }
         using var key = Registry.CurrentUser.CreateSubKey(UninstallRegPath);
         if (key is null) return;
 
-        key.SetValue("DisplayName", "Agendamea", RegistryValueKind.String);
+        key.SetValue("DisplayName", "Vellium Tasks", RegistryValueKind.String);
         key.SetValue("DisplayVersion", version, RegistryValueKind.String);
         key.SetValue("Publisher", "Vellium Teknoloji Anonim Şirketi", RegistryValueKind.String);
         key.SetValue("URLInfoAbout", "https://vellium.dev", RegistryValueKind.String);
@@ -166,6 +184,7 @@ public static class ShellIntegration
         try
         {
             Registry.CurrentUser.DeleteSubKeyTree(UninstallRegPath, throwOnMissingSubKey: false);
+            Registry.CurrentUser.DeleteSubKeyTree(LegacyUninstallRegPath, throwOnMissingSubKey: false);
         }
         catch
         {
@@ -179,6 +198,7 @@ public static class ShellIntegration
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunRegPath, writable: true);
             if (key is null) return;
+            key.DeleteValue(LegacyRunValueName, throwOnMissingValue: false);
             if (enabled && !string.IsNullOrWhiteSpace(appExePath))
             {
                 key.SetValue(RunValueName, $"\"{appExePath}\" --minimized", RegistryValueKind.String);

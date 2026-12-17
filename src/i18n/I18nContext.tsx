@@ -112,7 +112,9 @@ export function I18nProvider({
   const { dict, legalDocs, aboutCopy, shortcutsCopy } = useResolvedLocaleBundle(lang);
 
   useEffect(() => {
-    const nextTitle = dict.appTitleSuffix ? `Agendamea - ${dict.appTitleSuffix}` : 'Agendamea';
+    const nextTitle = dict.appTitleSuffix
+      ? `Vellium Tasks - ${dict.appTitleSuffix}`
+      : 'Vellium Tasks';
     if (typeof document !== 'undefined') {
       document.documentElement.lang = meta.code;
       document.documentElement.dir = meta.dir;
@@ -122,7 +124,7 @@ export function I18nProvider({
       safeSetLocalStorage('agendamea-language', meta.code);
     }
     if (dict.appTitleSuffix) {
-      safeSetLocalStorage('agendamea-app-title', nextTitle);
+      safeSetLocalStorage('vellium-tasks-app-title', nextTitle);
     }
   }, [meta, dict.appTitleSuffix, pendingLanguage]);
 

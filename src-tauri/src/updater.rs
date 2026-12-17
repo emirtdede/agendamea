@@ -57,8 +57,8 @@ struct PersistedUpdateCache {
 }
 
 pub const GITHUB_RELEASES_API: &str =
-    "https://api.github.com/repos/emirtdede/agendamea/releases/latest";
-pub const GITHUB_RELEASES_HTML: &str = "https://github.com/emirtdede/agendamea/releases/latest";
+    "https://api.github.com/repos/emirtdede/vellium-tasks/releases/latest";
+pub const GITHUB_RELEASES_HTML: &str = "https://github.com/emirtdede/vellium-tasks/releases/latest";
 pub const STORE_PDP_URL: &str = "ms-windows-store://pdp/?ProductId=9MT5X1NGZJXZ";
 
 pub struct UpdaterState {
@@ -108,7 +108,7 @@ impl UpdaterState {
                 reqwest::Client::builder()
                     .timeout(Duration::from_secs(8))
                     .redirect(build_restricted_update_redirect_policy())
-                    .user_agent(format!("Agendamea/{current_version} (Vellium)"))
+                    .user_agent(format!("VelliumTasks/{current_version} (Vellium)"))
                     .build()
                     .ok()
             })
@@ -225,7 +225,7 @@ pub async fn check_for_updates(
             current_version: current_version.to_string(),
             latest_version: current_version.to_string(),
             update_available: false,
-            release_name: format!("Agendamea v{current_version}"),
+            release_name: format!("Vellium Tasks v{current_version}"),
             release_notes: String::new(),
             published_at: None,
             release_url: STORE_PDP_URL.to_string(),
@@ -245,7 +245,7 @@ pub async fn check_for_updates(
         current_version: current_version.to_string(),
         latest_version: current_version.to_string(),
         update_available: false,
-        release_name: format!("Agendamea v{current_version}"),
+        release_name: format!("Vellium Tasks v{current_version}"),
         release_notes: String::new(),
         published_at: None,
         release_url: GITHUB_RELEASES_HTML.to_string(),
@@ -306,7 +306,7 @@ pub async fn check_for_updates(
         .and_then(Value::as_str)
         .filter(|s| !s.trim().is_empty())
         .map(ToString::to_string)
-        .unwrap_or_else(|| format!("Agendamea v{latest_version}"));
+        .unwrap_or_else(|| format!("Vellium Tasks v{latest_version}"));
     let release_notes = data
         .get("body")
         .and_then(Value::as_str)
@@ -439,7 +439,7 @@ pub async fn download_and_verify_update(
         .connect_timeout(Duration::from_secs(20))
         .read_timeout(Duration::from_secs(30))
         .redirect(build_restricted_update_redirect_policy())
-        .user_agent(format!("Agendamea/{current_version} (Vellium)"))
+        .user_agent(format!("VelliumTasks/{current_version} (Vellium)"))
         .build()
         .map_err(|e| AppError::Internal(e.to_string()))?;
 
@@ -476,7 +476,7 @@ pub async fn download_and_verify_update(
         .filter(|n| {
             n.ends_with(".exe") && !n.contains('/') && !n.contains('\\') && !n.contains("..")
         })
-        .unwrap_or_else(|| "Agendamea-Setup-update.exe".to_string());
+        .unwrap_or_else(|| "VelliumTasks-Setup-update.exe".to_string());
     let dest_path = updates_dir.join(&parsed_file_name);
     let part_path = updates_dir.join(format!("{parsed_file_name}.part"));
 
@@ -601,7 +601,7 @@ mod tests {
             current_version: "1.1.0".to_string(),
             latest_version: "1.1.0".to_string(),
             update_available: false,
-            release_name: "Agendamea v1.1.0".to_string(),
+            release_name: "Vellium Tasks v1.1.0".to_string(),
             release_notes: String::new(),
             published_at: None,
             release_url: GITHUB_RELEASES_HTML.to_string(),
@@ -663,7 +663,7 @@ mod tests {
     fn take_downloaded_installer_clears_downloaded_version() {
         let state = UpdaterState::default();
         *state.downloaded_installer.lock().unwrap() = Some((
-            PathBuf::from("C:\\Temp\\Agendamea-Setup-update.exe"),
+            PathBuf::from("C:\\Temp\\VelliumTasks-Setup-update.exe"),
             "dummysha".to_string(),
         ));
         *state.downloaded_version.lock().unwrap() = Some("2.1.0".to_string());

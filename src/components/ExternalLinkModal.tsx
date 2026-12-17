@@ -4,7 +4,7 @@ import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { useI18n } from '../i18n/I18nContext';
 import { GithubMark } from './TopBar';
 
-export const AGENDAMEA_GITHUB_URL = 'https://github.com/emirtdede/agendamea';
+export const AGENDAMEA_GITHUB_URL = 'https://github.com/emirtdede/vellium-tasks';
 export const AGENDAMEA_SPONSOR_URL = 'https://github.com/sponsors/emirtdede';
 
 interface ExternalLinkModalProps {

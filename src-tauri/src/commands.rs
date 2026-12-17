@@ -848,7 +848,7 @@ pub fn cmd_show_desktop_notification(
     let safe_title: String = {
         let trimmed = title.trim();
         if trimmed.is_empty() {
-            "Agendamea".to_string()
+            "Vellium Tasks".to_string()
         } else {
             trimmed.chars().take(120).collect()
         }

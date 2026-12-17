@@ -19,13 +19,13 @@ public sealed class CliOptions
     public static string GetDefaultInstallDir()
     {
         var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        return Path.Combine(localAppData, "Programs", "Agendamea");
+        return Path.Combine(localAppData, "Programs", "Vellium Tasks");
     }
 
     public static string GetUserDataDir()
     {
         var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        return Path.Combine(appData, "Agendamea");
+        return Path.Combine(appData, "vellium-tasks");
     }
 
     public static CliOptions Parse(string[] args, string? executablePath = null)

@@ -4,15 +4,15 @@ PackageVersion: 2.0.0
 PackageLocale: tr-TR
 Publisher: Vellium
 PublisherUrl: https://vellium.dev
-PublisherSupportUrl: https://github.com/emirtdede/agendamea/issues
+PublisherSupportUrl: https://github.com/emirtdede/vellium-tasks/issues
 PrivacyUrl: https://vellium.dev/tr/yasal/gizlilik-politikasi
 Author: Vellium
-PackageName: Agendamea
-PackageUrl: https://github.com/emirtdede/agendamea
+PackageName: Vellium Tasks
+PackageUrl: https://github.com/emirtdede/vellium-tasks
 License: MIT
-LicenseUrl: https://github.com/emirtdede/agendamea/blob/main/LICENSE
+LicenseUrl: https://github.com/emirtdede/vellium-tasks/blob/main/LICENSE
 Copyright: Copyright (c) 2026 Vellium (vellium.dev)
 ShortDescription: Windows 10/11 icin yerel Rust ve Tauri v2 ile gelistirilmis hizli, yerel oncelikli gunluk gorev yoneticisi.
-Description: Agendamea; yerel Rust ve Tauri v2 mimarisi, gomulu SQLite WAL veritabani, Liste, Kanban ve hizli ay/yil gecisli Takvim gorunumleri, Spotlight Komut Paleti (Ctrl+K), Windows 11 Cam (Acrylic) ve Mica yuzeyleri, ozellestirilebilir tema ve oncelik renkleri, opsiyonel PIN/Sifre Uygulama Kilidi ve Kurtarma Kodu, spam korumali Bildirim Merkezi, ozellestirilebilir klavye kisayollari, kullanici secimli yedekleme klasoru esitlemesi, 21 kuresel dil ve 640x420 WPF kurulum sunan ucretsiz, acik kaynak Windows gorev yoneticisidir.
+Description: Vellium Tasks; yerel Rust ve Tauri v2 mimarisi, gomulu SQLite WAL veritabani, saf Rust akilli dogal dil gorev cozumleyici, uyarlanabilir kategori onerisi, cevrimdisi Windows yazim denetimi, Liste, Kanban ve Takvim gorunumleri, Spotlight Komut Paleti (Ctrl+K), Windows 11 Cam (Acrylic) ve Mica yuzeyleri, opsiyonel PIN/Sifre Uygulama Kilidi, Bildirim Merkezi, kullanici secimli yedekleme klasoru esitlemesi, 73 kuresel dil ve 640x420 WPF kurulum sunan ucretsiz, acik kaynak Windows gorev yoneticisidir.
 ManifestType: locale
 ManifestVersion: 1.6.0

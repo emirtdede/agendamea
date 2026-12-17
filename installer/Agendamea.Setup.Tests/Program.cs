@@ -71,7 +71,7 @@ try
 
     var payloadSrcDir = Path.Combine(tmpRoot, "payload-src");
     Directory.CreateDirectory(Path.Combine(payloadSrcDir, "resources"));
-    File.WriteAllText(Path.Combine(payloadSrcDir, "Agendamea.exe"), "FAKE_ELECTRON_APP");
+    File.WriteAllText(Path.Combine(payloadSrcDir, "VelliumTasks.exe"), "FAKE_TAURI_APP");
     File.WriteAllText(Path.Combine(payloadSrcDir, "resources", "app-update.yml"), "provider: github\n");
 
     var payloadZip = Path.Combine(tmpRoot, "payload.zip");
@@ -94,9 +94,9 @@ try
     };
     await engine.InstallAsync(installOpts, tr, sfxExe, progress: null);
 
-    var installedAppExe = Path.Combine(installDir, "Agendamea.exe");
+    var installedAppExe = Path.Combine(installDir, "VelliumTasks.exe");
     var installedUninstallExe = Path.Combine(installDir, "uninstall.exe");
-    Check(File.Exists(installedAppExe), "InstallEngine extracted Agendamea.exe from SFX payload");
+    Check(File.Exists(installedAppExe), "InstallEngine extracted VelliumTasks.exe from SFX payload");
     Check(File.Exists(installedUninstallExe), "InstallEngine wrote clean uninstall.exe stub");
     Check(new FileInfo(installedUninstallExe).Length == fakeStubBytes.Length,
         "uninstall.exe strips embedded ZIP payload (exact stub size)");
@@ -121,8 +121,8 @@ try
     Check(zipSlipRejected, "SfxPayloadReader rejects Zip-Slip path traversal entries");
 
     // Verify Windows shortcut writes System.AppUserModel.ID for native Toast Notifications
-    var testLnkPath = Path.Combine(tmpRoot, "Agendamea-AumidTest.lnk");
-    ShellIntegration.CreateShortcut(testLnkPath, installedAppExe, installDir, "Agendamea");
+    var testLnkPath = Path.Combine(tmpRoot, "VelliumTasks-AumidTest.lnk");
+    ShellIntegration.CreateShortcut(testLnkPath, installedAppExe, installDir, "Vellium Tasks");
     var readAumid = ShellIntegration.ReadShortcutAppUserModelId(testLnkPath);
     Check(readAumid == ShellIntegration.AppUserModelId,
         $"Shortcut embeds System.AppUserModel.ID ({ShellIntegration.AppUserModelId})");
@@ -150,8 +150,8 @@ try
     var installV2Dir = Path.Combine(tmpRoot, "installed-v2");
     await engine.InstallAsync(new CliOptions { Silent = true, InstallDir = installV2Dir, SkipWindowsIntegration = true }, tr, sfxV2Exe, progress: null);
     Check(
-        File.Exists(Path.Combine(installV2Dir, "Agendamea.exe")) &&
-        File.ReadAllText(Path.Combine(installV2Dir, "Agendamea.exe")) == "FAKE_ELECTRON_APP" &&
+        File.Exists(Path.Combine(installV2Dir, "VelliumTasks.exe")) &&
+        File.ReadAllText(Path.Combine(installV2Dir, "VelliumTasks.exe")) == "FAKE_TAURI_APP" &&
         File.Exists(Path.Combine(installV2Dir, "resources", "app-update.yml")) &&
         new FileInfo(Path.Combine(installV2Dir, "uninstall.exe")).Length == fakeStubBytes.Length,
         "AGM_SFX2 parallel Brotli extraction preserves file bytes and strips payload from uninstall.exe");

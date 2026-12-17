@@ -65,7 +65,7 @@ pub fn build_export_backup(snapshot: &BootstrapPayload) -> AppResult<(String, St
     let date_str = local_date_ymd();
     let payload = json!({
         "exportedAt": now,
-        "app": "Agendamea",
+        "app": "Vellium Tasks",
         "categories": snapshot.categories,
         "todos": snapshot.todos,
         "trashedCategories": snapshot.trashed_categories,
@@ -74,7 +74,7 @@ pub fn build_export_backup(snapshot: &BootstrapPayload) -> AppResult<(String, St
     });
     let json_text = serde_json::to_string_pretty(&payload)
         .map_err(|e| AppError::Internal(format!("Export serialization error: {e}")))?;
-    Ok((json_text, format!("agendamea-backup-{date_str}.json")))
+    Ok((json_text, format!("vellium-tasks-backup-{date_str}.json")))
 }
 
 struct PreparedCat {

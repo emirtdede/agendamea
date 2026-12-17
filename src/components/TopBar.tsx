@@ -427,7 +427,7 @@ export const TopBar = memo(function TopBar({
       <div className="flex min-w-0 items-center gap-1 sm:gap-1.5">
         <div
           className="app-no-drag flex shrink-0 items-center pe-1.5 text-[var(--app-text)]"
-          title="Agendamea"
+          title="Vellium Tasks"
           data-testid="topbar-brand-logo"
         >
           <BrandMark size={18} bare />

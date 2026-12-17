@@ -9,12 +9,13 @@ use crate::error::{AppError, AppResult};
 use crate::models::{PendingUiIntent, TrayLabels};
 use crate::security::allowlist::is_allowed_external_url;
 
-pub const APP_USER_MODEL_ID: &str = "dev.vellium.agendamea";
+pub const APP_USER_MODEL_ID: &str = "dev.vellium.tasks";
 
 /// Detects whether the current process is running inside a Microsoft Store MSIX package
-/// using native Win32 `GetCurrentPackageFullName` (with `AGENDAMEA_WINDOWS_STORE=1` test override).
+/// using native Win32 `GetCurrentPackageFullName` (with `VELLIUM_TASKS_WINDOWS_STORE=1` or legacy `AGENDAMEA_WINDOWS_STORE=1` test override).
 pub fn is_windows_store_runtime() -> bool {
-    if std::env::var("AGENDAMEA_WINDOWS_STORE")
+    if std::env::var("VELLIUM_TASKS_WINDOWS_STORE")
+        .or_else(|_| std::env::var("AGENDAMEA_WINDOWS_STORE"))
         .ok()
         .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
     {
@@ -775,12 +776,14 @@ pub fn apply_launch_at_startup(enabled: bool, minimized_to_tray: bool) -> bool {
                 let bytes = unsafe {
                     std::slice::from_raw_parts(wide.as_ptr() as *const u8, wide.len() * 2)
                 };
-                unsafe { RegSetValueExW(hkey, w!("Agendamea"), Some(0), REG_SZ, Some(bytes)) }
+                let _ = unsafe { RegDeleteValueW(hkey, w!("Agendamea")) };
+                unsafe { RegSetValueExW(hkey, w!("VelliumTasks"), Some(0), REG_SZ, Some(bytes)) }
                     .is_ok()
             } else {
                 false
             }
         } else {
+            let _ = unsafe { RegDeleteValueW(hkey, w!("VelliumTasks")) };
             let _ = unsafe { RegDeleteValueW(hkey, w!("Agendamea")) };
             false
         };
@@ -800,7 +803,7 @@ fn apply_msix_startup_task(enabled: bool) -> bool {
     use windows::ApplicationModel::{StartupTask, StartupTaskState};
     use windows::core::HSTRING;
 
-    let task_id = HSTRING::from("AgendameaStartup");
+    let task_id = HSTRING::from("VelliumTasksStartup");
     if let Ok(op) = StartupTask::GetAsync(&task_id)
         && let Ok(task) = op.join()
     {
@@ -845,7 +848,7 @@ pub fn show_native_notification(
         if let Some(icon) = icon_path
             && icon.exists()
         {
-            toast = toast.icon(icon, IconCrop::Square, "Agendamea");
+            toast = toast.icon(icon, IconCrop::Square, "Vellium Tasks");
         }
         if silent {
             toast = toast.sound(None);

@@ -173,7 +173,7 @@ export function WelcomeModal({ onComplete, isClosing = false }: WelcomeModalProp
           <div className="flex items-center gap-2.5 min-w-0">
             <BrandMark className="h-6 w-6" />
             <span className="font-display text-sm font-semibold tracking-tight text-[var(--app-text)] truncate">
-              Agendamea
+              Vellium Tasks
             </span>
             <span className="rounded-full border border-[var(--app-border)] bg-[var(--app-bg)] px-2 py-0.5 font-mono-tabular text-[11px] font-medium text-[var(--app-text-muted)] tabular-nums shrink-0">
               {step + 1} / {TOTAL_STEPS}
@@ -193,7 +193,7 @@ export function WelcomeModal({ onComplete, isClosing = false }: WelcomeModalProp
         <div
           className="grid h-4 shrink-0 grid-cols-10 items-center gap-1.5 px-6 pb-1"
           role="tablist"
-          aria-label="Agendamea"
+          aria-label="Vellium Tasks"
         >
           {STEP_INDICES.map((idx) => {
             const active = idx === step;

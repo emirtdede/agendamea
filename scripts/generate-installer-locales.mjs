@@ -74,7 +74,13 @@ const normalized = SUPPORTED_LANGUAGES.map((meta) => {
   };
 
   for (const key of REQUIRED_KEYS) {
-    let val = cleanDash(entry[key] ?? '').trim();
+    let val = cleanDash(entry[key] ?? '')
+      .replace(/Agendamea'yı/g, "Vellium Tasks'ı")
+      .replace(/Agendamea'nın/g, "Vellium Tasks'ın")
+      .replace(/Agendamea-nı/g, 'Vellium Tasks-ı')
+      .replace(/Agendamea-ny/g, 'Vellium Tasks-y')
+      .replace(/Agendamea/g, 'Vellium Tasks')
+      .trim();
 
     if (key === 'tagline') {
       val = val

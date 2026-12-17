@@ -9,7 +9,7 @@ const rootDir = path.resolve(__dirname, '..');
 
 const distDir = path.join(rootDir, 'dist');
 const assetsDir = path.join(distDir, 'assets');
-const tauriBin = path.join(rootDir, 'src-tauri', 'target', 'release', 'Agendamea.exe');
+const tauriBin = path.join(rootDir, 'src-tauri', 'target', 'release', 'VelliumTasks.exe');
 const indexHtmlPath = path.join(distDir, 'index.html');
 
 const BUDGETS = {
@@ -50,7 +50,7 @@ checkChunk('main-', BUDGETS.mainEntryRawKb, BUDGETS.mainEntryGzipKb);
 if (fs.existsSync(tauriBin)) {
   const binMb = fs.statSync(tauriBin).size / (1024 * 1024);
   console.log(
-    `[bundle-budget] src-tauri/target/release/Agendamea.exe: ${binMb.toFixed(2)} MB (max ${BUDGETS.tauriBinaryMaxMb} MB)`,
+    `[bundle-budget] src-tauri/target/release/VelliumTasks.exe: ${binMb.toFixed(2)} MB (max ${BUDGETS.tauriBinaryMaxMb} MB)`,
   );
   if (binMb > BUDGETS.tauriBinaryMaxMb) {
     fail(`Tauri binary ${binMb.toFixed(2)} MB exceeds ${BUDGETS.tauriBinaryMaxMb} MB`);

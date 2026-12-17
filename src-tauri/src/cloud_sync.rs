@@ -11,8 +11,10 @@ use crate::models::{BootstrapPayload, CloudBackupFileEntry, OneDriveStatus};
 use crate::security::allowlist::assert_safe_local_sync_folder;
 use crate::time_util::{local_date_ymd, now_utc_iso_millis, system_time_to_utc_iso_millis};
 
-const PRIMARY_SYNC_FILE: &str = "agendamea-onedrive-sync.json";
-const PREVIOUS_SYNC_FILE: &str = "agendamea-onedrive-previous.json";
+const PRIMARY_SYNC_FILE: &str = "vellium-tasks-sync.json";
+const PREVIOUS_SYNC_FILE: &str = "vellium-tasks-previous.json";
+const LEGACY_PRIMARY_SYNC_FILE: &str = "agendamea-onedrive-sync.json";
+const LEGACY_PREVIOUS_SYNC_FILE: &str = "agendamea-onedrive-previous.json";
 const MAX_DAILY_BACKUPS: usize = 15;
 
 pub struct ParsedBackupFile {
@@ -44,14 +46,22 @@ impl CloudSyncService {
             if let Ok(val) = std::env::var(var) {
                 let p = PathBuf::from(val.trim());
                 if p.is_dir() {
-                    return p.join("Agendamea");
+                    let legacy = p.join("Agendamea");
+                    if legacy.is_dir() && !p.join("Vellium Tasks").is_dir() {
+                        return legacy;
+                    }
+                    return p.join("Vellium Tasks");
                 }
             }
         }
         if let Ok(home) = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")) {
             let candidate = PathBuf::from(home).join("OneDrive");
             if candidate.is_dir() {
-                return candidate.join("Agendamea");
+                let legacy = candidate.join("Agendamea");
+                if legacy.is_dir() && !candidate.join("Vellium Tasks").is_dir() {
+                    return legacy;
+                }
+                return candidate.join("Vellium Tasks");
             }
         }
         self.data_dir.join("Backups")
@@ -318,7 +328,7 @@ impl CloudSyncService {
 
         let sync_file = folder.join(PRIMARY_SYNC_FILE);
         let prev_file = folder.join(PREVIOUS_SYNC_FILE);
-        let daily_name = format!("agendamea-backup-{}.json", local_date_ymd());
+        let daily_name = format!("vellium-tasks-backup-{}.json", local_date_ymd());
         let daily_file = folder.join(daily_name);
 
         let snapshot = self.db.get_bootstrap()?;
@@ -335,7 +345,7 @@ impl CloudSyncService {
 
         let payload = json!({
             "exportedAt": now_utc_iso_millis(),
-            "app": "Agendamea",
+            "app": "Vellium Tasks",
             "categories": snapshot.categories,
             "todos": snapshot.todos,
             "trashedCategories": snapshot.trashed_categories,
@@ -413,7 +423,10 @@ fn is_snapshot_empty(snap: &BootstrapPayload) -> bool {
 
 fn is_daily_backup_filename(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
-    if let Some(rest) = lower.strip_prefix("agendamea-backup-")
+    let rest_opt = lower
+        .strip_prefix("vellium-tasks-backup-")
+        .or_else(|| lower.strip_prefix("agendamea-backup-"));
+    if let Some(rest) = rest_opt
         && let Some(date) = rest.strip_suffix(".json")
     {
         return date.len() == 10
@@ -430,6 +443,8 @@ fn is_daily_backup_filename(name: &str) -> bool {
 fn is_recognized_backup_filename(name: &str) -> bool {
     name.eq_ignore_ascii_case(PRIMARY_SYNC_FILE)
         || name.eq_ignore_ascii_case(PREVIOUS_SYNC_FILE)
+        || name.eq_ignore_ascii_case(LEGACY_PRIMARY_SYNC_FILE)
+        || name.eq_ignore_ascii_case(LEGACY_PREVIOUS_SYNC_FILE)
         || is_daily_backup_filename(name)
 }
 
@@ -439,6 +454,8 @@ fn list_candidate_files(folder: &Path) -> Vec<PathBuf> {
     };
     let mut has_primary = false;
     let mut has_prev = false;
+    let mut has_legacy_primary = false;
+    let mut has_legacy_prev = false;
     let mut rolling: Vec<String> = Vec::new();
 
     for entry in read_dir.flatten() {
@@ -447,6 +464,10 @@ fn list_candidate_files(folder: &Path) -> Vec<PathBuf> {
             has_primary = true;
         } else if name.eq_ignore_ascii_case(PREVIOUS_SYNC_FILE) {
             has_prev = true;
+        } else if name.eq_ignore_ascii_case(LEGACY_PRIMARY_SYNC_FILE) {
+            has_legacy_primary = true;
+        } else if name.eq_ignore_ascii_case(LEGACY_PREVIOUS_SYNC_FILE) {
+            has_legacy_prev = true;
         } else if is_daily_backup_filename(&name) {
             rolling.push(name);
         }
@@ -460,6 +481,12 @@ fn list_candidate_files(folder: &Path) -> Vec<PathBuf> {
     }
     if has_prev {
         ordered.push(folder.join(PREVIOUS_SYNC_FILE));
+    }
+    if has_legacy_primary {
+        ordered.push(folder.join(LEGACY_PRIMARY_SYNC_FILE));
+    }
+    if has_legacy_prev {
+        ordered.push(folder.join(LEGACY_PREVIOUS_SYNC_FILE));
     }
     for name in rolling {
         ordered.push(folder.join(name));

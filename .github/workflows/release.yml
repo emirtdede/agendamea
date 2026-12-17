@@ -81,7 +81,7 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            release/Agendamea-Setup-*.exe
-            release/Agendamea-Store-*.msix
+            release/VelliumTasks-Setup-*.exe
+            release/VelliumTasks-Store-*.msix
             release/latest.yml
             release/SHA256SUMS.txt

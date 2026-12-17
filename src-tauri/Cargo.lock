@@ -9,38 +9,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
-name = "agendamea"
-version = "2.0.0"
-dependencies = [
- "base64 0.22.1",
- "crc32fast",
- "flate2",
- "futures-util",
- "getrandom 0.3.4",
- "hex",
- "reqwest",
- "rfd",
- "rusqlite",
- "scrypt",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "subtle",
- "tauri",
- "tauri-build",
- "tauri-plugin-global-shortcut",
- "tauri-plugin-single-instance",
- "tauri-winrt-notification",
- "tempfile",
- "time",
- "tokio",
- "url",
- "uuid",
- "webview2-com",
- "windows",
-]
-
-[[package]]
 name = "aho-corasick"
 version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4245,6 +4213,38 @@ name = "vcpkg"
 version = "0.2.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
+
+[[package]]
+name = "vellium-tasks"
+version = "2.0.0"
+dependencies = [
+ "base64 0.22.1",
+ "crc32fast",
+ "flate2",
+ "futures-util",
+ "getrandom 0.3.4",
+ "hex",
+ "reqwest",
+ "rfd",
+ "rusqlite",
+ "scrypt",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "subtle",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-global-shortcut",
+ "tauri-plugin-single-instance",
+ "tauri-winrt-notification",
+ "tempfile",
+ "time",
+ "tokio",
+ "url",
+ "uuid",
+ "webview2-com",
+ "windows",
+]
 
 [[package]]
 name = "version-compare"

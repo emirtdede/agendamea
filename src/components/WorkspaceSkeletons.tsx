@@ -12,7 +12,7 @@ export const WorkspaceSkeletons = React.memo(function WorkspaceSkeletons({
     return (
       <output
         aria-busy="true"
-        aria-label="Agendamea"
+        aria-label="Vellium Tasks"
         data-testid="calendar-loading-skeleton"
         className="block space-y-3"
       >
@@ -56,7 +56,7 @@ export const WorkspaceSkeletons = React.memo(function WorkspaceSkeletons({
 
   if (layoutMode === 'kanban') {
     return (
-      <output aria-busy="true" aria-label="Agendamea" className="block space-y-3">
+      <output aria-busy="true" aria-label="Vellium Tasks" className="block space-y-3">
         <div className="flex items-center justify-end">
           <div className="h-8 w-44 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] animate-pulse" />
         </div>
@@ -94,7 +94,7 @@ export const WorkspaceSkeletons = React.memo(function WorkspaceSkeletons({
   return (
     <output
       aria-busy="true"
-      aria-label="Agendamea"
+      aria-label="Vellium Tasks"
       className="block overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]"
     >
       {[0, 1, 2, 3].map((i) => (

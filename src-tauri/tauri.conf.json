@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Agendamea",
+  "productName": "Vellium Tasks",
   "version": "2.0.0",
-  "identifier": "dev.vellium.agendamea",
+  "identifier": "dev.vellium.tasks",
   "build": {
     "beforeDevCommand": "npm run dev:ui",
     "devUrl": "http://127.0.0.1:5173",
@@ -23,6 +23,6 @@
     "publisher": "Vellium Teknoloji Anonim Sirketi",
     "copyright": "Copyright (c) 2026 Vellium Teknoloji Anonim Sirketi (vellium.dev)",
     "shortDescription": "Fast, local-first daily task manager for Windows.",
-    "longDescription": "Agendamea is a fast, privacy-first, local-first daily task manager with Kanban, Calendar, Spotlight Command Palette, optional PIN/Password lock, zero-cost folder sync, and 21 global languages."
+    "longDescription": "Vellium Tasks is a fast, privacy-first, local-first daily task manager with Kanban, Calendar, Spotlight Command Palette, smart natural-language task entry, optional PIN/Password lock, zero-cost folder sync, and 73 global languages."
   }
 }

@@ -11,10 +11,10 @@ const version = pkg.version || '2.0.0';
 const msixVersion = `${version.split('.').slice(0, 3).join('.')}.0`;
 
 const tauriReleaseDir = path.join(rootDir, 'src-tauri', 'target', 'release');
-const tauriExePath = path.join(tauriReleaseDir, 'Agendamea.exe');
+const tauriExePath = path.join(tauriReleaseDir, 'VelliumTasks.exe');
 const storeAssetsSrcDir = path.join(rootDir, 'assets', 'store', 'appx');
 const stageDir = path.join(rootDir, 'release', 'msix-stage');
-const outputMsix = path.join(rootDir, 'release', `Agendamea-Store-${version}-win-x64.msix`);
+const outputMsix = path.join(rootDir, 'release', `VelliumTasks-Store-${version}-win-x64.msix`);
 
 function run(cmd, args, cwd = rootDir) {
   console.log(`[msix] > ${cmd} ${args.join(' ')}`);
@@ -68,10 +68,15 @@ const stageAssetsDir = path.join(stageDir, 'assets');
 fs.mkdirSync(stageAppDir, { recursive: true });
 fs.mkdirSync(stageAssetsDir, { recursive: true });
 
-fs.copyFileSync(tauriExePath, path.join(stageAppDir, 'Agendamea.exe'));
+fs.copyFileSync(tauriExePath, path.join(stageAppDir, 'VelliumTasks.exe'));
 for (const entry of fs.readdirSync(tauriReleaseDir, { withFileTypes: true })) {
   const lower = entry.name.toLowerCase();
-  if (entry.isFile() && lower.endsWith('.dll') && lower !== 'agendamea_lib.dll') {
+  if (
+    entry.isFile() &&
+    lower.endsWith('.dll') &&
+    lower !== 'vellium_tasks_lib.dll' &&
+    lower !== 'agendamea_lib.dll'
+  ) {
     fs.copyFileSync(path.join(tauriReleaseDir, entry.name), path.join(stageAppDir, entry.name));
   }
 }
@@ -174,7 +179,7 @@ const appxManifest = `<?xml version="1.0" encoding="utf-8"?>
     Version="${msixVersion}"
     ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>Agendamea</DisplayName>
+    <DisplayName>Vellium Tasks</DisplayName>
     <PublisherDisplayName>Vellium</PublisherDisplayName>
     <Logo>assets\\StoreLogo.png</Logo>
   </Properties>
@@ -187,11 +192,11 @@ ${MSIX_LANGUAGES.map((lang) => `    <Resource Language="${lang}" />`).join('\n')
   <Applications>
     <Application
       Id="Agendamea"
-      Executable="app\\Agendamea.exe"
+      Executable="app\\VelliumTasks.exe"
       EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Agendamea"
-        Description="Agendamea - Local-First Task Manager by Vellium"
+        DisplayName="Vellium Tasks"
+        Description="Vellium Tasks - Local-First Task Manager by Vellium"
         BackgroundColor="#09090b"
         Square150x150Logo="assets\\Square150x150Logo.png"
         Square44x44Logo="assets\\Square44x44Logo.png">
@@ -203,8 +208,8 @@ ${MSIX_LANGUAGES.map((lang) => `    <Resource Language="${lang}" />`).join('\n')
         <uap:LockScreen Notification="badge" BadgeLogo="assets\\BadgeLogo.png" />
       </uap:VisualElements>
       <Extensions>
-        <desktop:Extension Category="windows.startupTask" Executable="app\\Agendamea.exe" EntryPoint="Windows.FullTrustApplication">
-          <desktop:StartupTask TaskId="AgendameaStartup" Enabled="false" DisplayName="Agendamea" />
+        <desktop:Extension Category="windows.startupTask" Executable="app\\VelliumTasks.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="VelliumTasksStartup" Enabled="false" DisplayName="Vellium Tasks" />
         </desktop:Extension>
       </Extensions>
     </Application>

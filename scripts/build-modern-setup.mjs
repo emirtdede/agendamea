@@ -22,9 +22,9 @@ const setupPublishDir = path.join(
 );
 const stubExePath = path.join(setupPublishDir, 'Agendamea.Setup.exe');
 const tauriReleaseDir = path.join(rootDir, 'src-tauri', 'target', 'release');
-const tauriExePath = path.join(tauriReleaseDir, 'Agendamea.exe');
+const tauriExePath = path.join(tauriReleaseDir, 'VelliumTasks.exe');
 const stageDir = path.join(rootDir, 'release', 'tauri-stage');
-const finalSetupExe = path.join(rootDir, 'release', `Agendamea-Setup-${version}-win-x64.exe`);
+const finalSetupExe = path.join(rootDir, 'release', `VelliumTasks-Setup-${version}-win-x64.exe`);
 
 function run(cmd, args, cwd = rootDir) {
   console.log(`[modern-setup] > ${cmd} ${args.join(' ')}`);
@@ -55,13 +55,18 @@ if (!fs.existsSync(tauriExePath)) {
   throw new Error(`Tauri release binary not found at ${tauriExePath}`);
 }
 
-// 3. Stage clean Tauri desktop runtime payload (Agendamea.exe + any sidecar runtime DLLs)
+// 3. Stage clean Tauri desktop runtime payload (VelliumTasks.exe + any sidecar runtime DLLs)
 fs.rmSync(stageDir, { recursive: true, force: true });
 fs.mkdirSync(stageDir, { recursive: true });
-fs.copyFileSync(tauriExePath, path.join(stageDir, 'Agendamea.exe'));
+fs.copyFileSync(tauriExePath, path.join(stageDir, 'VelliumTasks.exe'));
 for (const entry of fs.readdirSync(tauriReleaseDir, { withFileTypes: true })) {
   const lower = entry.name.toLowerCase();
-  if (entry.isFile() && lower.endsWith('.dll') && lower !== 'agendamea_lib.dll') {
+  if (
+    entry.isFile() &&
+    lower.endsWith('.dll') &&
+    lower !== 'vellium_tasks_lib.dll' &&
+    lower !== 'agendamea_lib.dll'
+  ) {
     fs.copyFileSync(path.join(tauriReleaseDir, entry.name), path.join(stageDir, entry.name));
   }
 }

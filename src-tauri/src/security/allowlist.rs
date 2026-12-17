@@ -93,7 +93,8 @@ pub fn is_allowed_update_download_url(raw_url: &str) -> bool {
         return false;
     }
     let lower_path = parsed.path().to_ascii_lowercase();
-    lower_path.starts_with("/emirtdede/agendamea/releases/download/")
+    (lower_path.starts_with("/emirtdede/vellium-tasks/releases/download/")
+        || lower_path.starts_with("/emirtdede/agendamea/releases/download/"))
         && (lower_path.ends_with(".exe")
             || lower_path.ends_with(".msix")
             || lower_path.ends_with(".appx"))
@@ -308,6 +309,6 @@ mod tests {
             assert_safe_local_sync_folder("C:\\Users\\Test\\..\\..\\Windows\\System32").is_err()
         );
         assert!(assert_safe_local_sync_folder("relative\\path").is_err());
-        assert!(assert_safe_local_sync_folder("C:\\Users\\Test\\OneDrive\\Agendamea").is_ok());
+        assert!(assert_safe_local_sync_folder("C:\\Users\\Test\\OneDrive\\Vellium Tasks").is_ok());
     }
 }

@@ -10,10 +10,10 @@
     <Version>2.0.0</Version>
     <FileVersion>2.0.0.0</FileVersion>
     <AssemblyVersion>2.0.0.0</AssemblyVersion>
-    <Product>Agendamea Setup</Product>
+    <Product>Vellium Tasks Setup</Product>
     <Company>Vellium Teknoloji A.S.</Company>
     <Copyright>Copyright (c) 2026 Vellium Teknoloji A.S.</Copyright>
-    <Description>Modern frameless monochrome Windows setup and uninstaller for Agendamea.</Description>
+    <Description>Modern frameless monochrome Windows setup and uninstaller for Vellium Tasks.</Description>
     <ApplicationIcon>installer.ico</ApplicationIcon>
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>

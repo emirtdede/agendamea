@@ -78,9 +78,9 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
 
       {/* Top 2-Column Hero Grid: Left Corporate Identity Card | Right Privacy & Local Security Card */}
       <div className="grid grid-cols-1 gap-4 @[620px]:grid-cols-[1.55fr_1fr]">
-        {/* Left Card: Agendamea + Vellium Corporate Metadata */}
+        {/* Left Card: Vellium Tasks + Vellium Corporate Metadata */}
         <section
-          aria-label="Agendamea"
+          aria-label="Vellium Tasks"
           className="flex flex-col justify-between rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-5"
         >
           <div className="space-y-5">
@@ -89,7 +89,7 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
               <BrandMark className="h-11 w-11 shrink-0" />
               <div className="min-w-0">
                 <h3 className="font-display text-base font-bold tracking-tight text-[var(--app-text)]">
-                  Agendamea
+                  Vellium Tasks
                 </h3>
                 <p className="text-xs text-[var(--app-text-muted)]">
                   v{APP_VERSION} · {VELLIUM_COMPANY_NAME}
@@ -135,7 +135,7 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
                   className="inline-flex items-center gap-1.5 text-start text-xs font-semibold text-[var(--app-accent-text)] ag-hover-crisp"
                 >
                   <GithubMark className="h-3.5 w-3.5 shrink-0" />
-                  <span>emirtdede/agendamea</span>
+                  <span>emirtdede/vellium-tasks</span>
                   <ExternalLink className="h-3 w-3 shrink-0" />
                 </button>
               </div>

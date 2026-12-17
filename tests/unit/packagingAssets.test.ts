@@ -145,8 +145,8 @@ test('QA: Tauri v2 + Rust desktop config, Store AppX assets, WPF 640x420 Setup, 
     path.join(root, 'installer', 'Agendamea.Setup', 'Engine', 'InstallEngine.cs'),
     'utf8',
   );
-  assert.equal(tauriConf.identifier, 'dev.vellium.agendamea');
-  assert.equal(tauriConf.productName, 'Agendamea');
+  assert.equal(tauriConf.identifier, 'dev.vellium.tasks');
+  assert.equal(tauriConf.productName, 'Vellium Tasks');
   assert.equal(pkg.version, '2.0.0');
   assert.equal(tauriConf.version, pkg.version);
   assert.ok(cargoToml.includes(`version = "${pkg.version}"`));
@@ -158,7 +158,8 @@ test('QA: Tauri v2 + Rust desktop config, Store AppX assets, WPF 640x420 Setup, 
   const msixScript = fs.readFileSync(path.join(root, 'scripts', 'build-msix.mjs'), 'utf8');
   assert.ok(msixScript.includes('Name="Vellium.Agendamea"'));
   assert.ok(msixScript.includes('CN=1DDB196A-421B-4090-8DC2-62C1AD43C8F0'));
-  assert.ok(msixScript.includes('TaskId="AgendameaStartup"'));
+  assert.ok(msixScript.includes('<DisplayName>Vellium Tasks</DisplayName>'));
+  assert.ok(msixScript.includes('TaskId="VelliumTasksStartup"'));
   assert.ok(msixScript.includes("'tr-TR'"));
   assert.ok(msixScript.includes("'en-US'"));
   assert.ok(msixScript.includes("'fa-IR'"));
@@ -185,8 +186,8 @@ test('QA: Tauri v2 + Rust desktop config, Store AppX assets, WPF 640x420 Setup, 
   assert.equal(pkg.author.name, 'Vellium Teknoloji Anonim Şirketi');
   assert.equal(pkg.author.email, 'support@vellium.dev');
   assert.equal(pkg.homepage, 'https://vellium.dev');
-  assert.equal(pkg.repository.url, 'https://github.com/emirtdede/agendamea.git');
-  assert.equal(pkg.bugs.url, 'https://github.com/emirtdede/agendamea/issues');
+  assert.equal(pkg.repository.url, 'https://github.com/emirtdede/vellium-tasks.git');
+  assert.equal(pkg.bugs.url, 'https://github.com/emirtdede/vellium-tasks/issues');
   assert.equal(pkg.dependencies?.electron, undefined);
   assert.equal(pkg.devDependencies?.electron, undefined);
   assert.equal(pkg.dependencies?.express, undefined);

@@ -9,7 +9,7 @@ const rootDir = path.resolve(__dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
 const version = process.argv[2] || pkg.version || '2.0.0';
 
-const setupExePath = path.join(rootDir, 'release', `Agendamea-Setup-${version}-win-x64.exe`);
+const setupExePath = path.join(rootDir, 'release', `VelliumTasks-Setup-${version}-win-x64.exe`);
 const installerYamlPath = path.join(
   rootDir,
   'winget',

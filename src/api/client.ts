@@ -601,7 +601,7 @@ export const api = {
       const res = await invokeTauri<{ jsonText: string; fileName: string }>('cmd_export_backup');
       return {
         blob: new Blob([res.jsonText], { type: 'application/json;charset=utf-8' }),
-        fileName: res.fileName || 'agendamea-backup.json',
+        fileName: res.fileName || 'vellium-tasks-backup.json',
       };
     }
     const qs = new URLSearchParams({ format: 'json' });
@@ -632,7 +632,7 @@ export const api = {
       }
       const disp = res.headers.get('content-disposition') ?? '';
       const match = disp.match(/filename="([^"]+)"/);
-      const fileName = match?.[1] ?? 'agendamea-backup.json';
+      const fileName = match?.[1] ?? 'vellium-tasks-backup.json';
       const blob = await res.blob();
       return { blob, fileName };
     } finally {

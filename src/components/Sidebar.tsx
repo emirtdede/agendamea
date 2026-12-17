@@ -233,7 +233,7 @@ export const Sidebar = React.memo(function Sidebar({
 
   const renderSidebar = (compact: boolean) => (
     <aside
-      aria-label="Agendamea"
+      aria-label="Vellium Tasks"
       data-collapsed={compact ? 'true' : 'false'}
       className={`flex h-full shrink-0 flex-col border-e border-[var(--app-border)] bg-[var(--app-surface)] select-none transition-[width] duration-200 ease-out ${
         compact ? 'w-[60px]' : 'w-[200px] lg:w-[224px] xl:w-[248px]'

@@ -80,7 +80,7 @@ export function WelcomeFeatureSteps({
           <BrandMark className="h-[72px] w-[72px]" />
           <div className="space-y-1">
             <p className="font-display text-lg font-semibold text-[var(--app-text)]">
-              Agendamea · {t.appTitleSuffix}
+              Vellium Tasks · {t.appTitleSuffix}
             </p>
             <p className="text-xs text-[var(--app-text-muted)]">{t.settingsSubtitle}</p>
           </div>
@@ -143,7 +143,7 @@ export function WelcomeFeatureSteps({
             <div className="min-w-0 flex-1 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-display text-sm font-semibold text-[var(--app-text)] truncate">
-                  Agendamea · {t.today}
+                  Vellium Tasks · {t.today}
                 </span>
                 <span className="inline-flex items-center gap-1 font-mono-tabular text-xs font-medium text-[var(--app-accent-text)] shrink-0">
                   <Clock className="h-3.5 w-3.5" />

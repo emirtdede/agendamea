@@ -18,10 +18,10 @@ UpgradeBehavior: install
 ReleaseDate: 2026-12-17
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/emirtdede/agendamea/releases/download/v2.0.0/Agendamea-Setup-2.0.0-win-x64.exe
+    InstallerUrl: https://github.com/emirtdede/vellium-tasks/releases/download/v2.0.0/VelliumTasks-Setup-2.0.0-win-x64.exe
     InstallerSha256: CC99960348D8D7359412B51AAE19C752B88C7B3D4205EC35E1FD0CCEF54E597D
     AppsAndFeaturesEntries:
-      - DisplayName: Agendamea
+      - DisplayName: Vellium Tasks
         Publisher: Vellium Teknoloji A.S.
         DisplayVersion: 2.0.0
         InstallerType: exe

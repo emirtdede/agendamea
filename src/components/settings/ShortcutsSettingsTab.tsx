@@ -333,7 +333,7 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
 
   const handleExportJson = () => {
     const payload = {
-      app: 'Agendamea',
+      app: 'Vellium Tasks',
       exportedAt: new Date().toISOString(),
       globalShortcutsEnabled,
       chordNavigationEnabled,
@@ -359,7 +359,7 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
     pendingExportUrlRef.current = url;
     const link = document.createElement('a');
     link.href = url;
-    link.download = `agendamea-shortcuts-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `vellium-tasks-shortcuts-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();

@@ -1,5 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    agendamea_lib::run();
+    vellium_tasks_lib::run();
 }

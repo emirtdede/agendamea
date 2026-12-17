@@ -288,24 +288,110 @@ impl AppState {
 }
 
 fn resolve_data_dir() -> PathBuf {
-    if let Ok(custom) = std::env::var("AGENDAMEA_DATA_DIR") {
+    if let Ok(custom) = std::env::var("VELLIUM_TASKS_DATA_DIR")
+        .or_else(|_| std::env::var("AGENDAMEA_DATA_DIR"))
+    {
         let trimmed = custom.trim();
         if !trimmed.is_empty() {
             return PathBuf::from(trimmed);
         }
     }
-    // Preserve exact Electron userData path: %APPDATA%\agendamea for zero-migration data continuity!
     if let Ok(appdata) = std::env::var("APPDATA")
         && !appdata.trim().is_empty()
     {
-        return PathBuf::from(appdata).join("agendamea");
+        return PathBuf::from(appdata).join("vellium-tasks");
     }
     if let Ok(home) = std::env::var("HOME")
         && !home.trim().is_empty()
     {
-        return PathBuf::from(home).join(".config").join("agendamea");
+        return PathBuf::from(home).join(".config").join("vellium-tasks");
     }
     PathBuf::from("data")
+}
+
+fn resolve_legacy_data_dir() -> Option<PathBuf> {
+    if std::env::var("VELLIUM_TASKS_DATA_DIR").is_ok()
+        || std::env::var("AGENDAMEA_DATA_DIR").is_ok()
+    {
+        return None;
+    }
+    if let Ok(appdata) = std::env::var("APPDATA")
+        && !appdata.trim().is_empty()
+    {
+        return Some(PathBuf::from(appdata).join("agendamea"));
+    }
+    if let Ok(home) = std::env::var("HOME")
+        && !home.trim().is_empty()
+    {
+        return Some(PathBuf::from(home).join(".config").join("agendamea"));
+    }
+    None
+}
+
+/// Safe atomic one-time migration from legacy `%APPDATA%\agendamea` to `%APPDATA%\vellium-tasks`.
+/// Copies SQLite DB (+ WAL/SHM if present), verifies `PRAGMA quick_check == "ok"`, atomically
+/// promotes `vellium-tasks.db`, copies `window-prefs.json`, and NEVER deletes the legacy folder.
+pub fn migrate_legacy_data_dir_if_needed(legacy_dir: &Path, target_dir: &Path) {
+    let marker = target_dir.join("migration-v2-complete.marker");
+    let target_db = target_dir.join("vellium-tasks.db");
+    if marker.exists() || target_db.exists() {
+        return;
+    }
+    let legacy_db = legacy_dir.join("agendamea.db");
+    if !legacy_db.is_file() {
+        return;
+    }
+    if fs::create_dir_all(target_dir).is_err() {
+        return;
+    }
+
+    let tmp_db = target_dir.join("vellium-tasks.db.migrating");
+    let _ = fs::remove_file(&tmp_db);
+    let _ = fs::remove_file(target_dir.join("vellium-tasks.db.migrating-wal"));
+    let _ = fs::remove_file(target_dir.join("vellium-tasks.db.migrating-shm"));
+
+    if fs::copy(&legacy_db, &tmp_db).is_err() {
+        return;
+    }
+    for suffix in ["-wal", "-shm"] {
+        let src_sidecar = legacy_dir.join(format!("agendamea.db{suffix}"));
+        if src_sidecar.is_file() {
+            let _ = fs::copy(
+                &src_sidecar,
+                target_dir.join(format!("vellium-tasks.db.migrating{suffix}")),
+            );
+        }
+    }
+
+    // Fold any WAL frames into the copied SQLite file and verify integrity before atomic promote
+    let integrity_ok = (|| -> bool {
+        let Ok(conn) = rusqlite::Connection::open(&tmp_db) else {
+            return false;
+        };
+        let _ = conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE); PRAGMA journal_mode = DELETE;");
+        conn.query_row("PRAGMA quick_check;", [], |r| r.get::<_, String>(0))
+            .is_ok_and(|res| res.eq_ignore_ascii_case("ok"))
+    })();
+
+    let _ = fs::remove_file(target_dir.join("vellium-tasks.db.migrating-wal"));
+    let _ = fs::remove_file(target_dir.join("vellium-tasks.db.migrating-shm"));
+
+    if !integrity_ok {
+        let _ = fs::remove_file(&tmp_db);
+        return;
+    }
+
+    if fs::rename(&tmp_db, &target_db).is_err() {
+        let _ = fs::remove_file(&tmp_db);
+        return;
+    }
+
+    let legacy_prefs = legacy_dir.join("window-prefs.json");
+    let target_prefs = target_dir.join("window-prefs.json");
+    if legacy_prefs.is_file() && !target_prefs.exists() {
+        let _ = fs::copy(&legacy_prefs, &target_prefs);
+    }
+    let _ = fs::write(&marker, "migrated-from-agendamea\n");
 }
 
 fn read_window_prefs(data_dir: &Path) -> (WindowPrefs, Option<String>) {
@@ -568,7 +654,7 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
 
     let mut win_builder =
         WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-            .title("Agendamea")
+            .title("Vellium Tasks")
             .inner_size(1280.0, 820.0)
             .min_inner_size(640.0, 520.0)
             .center()
@@ -749,20 +835,25 @@ pub fn run() {
     shell_win::set_app_user_model_id();
 
     let data_dir = resolve_data_dir();
+    if let Some(legacy_dir) = resolve_legacy_data_dir() {
+        migrate_legacy_data_dir_if_needed(&legacy_dir, &data_dir);
+    }
     let _ = fs::create_dir_all(&data_dir);
     let installer_locale = consume_installer_language_marker(&data_dir);
-    let env_initial_locale = std::env::var("AGENDAMEA_INITIAL_LOCALE").ok();
+    let env_initial_locale = std::env::var("VELLIUM_TASKS_INITIAL_LOCALE")
+        .or_else(|_| std::env::var("AGENDAMEA_INITIAL_LOCALE"))
+        .ok();
     let os_locale = shell_win::detect_os_locale();
     let initial_locale_hint = env_initial_locale.as_deref().unwrap_or(os_locale.as_str());
 
-    let db_path = data_dir.join("agendamea.db");
+    let db_path = data_dir.join("vellium-tasks.db");
     let db = Arc::new(
         AppDatabase::open(
             db_path,
             Some(initial_locale_hint),
             installer_locale.as_deref(),
         )
-        .expect("Failed to initialize Agendamea SQLite database"),
+        .expect("Failed to initialize Vellium Tasks SQLite database"),
     );
 
     let app_lock = Arc::new(AppLockService::new(Arc::clone(&db)));
@@ -839,7 +930,7 @@ pub fn run() {
             // Build system tray icon + cached localized menu (always active, even in lazy `--tray` mode)
             let tray_menu = build_tray_menu(&handle, &initial_tray_labels)?;
             let mut tray_builder = TrayIconBuilder::with_id("main-tray")
-                .tooltip("Agendamea")
+                .tooltip("Vellium Tasks")
                 .menu(&tray_menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app_handle, event| match event.id().as_ref() {
@@ -1053,7 +1144,7 @@ pub fn run() {
             commands::cmd_dictation_launch,
         ])
         .build(tauri::generate_context!())
-        .expect("error while building Agendamea Tauri application");
+        .expect("error while building Vellium Tasks Tauri application");
 
     app.run(|app_handle, event| match event {
         RunEvent::ExitRequested { api, .. } => {
@@ -1089,5 +1180,52 @@ mod tests {
 
         let valid = parse_bg_color(Some("#1a2b3c"), "dark");
         assert_eq!(valid, tauri::webview::Color(0x1a, 0x2b, 0x3c, 255));
+    }
+
+    #[test]
+    fn migrates_legacy_agendamea_data_dir_atomically_without_data_loss() {
+        let tmp = tempfile::tempdir().unwrap();
+        let legacy = tmp.path().join("agendamea");
+        let target = tmp.path().join("vellium-tasks");
+        fs::create_dir_all(&legacy).unwrap();
+
+        // Populate legacy DB with a real task & preferences file
+        let legacy_db_path = legacy.join("agendamea.db");
+        {
+            let legacy_db = AppDatabase::open(legacy_db_path.clone(), Some("tr"), None).unwrap();
+            let _ = legacy_db
+                .create_todo(crate::models::CreateTodoInput {
+                    id: Some("legacy-1".to_string()),
+                    title: "Legacy preserved task".to_string(),
+                    notes: Some("Must survive migration".to_string()),
+                    completed: None,
+                    important: Some(true),
+                    pinned: None,
+                    priority: Some("high".to_string()),
+                    start_date: None,
+                    due_date: Some("2026-12-25".to_string()),
+                    due_time: Some("14:30".to_string()),
+                    tags: Some(vec!["legacy".to_string()]),
+                    category_id: None,
+                    subtasks: None,
+                })
+                .unwrap();
+        }
+        fs::write(legacy.join("window-prefs.json"), "{\"themeMode\":\"dark\"}").unwrap();
+
+        migrate_legacy_data_dir_if_needed(&legacy, &target);
+
+        assert!(target.join("vellium-tasks.db").is_file());
+        assert!(target.join("migration-v2-complete.marker").is_file());
+        assert!(target.join("window-prefs.json").is_file());
+        // Legacy directory MUST remain intact for safe rollback
+        assert!(legacy_db_path.is_file());
+
+        let migrated_db = AppDatabase::open(target.join("vellium-tasks.db"), Some("en"), None).unwrap();
+        let boot = migrated_db.get_bootstrap().unwrap();
+        assert_eq!(boot.todos.len(), 1);
+        assert_eq!(boot.todos[0].title, "Legacy preserved task");
+        assert_eq!(boot.todos[0].due_time.as_deref(), Some("14:30"));
+        assert_eq!(boot.settings.language, "tr");
     }
 }

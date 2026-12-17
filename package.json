@@ -1,5 +1,5 @@
 {
-  "name": "agendamea",
+  "name": "vellium-tasks",
   "private": true,
   "version": "2.0.0",
   "license": "MIT",
@@ -12,11 +12,11 @@
   "homepage": "https://vellium.dev",
   "repository": {
     "type": "git",
-    "url": "https://github.com/emirtdede/agendamea.git"
+    "url": "https://github.com/emirtdede/vellium-tasks.git"
   },
   "bugs": {
     "email": "support@vellium.dev",
-    "url": "https://github.com/emirtdede/agendamea/issues"
+    "url": "https://github.com/emirtdede/vellium-tasks/issues"
   },
   "type": "module",
   "scripts": {

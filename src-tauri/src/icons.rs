@@ -658,7 +658,7 @@ pub fn compute_icon_hash(
 pub fn icon_ico_path_for_hash(user_data_dir: &Path, hash: &str) -> PathBuf {
     user_data_dir
         .join("dynamic-icons")
-        .join(format!("agendamea-{hash}.ico"))
+        .join(format!("vellium-tasks-{hash}.ico"))
 }
 
 pub fn ensure_dynamic_icon_files(
@@ -673,7 +673,7 @@ pub fn ensure_dynamic_icon_files(
 
     let hash = compute_icon_hash(bg_hex, fg_hex, border_hex, gradient);
 
-    let ico_path = icons_dir.join(format!("agendamea-{hash}.ico"));
+    let ico_path = icons_dir.join(format!("vellium-tasks-{hash}.ico"));
     let tray_png_path = icons_dir.join(format!("tray-{hash}.png"));
     let notif_png_path = icons_dir.join(format!("notif-{hash}.png"));
 
