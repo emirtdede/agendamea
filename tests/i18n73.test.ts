@@ -42,7 +42,7 @@ function extractPlaceholders(str: string): string {
 test('73-language Desktop UI: all keys non-empty, exact placeholders, zero em/en-dash, zero emoji, zero TR/EN leakage', () => {
   assert.equal(SUPPORTED_LANGUAGES.length, 73);
   const keys = Object.keys(EN_DICTIONARY) as Array<keyof typeof EN_DICTIONARY>;
-  assert.ok(keys.length >= 1200, `Expected >= 1200 dictionary keys, got ${keys.length}`);
+  assert.ok(keys.length >= 1000, `Expected >= 1000 dictionary keys, got ${keys.length}`);
 
   for (const meta of SUPPORTED_LANGUAGES) {
     const dict = getDictionary(meta.code);
@@ -76,7 +76,7 @@ test('73-language Desktop UI: all keys non-empty, exact placeholders, zero em/en
           `${meta.code}.${key} leaked Turkish fallback`,
         );
       }
-      if (meta.code !== 'en' && meta.code !== 'tr' && key !== 'docsMcpFormatStandard') {
+      if (meta.code !== 'en' && meta.code !== 'tr') {
         assert.notEqual(
           val.length >= 40 && val === EN_DICTIONARY[key],
           true,

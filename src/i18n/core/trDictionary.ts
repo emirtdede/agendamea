@@ -312,8 +312,6 @@ export const TR_DICTIONARY: UiDictionary = {
   settingsTabLanguage: 'Dil ve Bölge',
   settingsTabSecurity: 'Güvenlik ve Kilit',
   settingsTabSystem: 'Sistem ve Güncelleme',
-  settingsTabDocs: 'CLI ve MCP',
-  settingsTabWebhooks: 'Webhook',
   settingsTabLegal: 'Yasal Belgeler',
   settingsTabAbout: 'Hakkında ve Yasal',
   settingsTabWorkspaceDesc: 'Liste yoğunluğu, menü sayaçları ve yeni görev varsayılanları.',
@@ -342,12 +340,6 @@ export const TR_DICTIONARY: UiDictionary = {
   trashDateTo: 'Bitiş',
   trashNoMatchesTitle: 'Filtreyle eşleşen silinmiş öğe bulunamadı',
   docsSubtitle: 'Terminal komutları (ag) ve yapay zeka MCP sunucusu yapılandırması.',
-  docsCliTitle: 'Terminal ve CLI Komutları (ag)',
-  docsCliDesc:
-    'Uygulama açıkken veya kapalıyken (çevrimdışı SQLite) terminalden kısa komutlarla görev yönetin.',
-  docsMcpTitle: 'MCP Sunucusu (Yapay Zeka Entegrasyonu)',
-  docsMcpDesc:
-    'Claude Desktop, Cursor, Antigravity veya VS Code ayarlarına bu JSON yapılandırmasını yapıştırın (ek Node.js kurulumu gerekmez).',
   docsCopyButton: 'Kopyala',
   docsCopiedLabel: 'Kopyalandı',
   docsCmdListDesc: 'Aktif görevleri 1, 2, 3 diye numaralı listeler (ag bugun, ag onemli)',
@@ -360,15 +352,6 @@ export const TR_DICTIONARY: UiDictionary = {
   docsCmdAddExample: 'ag + Sunumu hazirla @bugun p:yuksek +is',
   docsCmdSearchExample: 'ag ara fatura',
   docsCmdUndoExample: 'ag geri',
-  docsCliInstallButton: 'Terminale Kur (ag)',
-  docsCliInstalledBadge: 'Terminalde Hazır (ag)',
-  docsCliTryTerminalButton: 'Terminalde Dene',
-  docsCliInstallHint:
-    'ag, agenda ve agendamea komutları kullanıcı PATH dizinine eklenir. Mevcut açık terminaller yerine yeni bir terminal açın veya "Terminalde Dene"ye tıklayın.',
-  docsCliAllCommandsToggle:
-    'Tüm Arayüzsüz Komutlar (Detay, Alt Görev, Kategori, Çöp, Matris, Bulut, Ayar)',
-  docsCliAllCommandsHint:
-    'Uygulama arayüzü hiç açılmasa bile Agendamea üzerinde %100 tam kontrol sağlar (ag help all).',
   docsCmdShowExample: 'ag bak 1',
   docsCmdShowDesc: 'Görevin notlarını, alt görevlerini, saatini ve etiketlerini tam gösterir',
   docsCmdEditExample: 'ag edit 1 --time 15:00 --note "Not"',
@@ -391,16 +374,6 @@ export const TR_DICTIONARY: UiDictionary = {
   docsCmdServeExample: 'ag serve start',
   docsCmdServeDesc:
     'Arayüzü açmadan yerel API ve Gelen Webhook sunucusunu arka planda başlatır (ag hook logs)',
-  docsWebhookTitle: 'Webhook (Otomasyon ve Bildirim)',
-  docsWebhookDesc:
-    'Görev eklendiğinde, tamamlandığında veya silindiğinde Discord, Slack, n8n, Zapier veya kendi sunucunuza anlık JSON bildirim gönderin.',
-  docsWebhookUrlPlaceholder: 'https://discord.com/api/webhooks/... veya özel URL',
-  docsWebhookSecretPlaceholder: 'İsteğe bağlı gizli anahtar (X-Agendamea-Signature)',
-  docsWebhookSaveButton: 'Kaydet',
-  docsWebhookTestButton: 'Test Gönder',
-  docsWebhookIncomingTitle: 'Gelen Webhook (Dışarıdan Görev Ekleme)',
-  docsWebhookSavedToast: 'Webhook ayarları kaydedildi.',
-  docsWebhookTestOk: 'Bağlantı başarılı',
   taskDateRangeFilterButton: 'Tarih Aralığı',
   resetDataSectionTitle: 'Verileri Sıfırla (Temiz Başlangıç)',
   resetDataSectionDesc:
@@ -575,65 +548,6 @@ export const TR_DICTIONARY: UiDictionary = {
   aiVoicePiperGroupLabel: 'Yerel Neural Sesler (Kadın / Erkek)',
   aiVoiceSystemGroupLabel: 'Windows Sistem Sesleri (OneCore)',
 
-  docsMcpAutoClientsTitle: 'Yapay Zeka İstemcilerine Tek Tıkla Bağla',
-  docsMcpAutoClientsDesc:
-    'Desteklenen masaüstü ve IDE istemcilerine doğrudan .exe yoluyla güvenli atomik kurulum yapar (mevcut ayarlar yedeklenir).',
-  docsMcpClientInstallBtn: 'Bağla',
-  docsMcpClientUpdateBtn: 'Güncelle',
-  docsMcpClientRemoveBtn: 'Kaldır',
-  docsMcpClientConnectedBadge: 'Bağlı',
-  docsMcpClientLegacyBadge: 'Eski .cmd',
-  docsMcpClientDetectedBadge: 'Algılandı',
-  docsMcpClientRestartHint: 'Değişikliğin geçerli olması için istemciyi yeniden başlatın.',
-  docsMcpTestServerBtn: 'MCP Sunucusunu Test Et',
-  docsMcpTestingServerBtn: 'Test ediliyor...',
-  docsMcpTestOk: 'MCP sunucusu doğrulandı',
-  docsMcpResourcesLabel: 'Kaynaklar',
-  docsMcpPromptsLabel: 'Hazır Promptlar',
-  docsMcpFormatStandard: 'Standart (Claude / Cursor / Antigravity)',
-  docsMcpFormatVsCode: 'VS Code',
-  docsMcpFormatHttp: 'HTTP (Streamable)',
-  docsMcpExamplesLabel: 'Ne sorabilirsiniz?',
-  docsMcpExamplePlan: 'Bugünkü öncelikli görevlerimi saat saat planla',
-  docsMcpExampleTriage: 'Geciken görevlerimi tara ve öncelik sırasına göre öneri ver',
-  docsMcpExampleAdd: 'Yarın 15:00 için yüksek öncelikli müşteri sunumu görevi ekle',
-  webhookAddUrlBtn: 'Hedef URL Ekle',
-  webhookRemoveUrlLabel: 'URL Kaldır',
-  webhookFormatLabel: 'Yük Biçimi (Format)',
-  webhookFormatAuto: 'Otomatik (Discord / Slack / JSON)',
-  webhookFormatDiscord: 'Discord Embed Kartı',
-  webhookFormatSlack: 'Slack Block Kit',
-  webhookFormatGeneric: 'Standart Webhooks JSON',
-  webhookAllowLocalLabel: 'Yerel ağ (localhost / LAN) hedeflerine izin ver',
-  webhookAllowLocalDesc:
-    'Yerel n8n, Home Assistant veya 127.0.0.1 servislerine giden isteklere izin verir (bulut metadata IP adresleri her zaman engellenir).',
-  webhookEventsTitle: 'Gönderilecek Olay Filtreleri',
-  webhookEventsAll: 'Tüm Olaylar (*)',
-  webhookLogsTitle: 'Canlı Teslimat Geçmişi ve Yeniden Deneme Kuyruğu',
-  webhookLogsEmpty: 'Henüz teslimat kaydı yok.',
-  webhookLogsRefreshBtn: 'Yenile',
-  webhookLogsClearBtn: 'Temizle',
-  webhookOutboxTitle: 'Bekleyen / Başarısız Kuyruk (Outbox)',
-  webhookReplayBtn: 'Tekrar Gönder',
-  webhookIncomingToggleLabel: 'Gelen Webhook Etkin',
-  webhookIncomingSecretPlaceholder: 'Gelen webhook gizli anahtarı (boşsa giden anahtar kullanılır)',
-  webhookGenerateSecretBtn: 'Anahtar Üret',
-  webhookRevealSecretLabel: 'Anahtarı göster / gizle',
-  webhookIncomingDisabledWarn:
-    'Gelen webhook şu an kapalı. İstek göndermeden önce yukarıdaki Gelen Webhook anahtarını açın.',
-  webhookLocalhostHint:
-    'Yerel sunucu yalnızca 127.0.0.1 üzerinde dinler. Yerel betikler ve yerel n8n doğrudan bağlanır; Zapier, Make veya bulut n8n için Cloudflare Tunnel / Tailscale gerekir ve uygulama tepsi modunda veya "ag serve start" ile açık kalmalıdır.',
-  webhookShellCurl: 'cURL',
-  webhookShellPowerShell: 'PowerShell',
-  webhookUnsavedBanner:
-    'Kaydedilmemiş webhook değişiklikleri var. Etkinleştirmek için Kaydet butonuna tıklayın.',
-  webhookIncomingTestBtn: 'Gelen Ucu Test Et',
-  webhookIncomingTestOk: 'Gelen webhook ucu doğrulandı',
-  webhookIncomingOnlineBadge: 'Dinliyor',
-  webhookEndpointOverrideBtn: 'Hedef Ayarları',
-  webhookEndpointSecretPlaceholder: 'Bu URL için özel anahtar (boşsa genel anahtar)',
-  webhookEndpointEventsPlaceholder:
-    'Bu URL için olay filtresi (boşsa genel filtre, ör. todo.created,todo.due)',
   aiHardwareGpuVramLabel: 'GPU / VRAM',
   aiHardwareIgpuCpuLabel: 'Dahili GPU / CPU',
   aiHardwareDiskLabel: 'Disk',
@@ -716,107 +630,8 @@ export const TR_DICTIONARY: UiDictionary = {
     'Görev değişiklikleri ve yapay zeka indirme ilerlemesi için canlı SSE akışına bağlanır',
   docsApiSystemInfoDesc: 'Yerel port, SQLite şema sürümü, veri tabanı boyutu ve sayaçları okur',
   docsApiUpdateTodoDesc: 'Mevcut bir görevin herhangi bir alanını ID ile günceller',
-  docsApiWebhookInDesc: 'HMAC-SHA256 doğrulamalı gelen otomasyon uç noktası',
-  docsCliCmdAdd:
-    'Satır içi kısa ifadelerle (@tarih, saat, !, *, ^, #etiket, /Kategori) görev ekler',
-  docsCliCmdAiStatus:
-    'Yerel donanım profilini, Ollama/LM Studio durumunu ve kurulu modelleri gösterir',
-  docsCliCmdAsk: 'Terminalde doğal dil sorgusu veya sesli asistan tarzı komut çalıştırır',
-  docsCliCmdCal: 'Görevleri tarihe göre kronolojik Takvim görünümünde listeler',
-  docsCliCmdCatAdd: 'İsteğe bağlı HEX rengiyle yeni kategori oluşturur',
-  docsCliCmdCatPin: 'Bir kategoriyi kenar çubuğunun üstüne sabitler veya çözer',
-  docsCliCmdDoctor: 'Yerel ortam tanılaması çalıştırır (SQLite, portlar, CLI PATH, MCP)',
-  docsCliCmdDone: 'Bir veya daha fazla görevi numara ya da anahtar kelimeyle tamamlar',
-  docsCliCmdEdit: 'Mevcut bir görevin tarih, saat, öncelik veya başlığını günceller',
-  docsCliCmdHookTest: 'Tanımlı giden webhook adreslerine canlı test yükü gönderir',
-  docsCliCmdKanban: 'Terminalde öncelik veya duruma göre Kanban panosu gösterir',
-  docsCliCmdList: 'Aktif görevleri 1 tabanlı hızlı erişim numaralarıyla listeler',
-  docsCliCmdMatrix: 'Aktif görevleri 4 Eisenhower Matrisi kadranına göre gruplar',
-  docsCliCmdPin: 'Görevi listenin üstüne sabitler veya sabitlemeyi kaldırır',
-  docsCliCmdRag: 'Görevlerde ve uzun notlarda hibrit FTS5 + vektör RAG araması yapar',
-  docsCliCmdRemove: 'Bir veya daha fazla görevi güvenli biçimde Çöp Kutusuna taşır',
-  docsCliCmdServeStart: 'Arayüzü açmadan başsız yerel API ve webhook servisini başlatır',
-  docsCliCmdSet: 'Herhangi bir Agendamea tercihini doğrudan terminalden değiştirir',
-  docsCliCmdShow: 'Notlar, alt görevler ve etiketler dahil tek görevin tüm detaylarını gösterir',
-  docsCliCmdStat: 'Canlı görev, kategori ve çöp kutusu özet sayaçlarını yazar',
-  docsCliCmdSubAdd: 'Mevcut bir üst göreve yeni alt görev ekler',
-  docsCliCmdSubToggle: 'Numaralı bir alt görevin tamamlanma durumunu değiştirir',
-  docsCliCmdSyncPull: 'Bağlı bulut eşitleme klasöründeki yedeği geri yükler',
-  docsCliCmdSyncPush: 'Bağlı bulut eşitleme klasörüne atomik anlık görüntü yazar',
-  docsCliCmdToday: 'Bugüne planlanan ve gecikmiş görevleri listeler',
-  docsCliCmdTrash: 'Çöp Kutusundaki silinmiş görev ve kategorileri gösterir',
-  docsCliCmdUndo: 'Çöp Kutusundaki en son silinen görev veya kategoriyi geri yükler',
-  docsCliDryRunLabel: 'Canlı Güvenli Kontrol Çalıştır',
-  docsCliFlagJsonDesc:
-    'Betikler, jq ve PowerShell boru hatları için yapılandırılmış JSON çıktısı üretir',
-  docsCliFlagNoteSubDesc: 'Oluşturma anında detaylı notlar ve birden fazla alt görev ekler',
-  docsCliFlagsTitle: 'Parametreler ve Borulama (Pipe) Rehberi',
-  docsCliGroupAiAndSystem: 'Yapay Zeka, RAG ve Tanılama',
-  docsCliGroupOrg: 'Alt Görevler, Kategoriler ve Görünümler',
-  docsCliGroupSyncAndDaemon: 'Çöp Kutusu, Bulut Eşitleme ve Servis',
-  docsCliGroupTasks: 'Görev Yönetimi',
-  docsCliPipeAddDesc:
-    'Standart girdiden (stdin) yönlendirilen satırları doğrudan göreve dönüştürür',
-  docsCliPipeExportDesc: 'Tüm çalışma alanı JSON yedeğini doğrudan standart çıktıya aktarır',
   docsDesktopOnlyNotice:
     'CLI PATH kurulumu, terminal başlatma ve otomatik MCP istemci algılama için Agendamea Masaüstü uygulaması gerekir.',
-  docsMcpBadgeDestructive: 'Onay Gerekir',
-  docsMcpBadgeReadOnly: 'Salt Okunur',
-  docsMcpClientErrorBadge: 'Yapılandırma Hatası',
-  docsMcpClientNotFoundBadge: 'Kurulu Değil',
-  docsMcpFormatClaudeCli: 'Claude Code / Codex CLI',
-  docsMcpHttpHint:
-    'Agendamea Masaüstü uygulamasının veya başsız "ag serve start" servisinin açık olmasını gerektirir',
-  docsMcpInstalledOk: 'MCP yapılandırması başarıyla kuruldu.',
-  docsMcpOpenConfigFolder: 'Yapılandırma Konumunu Aç',
-  docsMcpParamsLabel: 'Parametreler',
-  docsMcpRemovedOk: 'MCP yapılandırması kaldırıldı.',
-  docsMcpRunNowButton: 'Canlı Test Et',
-  docsMcpTemplatesTitle: 'Dinamik Kaynak Şablonları',
-  docsMcpTestFailed: 'MCP doğrulaması başarısız',
-  docsMcpToolAddTask:
-    'Tarih, saat, öncelik, etiket, kategori ve alt görevlerle yeni görev oluşturur.',
-  docsMcpToolAiStatus:
-    'Yerel GPU/VRAM donanım profilini, önerilen kademeyi ve kurulu yapay zeka modellerini okur.',
-  docsMcpToolAsk:
-    'Doğal dil sorgusu veya komutu çalıştırır (varsayılan salt okunur; silme işlemlerinde onay kodu gerekir).',
-  docsMcpToolBackupSync:
-    'JSON yedekleme/geri yükleme, bulut klasör eşitleme, webhook testi veya sıfırlama işlemlerini yönetir.',
-  docsMcpToolClearCompleted:
-    'Tamamlanan görevleri (isteğe bağlı olarak belirli bir kategoride) Çöp Kutusuna taşır.',
-  docsMcpToolCompleteTask: 'Mevcut bir görevi tamamlandı veya aktif olarak işaretler.',
-  docsMcpToolDeleteTask: 'Bir görevi ID, numara veya anahtar kelimeyle Çöp Kutusuna taşır.',
-  docsMcpToolGetSettings:
-    'Tüm Agendamea tercihlerini, bulut eşitleme yolunu ve webhook ayarlarını okur.',
-  docsMcpToolGetTask: 'Notlar ve alt görevler dahil tek bir görevin tüm detaylarını getirir.',
-  docsMcpToolListCategories:
-    'Aktif kategorileri renk, sabitleme durumu ve görev sayılarıyla listeler.',
-  docsMcpToolListTasks:
-    'Görevleri durum, kategori, öncelik, etiket, arama, tarih aralığı ve sayfalama ile listeler.',
-  docsMcpToolListTrash: 'Çöp Kutusundaki silinmiş görev ve kategorileri filtrelerle inceler.',
-  docsMcpToolManageCategory:
-    'Kategori oluşturur, yeniden adlandırır, renklendirir, sabitler, sıralar veya siler.',
-  docsMcpToolManageSubtask: 'Bir üst göreve alt görev ekler, günceller, tamamlar veya siler.',
-  docsMcpToolManageTrash:
-    'Çöp Kutusundan öğe geri yükler, kalıcı siler veya boşaltır (kalıcı işlemler confirm: true gerektirir).',
-  docsMcpToolMatrix: 'Aktif görevleri Q1-Q4 Eisenhower Matrisi kadranlarına göre döndürür.',
-  docsMcpToolPinTask: 'Bir görevi listenin üstüne sabitler veya sabitlemeyi kaldırır.',
-  docsMcpToolSemanticSearch:
-    'Görev ve notlar üzerinde parçalı hibrit FTS5 BM25 + Vektör RRF anlamsal arama yapar.',
-  docsMcpToolStatus:
-    'Aktif, bugün, önemli, sabitlenen, tamamlanan, çöp kutusu sayaçlarını ve depolama modunu döndürür.',
-  docsMcpToolUpdateSettings:
-    'Tema, dil, yakınlaştırma, webhook veya bildirim gibi tercihleri kısmi olarak günceller.',
-  docsMcpToolUpdateTask:
-    'Mevcut bir görevin herhangi bir alanını veya manuel sıralama konumunu günceller.',
-  docsMcpToolViews:
-    'Yapılandırılmış Kanban panosu, kronolojik Takvim ajandası veya Eisenhower Matrisi döndürür.',
-  docsMcpToolWebhookServer:
-    'Başsız servisi (başlat/durdur/durum) yönetir, webhook günlüklerini/kuyruğunu inceler veya güncellemeleri denetler.',
-  docsMcpToolsShortLabel: 'Araç',
-  docsMcpToolsTitle: 'Etkileşimli MCP Araç Gezgini',
-  docsMcpTryLiveHint:
-    'Şemayı görmek ve salt okunur araçları canlı test etmek için herhangi bir araca tıklayın',
   docsPlaygroundDesc:
     'Aşağıya doğal görev sözdizimi yazın veya bir örneğe tıklayın; tarih, saat, öncelik, etiket ve kategorilerin nasıl ayrıştırıldığını anında görün.',
   docsPlaygroundEmptyTitle: '(Görev başlığı yazın...)',
@@ -924,8 +739,6 @@ export const TR_DICTIONARY: UiDictionary = {
   updateStoreManagedDesc:
     'Bu sürümün otomatik güncellemeleri ve paket bütünlüğü doğrudan Microsoft Store tarafından yönetilir.',
   updateStoreManagedTitle: 'Microsoft Store Tarafından Yönetilir',
-  webhookEndpointPausedBadge: 'Duraklatıldı',
-  webhookIncomingResponsePreviewLabel: 'Beklenen JSON Yanıtı:',
   changelogV110Item1:
     'Cihaz içi Yerel Yapay Zeka, Hibrit RAG (FTS5 + Vektör RRF) ve Çevrimdışı Nöral Sesli Dikte (RNNoise WASM + Silero VAD v5 + Piper VITS ONNX TTS).',
   changelogV110Item2:
@@ -961,7 +774,6 @@ export const TR_DICTIONARY: UiDictionary = {
   colorCream: 'Krem',
   colorGold: 'Altın',
   cloudCustomFolderLabel: 'Özel Klasör',
-  docsCliEmptyOutput: '(boş çıktı)',
   calendarPrevMonth: 'Önceki ay',
   calendarNextMonth: 'Sonraki ay',
   sttErrorInvalidAudio: 'Geçersiz ses verisi.',
