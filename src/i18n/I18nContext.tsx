@@ -3,11 +3,11 @@ import { createContext, useContext, useEffect, useMemo } from 'react';
 import { safeSetLocalStorage } from '../utils/storage';
 import {
   type AboutTabCopy,
-  EN_ABOUT_COPY,
-  EN_SHORTCUTS_COPY,
+  EMPTY_ABOUT_COPY,
+  EMPTY_SHORTCUTS_COPY,
   type ShortcutsTabCopy,
 } from './core/aboutAndShortcutsCopy';
-import { type AiCopyDictionary, EN_AI_COPY } from './core/aiCopy';
+import { type AiCopyDictionary, EMPTY_AI_COPY } from './core/aiCopy';
 import { resolveCategoryColorName, resolveThemeColorName } from './core/errorLocalizer';
 import type { LegalDocId, LegalDocumentContent, UiDictionary } from './core/types';
 import {
@@ -50,9 +50,9 @@ const I18nContext = createContext<I18nContextValue>({
   getThemeDisplayName: (_themeId, fallback) => fallback,
   getCategoryColorDisplayName: (_hex, fallback) => fallback,
   legalDocs: EMPTY_LOCALE_BUNDLE.legal,
-  aiCopy: EN_AI_COPY,
-  aboutCopy: EN_ABOUT_COPY,
-  shortcutsCopy: EN_SHORTCUTS_COPY,
+  aiCopy: EMPTY_AI_COPY,
+  aboutCopy: EMPTY_ABOUT_COPY,
+  shortcutsCopy: EMPTY_SHORTCUTS_COPY,
 });
 
 declare global {

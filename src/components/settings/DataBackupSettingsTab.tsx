@@ -12,8 +12,8 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from '../../api/client';
+import { localizeErrorMessage } from '../../i18n/core/errorLocalizer';
 import { useI18n } from '../../i18n/I18nContext';
-import { localizeErrorMessage } from '../../i18n/translations';
 import type {
   BootstrapPayload,
   CloudBackupFileEntry,

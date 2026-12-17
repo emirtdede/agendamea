@@ -2,27 +2,24 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import {
-  EN_ABOUT_COPY,
-  EN_SHORTCUTS_COPY,
-  TR_ABOUT_COPY,
-  TR_SHORTCUTS_COPY,
-} from '../src/i18n/core/aboutAndShortcutsCopy.ts';
-import { EN_AI_COPY, TR_AI_COPY } from '../src/i18n/core/aiCopy.ts';
+import { EN_ABOUT_COPY, EN_SHORTCUTS_COPY } from '../src/i18n/core/enAboutAndShortcuts.ts';
+import { EN_AI_COPY } from '../src/i18n/core/enAiCopy.ts';
+import { TR_ABOUT_COPY, TR_SHORTCUTS_COPY } from '../src/i18n/core/trAboutAndShortcuts.ts';
+import { TR_AI_COPY } from '../src/i18n/core/trAiCopy.ts';
 import { SUPPORTED_LANGUAGES } from '../src/i18n/languages.ts';
-import {
-  getAboutCopyForLanguage,
-  getAiCopyForLanguage,
-  getDictionary,
-  getLegalDocuments,
-  getShortcutsCopyForLanguage,
-} from '../src/i18n/localesWorld.ts';
 import {
   EN_DICTIONARY,
   EN_LEGAL_DOCUMENTS,
   type LegalDocId,
   TR_DICTIONARY,
 } from '../src/i18n/translations.ts';
+import {
+  getAboutCopyForLanguage,
+  getAiCopyForLanguage,
+  getDictionary,
+  getLegalDocuments,
+  getShortcutsCopyForLanguage,
+} from './helpers/localesWorld.ts';
 
 const FORBIDDEN_DASH_RE = /[\u2013\u2014]/;
 const FORBIDDEN_EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u;

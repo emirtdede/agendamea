@@ -1,13 +1,10 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
-import {
-  EN_ABOUT_COPY,
-  EN_SHORTCUTS_COPY,
-  TR_ABOUT_COPY,
-  TR_SHORTCUTS_COPY,
-} from '../../src/i18n/core/aboutAndShortcutsCopy';
-import { EN_AI_COPY, TR_AI_COPY } from '../../src/i18n/core/aiCopy';
+import { EN_ABOUT_COPY, EN_SHORTCUTS_COPY } from '../../src/i18n/core/enAboutAndShortcuts';
+import { EN_AI_COPY } from '../../src/i18n/core/enAiCopy';
+import { TR_ABOUT_COPY, TR_SHORTCUTS_COPY } from '../../src/i18n/core/trAboutAndShortcuts';
+import { TR_AI_COPY } from '../../src/i18n/core/trAiCopy';
 import { seedLoadedLocaleBundle } from '../../src/i18n/localeLoader';
 import {
   EN_DICTIONARY,

@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { isValidLanguageCode, SUPPORTED_LANGUAGES } from '../../src/i18n/languages';
-import { getDictionary, getLegalDocuments } from '../../src/i18n/localesWorld';
 import {
   EN_DICTIONARY,
   localizeErrorMessage,
@@ -25,6 +24,7 @@ import {
   sanitizeDueTime,
   sanitizeTags,
 } from '../../src/utils/todoLogic';
+import { getDictionary, getLegalDocuments } from '../helpers/localesWorld';
 
 test('QA: Optional start-end dates, 73-language i18n, legal documents & semver update checker work cleanly', () => {
   // 1. Exactly 73 world supported languages (all continents), all valid with complete dictionaries and legal documents

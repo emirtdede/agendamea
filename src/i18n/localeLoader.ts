@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import {
   type AboutTabCopy,
-  EN_ABOUT_COPY,
-  EN_SHORTCUTS_COPY,
+  EMPTY_ABOUT_COPY,
+  EMPTY_SHORTCUTS_COPY,
   registerAboutAndShortcutsResolvers,
   type ShortcutsTabCopy,
 } from './core/aboutAndShortcutsCopy';
-import { type AiCopyDictionary, EN_AI_COPY, registerAiCopyResolver } from './core/aiCopy';
+import { type AiCopyDictionary, EMPTY_AI_COPY, registerAiCopyResolver } from './core/aiCopy';
 import type { LegalDocId, LegalDocumentContent, UiDictionary } from './core/types';
 import type { LanguageCode } from './languages';
 
@@ -42,9 +42,9 @@ const EMPTY_LEGAL_FALLBACK: Record<LegalDocId, LegalDocumentContent> = {
 export const EMPTY_LOCALE_BUNDLE: LocaleBundle = {
   dict: EMPTY_DICT_FALLBACK,
   legal: EMPTY_LEGAL_FALLBACK,
-  ai: EN_AI_COPY,
-  about: EN_ABOUT_COPY,
-  shortcuts: EN_SHORTCUTS_COPY,
+  ai: EMPTY_AI_COPY,
+  about: EMPTY_ABOUT_COPY,
+  shortcuts: EMPTY_SHORTCUTS_COPY,
 };
 
 const LOCALE_IMPORTERS: Record<LanguageCode, () => Promise<LocaleBundle>> = {
@@ -254,9 +254,9 @@ export function useResolvedLocaleBundle(lang: LanguageCode): {
     return {
       dict: active.dict,
       legalDocs: active.legal,
-      aiCopy: active.ai ?? EN_AI_COPY,
-      aboutCopy: active.about ?? EN_ABOUT_COPY,
-      shortcutsCopy: active.shortcuts ?? EN_SHORTCUTS_COPY,
+      aiCopy: active.ai ?? EMPTY_AI_COPY,
+      aboutCopy: active.about ?? EMPTY_ABOUT_COPY,
+      shortcutsCopy: active.shortcuts ?? EMPTY_SHORTCUTS_COPY,
       isLoading: !loaded,
     };
   }, [lang, version]);

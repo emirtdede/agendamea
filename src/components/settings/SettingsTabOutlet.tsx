@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import type { LegalDocId } from '../../i18n/translations';
 import { notificationStore, useNotificationSelector } from '../../store/notificationStore';
 import { preferencesStore, usePreferencesSelector } from '../../store/preferencesStore';
@@ -6,19 +6,45 @@ import { shortcutStore, useShortcutSelector } from '../../store/shortcutStore';
 import { useWorkspaceSnapshotSelector } from '../../store/workspaceSnapshotStore';
 import type { BootstrapPayload, OneDriveStatus, SettingsTabId } from '../../types';
 import type { ShortcutActionId } from '../../utils/shortcuts';
-import { AboutLegalSettingsTab } from './AboutLegalSettingsTab';
-import { AccessibilitySettingsTab } from './AccessibilitySettingsTab';
-import { AiSettingsTab } from './AiSettingsTab';
 import { AppearanceSettingsTab } from './AppearanceSettingsTab';
-import { AppIconSettingsTab } from './AppIconSettingsTab';
-import { DataBackupSettingsTab, type PendingImportState } from './DataBackupSettingsTab';
-import { GeneralSettingsTab } from './GeneralSettingsTab';
-import { LanguageRegionSettingsTab } from './LanguageRegionSettingsTab';
-import { NotificationsSettingsTab } from './NotificationsSettingsTab';
-import { SecuritySettingsTab } from './SecuritySettingsTab';
-import { ShortcutsSettingsTab } from './ShortcutsSettingsTab';
-import { SystemUpdatesSettingsTab } from './SystemUpdatesSettingsTab';
-import { TrashSettingsTab } from './TrashSettingsTab';
+import type { PendingImportState } from './DataBackupSettingsTab';
+
+const AboutLegalSettingsTab = React.lazy(() =>
+  import('./AboutLegalSettingsTab').then((m) => ({ default: m.AboutLegalSettingsTab })),
+);
+const AccessibilitySettingsTab = React.lazy(() =>
+  import('./AccessibilitySettingsTab').then((m) => ({ default: m.AccessibilitySettingsTab })),
+);
+const AiSettingsTab = React.lazy(() =>
+  import('./AiSettingsTab').then((m) => ({ default: m.AiSettingsTab })),
+);
+const AppIconSettingsTab = React.lazy(() =>
+  import('./AppIconSettingsTab').then((m) => ({ default: m.AppIconSettingsTab })),
+);
+const DataBackupSettingsTab = React.lazy(() =>
+  import('./DataBackupSettingsTab').then((m) => ({ default: m.DataBackupSettingsTab })),
+);
+const GeneralSettingsTab = React.lazy(() =>
+  import('./GeneralSettingsTab').then((m) => ({ default: m.GeneralSettingsTab })),
+);
+const LanguageRegionSettingsTab = React.lazy(() =>
+  import('./LanguageRegionSettingsTab').then((m) => ({ default: m.LanguageRegionSettingsTab })),
+);
+const NotificationsSettingsTab = React.lazy(() =>
+  import('./NotificationsSettingsTab').then((m) => ({ default: m.NotificationsSettingsTab })),
+);
+const SecuritySettingsTab = React.lazy(() =>
+  import('./SecuritySettingsTab').then((m) => ({ default: m.SecuritySettingsTab })),
+);
+const ShortcutsSettingsTab = React.lazy(() =>
+  import('./ShortcutsSettingsTab').then((m) => ({ default: m.ShortcutsSettingsTab })),
+);
+const SystemUpdatesSettingsTab = React.lazy(() =>
+  import('./SystemUpdatesSettingsTab').then((m) => ({ default: m.SystemUpdatesSettingsTab })),
+);
+const TrashSettingsTab = React.lazy(() =>
+  import('./TrashSettingsTab').then((m) => ({ default: m.TrashSettingsTab })),
+);
 
 export interface SettingsNavigationSignal {
   expandSectionId?: string;
@@ -434,5 +460,5 @@ export const SettingsTabOutlet = React.memo(function SettingsTabOutlet({
     }
   };
 
-  return renderActiveTab();
+  return <Suspense fallback={null}>{renderActiveTab()}</Suspense>;
 });
