@@ -160,7 +160,7 @@ describe('Selector Store Isolation (React 19 useSyncExternalStore)', () => {
     expect(updater.getState().updateState.status).toBe('checking');
 
     const shortcuts = createShortcutStore(persist, onErr);
-    shortcuts.hydrate(BASE_SETTINGS, { fallbackDefaults: true, syncElectron: true });
+    shortcuts.hydrate(BASE_SETTINGS, { fallbackDefaults: true, syncDesktop: true });
     shortcuts.setGlobalQuickAddEnabled(false);
     shortcuts.setGlobalQuickAddKey('CommandOrControl+Shift+A');
     shortcuts.setGlobalShortcutsEnabled(false);

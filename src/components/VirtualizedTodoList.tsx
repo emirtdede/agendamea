@@ -63,6 +63,30 @@ export function findRowIndexAtOffset(offsets: readonly number[], offsetPx: numbe
   return lo;
 }
 
+interface VirtualRowProps {
+  id: string;
+  registerRowNode: (id: string, node: HTMLDivElement | null) => void;
+  children: React.ReactNode;
+}
+
+const VirtualRow = React.memo(function VirtualRow({
+  id,
+  registerRowNode,
+  children,
+}: VirtualRowProps) {
+  const ref = useCallback(
+    (node: HTMLDivElement | null) => {
+      registerRowNode(id, node);
+    },
+    [id, registerRowNode],
+  );
+  return (
+    <div data-vrow-id={id} ref={ref}>
+      {children}
+    </div>
+  );
+});
+
 export const VirtualizedTodoList = React.memo(function VirtualizedTodoList({
   todos,
   categoryMap,
@@ -265,7 +289,7 @@ export const VirtualizedTodoList = React.memo(function VirtualizedTodoList({
       {topSpacerPx > 0 && <div aria-hidden="true" style={{ height: `${topSpacerPx}px` }} />}
       {slice.map((todo) =>
         shouldVirtualize ? (
-          <div key={todo.id} data-vrow-id={todo.id} ref={(node) => registerRowNode(todo.id, node)}>
+          <VirtualRow key={todo.id} id={todo.id} registerRowNode={registerRowNode}>
             <TodoItemView
               todo={todo}
               category={todo.categoryId ? categoryMap.get(todo.categoryId) : undefined}
@@ -292,7 +316,7 @@ export const VirtualizedTodoList = React.memo(function VirtualizedTodoList({
               onTagClick={onTagClick}
               onContextMenu={onContextMenu}
             />
-          </div>
+          </VirtualRow>
         ) : (
           <TodoItemView
             key={todo.id}

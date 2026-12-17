@@ -80,6 +80,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
   const voiceSessionRef = useRef<VoiceCaptureSession | null>(null);
   const aiActionLockRef = useRef(false);
   const lastAiTriggerAtRef = useRef(0);
+  const aiParseSeqRef = useRef(0);
 
   useEffect(() => {
     setPriority(defaultPriority);
@@ -228,7 +229,13 @@ export const QuickAddBar = React.memo(function QuickAddBar({
   const handleAiSmartParse = useCallback(async () => {
     const raw = title.trim();
     const now = Date.now();
-    if (!raw || isAiBusy || aiActionLockRef.current || now - lastAiTriggerAtRef.current < 1200) {
+    if (
+      !raw ||
+      isRecordingVoice ||
+      isAiBusy ||
+      aiActionLockRef.current ||
+      now - lastAiTriggerAtRef.current < 1200
+    ) {
       return;
     }
     lastAiTriggerAtRef.current = now;
@@ -237,22 +244,25 @@ export const QuickAddBar = React.memo(function QuickAddBar({
       setAiNotice({ text: aiCopy.aiNotInstalledPrompt, needsSetup: true });
       return;
     }
+    const reqSeq = ++aiParseSeqRef.current;
     aiActionLockRef.current = true;
     setIsAiBusy(true);
     try {
       const draft = await aiClient.parseTask(raw, lang, todayStr);
-      if (isMountedRef.current) {
+      if (isMountedRef.current && aiParseSeqRef.current === reqSeq) {
         setAiNotice(null);
         setAiDraft(draft);
       }
     } catch (err) {
-      if (!isMountedRef.current) return;
+      if (!isMountedRef.current || aiParseSeqRef.current !== reqSeq) return;
       setAiNotice(localizeAiError(err, aiCopy));
     } finally {
-      aiActionLockRef.current = false;
-      if (isMountedRef.current) setIsAiBusy(false);
+      if (aiParseSeqRef.current === reqSeq) {
+        aiActionLockRef.current = false;
+        if (isMountedRef.current) setIsAiBusy(false);
+      }
     }
-  }, [title, isAiBusy, lang, todayStr, aiCopy]);
+  }, [title, isRecordingVoice, isAiBusy, lang, todayStr, aiCopy]);
 
   const effectiveCategoryId = categoryOverride !== undefined ? categoryOverride : defaultCategoryId;
   const effectiveDueDate = dueDateOverride !== undefined ? dueDateOverride : defaultDueDate;
@@ -278,6 +288,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
         important: defaultImportant || aiDraft.priority === 'high',
       });
       if (isMountedRef.current) {
+        aiParseSeqRef.current += 1;
         setTitle('');
         setAiDraft(null);
         setAiNotice(null);
@@ -529,6 +540,8 @@ export const QuickAddBar = React.memo(function QuickAddBar({
         important: defaultImportant,
       });
       if (!isMountedRef.current) return;
+      aiParseSeqRef.current += 1;
+      setAiDraft(null);
       setTitle('');
       setPriority(defaultPriority);
       setStartDate(null);
@@ -650,7 +663,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
           <button
             type="button"
             data-testid="quickadd-ai-parse-btn"
-            disabled={isAiBusy}
+            disabled={isAiBusy || isRecordingVoice}
             onClick={() => void handleAiSmartParse()}
             aria-label={aiCopy.quickAddAiParseTitle}
             title={aiCopy.quickAddAiParseTitle}

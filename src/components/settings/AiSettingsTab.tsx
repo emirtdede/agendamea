@@ -115,7 +115,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
   const actionInFlightRef = useRef(false);
   const controlInFlightRef = useRef(false);
   const ollamaFormDirtyRef = useRef(false);
-  const lastActionAtRef = useRef(0);
+  const lastActionAtMapRef = useRef<Map<string, number>>(new Map());
   const noticeTimerRef = useRef<number | null>(null);
   const cooldownTimerRef = useRef<number | null>(null);
   const copiedTimerRef = useRef<number | null>(null);
@@ -280,13 +280,14 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
   }, [confirmManifest, infoModalOpen]);
 
   const runGuardedAction = useCallback(
-    async (fn: () => Promise<void>, cooldownMs = ACTION_COOLDOWN_MS) => {
+    async (actionKey: string, fn: () => Promise<void>, cooldownMs = ACTION_COOLDOWN_MS) => {
       const now = Date.now();
-      if (actionInFlightRef.current || now - lastActionAtRef.current < cooldownMs) {
+      const prevAt = lastActionAtMapRef.current.get(actionKey) ?? 0;
+      if (actionInFlightRef.current || (cooldownMs > 0 && now - prevAt < cooldownMs)) {
         return;
       }
       actionInFlightRef.current = true;
-      lastActionAtRef.current = now;
+      lastActionAtMapRef.current.set(actionKey, now);
       setIsBusy(true);
       setErrorMsg(null);
       try {
@@ -369,13 +370,17 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
     setConfirmManifest(null);
     setRiskAccepted(false);
 
-    await runGuardedAction(async () => {
-      await aiClient.installPackage(targetId, riskOk);
-      await loadSnapshot(false);
-      if (isMountedRef.current) {
-        flashStatusNotice(copyRef.current.statusReady);
-      }
-    }, 1200);
+    await runGuardedAction(
+      'install',
+      async () => {
+        await aiClient.installPackage(targetId, riskOk);
+        await loadSnapshot(false);
+        if (isMountedRef.current) {
+          flashStatusNotice(copyRef.current.statusReady);
+        }
+      },
+      0,
+    );
   }, [confirmManifest, riskAccepted, runGuardedAction, loadSnapshot, flashStatusNotice]);
 
   const handlePauseResumeCancel = useCallback(async (action: 'pause' | 'resume' | 'cancel') => {
@@ -397,69 +402,89 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
   }, []);
 
   const handleRepair = useCallback(async () => {
-    await runGuardedAction(async () => {
-      await aiClient.repairPackage();
-      await loadSnapshot(false);
-      if (isMountedRef.current) {
-        flashStatusNotice(copyRef.current.statusReady);
-      }
-    }, 1500);
+    await runGuardedAction(
+      'repair',
+      async () => {
+        await aiClient.repairPackage();
+        await loadSnapshot(false);
+        if (isMountedRef.current) {
+          flashStatusNotice(copyRef.current.statusReady);
+        }
+      },
+      1500,
+    );
   }, [runGuardedAction, loadSnapshot, flashStatusNotice]);
 
   const handleCleanupStorage = useCallback(async () => {
-    await runGuardedAction(async () => {
-      const res = await aiClient.cleanupStorage();
-      await loadSnapshot(false);
-      const msg = `${copyRef.current.cleanupCompletedPrefix} ${res.removedFiles} (${formatBytes(res.freedBytes)})`;
-      if (isMountedRef.current) {
-        flashStatusNotice(msg);
-      }
-    }, 1500);
+    await runGuardedAction(
+      'cleanup',
+      async () => {
+        const res = await aiClient.cleanupStorage();
+        await loadSnapshot(false);
+        const msg = `${copyRef.current.cleanupCompletedPrefix} ${res.removedFiles} (${formatBytes(res.freedBytes)})`;
+        if (isMountedRef.current) {
+          flashStatusNotice(msg);
+        }
+      },
+      1500,
+    );
   }, [runGuardedAction, loadSnapshot, flashStatusNotice]);
 
   const handleUninstallManaged = useCallback(async () => {
     setUninstallConfirmOpen(false);
-    await runGuardedAction(async () => {
-      await aiClient.uninstallPackage();
-      await loadSnapshot(true);
-      if (isMountedRef.current) {
-        flashStatusNotice(copyRef.current.uninstalledManagedNotice);
-      }
-    }, 1500);
+    await runGuardedAction(
+      'uninstall',
+      async () => {
+        await aiClient.uninstallPackage();
+        await loadSnapshot(true);
+        if (isMountedRef.current) {
+          flashStatusNotice(copyRef.current.uninstalledManagedNotice);
+        }
+      },
+      0,
+    );
   }, [runGuardedAction, loadSnapshot, flashStatusNotice]);
 
   const handleComputePreference = useCallback(
     async (pref: AiComputePreference) => {
       if (!snapshot || snapshot.preferences.computePreference === pref) return;
-      await runGuardedAction(async () => {
-        await aiClient.updatePreferences({
-          ...snapshot.preferences,
-          computePreference: pref,
-        });
-        await loadSnapshot(false);
-      }, 500);
+      await runGuardedAction(
+        'compute',
+        async () => {
+          await aiClient.updatePreferences({
+            ...snapshot.preferences,
+            computePreference: pref,
+          });
+          await loadSnapshot(false);
+        },
+        500,
+      );
     },
     [snapshot, runGuardedAction, loadSnapshot],
   );
 
   const handleProbeOllama = useCallback(async () => {
     setOllamaHealthMsg(null);
-    await runGuardedAction(async () => {
-      const probed = await aiClient.configureOllama({
-        baseUrl: ollamaUrl,
-        allowRemoteHost,
-        blockCloudProxy,
-        taskAssistModel: ollamaTaskModel || null,
-        semanticSearchModel: ollamaEmbedModel || null,
-      });
-      ollamaFormDirtyRef.current = false;
-      if (probed.connected) {
-        await aiClient.switchMode('custom_provider');
-      } else if (probed.lastError) {
-        setErrorMsg(localizeAiError(probed.lastError, copyRef.current).text);
-      }
-      await loadSnapshot(false);
-    }, 1500);
+    await runGuardedAction(
+      'ollama-probe',
+      async () => {
+        const probed = await aiClient.configureOllama({
+          baseUrl: ollamaUrl,
+          allowRemoteHost,
+          blockCloudProxy,
+          taskAssistModel: ollamaTaskModel || null,
+          semanticSearchModel: ollamaEmbedModel || null,
+        });
+        ollamaFormDirtyRef.current = false;
+        if (probed.connected) {
+          await aiClient.switchMode('custom_provider');
+        } else if (probed.lastError) {
+          setErrorMsg(localizeAiError(probed.lastError, copyRef.current).text);
+        }
+        await loadSnapshot(false);
+      },
+      1500,
+    );
   }, [
     ollamaUrl,
     allowRemoteHost,
@@ -475,17 +500,21 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
       setOllamaTaskModel(nextTaskModel);
       setOllamaEmbedModel(nextEmbedModel);
       ollamaFormDirtyRef.current = true;
-      await runGuardedAction(async () => {
-        await aiClient.configureOllama({
-          baseUrl: ollamaUrl,
-          allowRemoteHost,
-          blockCloudProxy,
-          taskAssistModel: nextTaskModel || null,
-          semanticSearchModel: nextEmbedModel || null,
-        });
-        ollamaFormDirtyRef.current = false;
-        await loadSnapshot(false);
-      }, 350);
+      await runGuardedAction(
+        'ollama-models',
+        async () => {
+          await aiClient.configureOllama({
+            baseUrl: ollamaUrl,
+            allowRemoteHost,
+            blockCloudProxy,
+            taskAssistModel: nextTaskModel || null,
+            semanticSearchModel: nextEmbedModel || null,
+          });
+          ollamaFormDirtyRef.current = false;
+          await loadSnapshot(false);
+        },
+        350,
+      );
     },
     [ollamaUrl, allowRemoteHost, blockCloudProxy, runGuardedAction, loadSnapshot],
   );
@@ -493,66 +522,78 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
   const handleHealthTestOllama = useCallback(async () => {
     if (!ollamaTaskModel) return;
     setOllamaHealthMsg(null);
-    await runGuardedAction(async () => {
-      try {
-        const res = await aiClient.testOllamaHealth(ollamaTaskModel);
-        if (isMountedRef.current) {
-          setOllamaHealthMsg(
-            `${ollamaTaskModel}: ${copyRef.current.ollamaHealthOkLabel} (${res.latencyMs} ms)`,
-          );
+    await runGuardedAction(
+      'ollama-health',
+      async () => {
+        try {
+          const res = await aiClient.testOllamaHealth(ollamaTaskModel);
+          if (isMountedRef.current) {
+            setOllamaHealthMsg(
+              `${ollamaTaskModel}: ${copyRef.current.ollamaHealthOkLabel} (${res.latencyMs} ms)`,
+            );
+          }
+        } catch (err) {
+          if (isMountedRef.current) {
+            setOllamaHealthMsg(localizeAiError(err, copyRef.current).text);
+          }
         }
-      } catch (err) {
-        if (isMountedRef.current) {
-          setOllamaHealthMsg(localizeAiError(err, copyRef.current).text);
-        }
-      }
-    }, 1500);
+      },
+      1500,
+    );
   }, [ollamaTaskModel, runGuardedAction]);
 
   const handleReturnToManaged = useCallback(async () => {
-    await runGuardedAction(async () => {
-      await aiClient.switchMode('managed_packs');
-      await loadSnapshot(false);
-    }, 800);
+    await runGuardedAction(
+      'return-managed',
+      async () => {
+        await aiClient.switchMode('managed_packs');
+        await loadSnapshot(false);
+      },
+      800,
+    );
   }, [runGuardedAction, loadSnapshot]);
 
   const handleCopyDiagnostics = useCallback(async () => {
-    await runGuardedAction(async () => {
-      const report = await aiClient.exportDiagnostics();
-      const text = JSON.stringify(report, null, 2);
-      let copiedOk = false;
-      if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(text);
-          copiedOk = true;
-        } catch {
-          copiedOk = false;
+    await runGuardedAction(
+      'copy-diagnostics',
+      async () => {
+        const report = await aiClient.exportDiagnostics();
+        const text = JSON.stringify(report, null, 2);
+        let copiedOk = false;
+        if (navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copiedOk = true;
+          } catch {
+            copiedOk = false;
+          }
         }
-      }
-      if (!copiedOk && typeof document !== 'undefined') {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          copiedOk = document.execCommand('copy');
-          document.body.removeChild(ta);
-        } catch {
-          copiedOk = false;
+        if (!copiedOk && typeof document !== 'undefined') {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            copiedOk = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch {
+            copiedOk = false;
+          }
         }
-      }
-      if (!isMountedRef.current || !copiedOk) return;
-      setCopiedDiag(true);
-      flashStatusNotice(copyRef.current.copiedDiagnosticsToast);
-      onNotifyInfo?.(copyRef.current.copiedDiagnosticsToast);
-      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
-      copiedTimerRef.current = window.setTimeout(() => {
-        copiedTimerRef.current = null;
-        if (isMountedRef.current) setCopiedDiag(false);
-      }, 1800);
-    }, 1500);
+        if (!isMountedRef.current || !copiedOk) return;
+        setCopiedDiag(true);
+        flashStatusNotice(copyRef.current.copiedDiagnosticsToast);
+        onNotifyInfo?.(copyRef.current.copiedDiagnosticsToast);
+        if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+        copiedTimerRef.current = window.setTimeout(() => {
+          copiedTimerRef.current = null;
+          if (isMountedRef.current) setCopiedDiag(false);
+        }, 1800);
+      },
+      1500,
+    );
   }, [runGuardedAction, flashStatusNotice, onNotifyInfo]);
 
   const canInstallSelected =

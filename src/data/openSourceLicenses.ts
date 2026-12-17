@@ -1,17 +1,9 @@
-import type { UiDictionary } from '../i18n/translations';
-
 export interface OpenSourceComponentEntry {
   name: string;
   version: string;
   license: string;
   author: string;
   url: string;
-}
-
-export interface OpenSourceCategoryGroup {
-  id: 'core';
-  titleKey: keyof UiDictionary;
-  items: readonly OpenSourceComponentEntry[];
 }
 
 /**
@@ -109,13 +101,5 @@ export const OPEN_SOURCE_COMPONENTS: readonly OpenSourceComponentEntry[] = [
     license: 'Apache-2.0',
     author: '© Alibaba Qwen Team & Google DeepMind',
     url: 'https://huggingface.co/Qwen',
-  },
-];
-
-export const OPEN_SOURCE_GROUPS: readonly OpenSourceCategoryGroup[] = [
-  {
-    id: 'core',
-    titleKey: 'aboutHealthRuntimeLabel',
-    items: OPEN_SOURCE_COMPONENTS,
   },
 ];

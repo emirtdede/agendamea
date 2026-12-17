@@ -261,8 +261,8 @@ export function useAppUpdater({
     const current = updaterStore.getState().updateState;
     const res = current.result;
     if (!res) return;
-    const installerUrl = res.setupUrl || res.msixUrl || null;
-    const downloadUrl = installerUrl || res.portableUrl || res.releaseUrl;
+    const installerUrl = res.setupUrl || null;
+    const downloadUrl = installerUrl || res.msixUrl || res.portableUrl || res.releaseUrl;
     if (
       window.agendameaWindow?.downloadAndInstallUpdate &&
       (res.nativeAutoUpdateReady || installerUrl)
@@ -350,8 +350,29 @@ export function useAppUpdater({
   }, []);
 
   const handleQuitAndInstallUpdate = useCallback(async () => {
-    await window.agendameaWindow?.quitAndInstallUpdate?.();
-  }, []);
+    try {
+      const outcome = await window.agendameaWindow?.quitAndInstallUpdate?.();
+      if (outcome && outcome.ok === false) {
+        const errText = tRef.current.updateErrorOfflineLabel;
+        showInfoToast(errText, 'error');
+        updaterStore.setUpdateState((prev) => ({
+          ...prev,
+          status: prev.result?.updateAvailable ? 'available' : 'error',
+          downloadPercent: null,
+          errorMessage: errText,
+        }));
+      }
+    } catch (err) {
+      const errText = formatUiError(err, tRef.current.updateErrorOfflineLabel);
+      showInfoToast(errText, 'error');
+      updaterStore.setUpdateState((prev) => ({
+        ...prev,
+        status: prev.result?.updateAvailable ? 'available' : 'error',
+        downloadPercent: null,
+        errorMessage: errText,
+      }));
+    }
+  }, [formatUiError, showInfoToast, tRef]);
 
   return {
     handleManualCheckForUpdates,

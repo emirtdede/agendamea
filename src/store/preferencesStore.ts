@@ -274,6 +274,7 @@ export function createPreferencesStore(
   let sidebarDirty = false;
   let langDirty = false;
   let syncSeq = 0;
+  let startupSyncSeq = 0;
   const dirtyFields = new Set<keyof PreferencesStoreState>();
   let customThemeSaveTimer: ReturnType<typeof setTimeout> | null = null;
   let customIconSaveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -355,17 +356,20 @@ export function createPreferencesStore(
         iconPatch.appIconGradient = sanitizeGradientSpec(prev.themeGradient);
         persistPatch.appIconMode = 'gradient';
         persistPatch.appIconGradient = iconPatch.appIconGradient;
+        markDirty('appIconMode', 'appIconGradient');
       } else if (prev.themeId === 'custom') {
         iconPatch.appIconMode = 'custom';
         iconPatch.customIconColor = prev.customThemeColor;
         persistPatch.appIconMode = 'custom';
         persistPatch.customIconColor = prev.customThemeColor;
+        markDirty('appIconMode', 'customIconColor');
       } else {
         const preset = getColorPreset(prev.themeId);
         iconPatch.appIconMode = 'preset';
         iconPatch.appIconPresetId = preset.id;
         persistPatch.appIconMode = 'preset';
         persistPatch.appIconPresetId = preset.id;
+        markDirty('appIconMode', 'appIconPresetId');
       }
       base.patchState({ ...iconPatch, themeId: 'match-icon' });
       void persistSettings(persistPatch).catch(onError);
@@ -432,15 +436,18 @@ export function createPreferencesStore(
         themePatch.themeGradient = sanitizeGradientSpec(prev.appIconGradient);
         persistPatch.themeId = 'gradient';
         persistPatch.themeGradient = themePatch.themeGradient;
+        markDirty('themeId', 'themeGradient');
       } else if (prev.appIconMode === 'custom') {
         themePatch.themeId = 'custom';
         themePatch.customThemeColor = prev.customIconColor;
         persistPatch.themeId = 'custom';
         persistPatch.customThemeColor = prev.customIconColor;
+        markDirty('themeId', 'customThemeColor');
       } else {
         const preset = getColorPreset(prev.appIconPresetId);
         themePatch.themeId = `palette-${preset.id}`;
         persistPatch.themeId = themePatch.themeId;
+        markDirty('themeId');
       }
       base.patchState({ ...themePatch, appIconMode: 'match-theme' });
       void persistSettings(persistPatch).catch(onError);
@@ -655,12 +662,28 @@ export function createPreferencesStore(
   const setLaunchAtStartup = (enabled: boolean): void => {
     markDirty('launchAtStartup');
     base.patchState({ launchAtStartup: enabled });
-    void getBridge()
-      ?.setLaunchAtStartup?.(enabled, base.getState().launchMinimizedToTray)
-      ?.catch(() => {
-        /* ignore */
-      });
-    void persistSettings({ launchAtStartup: enabled }).catch(onError);
+    const bridge = getBridge();
+    const minimized = base.getState().launchMinimizedToTray;
+    if (!bridge?.setLaunchAtStartup) {
+      void persistSettings({ launchAtStartup: enabled }).catch(onError);
+      return;
+    }
+    const seq = ++startupSyncSeq;
+    void bridge.setLaunchAtStartup(enabled, minimized).then(
+      (res) => {
+        if (seq !== startupSyncSeq) return;
+        const applied = typeof res?.launchAtStartup === 'boolean' ? res.launchAtStartup : enabled;
+        if (applied !== base.getState().launchAtStartup) {
+          markDirty('launchAtStartup');
+          base.patchState({ launchAtStartup: applied });
+        }
+        void persistSettings({ launchAtStartup: applied }).catch(onError);
+      },
+      () => {
+        if (seq !== startupSyncSeq) return;
+        void persistSettings({ launchAtStartup: enabled }).catch(onError);
+      },
+    );
   };
 
   const setLaunchMinimizedToTray = (enabled: boolean): void => {
@@ -1108,9 +1131,11 @@ export function createPreferencesStore(
     const restoredCustomThemeColor =
       normalizeHexColor(settings.customThemeColor ?? '') ?? '#1d4ed8';
     const restoredThemeGradient = sanitizeGradientSpec(settings.themeGradient);
+    const restoredPriorityColors = sanitizePriorityColors(settings.priorityColors);
     safeSetLocalStorage('agendamea-window-backdrop', restoredBackdrop);
     safeSetLocalStorage('agendamea-custom-theme-color', restoredCustomThemeColor);
     safeSetLocalStorage('agendamea-theme-gradient', JSON.stringify(restoredThemeGradient));
+    safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(restoredPriorityColors));
 
     base.patchState({
       hydrated: true,
@@ -1149,7 +1174,7 @@ export function createPreferencesStore(
           ? settings.defaultLayoutMode
           : 'list',
       defaultPriority: settings.defaultPriority ?? 'normal',
-      priorityColors: sanitizePriorityColors(settings.priorityColors),
+      priorityColors: restoredPriorityColors,
       completedTaskBehavior: settings.completedTaskBehavior ?? 'bottom',
       confirmBeforeDelete: Boolean(settings.confirmBeforeDelete),
       trashAutoPurgeDays: settings.trashAutoPurgeDays ?? 0,

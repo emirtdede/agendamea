@@ -49,6 +49,19 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
     }, 135);
   }, []);
 
+  useEffect(() => {
+    void x;
+    void y;
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    if (closingRef.current) {
+      closingRef.current = false;
+      setIsClosing(false);
+    }
+  }, [x, y]);
+
   useEffect(
     () => () => {
       if (closeTimerRef.current !== null) {

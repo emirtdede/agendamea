@@ -86,7 +86,7 @@ export function localizeErrorMessage(
   if (msg.includes('5 mb')) {
     return dict.importSizeExceededError;
   }
-  if (msg.includes('yedek') || msg.includes('json')) {
+  if (msg.includes('yedek') || msg.includes('backup') || msg.includes('invalid backup')) {
     return dict.importInvalidBackupError;
   }
   if (err.name === 'ApiLocalizedError') {

@@ -125,7 +125,7 @@ export function useTodoWorkspaceData({
   const hydrateDomainStores = useCallback(
     (
       settings: BootstrapPayload['settings'],
-      options?: { fallbackShortcuts?: boolean; syncElectron?: boolean },
+      options?: { fallbackShortcuts?: boolean; syncDesktop?: boolean },
     ) => {
       updaterStore.hydrateAutoUpdateCheck(
         settings.autoUpdateCheck === undefined ? true : Boolean(settings.autoUpdateCheck),
@@ -133,7 +133,7 @@ export function useTodoWorkspaceData({
       appLockStore.hydrateFromSettings(settings);
       shortcutStore.hydrate(settings, {
         fallbackDefaults: options?.fallbackShortcuts,
-        syncElectron: options?.syncElectron,
+        syncDesktop: options?.syncDesktop,
       });
       hydrateNotificationSettings(settings);
     },
@@ -154,7 +154,7 @@ export function useTodoWorkspaceData({
         setTodos(data.todos);
         setTrashedCategories(data.trashedCategories);
         setTrashedTodos(data.trashedTodos);
-        hydrateDomainStores(data.settings, { syncElectron: true });
+        hydrateDomainStores(data.settings, { syncDesktop: true });
         await preferencesStore.syncFromBootstrap(data.settings, { fromExternalSse });
         if (!startupPrefsAppliedRef.current) {
           startupPrefsAppliedRef.current = true;
@@ -342,7 +342,13 @@ export function useTodoWorkspaceData({
       try {
         const updated = await api.updateTodo(id, patch, options);
         if (todoUpdateSeqRef.current.get(id) === seq) {
-          setTodos((prev) => prev.map((tItem) => (tItem.id === id ? updated : tItem)));
+          // Preserve current local subtasks so an in-flight blur save can never revert
+          // a concurrent optimistic subtask toggle/add/rename/delete.
+          setTodos((prev) =>
+            prev.map((tItem) =>
+              tItem.id === id ? { ...updated, subtasks: tItem.subtasks } : tItem,
+            ),
+          );
         }
         return true;
       } catch (err) {
@@ -599,7 +605,7 @@ export function useTodoWorkspaceData({
       setTrashedCategories(restored.trashedCategories);
       setTrashedTodos(restored.trashedTodos);
       preferencesStore.applyRestored(restored.settings);
-      hydrateDomainStores(restored.settings, { fallbackShortcuts: true, syncElectron: true });
+      hydrateDomainStores(restored.settings, { fallbackShortcuts: true, syncDesktop: true });
       workspaceUiStore.resetNavigationForRestore();
       setOneDrivePrompt(null);
       showInfoToast(tRef.current.backupRestoredToast);
@@ -634,7 +640,7 @@ export function useTodoWorkspaceData({
       if (resetSettings) {
         clearCachedAppearanceStorage();
         preferencesStore.applyRestored(fresh.settings);
-        hydrateDomainStores(fresh.settings, { fallbackShortcuts: true, syncElectron: true });
+        hydrateDomainStores(fresh.settings, { fallbackShortcuts: true, syncDesktop: true });
       }
       showInfoToast(tRef.current.resetDataDoneToast, 'info');
     },
@@ -645,7 +651,7 @@ export function useTodoWorkspaceData({
     const fresh = await api.resetSettingsOnly();
     clearCachedAppearanceStorage();
     preferencesStore.applyRestored(fresh.settings);
-    hydrateDomainStores(fresh.settings, { fallbackShortcuts: true, syncElectron: true });
+    hydrateDomainStores(fresh.settings, { fallbackShortcuts: true, syncDesktop: true });
     showInfoToast(tRef.current.resetSettingsOnlyDoneToast, 'info');
   }, [hydrateDomainStores, showInfoToast, tRef]);
 

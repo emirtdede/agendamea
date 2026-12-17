@@ -4,8 +4,8 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { aiClient } from '../../src/api/aiClient';
 import { CommandPalette } from '../../src/components/CommandPalette';
-import { LegalDocumentView } from '../../src/components/LegalDocumentView';
 import { Sidebar } from '../../src/components/Sidebar';
+import { AboutLegalSettingsTab } from '../../src/components/settings/AboutLegalSettingsTab';
 import { I18nProvider } from '../../src/i18n/I18nContext';
 import type { Category, Todo } from '../../src/types';
 
@@ -169,8 +169,7 @@ describe('Sidebar Minimal Mode & Spotlight Command Palette', () => {
     expect(screen.getByTestId('command-palette-empty')).toBeInTheDocument();
   });
 
-  it('keeps Command Palette icons monochrome and renders searchable lean open-source licenses directory', async () => {
-    const user = userEvent.setup();
+  it('keeps Command Palette icons monochrome and renders open-source licenses directory in About tab', () => {
     const { unmount } = render(
       <I18nProvider lang="tr" onChangeLanguage={vi.fn()}>
         <CommandPalette
@@ -202,17 +201,13 @@ describe('Sidebar Minimal Mode & Spotlight Command Palette', () => {
 
     render(
       <I18nProvider lang="tr" onChangeLanguage={vi.fn()}>
-        <LegalDocumentView docId="opensource" onBack={vi.fn()} />
+        <AboutLegalSettingsTab />
       </I18nProvider>,
     );
 
-    expect(screen.getByTestId('legal-opensource-directory')).toBeInTheDocument();
+    expect(screen.getByTestId('about-open-source-grid')).toBeInTheDocument();
     expect(screen.getByText('Tauri')).toBeInTheDocument();
     expect(screen.getByText('Rusqlite & SQLite')).toBeInTheDocument();
-
-    await user.type(screen.getByTestId('legal-opensource-search'), 'sqlite');
-    expect(screen.getByText('Rusqlite & SQLite')).toBeInTheDocument();
-    expect(screen.queryByText('Tauri')).not.toBeInTheDocument();
   });
 
   it('keeps Command Palette open when running Daily AI Focus Brief and displays summary & focus order', async () => {

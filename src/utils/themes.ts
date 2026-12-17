@@ -1188,7 +1188,7 @@ export function applyPriorityColorsToDocument(
   safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(clean));
 }
 
-let lastElectronZoomFactor = 1;
+let lastDesktopZoomFactor = 1;
 
 export function applyAccessibilityToDocument(options: {
   zoomPercent: number;
@@ -1207,13 +1207,13 @@ export function applyAccessibilityToDocument(options: {
   root.classList.toggle('strong-focus-ring', Boolean(options.strongFocusRing));
   root.dataset.density = options.listDensity || 'comfortable';
 
-  const electronBridge = window.agendameaWindow;
-  if (electronBridge && typeof electronBridge.setZoomFactor === 'function') {
+  const desktopBridge = window.agendameaWindow;
+  if (desktopBridge && typeof desktopBridge.setZoomFactor === 'function') {
     root.style.zoom = '';
     const nextFactor = zoom / 100;
-    if (lastElectronZoomFactor !== nextFactor) {
-      lastElectronZoomFactor = nextFactor;
-      void Promise.resolve(electronBridge.setZoomFactor(nextFactor)).catch(() => {
+    if (lastDesktopZoomFactor !== nextFactor) {
+      lastDesktopZoomFactor = nextFactor;
+      void Promise.resolve(desktopBridge.setZoomFactor(nextFactor)).catch(() => {
         /* ignore */
       });
     }

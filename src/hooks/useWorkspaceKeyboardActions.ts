@@ -78,6 +78,7 @@ export function useWorkspaceKeyboardActions({
   const orderedVisibleIds = useMemo(() => visibleTodos.map((td) => td.id), [visibleTodos]);
   const orderedVisibleIdsRef = useRef<string[]>(orderedVisibleIds);
   orderedVisibleIdsRef.current = orderedVisibleIds;
+  const clipboardOpInFlightRef = useRef(false);
 
   const resolveActiveTargets = useCallback((): Todo[] => {
     const ui = workspaceUiStore.getState();
@@ -139,146 +140,158 @@ export function useWorkspaceKeyboardActions({
 
   const duplicateTodos = useCallback(
     async (explicitTargets?: Todo[]) => {
+      if (clipboardOpInFlightRef.current) return;
       const targets = explicitTargets ?? resolveActiveTargets();
       if (targets.length === 0) return;
-      let createdCount = 0;
-      let lastCreatedId: string | null = null;
-      for (const src of targets) {
-        try {
-          const created = await onAddTodo({
-            title: src.title,
-            notes: src.notes,
-            priority: src.priority,
-            startDate: src.startDate ?? null,
-            dueDate: src.dueDate,
-            dueTime: src.dueTime ?? null,
-            tags: src.tags ? [...src.tags] : undefined,
-            categoryId: src.categoryId,
-            important: src.important,
-            pinned: src.pinned,
-            subtasks: src.subtasks.map((s) => ({ title: s.title, completed: s.completed })),
-          });
-          createdCount += 1;
-          lastCreatedId = created.id;
-        } catch {
-          // Error toast already shown inside onAddTodo
+      clipboardOpInFlightRef.current = true;
+      try {
+        let createdCount = 0;
+        let lastCreatedId: string | null = null;
+        for (const src of targets) {
+          try {
+            const created = await onAddTodo({
+              title: src.title,
+              notes: src.notes,
+              priority: src.priority,
+              startDate: src.startDate ?? null,
+              dueDate: src.dueDate,
+              dueTime: src.dueTime ?? null,
+              tags: src.tags ? [...src.tags] : undefined,
+              categoryId: src.categoryId,
+              important: src.important,
+              pinned: src.pinned,
+              subtasks: src.subtasks.map((s) => ({ title: s.title, completed: s.completed })),
+            });
+            createdCount += 1;
+            lastCreatedId = created.id;
+          } catch {
+            // Error toast already shown inside onAddTodo
+          }
         }
-      }
-      if (createdCount > 0) {
-        if (createdCount === 1 && lastCreatedId) {
-          workspaceUiStore.setSelectedTodoId(lastCreatedId);
-          onShowInfoToast(tRef.current.ctxDuplicatedToast, 'info');
-        } else {
-          onShowInfoToast(
-            tRef.current.bulkPastedToast.replace('{n}', String(createdCount)),
-            'info',
-          );
+        if (createdCount > 0) {
+          if (createdCount === 1 && lastCreatedId) {
+            workspaceUiStore.setSelectedTodoId(lastCreatedId);
+            onShowInfoToast(tRef.current.ctxDuplicatedToast, 'info');
+          } else {
+            onShowInfoToast(
+              tRef.current.bulkPastedToast.replace('{n}', String(createdCount)),
+              'info',
+            );
+          }
         }
+      } finally {
+        clipboardOpInFlightRef.current = false;
       }
     },
     [onAddTodo, onShowInfoToast, resolveActiveTargets, tRef],
   );
 
   const pasteTodos = useCallback(async () => {
-    const clip = workspaceUiStore.getState().clipboard;
-    const targetCategoryId = activeView.type === 'category' ? activeView.id : null;
-    const isTodayView = activeView.type === 'smart' && activeView.id === 'today';
-    const isImportantView = activeView.type === 'smart' && activeView.id === 'important';
-    const isCompletedView = activeView.type === 'smart' && activeView.id === 'completed';
+    if (clipboardOpInFlightRef.current) return;
+    clipboardOpInFlightRef.current = true;
+    try {
+      const clip = workspaceUiStore.getState().clipboard;
+      const targetCategoryId = activeView.type === 'category' ? activeView.id : null;
+      const isTodayView = activeView.type === 'smart' && activeView.id === 'today';
+      const isImportantView = activeView.type === 'smart' && activeView.id === 'important';
+      const isCompletedView = activeView.type === 'smart' && activeView.id === 'completed';
 
-    if (clip && clip.snapshots.length > 0) {
-      if (clip.mode === 'cut') {
-        const existingSet = new Set((allTodosRef.current ?? []).map((td) => td.id));
-        const movableIds = clip.todoIds.filter((id) => existingSet.has(id));
-        // Clear cut clipboard immediately before async mutations to prevent duplicate moves on rapid Ctrl+V
-        workspaceUiStore.clearClipboard();
-        if (movableIds.length > 0) {
-          let moved = 0;
-          for (const id of movableIds) {
-            const patch: TodoPatch = {};
-            if (activeView.type === 'category') {
-              patch.categoryId = targetCategoryId;
-            } else if (isTodayView) {
-              patch.dueDate = todayStr;
-              patch.startDate = null;
-            } else if (isImportantView) {
-              patch.important = true;
-            } else if (isCompletedView) {
-              patch.completed = true;
-            } else {
-              // Moving to "All Tasks" unassigns category if user cut from a category
-              patch.categoryId = null;
+      if (clip && clip.snapshots.length > 0) {
+        if (clip.mode === 'cut') {
+          const existingSet = new Set((allTodosRef.current ?? []).map((td) => td.id));
+          const movableIds = clip.todoIds.filter((id) => existingSet.has(id));
+          // Clear cut clipboard immediately before async mutations to prevent duplicate moves on rapid Ctrl+V
+          workspaceUiStore.clearClipboard();
+          if (movableIds.length > 0) {
+            let moved = 0;
+            for (const id of movableIds) {
+              const patch: TodoPatch = {};
+              if (activeView.type === 'category') {
+                patch.categoryId = targetCategoryId;
+              } else if (isTodayView) {
+                patch.dueDate = todayStr;
+                patch.startDate = null;
+              } else if (isImportantView) {
+                patch.important = true;
+              } else if (isCompletedView) {
+                patch.completed = true;
+              } else {
+                // Moving to "All Tasks" unassigns category if user cut from a category
+                patch.categoryId = null;
+              }
+              const ok = await onUpdateTodo(id, patch);
+              if (ok) moved += 1;
             }
-            const ok = await onUpdateTodo(id, patch);
-            if (ok) moved += 1;
-          }
-          workspaceUiStore.clearMultiSelection();
-          if (moved > 0) {
-            onShowInfoToast(tRef.current.bulkMovedToast.replace('{n}', String(moved)), 'info');
+            workspaceUiStore.clearMultiSelection();
+            if (moved > 0) {
+              onShowInfoToast(tRef.current.bulkMovedToast.replace('{n}', String(moved)), 'info');
+            }
+            return;
           }
           return;
+        }
+
+        // Copy mode: duplicate snapshots cleanly into the current view context
+        let pasted = 0;
+        for (const src of clip.snapshots) {
+          try {
+            await onAddTodo({
+              title: src.title,
+              notes: src.notes,
+              completed: isCompletedView,
+              priority: src.priority,
+              startDate: isTodayView ? null : (src.startDate ?? null),
+              dueDate: isTodayView ? todayStr : src.dueDate,
+              dueTime: src.dueTime ?? null,
+              tags: src.tags ? [...src.tags] : undefined,
+              categoryId: activeView.type === 'category' ? targetCategoryId : src.categoryId,
+              important: isImportantView ? true : src.important,
+              pinned: src.pinned,
+              subtasks: src.subtasks.map((s) => ({ title: s.title, completed: s.completed })),
+            });
+            pasted += 1;
+          } catch {
+            // Handled inside onAddTodo
+          }
+        }
+        if (pasted > 0) {
+          onShowInfoToast(tRef.current.bulkPastedToast.replace('{n}', String(pasted)), 'info');
         }
         return;
       }
 
-      // Copy mode: duplicate snapshots cleanly into the current view context
-      let pasted = 0;
-      for (const src of clip.snapshots) {
-        try {
-          await onAddTodo({
-            title: src.title,
-            notes: src.notes,
-            completed: isCompletedView,
-            priority: src.priority,
-            startDate: isTodayView ? null : (src.startDate ?? null),
-            dueDate: isTodayView ? todayStr : src.dueDate,
-            dueTime: src.dueTime ?? null,
-            tags: src.tags ? [...src.tags] : undefined,
-            categoryId: activeView.type === 'category' ? targetCategoryId : src.categoryId,
-            important: isImportantView ? true : src.important,
-            pinned: src.pinned,
-            subtasks: src.subtasks.map((s) => ({ title: s.title, completed: s.completed })),
-          });
-          pasted += 1;
-        } catch {
-          // Handled inside onAddTodo
+      // Fallback: paste external plain-text / bulleted lines from OS clipboard directly as tasks!
+      try {
+        const text = await navigator.clipboard?.readText?.();
+        if (!text?.trim()) return;
+        const lines = parseExternalClipboardLines(text);
+        if (lines.length === 0) return;
+        let created = 0;
+        for (const line of lines) {
+          try {
+            await onAddTodo({
+              title: line,
+              priority: 'normal',
+              startDate: null,
+              dueDate: isTodayView ? todayStr : null,
+              dueTime: null,
+              categoryId: targetCategoryId,
+              important: isImportantView,
+              completed: isCompletedView,
+            });
+            created += 1;
+          } catch {
+            // Handled inside onAddTodo
+          }
         }
-      }
-      if (pasted > 0) {
-        onShowInfoToast(tRef.current.bulkPastedToast.replace('{n}', String(pasted)), 'info');
-      }
-      return;
-    }
-
-    // Fallback: paste external plain-text / bulleted lines from OS clipboard directly as tasks!
-    try {
-      const text = await navigator.clipboard?.readText?.();
-      if (!text?.trim()) return;
-      const lines = parseExternalClipboardLines(text);
-      if (lines.length === 0) return;
-      let created = 0;
-      for (const line of lines) {
-        try {
-          await onAddTodo({
-            title: line,
-            priority: 'normal',
-            startDate: null,
-            dueDate: isTodayView ? todayStr : null,
-            dueTime: null,
-            categoryId: targetCategoryId,
-            important: isImportantView,
-            completed: isCompletedView,
-          });
-          created += 1;
-        } catch {
-          // Handled inside onAddTodo
+        if (created > 0) {
+          onShowInfoToast(tRef.current.bulkPastedToast.replace('{n}', String(created)), 'info');
         }
+      } catch {
+        // Clipboard read permission denied or unavailable - silently ignore
       }
-      if (created > 0) {
-        onShowInfoToast(tRef.current.bulkPastedToast.replace('{n}', String(created)), 'info');
-      }
-    } catch {
-      // Clipboard read permission denied or unavailable - silently ignore
+    } finally {
+      clipboardOpInFlightRef.current = false;
     }
   }, [activeView, allTodosRef, onAddTodo, onShowInfoToast, onUpdateTodo, tRef, todayStr]);
 
@@ -294,9 +307,10 @@ export function useWorkspaceKeyboardActions({
   }, [onDeleteTodo, onDeleteTodosBulk, resolveActiveTargets]);
 
   const selectAllVisible = useCallback(() => {
-    if (orderedVisibleIds.length === 0) return;
-    workspaceUiStore.setSelectedTodoIds(orderedVisibleIds, orderedVisibleIds[0] ?? null);
-  }, [orderedVisibleIds]);
+    const ids = orderedVisibleIdsRef.current;
+    if (ids.length === 0) return;
+    workspaceUiStore.setSelectedTodoIds(ids, ids[0] ?? null);
+  }, []);
 
   const toggleCompleteSelected = useCallback(() => {
     const targets = resolveActiveTargets();

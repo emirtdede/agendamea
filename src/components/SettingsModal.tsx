@@ -49,16 +49,6 @@ interface NavItemDef {
   hasDot?: boolean;
 }
 
-interface CanonicalTabTarget {
-  tab: SettingsTabId;
-  scrollTarget?: string;
-  expandSectionId?: string;
-}
-
-export function resolveCanonicalSettingsTab(tab: SettingsTabId): CanonicalTabTarget {
-  return { tab };
-}
-
 export function SettingsModal({
   onClose,
   initialTab = 'appearance',
@@ -73,14 +63,9 @@ export function SettingsModal({
   );
 
   const navSeqRef = useRef(1);
-  const initialCanonical = resolveCanonicalSettingsTab(initialTab);
 
-  const [activeTab, setActiveTab] = useState<SettingsTabId>(initialCanonical.tab);
-  const [navSignal, setNavSignal] = useState<SettingsNavigationSignal | null>(() =>
-    initialCanonical.expandSectionId
-      ? { expandSectionId: initialCanonical.expandSectionId, seq: 1 }
-      : null,
-  );
+  const [activeTab, setActiveTab] = useState<SettingsTabId>(initialTab);
+  const [navSignal, setNavSignal] = useState<SettingsNavigationSignal | null>(null);
   const [isImporting, setIsImporting] = useState(false);
   const [pendingImport, setPendingImport] = useState<PendingImportState | null>(null);
   const [oneDriveStatus, setOneDriveStatus] = useState<OneDriveStatus | null>(null);
@@ -88,23 +73,17 @@ export function SettingsModal({
   const [pendingScrollTarget, setPendingScrollTarget] = useState<{
     id: string;
     seq: number;
-  } | null>(() =>
-    initialCanonical.scrollTarget ? { id: initialCanonical.scrollTarget, seq: 1 } : null,
-  );
+  } | null>(null);
 
   const contentScrollRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const tabButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
-    const resolved = resolveCanonicalSettingsTab(initialTab);
     navSeqRef.current += 1;
-    const seq = navSeqRef.current;
-    setActiveTab(resolved.tab);
-    setNavSignal(
-      resolved.expandSectionId ? { expandSectionId: resolved.expandSectionId, seq } : null,
-    );
-    setPendingScrollTarget(resolved.scrollTarget ? { id: resolved.scrollTarget, seq } : null);
+    setActiveTab(initialTab);
+    setNavSignal(null);
+    setPendingScrollTarget(null);
   }, [initialTab]);
 
   useEffect(() => {
@@ -193,8 +172,7 @@ export function SettingsModal({
   }, [pendingScrollTarget]);
 
   const handleSelectTab = useCallback((nextTab: SettingsTabId) => {
-    const resolved = resolveCanonicalSettingsTab(nextTab);
-    setActiveTab(resolved.tab);
+    setActiveTab(nextTab);
     setNavSignal(null);
     if (contentScrollRef.current) {
       contentScrollRef.current.scrollTop = 0;

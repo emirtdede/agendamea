@@ -30,7 +30,7 @@ export interface ShortcutStoreState {
 export interface ShortcutStore extends SelectorStore<ShortcutStoreState> {
   hydrate: (
     settings: AppSettings,
-    options?: { fallbackDefaults?: boolean; syncElectron?: boolean },
+    options?: { fallbackDefaults?: boolean; syncDesktop?: boolean },
   ) => void;
   setGlobalShortcutsEnabled: (enabled: boolean) => void;
   setChordNavigationEnabled: (enabled: boolean) => void;
@@ -63,13 +63,18 @@ export function createShortcutStore(
 
   const getBridge = () => (typeof window !== 'undefined' ? window.agendameaWindow : undefined);
 
-  const syncNativeQuickAdd = (enabled: boolean | null, key: string | null): void => {
+  const syncNativeQuickAdd = (
+    enabled: boolean | null,
+    key: string | null,
+    options?: { persistKeyResult?: boolean; previousKey?: string },
+  ): void => {
     const bridge = getBridge();
     if (!bridge) return;
     const seq = ++hotkeySyncSeq;
     void (async () => {
       try {
         let lastRegistered: boolean | undefined;
+        let resolvedKey: string | null = null;
         if (enabled !== null && bridge.setGlobalQuickAddShortcut) {
           const res = await bridge.setGlobalQuickAddShortcut(enabled);
           if (seq !== hotkeySyncSeq) return;
@@ -79,19 +84,42 @@ export function createShortcutStore(
           const res = await bridge.setGlobalQuickAddShortcutKey(key);
           if (seq !== hotkeySyncSeq) return;
           if (res && typeof res.registered === 'boolean') lastRegistered = res.registered;
+          if (
+            res &&
+            typeof res.globalQuickAddShortcutKey === 'string' &&
+            res.globalQuickAddShortcutKey.trim()
+          ) {
+            resolvedKey = res.globalQuickAddShortcutKey.trim();
+          } else {
+            resolvedKey = key;
+          }
         }
-        if (seq === hotkeySyncSeq && typeof lastRegistered === 'boolean') {
-          base.patchState({ quickAddRegistered: lastRegistered });
+        if (seq !== hotkeySyncSeq) return;
+        const patch: Partial<ShortcutStoreState> = {};
+        if (typeof lastRegistered === 'boolean') {
+          patch.quickAddRegistered = lastRegistered;
+        }
+        const rolledBack = resolvedKey !== null && key !== null && resolvedKey !== key;
+        if (rolledBack && resolvedKey !== null) {
+          patch.globalQuickAddShortcutKey = resolvedKey;
+        }
+        if (Object.keys(patch).length > 0) {
+          base.patchState(patch);
+        }
+        if (resolvedKey !== null && (options?.persistKeyResult || rolledBack)) {
+          void persistSettings({ globalQuickAddShortcutKey: resolvedKey }).catch(onError);
         }
       } catch {
-        /* ignore desktop hotkey bridge error */
+        if (seq === hotkeySyncSeq && options?.persistKeyResult && options.previousKey) {
+          base.patchState({ globalQuickAddShortcutKey: options.previousKey });
+        }
       }
     })();
   };
 
   const hydrate = (
     settings: AppSettings,
-    options?: { fallbackDefaults?: boolean; syncElectron?: boolean },
+    options?: { fallbackDefaults?: boolean; syncDesktop?: boolean },
   ): void => {
     const prev = base.getState();
     const nextGlobalEnabled =
@@ -130,7 +158,7 @@ export function createShortcutStore(
       customShortcuts: customChanged ? nextCustom : prev.customShortcuts,
     });
 
-    if (options?.syncElectron) {
+    if (options?.syncDesktop) {
       const syncEnabled =
         typeof settings.globalQuickAddShortcut === 'boolean' || options.fallbackDefaults
           ? nextQuickAddEnabled
@@ -213,8 +241,12 @@ export function createShortcutStore(
   };
 
   const setGlobalQuickAddKey = (nextKey: string): void => {
+    const previousKey = base.getState().globalQuickAddShortcutKey;
     base.patchState({ globalQuickAddShortcutKey: nextKey });
-    syncNativeQuickAdd(null, nextKey);
+    if (getBridge()?.setGlobalQuickAddShortcutKey) {
+      syncNativeQuickAdd(null, nextKey, { persistKeyResult: true, previousKey });
+      return;
+    }
     void persistSettings({ globalQuickAddShortcutKey: nextKey }).catch(onError);
   };
 

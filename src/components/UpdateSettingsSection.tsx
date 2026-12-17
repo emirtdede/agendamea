@@ -214,6 +214,16 @@ export const UpdateSettingsSection = React.memo(function UpdateSettingsSection({
             </div>
           </div>
 
+          {isAvailable && updateState.errorMessage && (
+            <div
+              role="alert"
+              className="flex items-center gap-1.5 text-xs font-medium text-red-500 dark:text-red-400"
+            >
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+              <span>{updateState.errorMessage}</span>
+            </div>
+          )}
+
           {isDownloading && (
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
               <div

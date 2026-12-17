@@ -146,11 +146,11 @@ export function CommandPalette({
     needsSetup?: boolean;
   } | null>(null);
   const [briefLoading, setBriefLoading] = useState(false);
+  const [semanticReady, setSemanticReady] = useState(false);
   const isMountedRef = useRef(true);
   const briefInFlightRef = useRef(false);
   const briefSeqRef = useRef(0);
   const lastBriefAtRef = useRef(0);
-  const semanticReadyRef = useRef<boolean | null>(null);
   const semanticSeqRef = useRef(0);
   const actionTimerRef = useRef<number | null>(null);
 
@@ -169,7 +169,7 @@ export function CommandPalette({
   // Check semantic search availability ONCE per palette open (zero wasted IPC spam on every keystroke)
   useEffect(() => {
     if (!open || !aiClient.isSupported()) {
-      semanticReadyRef.current = null;
+      setSemanticReady(false);
       return;
     }
     let active = true;
@@ -177,11 +177,11 @@ export function CommandPalette({
       .getSnapshot(false)
       .then((snap) => {
         if (active) {
-          semanticReadyRef.current = Boolean(snap.capabilitiesReady.semantic_search);
+          setSemanticReady(Boolean(snap.capabilitiesReady.semantic_search));
         }
       })
       .catch(() => {
-        if (active) semanticReadyRef.current = false;
+        if (active) setSemanticReady(false);
       });
     return () => {
       active = false;
@@ -244,14 +244,13 @@ export function CommandPalette({
   // Debounced optional local semantic search (Qwen3-Embedding-0.6B / Ollama) merged with lexical search
   useEffect(() => {
     const clean = query.trim();
-    if (!open || clean.length < 3 || !aiClient.isSupported() || semanticReadyRef.current !== true) {
+    if (!open || clean.length < 3 || !aiClient.isSupported() || !semanticReady) {
       setSemanticMatchIds([]);
       return;
     }
     let cancelled = false;
     const reqSeq = ++semanticSeqRef.current;
     const timer = window.setTimeout(() => {
-      if (semanticReadyRef.current !== true) return;
       void aiClient
         .semanticSearch(clean, 6)
         .then((res) => {
@@ -267,7 +266,7 @@ export function CommandPalette({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [open, query]);
+  }, [open, query, semanticReady]);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -285,6 +284,7 @@ export function CommandPalette({
       setIsClosing(false);
       setQuery('');
       setActiveIndex(0);
+      setDailyBrief(null);
       const raf = window.requestAnimationFrame(() => {
         inputRef.current?.focus();
       });

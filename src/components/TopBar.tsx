@@ -8,7 +8,7 @@ import {
   Settings,
   Trash2,
 } from 'lucide-react';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { useI18n } from '../i18n/I18nContext';
@@ -41,7 +41,7 @@ interface TopBarProps {
   onNotify?: (message: string) => void;
 }
 
-export function TopBar({
+export const TopBar = memo(function TopBar({
   viewTitle,
   sidebarCollapsed,
   onToggleSidebar,
@@ -658,4 +658,4 @@ export function TopBar({
       />
     </header>
   );
-}
+});

@@ -19,8 +19,12 @@ import type { SettingsRuntimeActions } from './components/settings/SettingsTabOu
 import { ToastContainer } from './components/ToastContainer';
 import { TodoDetailShell } from './components/TodoDetailShell';
 import { TopBar } from './components/TopBar';
-import { WorkspaceMainContent } from './components/WorkspaceMainContent';
+import {
+  WorkspaceMainContent,
+  type WorkspaceMainContentUiSlice,
+} from './components/WorkspaceMainContent';
 import { useAnimatedPresence } from './hooks/useAnimatedPresence';
+import { useAppLockAutoLock } from './hooks/useAppLockAutoLock';
 import { useAppUpdater } from './hooks/useAppUpdater';
 import { useDelayedFocus } from './hooks/useDelayedFocus';
 import { useGlobalHotkeys } from './hooks/useGlobalHotkeys';
@@ -331,6 +335,9 @@ export default function App() {
     ],
   );
 
+  const visibleTodosRef = useRef(visibleTodos);
+  visibleTodosRef.current = visibleTodos;
+
   const hasDateRangeFilter = Boolean(ui.searchDateFrom || ui.searchDateTo);
   const showDateRangeBar =
     ui.searchQuery.trim().length > 0 || ui.isDateFilterOpen || hasDateRangeFilter;
@@ -427,126 +434,13 @@ export default function App() {
     [workspaceLoadData],
   );
 
-  // Auto-lock on user inactivity (single-shot timer, zero background polling)
-  const lastActivityAtRef = useRef<number>(Date.now());
-  useEffect(() => {
-    if (!lockState.enabled || lockState.locked || lockState.autoLockMinutes <= 0) return;
-    const thresholdMs = lockState.autoLockMinutes * 60_000;
-    lastActivityAtRef.current = Date.now();
-    let idleTimer: number | null = null;
-    let lastRearmAt = 0;
-
-    const clearIdleTimer = () => {
-      if (idleTimer !== null) {
-        window.clearTimeout(idleTimer);
-        idleTimer = null;
-      }
-    };
-
-    const scheduleIdleCheck = () => {
-      clearIdleTimer();
-      const elapsed = Date.now() - lastActivityAtRef.current;
-      const remaining = thresholdMs - elapsed;
-      if (remaining <= 0) {
-        void handleLockAppNow();
-        return;
-      }
-      // Cap single setTimeout delay to 24 days (32-bit signed ms limit)
-      idleTimer = window.setTimeout(
-        () => {
-          idleTimer = null;
-          checkIdleNow();
-        },
-        Math.min(remaining + 50, 2_000_000_000),
-      );
-    };
-
-    const checkIdleNow = () => {
-      if (Date.now() - lastActivityAtRef.current >= thresholdMs) {
-        clearIdleTimer();
-        void handleLockAppNow();
-        return true;
-      }
-      scheduleIdleCheck();
-      return false;
-    };
-
-    const bumpActivity = () => {
-      const now = Date.now();
-      if (now - lastActivityAtRef.current >= thresholdMs) {
-        clearIdleTimer();
-        void handleLockAppNow();
-        return;
-      }
-      lastActivityAtRef.current = now;
-      if (now - lastRearmAt >= 5000) {
-        lastRearmAt = now;
-        scheduleIdleCheck();
-      }
-    };
-
-    const bumpPointerMove = () => {
-      const now = Date.now();
-      if (now - lastActivityAtRef.current >= thresholdMs) {
-        clearIdleTimer();
-        void handleLockAppNow();
-        return;
-      }
-      if (now - lastActivityAtRef.current >= 5000) {
-        lastActivityAtRef.current = now;
-        lastRearmAt = now;
-        scheduleIdleCheck();
-      }
-    };
-
-    const handleVisibilityOrFocus = () => {
-      if (document.visibilityState === 'visible') {
-        checkIdleNow();
-      }
-    };
-
-    const opts: AddEventListenerOptions = { passive: true, capture: true };
-    window.addEventListener('pointerdown', bumpActivity, opts);
-    window.addEventListener('keydown', bumpActivity, opts);
-    window.addEventListener('wheel', bumpActivity, opts);
-    window.addEventListener('touchstart', bumpActivity, opts);
-    window.addEventListener('pointermove', bumpPointerMove, opts);
-    window.addEventListener('focus', handleVisibilityOrFocus);
-    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
-    scheduleIdleCheck();
-    return () => {
-      clearIdleTimer();
-      window.removeEventListener('pointerdown', bumpActivity, opts);
-      window.removeEventListener('keydown', bumpActivity, opts);
-      window.removeEventListener('wheel', bumpActivity, opts);
-      window.removeEventListener('touchstart', bumpActivity, opts);
-      window.removeEventListener('pointermove', bumpPointerMove, opts);
-      window.removeEventListener('focus', handleVisibilityOrFocus);
-      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
-    };
-  }, [lockState.enabled, lockState.locked, lockState.autoLockMinutes, handleLockAppNow]);
-
-  useEffect(() => {
-    if (!lockState.enabled || lockState.locked || !lockState.lockOnMinimize) return;
-    const unsubscribe = window.agendameaWindow?.onWindowMinimizedOrHidden?.(() => {
-      void handleLockAppNow();
-    });
-    return () => {
-      unsubscribe?.();
-    };
-  }, [lockState.enabled, lockState.locked, lockState.lockOnMinimize, handleLockAppNow]);
-
-  useEffect(() => {
-    if (!lockState.enabled || lockState.locked) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === 'l') {
-        e.preventDefault();
-        void handleLockAppNow();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lockState.enabled, lockState.locked, handleLockAppNow]);
+  useAppLockAutoLock({
+    enabled: lockState.enabled,
+    locked: lockState.locked,
+    autoLockMinutes: lockState.autoLockMinutes,
+    lockOnMinimize: lockState.lockOnMinimize,
+    onLockNow: handleLockAppNow,
+  });
 
   const handleToggleTodoComplete = useCallback(
     (id: string, completed: boolean) => {
@@ -568,27 +462,24 @@ export default function App() {
     [dispatchNotification, workspaceTodosRef, workspaceHandleUpdateTodo, tRef],
   );
 
-  const handleSelectTodo = useCallback(
-    (id: string, event?: React.MouseEvent) => {
-      if (event && (event.ctrlKey || event.metaKey)) {
-        event.preventDefault();
-        workspaceUiStore.toggleTodoInSelection(id);
-        return;
-      }
-      if (event?.shiftKey) {
-        event.preventDefault();
-        workspaceUiStore.selectTodoRange(
-          visibleTodos.map((td) => td.id),
-          id,
-        );
-        return;
-      }
-      workspaceUiStore.clearMultiSelection();
-      workspaceUiStore.patchState({ selectionAnchorId: id });
-      workspaceUiStore.setSelectedTodoId((prev) => (prev === id ? null : id));
-    },
-    [visibleTodos],
-  );
+  const handleSelectTodo = useCallback((id: string, event?: React.MouseEvent) => {
+    if (event && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      workspaceUiStore.toggleTodoInSelection(id);
+      return;
+    }
+    if (event?.shiftKey) {
+      event.preventDefault();
+      workspaceUiStore.selectTodoRange(
+        visibleTodosRef.current.map((td) => td.id),
+        id,
+      );
+      return;
+    }
+    workspaceUiStore.clearMultiSelection();
+    workspaceUiStore.patchState({ selectionAnchorId: id });
+    workspaceUiStore.setSelectedTodoId((prev) => (prev === id ? null : id));
+  }, []);
 
   const handleToggleTodoImportant = useCallback(
     (id: string, important: boolean) => {
@@ -667,6 +558,33 @@ export default function App() {
     ui.activeView.type === 'smart'
       ? smartViewTitles[ui.activeView.id]
       : (activeCategory?.name ?? t.categories);
+
+  const mainUiSlice = useMemo<WorkspaceMainContentUiSlice>(
+    () => ({
+      activeView: ui.activeView,
+      layoutMode: ui.layoutMode,
+      statusFilter: ui.statusFilter,
+      tagFilter: ui.tagFilter,
+      sortBy: ui.sortBy,
+      searchQuery: ui.searchQuery,
+      searchDateFrom: ui.searchDateFrom,
+      searchDateTo: ui.searchDateTo,
+      isDateFilterOpen: ui.isDateFilterOpen,
+      selectedTodoId: ui.selectedTodoId,
+    }),
+    [
+      ui.activeView,
+      ui.layoutMode,
+      ui.statusFilter,
+      ui.tagFilter,
+      ui.sortBy,
+      ui.searchQuery,
+      ui.searchDateFrom,
+      ui.searchDateTo,
+      ui.isDateFilterOpen,
+      ui.selectedTodoId,
+    ],
+  );
 
   const selectedTodoIdSet = useMemo(() => new Set(ui.selectedTodoIds), [ui.selectedTodoIds]);
   const cutTodoIdSet = useMemo(
@@ -1121,7 +1039,7 @@ export default function App() {
               className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-none"
             >
               <WorkspaceMainContent
-                ui={ui}
+                ui={mainUiSlice}
                 activeCategory={activeCategory}
                 categories={workspace.categories}
                 categoryMap={categoryMap}

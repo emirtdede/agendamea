@@ -88,20 +88,6 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
         void api.reportCrash(report).catch(() => {
           // Local crash persistence is best-effort only
         });
-        return;
-      }
-      const payload = JSON.stringify(report);
-      if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-        const blob = new Blob([payload], { type: 'application/json' });
-        navigator.sendBeacon('/api/diagnostics/crash', blob);
-      } else if (typeof fetch === 'function') {
-        void fetch('/api/diagnostics/crash', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: payload,
-        }).catch(() => {
-          // Local crash persistence is best-effort only
-        });
       }
     } catch {
       // Never throw inside error boundary reporting

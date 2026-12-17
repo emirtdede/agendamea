@@ -10,7 +10,7 @@ export function getCachedDateTimeFormatter(
   intlLocale: string,
   optionsKey: string,
   options: Intl.DateTimeFormatOptions,
-  fallbackLocale = 'tr-TR',
+  fallbackLocale = 'en-US',
 ): Intl.DateTimeFormat {
   const safeLocale = intlLocale || fallbackLocale;
   const cacheKey = `${safeLocale}|${optionsKey}`;

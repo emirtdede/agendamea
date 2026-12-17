@@ -125,6 +125,24 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
   const [testedMatch, setTestedMatch] = useState<{ title: string; scope: string } | null>(null);
   const chordPrefixRef = useRef(false);
   const chordTimerRef = useRef<number | null>(null);
+  const isMountedRef = useRef(true);
+  const exportRevokeTimerRef = useRef<number | null>(null);
+  const pendingExportUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (exportRevokeTimerRef.current !== null) {
+        window.clearTimeout(exportRevokeTimerRef.current);
+        exportRevokeTimerRef.current = null;
+      }
+      if (pendingExportUrlRef.current !== null) {
+        URL.revokeObjectURL(pendingExportUrlRef.current);
+        pendingExportUrlRef.current = null;
+      }
+    };
+  }, []);
 
   const isDesktopRuntime =
     typeof window !== 'undefined' && Boolean(window.agendameaWindow?.setGlobalQuickAddShortcut);
@@ -329,14 +347,29 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: 'application/json;charset=utf-8',
     });
+    if (exportRevokeTimerRef.current !== null) {
+      window.clearTimeout(exportRevokeTimerRef.current);
+      exportRevokeTimerRef.current = null;
+    }
+    if (pendingExportUrlRef.current !== null) {
+      URL.revokeObjectURL(pendingExportUrlRef.current);
+      pendingExportUrlRef.current = null;
+    }
     const url = URL.createObjectURL(blob);
+    pendingExportUrlRef.current = url;
     const link = document.createElement('a');
     link.href = url;
     link.download = `agendamea-shortcuts-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    exportRevokeTimerRef.current = window.setTimeout(() => {
+      exportRevokeTimerRef.current = null;
+      if (pendingExportUrlRef.current === url) {
+        pendingExportUrlRef.current = null;
+      }
+      URL.revokeObjectURL(url);
+    }, 1000);
   };
 
   const quickAddConflict = globalQuickAddShortcut && !quickAddRegistered;
@@ -558,7 +591,9 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
                     try {
                       await onAutoResolveOsShortcuts();
                     } finally {
-                      setResolvingOs(false);
+                      if (isMountedRef.current) {
+                        setResolvingOs(false);
+                      }
                     }
                   })();
                 }}
@@ -617,7 +652,7 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
 
         <fieldset
           className="m-0 flex flex-wrap items-center gap-1.5 border-0 p-0"
-          aria-label="Scopes"
+          aria-label={copy.scopeFilterAria}
         >
           {(['all', ...SCOPE_OPTIONS] as const).map((scope) => {
             const active = scopeFilter === scope;
