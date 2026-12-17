@@ -652,9 +652,9 @@ pub fn ensure_dynamic_icon_files(
         }
 
         let ico_bytes = build_multi_res_ico(&ico_entries);
-        fs::write(&ico_path, ico_bytes)?;
-        fs::write(&tray_png_path, tray_png)?;
-        fs::write(&notif_png_path, notif_png)?;
+        crate::fs_util::atomic_write_bytes(&ico_path, &ico_bytes)?;
+        crate::fs_util::atomic_write_bytes(&tray_png_path, &tray_png)?;
+        crate::fs_util::atomic_write_bytes(&notif_png_path, &notif_png)?;
 
         // Prune older icon variants (keep current hash only)
         if let Ok(entries) = fs::read_dir(&icons_dir) {
@@ -681,7 +681,7 @@ pub fn ensure_dynamic_icon_files(
     let meta_path = icons_dir.join("active-icon.json");
     if fs::read_to_string(&meta_path).ok().as_deref() != Some(meta_json.as_str()) {
         changed = true;
-        let _ = fs::write(&meta_path, meta_json);
+        let _ = crate::fs_util::atomic_write_str(&meta_path, &meta_json);
     }
 
     Ok(GeneratedIcons {

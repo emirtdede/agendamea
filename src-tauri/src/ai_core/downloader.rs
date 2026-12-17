@@ -467,6 +467,26 @@ pub async fn run_managed_install(
                     plan.file_name
                 )));
             }
+            // Fail-closed: executable runtime archives MUST carry a verified pinned SHA-256 digest.
+            if plan.is_archive && plan.sha256.is_none() {
+                let _ = tokio::fs::remove_file(&part_path).await;
+                let msg = format!(
+                    "Missing pinned SHA-256 digest for runtime archive {}",
+                    plan.file_name
+                );
+                emit(
+                    InstallStage::Error,
+                    Some(plan.file_name.clone()),
+                    idx + 1,
+                    completed_bytes,
+                    0,
+                    None,
+                    false,
+                    msg.clone(),
+                    Some(msg.clone()),
+                );
+                return Err(AppError::Validation(msg));
+            }
             if let Some(ref expected_sha) = plan.sha256
                 && !digest.eq_ignore_ascii_case(expected_sha)
             {
@@ -513,10 +533,13 @@ pub async fn run_managed_install(
             if let Some(parent) = blob_dest.parent() {
                 tokio::fs::create_dir_all(parent).await?;
             }
-            if blob_dest.exists() {
-                let _ = tokio::fs::remove_file(&blob_dest).await;
-            }
-            tokio::fs::rename(&part_path, &blob_dest).await?;
+            let part_for_move = part_path.clone();
+            let blob_for_move = blob_dest.clone();
+            tokio::task::spawn_blocking(move || {
+                crate::fs_util::atomic_replace_file(&part_for_move, &blob_for_move)
+            })
+            .await
+            .map_err(|e| AppError::Internal(e.to_string()))??;
             let _ = tokio::fs::remove_file(&etag_path).await;
 
             let mut extracted_subdir = None;
@@ -684,7 +707,12 @@ fn extract_tar_bz2_safely(archive_path: &Path, dest_dir: &Path) -> AppResult<()>
     let tar_exe = resolve_system_tar_exe();
 
     let mut list_cmd = Command::new(&tar_exe);
-    list_cmd.arg("-tvjf").arg(archive_path);
+    // `--numeric-owner` forces numeric uid/gid with zero spaces (prevents Windows `NT AUTHORITY\SYSTEM`
+    // or domain user names with spaces from shifting column indices and bypassing size checks).
+    list_cmd
+        .arg("-tvjf")
+        .arg(archive_path)
+        .arg("--numeric-owner");
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -724,11 +752,17 @@ fn extract_tar_bz2_safely(archive_path: &Path, dest_dir: &Path) -> AppResult<()>
                 "Archive contains disallowed link target.".to_string(),
             ));
         }
-        // bsdtar `-tv` output: `<perms> <links> <owner> <group> <size> <mon> <day> <time/year> <name>`
+        // bsdtar `-tv --numeric-owner` output: `<perms> <links> <uid> <gid> <size> <mon> <day> <time/year> <name>`
         let fields: Vec<&str> = line.split_whitespace().collect();
-        if let Some(size_str) = fields.get(4)
-            && let Ok(sz) = size_str.parse::<u64>()
-        {
+        if first_char == '-' {
+            let sz = fields
+                .get(4)
+                .and_then(|s| s.parse::<u64>().ok())
+                .ok_or_else(|| {
+                    AppError::Validation(
+                        "Unable to verify tar.bz2 entry size; blocking extraction.".to_string(),
+                    )
+                })?;
             total_uncompressed = total_uncompressed.saturating_add(sz);
             if total_uncompressed > MAX_EXTRACTED_BYTES {
                 return Err(AppError::Validation(
@@ -788,5 +822,31 @@ fn extract_tar_bz2_safely(archive_path: &Path, dest_dir: &Path) -> AppResult<()>
             "Archive extraction failed during installation.".to_string(),
         ));
     }
+    // Defense-in-depth: verify actual extracted byte footprint on disk stays within ceiling
+    let actual_bytes = dir_total_bytes(dest_dir, 16);
+    if actual_bytes > MAX_EXTRACTED_BYTES {
+        let _ = fs::remove_dir_all(dest_dir);
+        return Err(AppError::Validation(
+            "Extracted archive exceeded safe disk limit.".to_string(),
+        ));
+    }
     Ok(())
+}
+
+fn dir_total_bytes(dir: &Path, max_depth: usize) -> u64 {
+    let mut total = 0u64;
+    let Ok(entries) = fs::read_dir(dir) else {
+        return 0;
+    };
+    for entry in entries.flatten() {
+        let p = entry.path();
+        if let Ok(meta) = fs::symlink_metadata(&p) {
+            if meta.is_file() {
+                total = total.saturating_add(meta.len());
+            } else if meta.is_dir() && !meta.file_type().is_symlink() && max_depth > 0 {
+                total = total.saturating_add(dir_total_bytes(&p, max_depth - 1));
+            }
+        }
+    }
+    total
 }

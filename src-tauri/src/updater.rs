@@ -22,6 +22,32 @@ use crate::shell_win;
 use crate::time_util::now_utc_iso_millis;
 
 const UPDATER_ETAG_SETTING_KEY: &str = "updaterEtagCache";
+const MAX_UPDATE_DOWNLOAD_BYTES: u64 = 250 * 1024 * 1024;
+
+fn is_allowed_update_redirect_host(host: &str) -> bool {
+    let lower = host.to_ascii_lowercase();
+    lower == "api.github.com"
+        || lower == "github.com"
+        || lower == "objects.githubusercontent.com"
+        || lower == "release-assets.githubusercontent.com"
+        || lower == "github-releases.githubusercontent.com"
+}
+
+fn build_restricted_update_redirect_policy() -> reqwest::redirect::Policy {
+    reqwest::redirect::Policy::custom(|attempt| {
+        if attempt.previous().len() >= 5 {
+            return attempt.error("Too many redirects during update download");
+        }
+        let u = attempt.url();
+        let ok_https = u.scheme().eq_ignore_ascii_case("https");
+        let ok_host = u.host_str().is_some_and(is_allowed_update_redirect_host);
+        if ok_https && ok_host {
+            attempt.follow()
+        } else {
+            attempt.error("Blocked redirect to untrusted update origin")
+        }
+    })
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -78,6 +104,7 @@ impl UpdaterState {
             .get_or_init(|| {
                 reqwest::Client::builder()
                     .timeout(Duration::from_secs(8))
+                    .redirect(build_restricted_update_redirect_policy())
                     .user_agent(format!("Agendamea/{current_version} (Vellium)"))
                     .build()
                     .ok()
@@ -408,6 +435,7 @@ pub async fn download_and_verify_update(
     let client = reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(20))
         .read_timeout(Duration::from_secs(30))
+        .redirect(build_restricted_update_redirect_policy())
         .user_agent(format!("Agendamea/{current_version} (Vellium)"))
         .build()
         .map_err(|e| AppError::Internal(e.to_string()))?;
@@ -428,6 +456,11 @@ pub async fn download_and_verify_update(
     }
 
     let total_bytes = resp.content_length().unwrap_or(0);
+    if total_bytes > MAX_UPDATE_DOWNLOAD_BYTES {
+        let _ = app.emit("updater:error", "Update file exceeds safe size limit");
+        return Ok(json!({ "ok": false }));
+    }
+
     // Keep downloaded installers inside user-private app data instead of shared %TEMP%
     let updates_dir = data_dir.join("updates");
     tokio::fs::create_dir_all(&updates_dir).await?;
@@ -442,7 +475,25 @@ pub async fn download_and_verify_update(
         })
         .unwrap_or_else(|| "Agendamea-Setup-update.exe".to_string());
     let dest_path = updates_dir.join(&parsed_file_name);
-    let mut file = tokio::fs::File::create(&dest_path)
+    let part_path = updates_dir.join(format!("{parsed_file_name}.part"));
+
+    // RAII cleanup guard ensures partial/corrupt `.part` files are always removed on error or abort.
+    struct PartCleanupGuard(Option<PathBuf>);
+    impl PartCleanupGuard {
+        fn disarm(&mut self) {
+            self.0 = None;
+        }
+    }
+    impl Drop for PartCleanupGuard {
+        fn drop(&mut self) {
+            if let Some(ref p) = self.0 {
+                let _ = fs::remove_file(p);
+            }
+        }
+    }
+    let mut part_guard = PartCleanupGuard(Some(part_path.clone()));
+
+    let mut file = tokio::fs::File::create(&part_path)
         .await
         .map_err(|e| AppError::Io(e.to_string()))?;
 
@@ -454,15 +505,19 @@ pub async fn download_and_verify_update(
     while let Some(chunk_res) = stream.next().await {
         if state.cancelled.load(AtomicOrdering::SeqCst) {
             drop(file);
-            let _ = tokio::fs::remove_file(&dest_path).await;
             return Ok(json!({ "ok": false, "cancelled": true }));
         }
         let chunk = chunk_res.map_err(|e| AppError::Io(e.to_string()))?;
+        downloaded = downloaded.saturating_add(chunk.len() as u64);
+        if downloaded > MAX_UPDATE_DOWNLOAD_BYTES {
+            drop(file);
+            let _ = app.emit("updater:error", "Update file exceeds safe size limit");
+            return Ok(json!({ "ok": false }));
+        }
         hasher.update(&chunk);
         file.write_all(&chunk)
             .await
             .map_err(|e| AppError::Io(e.to_string()))?;
-        downloaded += chunk.len() as u64;
         if let Some(pct) = (downloaded * 100).checked_div(total_bytes) {
             let pct = pct.min(100);
             if pct != last_pct {
@@ -478,10 +533,18 @@ pub async fn download_and_verify_update(
 
     let actual_sha512 = BASE64_STANDARD.encode(hasher.finalize());
     if actual_sha512 != expected_sha512 {
-        let _ = tokio::fs::remove_file(&dest_path).await;
         let _ = app.emit("updater:error", "SHA-512 verification failed");
         return Ok(json!({ "ok": false }));
     }
+
+    let part_for_move = part_path.clone();
+    let dest_for_move = dest_path.clone();
+    tokio::task::spawn_blocking(move || {
+        crate::fs_util::atomic_replace_file(&part_for_move, &dest_for_move)
+    })
+    .await
+    .map_err(|e| AppError::Internal(e.to_string()))??;
+    part_guard.disarm();
 
     if let Ok(mut guard) = state.downloaded_installer.lock() {
         *guard = Some((dest_path, expected_sha512));
@@ -575,5 +638,21 @@ mod tests {
             .unwrap();
         assert_eq!(older.current_version, "1.0.0");
         assert!(older.update_available);
+    }
+
+    #[test]
+    fn update_redirect_host_allowlist_permits_github_cdn_and_blocks_arbitrary_hosts() {
+        assert!(is_allowed_update_redirect_host("github.com"));
+        assert!(is_allowed_update_redirect_host("api.github.com"));
+        assert!(is_allowed_update_redirect_host(
+            "objects.githubusercontent.com"
+        ));
+        assert!(is_allowed_update_redirect_host(
+            "release-assets.githubusercontent.com"
+        ));
+        assert!(!is_allowed_update_redirect_host(
+            "raw.githubusercontent.com"
+        ));
+        assert!(!is_allowed_update_redirect_host("evil.example.com"));
     }
 }

@@ -4,6 +4,7 @@ pub mod commands;
 pub mod db;
 pub mod diagnostics;
 pub mod error;
+pub mod fs_util;
 pub mod icons;
 pub mod models;
 pub mod reminders;
@@ -149,7 +150,9 @@ impl AppState {
                 return;
             }
             let _ = fs::create_dir_all(&self.data_dir);
-            if fs::write(self.data_dir.join("window-prefs.json"), &json).is_ok() {
+            if crate::fs_util::atomic_write_str(&self.data_dir.join("window-prefs.json"), &json)
+                .is_ok()
+            {
                 *last_saved = Some(json);
             }
         }

@@ -2,7 +2,7 @@ pub mod allowlist;
 pub mod crypto;
 
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use crate::db::AppDatabase;
 use crate::error::{AppError, AppResult};
@@ -10,6 +10,16 @@ use crate::models::{AppLockActionResponse, AppLockStatus};
 
 const SECRET_HASH_KEY: &str = "appLockSecretHash";
 const RECOVERY_HASH_KEY: &str = "appLockRecoveryHash";
+const FAILED_ATTEMPTS_KEY: &str = "appLockFailedAttempts";
+const LOCKED_UNTIL_EPOCH_MS_KEY: &str = "appLockLockedUntilEpochMs";
+const MAX_PERSISTED_COOLDOWN_MS: i64 = 15 * 60 * 1000;
+
+fn now_epoch_ms() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0)
+}
 
 struct LockRuntimeState {
     is_locked: bool,
@@ -25,14 +35,30 @@ pub struct AppLockService {
 
 impl AppLockService {
     pub fn new(db: Arc<AppDatabase>) -> Self {
-        // Fail closed on startup if DB metadata cannot be read.
-        let start_locked = read_meta(&db).map(|m| m.enabled).unwrap_or(true);
+        // Fail closed on startup if DB metadata cannot be read; restore persisted brute-force lockout state.
+        let (start_locked, failed_attempts, locked_until) = match read_meta(&db) {
+            Ok(meta) if meta.enabled => {
+                let now_ms = now_epoch_ms();
+                let restored_until = meta.locked_until_epoch_ms.and_then(|until_ms| {
+                    let rem_ms = until_ms.saturating_sub(now_ms);
+                    if rem_ms > 0 {
+                        let clamped = rem_ms.min(MAX_PERSISTED_COOLDOWN_MS) as u64;
+                        Some(Instant::now() + Duration::from_millis(clamped))
+                    } else {
+                        None
+                    }
+                });
+                (true, meta.failed_attempts, restored_until)
+            }
+            Ok(_) => (false, 0, None),
+            Err(_) => (true, 0, None),
+        };
         Self {
             db,
             state: Mutex::new(LockRuntimeState {
                 is_locked: start_locked,
-                failed_attempts: 0,
-                locked_until: None,
+                failed_attempts,
+                locked_until,
             }),
             auth_op_lock: Mutex::new(()),
         }
@@ -87,7 +113,7 @@ impl AppLockService {
                 };
             }
         };
-        let has_recovery = meta.enabled && has_recovery_hash(&self.db);
+        let has_recovery = meta.enabled && meta.has_recovery;
         let mut st = match self.state.lock() {
             Ok(g) => g,
             Err(poisoned) => poisoned.into_inner(),
@@ -124,6 +150,10 @@ impl AppLockService {
             st.failed_attempts = 0;
             st.locked_until = None;
         }
+        let _ = self.db.write_raw_settings_tx(&[
+            (FAILED_ATTEMPTS_KEY, None),
+            (LOCKED_UNTIL_EPOCH_MS_KEY, None),
+        ]);
     }
 
     pub fn verify_and_unlock(&self, credential: &str) -> AppLockActionResponse {
@@ -440,16 +470,25 @@ impl AppLockService {
     }
 
     fn record_failure(&self, base_code: &str) -> AppLockActionResponse {
-        let next_cooldown = if let Ok(mut st) = self.state.lock() {
-            st.failed_attempts += 1;
+        let (attempts, next_cooldown, persist_until_ms) = if let Ok(mut st) = self.state.lock() {
+            st.failed_attempts = st.failed_attempts.saturating_add(1);
             let cooldown = crypto::compute_retry_after_seconds(st.failed_attempts);
-            if cooldown > 0 {
+            let until_ms = if cooldown > 0 {
                 st.locked_until = Some(Instant::now() + Duration::from_secs(cooldown));
-            }
-            cooldown
+                Some(now_epoch_ms().saturating_add((cooldown as i64).saturating_mul(1000)))
+            } else {
+                None
+            };
+            (st.failed_attempts, cooldown, until_ms)
         } else {
-            0
+            (1, 0, None)
         };
+        let attempts_str = attempts.to_string();
+        let until_str = persist_until_ms.map(|ms| ms.to_string());
+        let _ = self.db.write_raw_settings_tx(&[
+            (FAILED_ATTEMPTS_KEY, Some(attempts_str.as_str())),
+            (LOCKED_UNTIL_EPOCH_MS_KEY, until_str.as_deref()),
+        ]);
         AppLockActionResponse {
             ok: false,
             status: self.get_status(),
@@ -469,41 +508,59 @@ struct LockMeta {
     lock_type: String,
     auto_lock_minutes: i32,
     lock_on_minimize: bool,
-}
-
-fn has_recovery_hash(db: &AppDatabase) -> bool {
-    db.read_raw_setting(RECOVERY_HASH_KEY)
-        .ok()
-        .flatten()
-        .is_some_and(|h| h.starts_with("scrypt$"))
+    has_recovery: bool,
+    failed_attempts: u32,
+    locked_until_epoch_ms: Option<i64>,
 }
 
 fn read_meta(db: &AppDatabase) -> AppResult<LockMeta> {
-    // Query only the 5 lock keys directly and propagate DB errors (fail closed).
-    let enabled_raw = db.read_raw_setting("appLockEnabled")?;
-    let secret_hash = db.read_raw_setting(SECRET_HASH_KEY)?;
-    let enabled = matches!(enabled_raw.as_deref(), Some("1" | "true"))
-        && secret_hash
-            .as_deref()
-            .is_some_and(|h| h.starts_with("scrypt$"));
-    let lock_type = db
-        .read_raw_setting("appLockType")?
+    // Batch-read all App Lock keys under a single SQLite mutex lock and propagate DB errors (fail closed).
+    let map = db.read_raw_settings_batch(&[
+        "appLockEnabled",
+        SECRET_HASH_KEY,
+        RECOVERY_HASH_KEY,
+        "appLockType",
+        "appLockAutoLockMinutes",
+        "appLockOnMinimize",
+        FAILED_ATTEMPTS_KEY,
+        LOCKED_UNTIL_EPOCH_MS_KEY,
+    ])?;
+    let enabled_raw = map.get("appLockEnabled").map(String::as_str);
+    let secret_hash = map.get(SECRET_HASH_KEY).map(String::as_str);
+    let enabled = matches!(enabled_raw, Some("1" | "true"))
+        && secret_hash.is_some_and(|h| h.starts_with("scrypt$"));
+    let has_recovery = map
+        .get(RECOVERY_HASH_KEY)
+        .is_some_and(|h| h.starts_with("scrypt$"));
+    let lock_type = map
+        .get("appLockType")
         .filter(|t| crypto::is_valid_lock_type(t))
+        .cloned()
         .unwrap_or_else(|| "pin4".to_string());
-    let auto_lock_minutes = db
-        .read_raw_setting("appLockAutoLockMinutes")?
+    let auto_lock_minutes = map
+        .get("appLockAutoLockMinutes")
         .and_then(|v| v.parse::<i32>().ok())
         .map(crypto::normalize_auto_lock_minutes)
         .unwrap_or(5);
     let lock_on_minimize = matches!(
-        db.read_raw_setting("appLockOnMinimize")?.as_deref(),
+        map.get("appLockOnMinimize").map(String::as_str),
         Some("1" | "true")
     );
+    let failed_attempts = map
+        .get(FAILED_ATTEMPTS_KEY)
+        .and_then(|v| v.parse::<u32>().ok())
+        .unwrap_or(0);
+    let locked_until_epoch_ms = map
+        .get(LOCKED_UNTIL_EPOCH_MS_KEY)
+        .and_then(|v| v.parse::<i64>().ok());
     Ok(LockMeta {
         enabled,
         lock_type,
         auto_lock_minutes,
         lock_on_minimize,
+        has_recovery,
+        failed_attempts,
+        locked_until_epoch_ms,
     })
 }
 
@@ -553,16 +610,31 @@ mod tests {
         assert_eq!(fifth.code.as_deref(), Some("LOCK_COOLDOWN"));
         assert!(fifth.retry_after_seconds.unwrap_or(0) >= 1);
 
-        // Simulate boot with existing DB -> starts locked!
+        // Simulate boot with existing DB -> starts locked AND preserves brute-force lockout across restarts!
         let rebooted = AppLockService::new(Arc::clone(&db));
         assert!(rebooted.is_app_locked());
-        let ok_unlock = rebooted.verify_and_unlock("246810");
+        let blocked_after_reboot = rebooted.verify_and_unlock("246810");
+        assert!(!blocked_after_reboot.ok);
+        assert_eq!(
+            blocked_after_reboot.code.as_deref(),
+            Some("LOCK_COOLDOWN"),
+            "Cooldown must survive app restarts"
+        );
+        assert!(blocked_after_reboot.status.failed_attempts >= 5);
+
+        // Expire persisted cooldown timestamp and reboot again -> valid PIN now succeeds and resets attempts
+        db.write_raw_settings_tx(&[(LOCKED_UNTIL_EPOCH_MS_KEY, Some("1"))])
+            .unwrap();
+        let after_cooldown = AppLockService::new(Arc::clone(&db));
+        assert!(after_cooldown.is_app_locked());
+        let ok_unlock = after_cooldown.verify_and_unlock("246810");
         assert!(ok_unlock.ok);
-        assert!(!rebooted.is_app_locked());
+        assert!(!after_cooldown.is_app_locked());
+        assert_eq!(ok_unlock.status.failed_attempts, 0);
 
         // Lock again and unlock+disable via recovery code (with lowercase + no hyphens)
-        rebooted.lock_now();
-        let rec_res = rebooted
+        after_cooldown.lock_now();
+        let rec_res = after_cooldown
             .recover_and_disable(&recovery_code.to_lowercase().replace('-', " "))
             .unwrap();
         assert!(rec_res.ok);

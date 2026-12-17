@@ -497,7 +497,9 @@ pub fn runtime_asset_for(runtime: RuntimeKind, use_vulkan: bool) -> Option<Downl
                 asset_id: "runtime-llama-cpp-b13370-win-vulkan-x64".to_string(),
                 file_name: "llama-b13370-bin-win-vulkan-x64.zip".to_string(),
                 url: "https://github.com/ggml-org/llama.cpp/releases/download/b13370/llama-b13370-bin-win-vulkan-x64.zip".to_string(),
-                sha256: None,
+                sha256: Some(
+                    "041a7cca7b4d126e62e66867d3e74d19a32cb979118a4a2b21461aee13dd7d7d".to_string(),
+                ),
                 size_bytes: 30_698_304,
                 is_archive: true,
                 archive_extract_subdir: Some("llama_cpp".to_string()),
@@ -507,7 +509,9 @@ pub fn runtime_asset_for(runtime: RuntimeKind, use_vulkan: bool) -> Option<Downl
                 asset_id: "runtime-llama-cpp-b13370-win-cpu-x64".to_string(),
                 file_name: "llama-b13370-bin-win-cpu-x64.zip".to_string(),
                 url: "https://github.com/ggml-org/llama.cpp/releases/download/b13370/llama-b13370-bin-win-cpu-x64.zip".to_string(),
-                sha256: None,
+                sha256: Some(
+                    "fc2891259946e8ffccb272df9bb0a63863c3a62d14d6899cb8d9a76b544320df".to_string(),
+                ),
                 size_bytes: 27_448_253,
                 is_archive: true,
                 archive_extract_subdir: Some("llama_cpp".to_string()),
@@ -517,7 +521,9 @@ pub fn runtime_asset_for(runtime: RuntimeKind, use_vulkan: bool) -> Option<Downl
             asset_id: "runtime-whisper-cpp-b5907-win-x64".to_string(),
             file_name: "whisper-bin-x64.zip".to_string(),
             url: "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip".to_string(),
-            sha256: None,
+            sha256: Some(
+                "ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b".to_string(),
+            ),
             size_bytes: 9_168_428,
             is_archive: true,
             archive_extract_subdir: Some("whisper_cpp".to_string()),
@@ -526,7 +532,9 @@ pub fn runtime_asset_for(runtime: RuntimeKind, use_vulkan: bool) -> Option<Downl
             asset_id: "runtime-sherpa-onnx-v2.0.4-win-x64".to_string(),
             file_name: "sherpa-onnx-v2.0.4-win-x64-shared-MT-Release-no-tts.tar.bz2".to_string(),
             url: "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-v2.0.4-win-x64-shared-MT-Release-no-tts.tar.bz2".to_string(),
-            sha256: None,
+            sha256: Some(
+                "156c0bc9d11c2e487988af145b1884e52b407930e4fbe5f0ff16fb65c7a639a8".to_string(),
+            ),
             size_bytes: 32_427_158,
             is_archive: true,
             archive_extract_subdir: Some("sherpa_onnx".to_string()),
@@ -1228,4 +1236,38 @@ pub fn model_catalog() -> Vec<ModelVariant> {
 
 pub fn catalog_version() -> &'static str {
     AI_CATALOG_VERSION
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn all_downloadable_runtime_archives_have_pinned_sha256_digests() {
+        let cases = [
+            (RuntimeKind::LlamaCpp, true),
+            (RuntimeKind::LlamaCpp, false),
+            (RuntimeKind::WhisperCpp, false),
+            (RuntimeKind::SherpaOnnx, false),
+        ];
+        for (kind, use_vulkan) in cases {
+            let spec = runtime_asset_for(kind, use_vulkan).expect("runtime spec expected");
+            assert!(spec.is_archive);
+            let digest = spec
+                .sha256
+                .as_deref()
+                .expect("runtime archive must pin a verified SHA-256 digest");
+            assert_eq!(
+                digest.len(),
+                64,
+                "SHA-256 hex length for {}",
+                spec.file_name
+            );
+            assert!(
+                digest.chars().all(|c| c.is_ascii_hexdigit()),
+                "SHA-256 must be hex for {}",
+                spec.file_name
+            );
+        }
+    }
 }

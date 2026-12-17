@@ -780,6 +780,7 @@ pub fn cmd_set_global_quick_add(
     state: State<'_, AppState>,
     enabled: bool,
 ) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
     let st = state
         .shortcuts
         .sync_quick_add(&app, Some(enabled), None, false);
@@ -797,6 +798,7 @@ pub fn cmd_set_global_quick_add_key(
     state: State<'_, AppState>,
     shortcut: String,
 ) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
     let trimmed = shortcut.trim();
     if trimmed.is_empty() || trimmed.len() > 64 {
         return Err(AppError::Validation("Invalid shortcut key.".to_string()));
@@ -827,6 +829,7 @@ pub fn cmd_auto_resolve_shortcuts(
     app: AppHandle,
     state: State<'_, AppState>,
 ) -> AppResult<ShortcutAutoResolveResult> {
+    state.app_lock.ensure_unlocked()?;
     let res = state.shortcuts.auto_resolve(&app);
     if res.resolved_any {
         state.save_window_prefs();
@@ -885,11 +888,13 @@ pub fn cmd_clear_sent_reminders(state: State<'_, AppState>) -> AppResult<Value> 
 
 #[tauri::command]
 pub fn cmd_take_pending_intent(state: State<'_, AppState>) -> AppResult<Option<PendingUiIntent>> {
+    state.app_lock.ensure_unlocked()?;
     Ok(state.take_pending_ui_intent())
 }
 
 #[tauri::command]
 pub fn cmd_get_diagnostics(app: AppHandle, state: State<'_, AppState>) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
     let is_store = shell_win::is_windows_store_runtime();
     let channel = if is_store {
         "store"
@@ -1171,6 +1176,7 @@ pub async fn cmd_updater_download_and_install(
 
 #[tauri::command]
 pub fn cmd_updater_cancel_download(state: State<'_, AppState>) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
     state.updater.cancel_download();
     Ok(json!({ "ok": true, "cancelled": true }))
 }

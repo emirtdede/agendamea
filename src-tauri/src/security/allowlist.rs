@@ -56,7 +56,10 @@ pub fn is_allowed_external_url(raw_url: &str) -> bool {
                 || path.starts_with("/velliumhq/")
                 || path == "/rusqlite/rusqlite"
                 || path == "/dotnet/wpf"
+                || path == "/ggml-org/llama.cpp"
+                || path == "/facebookresearch/omnilingual-asr"
         }
+        "huggingface.co" => path == "/qwen" || path == "/qwen/",
         "react.dev"
         | "tailwindcss.com"
         | "lucide.dev"
@@ -152,34 +155,84 @@ fn is_symlink_or_reparse(path: &Path) -> bool {
             }
             #[cfg(windows)]
             {
+                use std::os::windows::ffi::OsStrExt;
                 use std::os::windows::fs::MetadataExt;
+                use windows::Win32::Storage::FileSystem::{
+                    FindClose, FindFirstFileW, WIN32_FIND_DATAW,
+                };
+                use windows::core::PCWSTR;
+
                 const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0400;
-                // Only flag directory junctions/reparse points that are NOT OneDrive/cloud placeholder files
                 const FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS: u32 = 0x0040_0000;
                 const FILE_ATTRIBUTE_RECALL_ON_OPEN: u32 = 0x0004_0000;
+                const IO_REPARSE_TAG_MOUNT_POINT: u32 = 0xA000_0003;
+                const IO_REPARSE_TAG_SYMLINK: u32 = 0xA000_000C;
+
                 let attrs = meta.file_attributes();
                 let is_reparse = (attrs & FILE_ATTRIBUTE_REPARSE_POINT) != 0;
+                if !is_reparse {
+                    return false;
+                }
+
+                // Inspect the exact NTFS reparse tag via FindFirstFileW so we reliably distinguish
+                // symlink/junction redirection (blocked) from OneDrive/Cloud Files placeholders (allowed).
+                let trimmed_str = path.to_string_lossy();
+                let stripped = trimmed_str.trim_end_matches(['\\', '/']);
+                let wide: Vec<u16> = std::ffi::OsStr::new(stripped)
+                    .encode_wide()
+                    .chain(std::iter::once(0))
+                    .collect();
+                let mut find_data = WIN32_FIND_DATAW::default();
+                // SAFETY: `wide` is NUL-terminated UTF-16 and `find_data` is valid writable memory.
+                let tag = unsafe {
+                    if let Ok(handle) = FindFirstFileW(PCWSTR(wide.as_ptr()), &mut find_data) {
+                        let t = find_data.dwReserved0;
+                        let _ = FindClose(handle);
+                        Some(t)
+                    } else {
+                        None
+                    }
+                };
+
+                if let Some(t) = tag {
+                    if t == IO_REPARSE_TAG_SYMLINK || t == IO_REPARSE_TAG_MOUNT_POINT {
+                        return true;
+                    }
+                    // Windows Cloud Files Filter (OneDrive / iCloud Drive / Dropbox Files On-Demand)
+                    // uses IO_REPARSE_TAG_CLOUD* in the 0x9000_xxxx range.
+                    if (t & 0xFFFF_0000) == 0x9000_0000 {
+                        return false;
+                    }
+                }
+
                 let is_cloud_placeholder = (attrs
                     & (FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS | FILE_ATTRIBUTE_RECALL_ON_OPEN))
                     != 0;
-                if is_reparse && !is_cloud_placeholder {
-                    // Distinguish NTFS symlink/junction from benign cloud-sync folder reparse tags
-                    // by checking canonicalization mismatch or symlink flag; standard OneDrive folders
-                    // carry IO_REPARSE_TAG_CLOUD_* (0x9000_xxxx), whereas junctions carry 0xA000_0003.
-                    if let Ok(canon) = std::fs::canonicalize(path) {
+                if is_cloud_placeholder {
+                    return false;
+                }
+
+                // Unknown non-cloud reparse point: verify canonical target matches input (fail-closed on error).
+                match std::fs::canonicalize(path) {
+                    Ok(canon) => {
                         let norm_in = path
                             .to_string_lossy()
                             .to_ascii_lowercase()
-                            .replace('/', "\\");
+                            .replace('/', "\\")
+                            .trim_end_matches('\\')
+                            .to_string();
                         let norm_canon = canon
                             .to_string_lossy()
                             .trim_start_matches("\\\\?\\")
                             .to_ascii_lowercase()
-                            .replace('/', "\\");
+                            .replace('/', "\\")
+                            .trim_end_matches('\\')
+                            .to_string();
                         if norm_in != norm_canon {
                             return true;
                         }
                     }
+                    Err(_) => return true,
                 }
             }
             false
@@ -227,6 +280,18 @@ mod tests {
         ));
         assert!(is_allowed_external_url(
             "ms-windows-store://pdp/?ProductId=9MT5X1NGZJXZ&mode=mini"
+        ));
+        // Every open-source AI/runtime license card URL must pass allowlist; unknown repos stay blocked
+        assert!(is_allowed_external_url(
+            "https://github.com/ggml-org/llama.cpp"
+        ));
+        assert!(is_allowed_external_url(
+            "https://github.com/facebookresearch/omnilingual-asr"
+        ));
+        assert!(is_allowed_external_url("https://huggingface.co/Qwen"));
+        assert!(!is_allowed_external_url("https://huggingface.co/other-org"));
+        assert!(!is_allowed_external_url(
+            "https://github.com/ggml-org/other"
         ));
     }
 

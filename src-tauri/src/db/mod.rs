@@ -127,6 +127,32 @@ impl AppDatabase {
         Ok(val.filter(|s| !s.is_empty()))
     }
 
+    pub fn read_raw_settings_batch(
+        &self,
+        keys: &[&str],
+    ) -> AppResult<std::collections::HashMap<String, String>> {
+        let mut out = std::collections::HashMap::with_capacity(keys.len());
+        if keys.is_empty() {
+            return Ok(out);
+        }
+        let conn = self.lock_conn()?;
+        let placeholders = std::iter::repeat_n("?", keys.len())
+            .collect::<Vec<_>>()
+            .join(", ");
+        let sql = format!("SELECT key, value FROM settings WHERE key IN ({placeholders})");
+        let mut stmt = conn.prepare(&sql)?;
+        let rows = stmt.query_map(rusqlite::params_from_iter(keys.iter().copied()), |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+        })?;
+        for row in rows {
+            let (k, v) = row?;
+            if !v.is_empty() {
+                out.insert(k, v);
+            }
+        }
+        Ok(out)
+    }
+
     pub fn write_raw_settings_tx(&self, entries: &[(&str, Option<&str>)]) -> AppResult<()> {
         let mut conn = self.lock_conn()?;
         let tx = conn.transaction()?;
