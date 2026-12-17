@@ -1,4 +1,5 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
+import { shouldSkipTransitionAnimation } from '../hooks/useAnimatedPresence';
 import { useI18n } from '../i18n/I18nContext';
 import type { Category, Todo, TodoPatch } from '../types';
 
@@ -7,24 +8,6 @@ const TodoDetailPanel = React.lazy(() =>
 );
 
 const EXIT_DURATION_MS = 210;
-
-function isReducedMotionActive(): boolean {
-  if (
-    typeof document !== 'undefined' &&
-    (document.documentElement.classList.contains('reduce-motion') ||
-      document.documentElement.classList.contains('reduced-motion'))
-  ) {
-    return true;
-  }
-  if (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    return true;
-  }
-  return false;
-}
 
 interface TodoDetailShellProps {
   todo: Todo | null;
@@ -117,7 +100,7 @@ export const TodoDetailShell = React.memo(function TodoDetailShell({
       setRenderedTodoSync(todo);
       if (phaseRef.current === 'closed' || phaseRef.current === 'closing') {
         clearEnterRaf();
-        if (isReducedMotionActive()) {
+        if (shouldSkipTransitionAnimation({ skipInJsdom: false })) {
           setPhaseSync('open');
         } else {
           setPhaseSync('entering');
@@ -140,7 +123,7 @@ export const TodoDetailShell = React.memo(function TodoDetailShell({
       phaseRef.current !== 'closed'
     ) {
       clearExitTimer();
-      if (isReducedMotionActive()) {
+      if (shouldSkipTransitionAnimation({ skipInJsdom: false })) {
         setRenderedTodoSync(null);
         setPhaseSync('closed');
       } else {

@@ -38,7 +38,7 @@ export const SystemUpdatesSettingsTab = React.memo(function SystemUpdatesSetting
     autoUpdateCheck: s.autoUpdateCheck,
     updateState: s.updateState,
   }));
-  const isElectronDesktop =
+  const isDesktopRuntime =
     typeof window !== 'undefined' && Boolean(window.agendameaWindow?.setCloseBehavior);
 
   return (
@@ -46,7 +46,7 @@ export const SystemUpdatesSettingsTab = React.memo(function SystemUpdatesSetting
       <SettingsTabHeader subtitle={t.settingsTabSystemDesc} />
 
       {/* Card 1: Desktop Close & Windows Startup Behavior */}
-      {isElectronDesktop && (
+      {isDesktopRuntime && (
         <section
           aria-label={t.closeBehaviorSectionTitle}
           data-setting-id="general-desktop"

@@ -244,19 +244,14 @@ export function CommandPalette({
   // Debounced optional local semantic search (Qwen3-Embedding-0.6B / Ollama) merged with lexical search
   useEffect(() => {
     const clean = query.trim();
-    if (
-      !open ||
-      clean.length < 3 ||
-      !aiClient.isSupported() ||
-      semanticReadyRef.current === false
-    ) {
+    if (!open || clean.length < 3 || !aiClient.isSupported() || semanticReadyRef.current !== true) {
       setSemanticMatchIds([]);
       return;
     }
     let cancelled = false;
     const reqSeq = ++semanticSeqRef.current;
     const timer = window.setTimeout(() => {
-      if (semanticReadyRef.current === false) return;
+      if (semanticReadyRef.current !== true) return;
       void aiClient
         .semanticSearch(clean, 6)
         .then((res) => {

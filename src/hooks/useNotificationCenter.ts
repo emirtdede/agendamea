@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { isTauriRuntime } from '../api/tauriBridge';
 import type { UiDictionary } from '../i18n/translations';
+import { appLockStore } from '../store/appLockStore';
 import { notificationStore } from '../store/notificationStore';
 import type { AppSettings, FiredReminderPayload, NotificationEventType, Todo } from '../types';
 import {
@@ -335,6 +336,7 @@ export function useNotificationCenter({
     };
 
     const drainPending = () => {
+      if (appLockStore.getState().locked) return;
       void window.agendameaWindow
         ?.takePendingReminders?.()
         ?.then((items) => {
@@ -350,6 +352,14 @@ export function useNotificationCenter({
 
     const unsub = window.agendameaWindow.onReminderFired(applyRustFiredReminder);
     drainPending();
+    let prevLocked = appLockStore.getState().locked;
+    const unsubLock = appLockStore.subscribe(() => {
+      const nextLocked = appLockStore.getState().locked;
+      if (prevLocked && !nextLocked) {
+        drainPending();
+      }
+      prevLocked = nextLocked;
+    });
     const onVisibility = () => {
       if (document.visibilityState === 'visible') drainPending();
     };
@@ -357,6 +367,7 @@ export function useNotificationCenter({
     return () => {
       disposed = true;
       unsub?.();
+      unsubLock();
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [getSentKeys, showInfoToast]);

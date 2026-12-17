@@ -173,13 +173,3 @@ export function useSelectorStore<T extends object, S>(
 
   return value;
 }
-
-/**
- * Convenience helper for memoized object/array slice projections using shallow equality.
- */
-export function useShallowSelector<T extends object, S>(
-  store: SelectorStore<T>,
-  selector: (state: T) => S,
-): S {
-  return useSelectorStore(store, selector, shallowEqual);
-}

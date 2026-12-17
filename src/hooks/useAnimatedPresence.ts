@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
-export function shouldSkipTransitionAnimation(): boolean {
+export function shouldSkipTransitionAnimation(options?: { skipInJsdom?: boolean }): boolean {
   if (typeof window === 'undefined' || typeof document === 'undefined') return true;
-  if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) return true;
+  if (
+    options?.skipInJsdom !== false &&
+    typeof navigator !== 'undefined' &&
+    /jsdom/i.test(navigator.userAgent)
+  ) {
+    return true;
+  }
   const cls = document.documentElement.classList;
   if (cls.contains('reduce-motion') || cls.contains('reduced-motion')) return true;
   if (

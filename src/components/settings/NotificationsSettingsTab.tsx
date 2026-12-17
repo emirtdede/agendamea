@@ -29,9 +29,9 @@ import { ToggleSwitch } from '../ToggleSwitch';
 import { SettingsTabHeader } from './SettingsTabHeader';
 
 function readBrowserPermission(
-  isElectronDesktop: boolean,
+  isDesktopRuntime: boolean,
 ): 'desktop' | 'unsupported' | NotificationPermission {
-  if (isElectronDesktop) return 'desktop';
+  if (isDesktopRuntime) return 'desktop';
   if (typeof Notification === 'undefined') return 'unsupported';
   return Notification.permission;
 }
@@ -96,19 +96,19 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
 
   const formatLeadOption = (min: number): string =>
     minuteFormatter ? minuteFormatter.format(min) : `${min} ${t.notificationsMinutesUnit}`;
-  const isElectronDesktop =
+  const isDesktopRuntime =
     typeof window !== 'undefined' && Boolean(window.agendameaWindow?.showDesktopNotification);
 
   const [browserPermission, setBrowserPermission] = useState<
     'desktop' | 'unsupported' | NotificationPermission
-  >(() => readBrowserPermission(isElectronDesktop));
+  >(() => readBrowserPermission(isDesktopRuntime));
   const [selectedEvent, setSelectedEvent] = useState<NotificationEventType>(
     NOTIFICATION_EVENT_KEYS[0] ?? 'taskUpcoming',
   );
 
   useEffect(() => {
-    setBrowserPermission(readBrowserPermission(isElectronDesktop));
-    if (isElectronDesktop || typeof Notification === 'undefined') return;
+    setBrowserPermission(readBrowserPermission(isDesktopRuntime));
+    if (isDesktopRuntime || typeof Notification === 'undefined') return;
     let permStatus: PermissionStatus | null = null;
     let active = true;
     const syncPermission = () => {
@@ -135,7 +135,7 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
       document.removeEventListener('visibilitychange', syncPermission);
       if (permStatus) permStatus.onchange = null;
     };
-  }, [isElectronDesktop]);
+  }, [isDesktopRuntime]);
 
   const profileCards: Array<{
     id: Exclude<NotificationProfileId, 'custom'>;
@@ -230,7 +230,7 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
                     : t.notifPermissionPrompt}
             </span>
           </div>
-          {isElectronDesktop && (
+          {isDesktopRuntime && (
             <button
               type="button"
               data-testid="notif-open-windows-settings-btn"

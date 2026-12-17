@@ -1,5 +1,4 @@
 import React, { Suspense } from 'react';
-import type { LegalDocId } from '../../i18n/translations';
 import { notificationStore, useNotificationSelector } from '../../store/notificationStore';
 import { preferencesStore, usePreferencesSelector } from '../../store/preferencesStore';
 import { shortcutStore, useShortcutSelector } from '../../store/shortcutStore';
@@ -384,7 +383,6 @@ interface SettingsTabOutletProps {
   pendingImport: PendingImportState | null;
   onPendingImportChange: (pending: PendingImportState | null) => void;
   formatTimestamp: (iso: string | null) => string;
-  onOpenLegalDoc: (doc: LegalDocId) => void;
   actions: SettingsRuntimeActions;
 }
 
@@ -398,7 +396,6 @@ export const SettingsTabOutlet = React.memo(function SettingsTabOutlet({
   pendingImport,
   onPendingImportChange,
   formatTimestamp,
-  onOpenLegalDoc,
   actions,
 }: SettingsTabOutletProps) {
   const renderActiveTab = () => {
@@ -452,7 +449,6 @@ export const SettingsTabOutlet = React.memo(function SettingsTabOutlet({
       default:
         return (
           <AboutLegalSettingsTab
-            onOpenLegalDoc={onOpenLegalDoc}
             onOpenGithubModal={actions.onOpenGithubModal}
             onOpenSponsorModal={actions.onOpenSponsorModal}
           />

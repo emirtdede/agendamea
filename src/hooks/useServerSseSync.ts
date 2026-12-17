@@ -46,8 +46,19 @@ export function useServerSseSync({
       focusTodoFromNotification(todoId);
     });
 
+    return () => {
+      if (typeof unsubClose === 'function') unsubClose();
+      if (typeof unsubQuickAdd === 'function') unsubQuickAdd();
+      if (typeof unsubNavView === 'function') unsubNavView();
+      if (typeof unsubFocusTodo === 'function') unsubFocusTodo();
+    };
+  }, [focusTodoFromNotification, launchViewOverriddenRef, quickAddRef, scheduleFocus]);
+
+  // Drain any queued OS intent (Jump List / Toast / Hotkey) strictly while unlocked so intents
+  // arriving before unlock are preserved in Rust and executed cleanly right after unlock.
+  useEffect(() => {
+    if (isAppLocked || appLockStore.getState().locked) return;
     let cancelled = false;
-    // Consume any intent queued while main window was lazily created from `--tray` mode
     void window.agendameaWindow
       ?.takePendingIntent?.()
       ?.then((intent) => {
@@ -69,15 +80,10 @@ export function useServerSseSync({
       .catch(() => {
         /* ignore */
       });
-
     return () => {
       cancelled = true;
-      if (typeof unsubClose === 'function') unsubClose();
-      if (typeof unsubQuickAdd === 'function') unsubQuickAdd();
-      if (typeof unsubNavView === 'function') unsubNavView();
-      if (typeof unsubFocusTodo === 'function') unsubFocusTodo();
     };
-  }, [focusTodoFromNotification, launchViewOverriddenRef, quickAddRef, scheduleFocus]);
+  }, [isAppLocked, focusTodoFromNotification, launchViewOverriddenRef, quickAddRef, scheduleFocus]);
 
   useEffect(() => {
     if (isAppLocked) return;

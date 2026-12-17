@@ -547,6 +547,15 @@ export function createPreferencesStore(
       clearTimeout(priorityColorsSaveTimer);
       priorityColorsSaveTimer = null;
     }
+    markDirty(
+      'listDensity',
+      'showMenuCounts',
+      'defaultStartupView',
+      'defaultLayoutMode',
+      'defaultPriority',
+      'priorityColors',
+      'completedTaskBehavior',
+    );
     const defaultColors = { ...DEFAULT_PRIORITY_COLORS };
     base.patchState({
       listDensity: 'comfortable',
@@ -570,6 +579,7 @@ export function createPreferencesStore(
   };
 
   const resetLanguageRegion = (): void => {
+    markDirty('weekStartsOn', 'timeFormat');
     base.patchState({
       weekStartsOn: 'monday',
       timeFormat: '24h',
@@ -582,6 +592,7 @@ export function createPreferencesStore(
 
   const setZoomPercent = (nextZoom: number, options?: { silentError?: boolean }): void => {
     const clamped = clampZoomPercent(nextZoom);
+    markDirty('zoomPercent');
     base.patchState({ zoomPercent: clamped });
     void persistSettings({ zoomPercent: clamped }).catch((err) => {
       if (!options?.silentError) onError(err);
@@ -589,21 +600,25 @@ export function createPreferencesStore(
   };
 
   const setHighContrast = (enabled: boolean): void => {
+    markDirty('highContrast');
     base.patchState({ highContrast: enabled });
     void persistSettings({ highContrast: enabled }).catch(onError);
   };
 
   const setReducedMotion = (enabled: boolean): void => {
+    markDirty('reducedMotion');
     base.patchState({ reducedMotion: enabled });
     void persistSettings({ reducedMotion: enabled }).catch(onError);
   };
 
   const setStrongFocusRing = (enabled: boolean): void => {
+    markDirty('strongFocusRing');
     base.patchState({ strongFocusRing: enabled });
     void persistSettings({ strongFocusRing: enabled }).catch(onError);
   };
 
   const resetAccessibility = (): void => {
+    markDirty('zoomPercent', 'highContrast', 'reducedMotion', 'strongFocusRing');
     base.patchState({
       zoomPercent: 100,
       highContrast: false,
@@ -622,6 +637,7 @@ export function createPreferencesStore(
     nextBehavior: CloseBehavior,
     options?: { persist?: boolean },
   ): Promise<void> => {
+    markDirty('closeBehavior');
     base.patchState({ closeBehavior: nextBehavior });
     await getBridge()
       ?.setCloseBehavior?.(nextBehavior)
@@ -637,6 +653,7 @@ export function createPreferencesStore(
   };
 
   const setLaunchAtStartup = (enabled: boolean): void => {
+    markDirty('launchAtStartup');
     base.patchState({ launchAtStartup: enabled });
     void getBridge()
       ?.setLaunchAtStartup?.(enabled, base.getState().launchMinimizedToTray)
@@ -647,6 +664,7 @@ export function createPreferencesStore(
   };
 
   const setLaunchMinimizedToTray = (enabled: boolean): void => {
+    markDirty('launchMinimizedToTray');
     base.patchState({ launchMinimizedToTray: enabled });
     void getBridge()
       ?.setLaunchAtStartup?.(base.getState().launchAtStartup, enabled)
@@ -657,26 +675,31 @@ export function createPreferencesStore(
   };
 
   const setWeekStartsOn = (day: WeekStartDay): void => {
+    markDirty('weekStartsOn');
     base.patchState({ weekStartsOn: day });
     void persistSettings({ weekStartsOn: day }).catch(onError);
   };
 
   const setTimeFormat = (fmt: TimeFormatPreference): void => {
+    markDirty('timeFormat');
     base.patchState({ timeFormat: fmt });
     void persistSettings({ timeFormat: fmt }).catch(onError);
   };
 
   const setDefaultStartupView = (view: DefaultStartupView): void => {
+    markDirty('defaultStartupView');
     base.patchState({ defaultStartupView: view });
     void persistSettings({ defaultStartupView: view }).catch(onError);
   };
 
   const setDefaultLayoutMode = (mode: LayoutMode): void => {
+    markDirty('defaultLayoutMode');
     base.patchState({ defaultLayoutMode: mode });
     void persistSettings({ defaultLayoutMode: mode }).catch(onError);
   };
 
   const setDefaultPriority = (prio: Priority): void => {
+    markDirty('defaultPriority');
     base.patchState({ defaultPriority: prio });
     void persistSettings({ defaultPriority: prio }).catch(onError);
   };
@@ -686,6 +709,7 @@ export function createPreferencesStore(
     if (!norm) return;
     const prev = base.getState().priorityColors;
     if (prev[priority] === norm) return;
+    markDirty('priorityColors');
     const next: PriorityColors = { ...prev, [priority]: norm };
     base.patchState({ priorityColors: next });
     safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(next));
@@ -701,6 +725,7 @@ export function createPreferencesStore(
       clearTimeout(priorityColorsSaveTimer);
       priorityColorsSaveTimer = null;
     }
+    markDirty('priorityColors');
     const defaultColors: PriorityColors = { ...DEFAULT_PRIORITY_COLORS };
     base.patchState({ priorityColors: defaultColors });
     safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(defaultColors));
@@ -708,16 +733,19 @@ export function createPreferencesStore(
   };
 
   const setCompletedTaskBehavior = (behavior: CompletedTaskBehavior): void => {
+    markDirty('completedTaskBehavior');
     base.patchState({ completedTaskBehavior: behavior });
     void persistSettings({ completedTaskBehavior: behavior }).catch(onError);
   };
 
   const setConfirmBeforeDelete = (enabled: boolean): void => {
+    markDirty('confirmBeforeDelete');
     base.patchState({ confirmBeforeDelete: enabled });
     void persistSettings({ confirmBeforeDelete: enabled }).catch(onError);
   };
 
   const setTrashAutoPurgeDays = (days: TrashAutoPurgeDays): void => {
+    markDirty('trashAutoPurgeDays');
     base.patchState({ trashAutoPurgeDays: days });
     void persistSettings({ trashAutoPurgeDays: days }).catch(onError);
   };
@@ -727,6 +755,20 @@ export function createPreferencesStore(
       clearTimeout(priorityColorsSaveTimer);
       priorityColorsSaveTimer = null;
     }
+    markDirty(
+      'closeBehavior',
+      'launchAtStartup',
+      'launchMinimizedToTray',
+      'weekStartsOn',
+      'timeFormat',
+      'defaultStartupView',
+      'defaultLayoutMode',
+      'defaultPriority',
+      'priorityColors',
+      'completedTaskBehavior',
+      'confirmBeforeDelete',
+      'trashAutoPurgeDays',
+    );
     const defaultColors: PriorityColors = { ...DEFAULT_PRIORITY_COLORS };
     base.patchState({
       closeBehavior: 'ask',

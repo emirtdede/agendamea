@@ -73,7 +73,29 @@ export default function App() {
   const [restartLangTarget, setRestartLangTarget] = useState<LanguageCode | null>(null);
   const [hasOpenedCommandPalette, setHasOpenedCommandPalette] = useState(false);
 
-  const ui = useWorkspaceUiSelector((s) => s);
+  const ui = useWorkspaceUiSelector((s) => ({
+    activeView: s.activeView,
+    layoutMode: s.layoutMode,
+    statusFilter: s.statusFilter,
+    tagFilter: s.tagFilter,
+    sortBy: s.sortBy,
+    searchQuery: s.searchQuery,
+    searchDateFrom: s.searchDateFrom,
+    searchDateTo: s.searchDateTo,
+    isDateFilterOpen: s.isDateFilterOpen,
+    selectedTodoId: s.selectedTodoId,
+    selectedTodoIds: s.selectedTodoIds,
+    clipboard: s.clipboard,
+    isSettingsOpen: s.isSettingsOpen,
+    settingsInitialTab: s.settingsInitialTab,
+    isWelcomeOpen: s.isWelcomeOpen,
+    isCommandPaletteOpen: s.isCommandPaletteOpen,
+    isCloseModalOpen: s.isCloseModalOpen,
+    isMobileSidebarOpen: s.isMobileSidebarOpen,
+    externalLinkModal: s.externalLinkModal,
+    todoContextMenu: s.todoContextMenu,
+    dayContextMenu: s.dayContextMenu,
+  }));
   const lockState = useAppLockSelector((s) => ({
     enabled: s.enabled,
     locked: s.locked,
@@ -386,6 +408,7 @@ export default function App() {
     if (!cur.enabled || cur.locked) return;
     workspaceUiStore.dismissModals();
     workspaceUiStore.setSelectedTodoId(null);
+    workspaceUiStore.clearClipboard();
     workspaceClearForLock();
     appLockStore.setLockedLocal(true);
     try {
@@ -1009,6 +1032,26 @@ export default function App() {
   const welcomePresence = useAnimatedPresence(welcomeOpen, 175);
   const closeModalPresence = useAnimatedPresence(ui.isCloseModalOpen, 175);
 
+  // Memoized callbacks so BulkSelectionBar's React.memo boundary is never invalidated on render
+  const {
+    copyTodos: kbCopyTodos,
+    cutTodos: kbCutTodos,
+    duplicateTodos: kbDuplicateTodos,
+    deleteSelected: kbDeleteSelected,
+  } = keyboardActions;
+  const handleBulkCopy = useCallback(() => {
+    kbCopyTodos();
+  }, [kbCopyTodos]);
+  const handleBulkCut = useCallback(() => {
+    kbCutTodos();
+  }, [kbCutTodos]);
+  const handleBulkDuplicate = useCallback(() => {
+    void kbDuplicateTodos();
+  }, [kbDuplicateTodos]);
+  const handleBulkDelete = useCallback(() => {
+    void kbDeleteSelected();
+  }, [kbDeleteSelected]);
+
   return (
     <I18nProvider
       lang={language}
@@ -1152,10 +1195,10 @@ export default function App() {
               onTogglePinAll={keyboardActions.togglePinSelected}
               onToggleImportantAll={keyboardActions.toggleImportantSelected}
               onMoveToCategory={keyboardActions.moveSelectedToCategory}
-              onCopy={() => keyboardActions.copyTodos()}
-              onCut={() => keyboardActions.cutTodos()}
-              onDuplicate={() => void keyboardActions.duplicateTodos()}
-              onDelete={() => void keyboardActions.deleteSelected()}
+              onCopy={handleBulkCopy}
+              onCut={handleBulkCut}
+              onDuplicate={handleBulkDuplicate}
+              onDelete={handleBulkDelete}
               onClearSelection={workspaceUiStore.clearMultiSelection}
             />
 

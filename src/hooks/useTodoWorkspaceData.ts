@@ -3,6 +3,7 @@ import { AppLockRequiredError, api } from '../api/client';
 import type { UiDictionary } from '../i18n/translations';
 import { appLockStore } from '../store/appLockStore';
 import { confirmDialogStore } from '../store/confirmDialogStore';
+import { notificationStore } from '../store/notificationStore';
 import { preferencesStore } from '../store/preferencesStore';
 import { shortcutStore } from '../store/shortcutStore';
 import { updaterStore } from '../store/updaterStore';
@@ -618,6 +619,8 @@ export function useTodoWorkspaceData({
     async (resetSettings: boolean) => {
       const fresh = await api.resetAllData({ resetSettings });
       workspaceUiStore.resetNavigationForRestore();
+      workspaceUiStore.clearClipboard();
+      notificationStore.clearInbox();
       setOneDrivePrompt(null);
       clearUndoToast();
       clearPersistedSentReminders();

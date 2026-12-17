@@ -2,6 +2,7 @@ import { Eye, Home, Pencil, Pin, Plus, Trash2 } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { useDelayedFocus } from '../hooks/useDelayedFocus';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useI18n } from '../i18n/I18nContext';
 import { preferencesStore } from '../store/preferencesStore';
 import type { ActiveView, Category, CategoryPatch, SmartView } from '../types';
@@ -11,28 +12,6 @@ import { ContextMenu } from './ContextMenu';
 import { SidebarCategoryForm } from './sidebar/SidebarCategoryForm';
 import { SidebarCategoryList } from './sidebar/SidebarCategoryList';
 import { SidebarBrandAndSearch, SidebarSmartViewsNav } from './sidebar/SidebarSearchHeader';
-
-function useIsDesktopViewport(): boolean {
-  const [isDesktop, setIsDesktop] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
-    return window.matchMedia('(min-width: 768px)').matches;
-  });
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mql = window.matchMedia('(min-width: 768px)');
-    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-    setIsDesktop(mql.matches);
-    if (typeof mql.addEventListener === 'function') {
-      mql.addEventListener('change', onChange);
-      return () => mql.removeEventListener('change', onChange);
-    }
-    mql.addListener(onChange);
-    return () => mql.removeListener(onChange);
-  }, []);
-
-  return isDesktop;
-}
 
 interface SidebarProps {
   activeView: ActiveView;
@@ -357,7 +336,7 @@ export const Sidebar = React.memo(function Sidebar({
     </aside>
   );
 
-  const isDesktopViewport = useIsDesktopViewport();
+  const isDesktopViewport = useMediaQuery('(min-width: 768px)', true);
   const mobilePresence = useAnimatedPresence(!isDesktopViewport && isOpenMobile, 195);
 
   return (

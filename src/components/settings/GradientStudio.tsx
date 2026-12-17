@@ -114,18 +114,19 @@ export const GradientStudio = React.memo(function GradientStudio({
 
       {/* 24 Gradient Presets (6x4 on wide, 4x6 on narrow) */}
       <div className="grid grid-cols-4 gap-1.5 @[440px]:grid-cols-6">
-        {GRADIENT_PRESETS.map((preset) => {
+        {GRADIENT_PRESETS.map((preset, presetIndex) => {
           const isMatch =
             stops.length === preset.stops.length &&
             stops.every((s, idx) => s.toLowerCase() === preset.stops[idx]?.toLowerCase());
+          const presetAriaLabel = `${title} #${presetIndex + 1} (${preset.stops.join(' -> ')})`;
           return (
             <button
               key={preset.id}
               type="button"
               data-testid={`${testIdPrefix}-gradient-preset-${preset.id}`}
-              aria-label={preset.id}
+              aria-label={presetAriaLabel}
               aria-pressed={isMatch}
-              title={preset.id}
+              title={presetAriaLabel}
               onClick={() =>
                 onChange({
                   from: preset.from,

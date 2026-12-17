@@ -90,9 +90,12 @@ export function localizeErrorMessage(
     return dict.importInvalidBackupError;
   }
   if (err.name === 'ApiLocalizedError') {
-    if (lang === 'tr') return err.message;
-    if (!/[ğüşıöçĞÜŞİÖÇ]/.test(err.message)) return err.message;
+    const hasTurkishDiacritics = /[ğüşıöçĞÜŞİÖÇ]/.test(err.message);
+    if (lang === 'tr' && hasTurkishDiacritics) return err.message;
+    // Only pass raw ASCII/English backend messages directly when the active UI language is English;
+    // all other 72 languages strictly receive localized copy so zero English leaks occur.
+    if (lang === 'en' && !hasTurkishDiacritics) return err.message;
   }
-  // Never leak raw technical exceptions or Turkish messages into non-Turkish locales
+  // Never leak raw technical exceptions, Turkish, or English messages into other locales
   return fallback;
 }

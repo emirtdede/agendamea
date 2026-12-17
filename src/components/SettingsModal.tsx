@@ -21,12 +21,10 @@ import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api/client';
 import { useI18n } from '../i18n/I18nContext';
-import type { LegalDocId } from '../i18n/translations';
 import { useUpdaterSelector } from '../store/updaterStore';
 import type { OneDriveStatus, SettingsTabId } from '../types';
 import { getCachedDateTimeFormatter } from '../utils/intlCache';
 import { matchesLocaleQuery } from '../utils/todoLogic';
-import { LegalDocumentView } from './LegalDocumentView';
 import type { PendingImportState } from './settings/DataBackupSettingsTab';
 import {
   type SettingsNavigationSignal,
@@ -68,7 +66,7 @@ export function SettingsModal({
   actions,
   isClosing = false,
 }: SettingsModalProps) {
-  const { t, meta, legalDocs, aiCopy } = useI18n();
+  const { t, meta, aiCopy } = useI18n();
   const hasAppUpdate = useUpdaterSelector(
     (s) => s.updateState.status === 'available' || s.updateState.status === 'downloaded',
     Object.is,
@@ -83,7 +81,6 @@ export function SettingsModal({
       ? { expandSectionId: initialCanonical.expandSectionId, seq: 1 }
       : null,
   );
-  const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocId | null>(null);
   const [isImporting, setIsImporting] = useState(false);
   const [pendingImport, setPendingImport] = useState<PendingImportState | null>(null);
   const [oneDriveStatus, setOneDriveStatus] = useState<OneDriveStatus | null>(null);
@@ -104,7 +101,6 @@ export function SettingsModal({
     navSeqRef.current += 1;
     const seq = navSeqRef.current;
     setActiveTab(resolved.tab);
-    setActiveLegalDoc(null);
     setNavSignal(
       resolved.expandSectionId ? { expandSectionId: resolved.expandSectionId, seq } : null,
     );
@@ -140,8 +136,6 @@ export function SettingsModal({
         if (isImporting) return;
         if (settingsSearch) {
           setSettingsSearch('');
-        } else if (activeLegalDoc) {
-          setActiveLegalDoc(null);
         } else if (pendingImport) {
           setPendingImport(null);
         } else {
@@ -151,7 +145,7 @@ export function SettingsModal({
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [onClose, activeLegalDoc, pendingImport, isImporting, settingsSearch]);
+  }, [onClose, pendingImport, isImporting, settingsSearch]);
 
   useEffect(() => {
     if (!pendingScrollTarget) return;
@@ -198,16 +192,9 @@ export function SettingsModal({
     };
   }, [pendingScrollTarget]);
 
-  useEffect(() => {
-    if (activeLegalDoc && contentScrollRef.current) {
-      contentScrollRef.current.scrollTop = 0;
-    }
-  }, [activeLegalDoc]);
-
   const handleSelectTab = useCallback((nextTab: SettingsTabId) => {
     const resolved = resolveCanonicalSettingsTab(nextTab);
     setActiveTab(resolved.tab);
-    setActiveLegalDoc(null);
     setNavSignal(null);
     if (contentScrollRef.current) {
       contentScrollRef.current.scrollTop = 0;
@@ -338,7 +325,6 @@ export function SettingsModal({
     navSeqRef.current += 1;
     const seq = navSeqRef.current;
     setActiveTab(entry.tab);
-    setActiveLegalDoc(null);
     setSettingsSearch('');
     setNavSignal({
       expandSectionId: entry.expandSectionId,
@@ -496,7 +482,7 @@ export function SettingsModal({
                       {group.groupTitle}
                     </p>
                     {group.items.map(({ id, label, icon: Icon, badge, hasDot }) => {
-                      const active = activeTab === id && !activeLegalDoc;
+                      const active = activeTab === id;
                       return (
                         <button
                           key={id}
@@ -590,34 +576,13 @@ export function SettingsModal({
             className="flex h-12 sm:h-13 shrink-0 items-center justify-between gap-3 border-b border-[var(--app-border)] px-3.5 sm:px-5 lg:px-6 select-none"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              {activeLegalDoc ? (
-                <div className="flex items-center gap-3 min-w-0">
-                  <button
-                    type="button"
-                    onClick={() => setActiveLegalDoc(null)}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--app-text-muted)] ag-hover-crisp shrink-0"
-                  >
-                    <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
-                    <span>{t.backToSettingsButton}</span>
-                  </button>
-                  <span aria-hidden="true" className="text-xs text-[var(--app-border-strong)]">
-                    /
-                  </span>
-                  <span className="truncate font-display text-[13.5px] font-semibold text-[var(--app-text)]">
-                    {legalDocs[activeLegalDoc].title}
-                  </span>
-                </div>
-              ) : (
-                <>
-                  <ActiveTabIcon className="h-4 w-4 shrink-0 text-[var(--app-text-muted)]" />
-                  <h2 className="font-display text-[14.5px] font-bold tracking-tight text-[var(--app-text)] truncate">
-                    {activeNavMeta?.label}
-                  </h2>
-                  <span className="hidden xl:inline text-xs text-[var(--app-text-muted)] truncate">
-                    · {t.instantSaveBadge}
-                  </span>
-                </>
-              )}
+              <ActiveTabIcon className="h-4 w-4 shrink-0 text-[var(--app-text-muted)]" />
+              <h2 className="font-display text-[14.5px] font-bold tracking-tight text-[var(--app-text)] truncate">
+                {activeNavMeta?.label}
+              </h2>
+              <span className="hidden xl:inline text-xs text-[var(--app-text-muted)] truncate">
+                · {t.instantSaveBadge}
+              </span>
             </div>
 
             <button
@@ -638,35 +603,24 @@ export function SettingsModal({
             className="@container flex-1 min-h-0 overflow-y-auto px-3.5 py-4 sm:px-5 sm:py-5 lg:px-7 lg:py-6"
           >
             <div className={`mx-auto w-full ${isWideTab ? 'max-w-[780px]' : 'max-w-[700px]'}`}>
-              {activeLegalDoc ? (
-                <LegalDocumentView docId={activeLegalDoc} onBack={() => setActiveLegalDoc(null)} />
-              ) : (
-                <div
-                  role="tabpanel"
-                  id={`settings-tabpanel-${activeTab}`}
-                  aria-labelledby={`settings-tab-${activeTab}`}
-                >
-                  <SettingsTabOutlet
-                    activeTab={activeTab}
-                    navSignal={navSignal}
-                    oneDriveStatus={oneDriveStatus}
-                    onOneDriveStatusChange={setOneDriveStatus}
-                    isImporting={isImporting}
-                    onImportingChange={setIsImporting}
-                    pendingImport={pendingImport}
-                    onPendingImportChange={setPendingImport}
-                    formatTimestamp={formatTimestamp}
-                    onOpenLegalDoc={(doc) => {
-                      setActiveTab('about');
-                      setActiveLegalDoc(doc);
-                      if (contentScrollRef.current) {
-                        contentScrollRef.current.scrollTop = 0;
-                      }
-                    }}
-                    actions={actions}
-                  />
-                </div>
-              )}
+              <div
+                role="tabpanel"
+                id={`settings-tabpanel-${activeTab}`}
+                aria-labelledby={`settings-tab-${activeTab}`}
+              >
+                <SettingsTabOutlet
+                  activeTab={activeTab}
+                  navSignal={navSignal}
+                  oneDriveStatus={oneDriveStatus}
+                  onOneDriveStatusChange={setOneDriveStatus}
+                  isImporting={isImporting}
+                  onImportingChange={setIsImporting}
+                  pendingImport={pendingImport}
+                  onPendingImportChange={setPendingImport}
+                  formatTimestamp={formatTimestamp}
+                  actions={actions}
+                />
+              </div>
             </div>
           </div>
         </div>

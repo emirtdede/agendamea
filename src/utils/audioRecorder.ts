@@ -167,15 +167,6 @@ export async function startOfflineVoiceCapture(
     throw err;
   }
 
-  const maxDurationMs = Math.max(5_000, Math.min(options?.maxDurationMs ?? 60_000, 180_000));
-  maxTimer = window.setTimeout(() => {
-    maxTimer = null;
-    if (!stopped) {
-      stopped = true;
-      options?.onAutoStop?.();
-    }
-  }, maxDurationMs);
-
   const cleanup = () => {
     stopped = true;
     if (cleanedUp) return;
@@ -200,6 +191,23 @@ export async function startOfflineVoiceCapture(
       });
     }
   };
+
+  const maxDurationMs = Math.max(5_000, Math.min(options?.maxDurationMs ?? 60_000, 180_000));
+  maxTimer = window.setTimeout(() => {
+    maxTimer = null;
+    if (!stopped) {
+      stopped = true;
+      if (options?.onAutoStop) {
+        options.onAutoStop();
+        // Guarantee mic tracks & AudioContext are released even if caller's callback omits stop().
+        window.setTimeout(() => {
+          if (!cleanedUp) cleanup();
+        }, 0);
+      } else {
+        cleanup();
+      }
+    }
+  }, maxDurationMs);
 
   return {
     stop: async () => {

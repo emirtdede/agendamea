@@ -85,6 +85,8 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isMountedRef = useRef(true);
   const oneDriveBusyRef = useRef(false);
+  const resetSettingsInFlightRef = useRef(false);
+  const resetDataInFlightRef = useRef(false);
   const backupBadgeTimerRef = useRef<number | null>(null);
   const revokeUrlTimerRef = useRef<number | null>(null);
   const activeObjectUrlRef = useRef<string | null>(null);
@@ -673,7 +675,8 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
             dialogTestId="reset-settings-only-confirm-dialog"
             confirmTestId="reset-settings-only-confirm-btn"
             onConfirm={async () => {
-              if (isResettingSettings) return;
+              if (resetSettingsInFlightRef.current || isResettingSettings) return;
+              resetSettingsInFlightRef.current = true;
               setIsResettingSettings(true);
               setImportError(null);
               try {
@@ -690,6 +693,7 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
                   setImportError(localizeErrorMessage(err, t.operationFailedToast, lang, t));
                 }
               } finally {
+                resetSettingsInFlightRef.current = false;
                 if (isMountedRef.current) setIsResettingSettings(false);
               }
             }}
@@ -726,7 +730,8 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
               onToggleIncludeSettings={setResetIncludeSettings}
               onConfirmReset={() => {
                 void (async () => {
-                  if (isResettingData) return;
+                  if (resetDataInFlightRef.current || isResettingData) return;
+                  resetDataInFlightRef.current = true;
                   setIsResettingData(true);
                   setImportError(null);
                   try {
@@ -744,6 +749,7 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
                       setImportError(localizeErrorMessage(err, t.operationFailedToast, lang, t));
                     }
                   } finally {
+                    resetDataInFlightRef.current = false;
                     if (isMountedRef.current) setIsResettingData(false);
                   }
                 })();

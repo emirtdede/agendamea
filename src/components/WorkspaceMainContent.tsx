@@ -19,8 +19,22 @@ const KanbanBoardView = lazy(() =>
   import('./boards/KanbanBoardView').then((m) => ({ default: m.KanbanBoardView })),
 );
 
+export type WorkspaceMainContentUiSlice = Pick<
+  WorkspaceUiState,
+  | 'activeView'
+  | 'layoutMode'
+  | 'statusFilter'
+  | 'tagFilter'
+  | 'sortBy'
+  | 'searchQuery'
+  | 'searchDateFrom'
+  | 'searchDateTo'
+  | 'isDateFilterOpen'
+  | 'selectedTodoId'
+>;
+
 interface WorkspaceMainContentProps {
-  ui: WorkspaceUiState;
+  ui: WorkspaceMainContentUiSlice;
   activeCategory: Category | null | undefined;
   categories: Category[];
   categoryMap: Map<string, Category>;
@@ -157,6 +171,26 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
     [onAddTodo, onSelectTodo, t.addFirstTaskButton, ui.activeView],
   );
 
+  const handleClearTagFilter = useCallback(() => {
+    workspaceUiStore.setTagFilter(null);
+  }, []);
+  const handleToggleDateFilter = useCallback(() => {
+    workspaceUiStore.setIsDateFilterOpen((prev) => !prev);
+  }, []);
+  const handleClearDateRange = useCallback(() => {
+    workspaceUiStore.patchState({ searchDateFrom: '', searchDateTo: '' });
+  }, []);
+  const handleCloseDateRangeBar = useCallback(() => {
+    workspaceUiStore.patchState({
+      isDateFilterOpen: false,
+      searchDateFrom: '',
+      searchDateTo: '',
+    });
+  }, []);
+  const handleFocusQuickAdd = useCallback(() => {
+    quickAddRef.current?.focus();
+  }, [quickAddRef]);
+
   return (
     <main
       onContextMenu={(e) => {
@@ -256,21 +290,13 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
           sortBy={ui.sortBy}
           onChangeStatusFilter={workspaceUiStore.setStatusFilter}
           onChangeLayoutMode={workspaceUiStore.setLayoutMode}
-          onClearTagFilter={() => workspaceUiStore.setTagFilter(null)}
+          onClearTagFilter={handleClearTagFilter}
           onClearCompleted={onClearCompleted}
-          onToggleDateFilter={() => workspaceUiStore.setIsDateFilterOpen((prev) => !prev)}
+          onToggleDateFilter={handleToggleDateFilter}
           onChangeDateFrom={workspaceUiStore.setSearchDateFrom}
           onChangeDateTo={workspaceUiStore.setSearchDateTo}
-          onClearDateRange={() =>
-            workspaceUiStore.patchState({ searchDateFrom: '', searchDateTo: '' })
-          }
-          onCloseDateRangeBar={() =>
-            workspaceUiStore.patchState({
-              isDateFilterOpen: false,
-              searchDateFrom: '',
-              searchDateTo: '',
-            })
-          }
+          onClearDateRange={handleClearDateRange}
+          onCloseDateRangeBar={handleCloseDateRangeBar}
           onChangeSortBy={workspaceUiStore.setSortBy}
         />
 
@@ -342,7 +368,7 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
               )}
               isCompletedView={isCompletedView}
               onClearSearchAndFilters={workspaceUiStore.clearSearchAndFilters}
-              onFocusQuickAdd={() => quickAddRef.current?.focus()}
+              onFocusQuickAdd={handleFocusQuickAdd}
             />
           </div>
         ) : (

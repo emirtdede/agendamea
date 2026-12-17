@@ -1,3 +1,4 @@
+import { appLockStore } from '../store/appLockStore';
 import type {
   AiCoreSnapshot,
   AiDailyBriefResult,
@@ -27,8 +28,27 @@ async function invokeAi<T>(cmd: string, args?: Record<string, unknown>): Promise
     return await tauriInvoke<T>(cmd, args);
   } catch (err) {
     const shape = extractRustErrorShape(err);
+    if (shape?.code === 'APP_LOCKED') {
+      if (shape.lock) {
+        appLockStore.applyStatus(shape.lock);
+      } else {
+        appLockStore.setLockedLocal(true);
+      }
+      const lockedErr = new Error('APP_LOCKED') as Error & { code?: string };
+      lockedErr.code = 'APP_LOCKED';
+      throw lockedErr;
+    }
+    if (shape?.code === 'INTERNAL_ERROR') {
+      const safeErr = new Error(shape.message?.trim() || 'INTERNAL_ERROR') as Error & {
+        code?: string;
+      };
+      safeErr.code = 'INTERNAL_ERROR';
+      throw safeErr;
+    }
     if (shape?.message?.trim()) {
-      throw new Error(shape.message.trim());
+      const shapedErr = new Error(shape.message.trim()) as Error & { code?: string };
+      if (shape.code) shapedErr.code = shape.code;
+      throw shapedErr;
     }
     if (err instanceof Error) throw err;
     throw new Error(String(err));

@@ -1,4 +1,4 @@
-import { type RefObject, useCallback, useEffect, useMemo } from 'react';
+import { type RefObject, useCallback, useEffect, useMemo, useRef } from 'react';
 import type { UiDictionary } from '../i18n/translations';
 import { appLockStore } from '../store/appLockStore';
 import { confirmDialogStore } from '../store/confirmDialogStore';
@@ -76,6 +76,8 @@ export function useWorkspaceKeyboardActions({
   onShowInfoToast,
 }: UseWorkspaceKeyboardActionsOptions) {
   const orderedVisibleIds = useMemo(() => visibleTodos.map((td) => td.id), [visibleTodos]);
+  const orderedVisibleIdsRef = useRef<string[]>(orderedVisibleIds);
+  orderedVisibleIdsRef.current = orderedVisibleIds;
 
   const resolveActiveTargets = useCallback((): Todo[] => {
     const ui = workspaceUiStore.getState();
@@ -188,6 +190,8 @@ export function useWorkspaceKeyboardActions({
       if (clip.mode === 'cut') {
         const existingSet = new Set((allTodosRef.current ?? []).map((td) => td.id));
         const movableIds = clip.todoIds.filter((id) => existingSet.has(id));
+        // Clear cut clipboard immediately before async mutations to prevent duplicate moves on rapid Ctrl+V
+        workspaceUiStore.clearClipboard();
         if (movableIds.length > 0) {
           let moved = 0;
           for (const id of movableIds) {
@@ -208,14 +212,12 @@ export function useWorkspaceKeyboardActions({
             const ok = await onUpdateTodo(id, patch);
             if (ok) moved += 1;
           }
-          workspaceUiStore.clearClipboard();
           workspaceUiStore.clearMultiSelection();
           if (moved > 0) {
             onShowInfoToast(tRef.current.bulkMovedToast.replace('{n}', String(moved)), 'info');
           }
           return;
         }
-        workspaceUiStore.clearClipboard();
         return;
       }
 
@@ -380,7 +382,7 @@ export function useWorkspaceKeyboardActions({
 
       // Ctrl+A: select all visible tasks
       if (mod && !e.altKey && !e.shiftKey && key === 'a') {
-        if (orderedVisibleIds.length > 0) {
+        if (orderedVisibleIdsRef.current.length > 0) {
           e.preventDefault();
           selectAllVisible();
         }
@@ -462,7 +464,8 @@ export function useWorkspaceKeyboardActions({
 
       // ArrowDown / ArrowUp (and Shift+ArrowDown/Up for range selection) - never collides with Alt+Arrow reorder
       if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !mod && !e.altKey) {
-        if (orderedVisibleIds.length === 0) return;
+        const visibleIds = orderedVisibleIdsRef.current;
+        if (visibleIds.length === 0) return;
         const isInsideMenuOrTab = Boolean(
           target instanceof Element &&
             target.closest('[role="menu"], [role="listbox"], [role="tablist"], [role="dialog"]'),
@@ -473,20 +476,20 @@ export function useWorkspaceKeyboardActions({
           ui.selectedTodoIds.length > 0
             ? (ui.selectedTodoIds[ui.selectedTodoIds.length - 1] ?? null)
             : ui.selectedTodoId;
-        const curIdx = currentId ? orderedVisibleIds.indexOf(currentId) : -1;
+        const curIdx = currentId ? visibleIds.indexOf(currentId) : -1;
         const delta = e.key === 'ArrowDown' ? 1 : -1;
         const nextIdx =
           curIdx === -1
             ? delta > 0
               ? 0
-              : orderedVisibleIds.length - 1
-            : Math.max(0, Math.min(orderedVisibleIds.length - 1, curIdx + delta));
-        const nextId = orderedVisibleIds[nextIdx];
+              : visibleIds.length - 1
+            : Math.max(0, Math.min(visibleIds.length - 1, curIdx + delta));
+        const nextId = visibleIds[nextIdx];
         if (!nextId) return;
 
         e.preventDefault();
         if (e.shiftKey) {
-          workspaceUiStore.selectTodoRange(orderedVisibleIds, nextId);
+          workspaceUiStore.selectTodoRange(visibleIds, nextId);
         } else {
           workspaceUiStore.clearMultiSelection();
           workspaceUiStore.setSelectedTodoId(nextId);
@@ -510,7 +513,6 @@ export function useWorkspaceKeyboardActions({
     duplicateTodos,
     hasActiveUndo,
     onUndoSoftDelete,
-    orderedVisibleIds,
     pasteTodos,
     resolveActiveTargets,
     selectAllVisible,

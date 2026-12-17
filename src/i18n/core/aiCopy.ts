@@ -264,7 +264,14 @@ export function localizeCompatibilityReason(raw: string, copy: AiCopyDictionary)
   if (lower.includes('not writable')) return copy.reasonDirNotWritable;
   if (lower.includes('insufficient free disk')) {
     const match = raw.match(/\(([^)]+)\)/);
-    return match ? `${copy.reasonDiskInsufficient} (${match[1]})` : copy.reasonDiskInsufficient;
+    if (match?.[1]) {
+      // Extract strictly numeric size tokens (e.g. "2.4 GB / 1.1 GB") so zero English words leak into non-English locales.
+      const sizeTokens = match[1].match(/\d+(?:[.,]\d+)?\s*(?:KB|MB|GB|TB|B)\b/gi);
+      if (sizeTokens && sizeTokens.length > 0) {
+        return `${copy.reasonDiskInsufficient} (${sizeTokens.join(' / ')})`;
+      }
+    }
+    return copy.reasonDiskInsufficient;
   }
   if (lower.includes('optional capability')) return copy.reasonOptionalOmitted;
   if (lower.includes('no verified model combination')) return copy.reasonIncompatible;

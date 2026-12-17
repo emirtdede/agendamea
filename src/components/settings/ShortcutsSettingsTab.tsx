@@ -126,14 +126,14 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
   const chordPrefixRef = useRef(false);
   const chordTimerRef = useRef<number | null>(null);
 
-  const isElectronDesktop =
+  const isDesktopRuntime =
     typeof window !== 'undefined' && Boolean(window.agendameaWindow?.setGlobalQuickAddShortcut);
 
   useEffect(() => {
-    if (isElectronDesktop) {
+    if (isDesktopRuntime) {
       void onRefreshOsStatus();
     }
-  }, [isElectronDesktop, onRefreshOsStatus]);
+  }, [isDesktopRuntime, onRefreshOsStatus]);
 
   const allRows = useMemo<ShortcutRowItem[]>(() => {
     const titleOverrides: Partial<Record<ShortcutActionId, string>> = {
@@ -198,11 +198,11 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
       id,
       shortcut: customShortcuts[id] ?? DEFAULT_CUSTOM_SHORTCUTS[id],
     }));
-    if (isElectronDesktop && globalQuickAddShortcut) {
+    if (isDesktopRuntime && globalQuickAddShortcut) {
       entries.push({ id: 'os-quick-add', shortcut: globalQuickAddShortcutKey });
     }
     return detectShortcutConflicts(entries);
-  }, [customShortcuts, isElectronDesktop, globalQuickAddShortcut, globalQuickAddShortcutKey]);
+  }, [customShortcuts, isDesktopRuntime, globalQuickAddShortcut, globalQuickAddShortcutKey]);
 
   const customizedCount = useMemo(() => {
     let count = 0;
@@ -492,7 +492,7 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
       </div>
 
       {/* Desktop OS Global Quick Add (Windows-wide Hotkey) */}
-      {isElectronDesktop && (
+      {isDesktopRuntime && (
         <div className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-start gap-2.5 min-w-0 flex-1">

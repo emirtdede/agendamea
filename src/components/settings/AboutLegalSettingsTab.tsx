@@ -12,13 +12,11 @@ import {
   VELLIUM_WEBSITE_URL,
 } from '../../i18n/core/aboutAndShortcutsCopy';
 import { useI18n } from '../../i18n/I18nContext';
-import type { LegalDocId } from '../../i18n/translations';
 import { APP_VERSION, GITHUB_REPO_URL } from '../../utils/appVersion';
 import { BrandMark } from '../BrandMark';
 import { VelliumLogo } from '../VelliumLogo';
 
 interface AboutLegalSettingsTabProps {
-  onOpenLegalDoc?: (doc: LegalDocId) => void;
   onOpenGithubModal?: () => void;
   onOpenSponsorModal?: () => void;
 }
@@ -51,7 +49,9 @@ export const AboutLegalSettingsTab = React.memo(function AboutLegalSettingsTab({
 
   const openExternal = useCallback((url: string) => {
     if (window.agendameaWindow?.openExternalUrl) {
-      void window.agendameaWindow.openExternalUrl(url);
+      void window.agendameaWindow.openExternalUrl(url).catch(() => {
+        /* ignore allowlist / OS shell error */
+      });
       return;
     }
     window.open(url, '_blank', 'noopener,noreferrer');
