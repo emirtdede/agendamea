@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -222,5 +222,69 @@ describe('QuickAddBar (React 19 UI Contract)', () => {
         ],
       }),
     );
+  });
+
+  it('releases AI action lock and keeps microphone clickable when task is submitted during in-flight Smart Parse', async () => {
+    const user = userEvent.setup();
+    const onAdd = vi.fn().mockResolvedValue({ id: 'todo-submit-1' });
+    const inputRef = React.createRef<HTMLInputElement>();
+
+    let resolveParse!: (val: Awaited<ReturnType<typeof aiClient.parseTask>>) => void;
+    vi.spyOn(aiClient, 'isSupported').mockReturnValue(true);
+    vi.spyOn(aiClient, 'parseTask').mockImplementation(
+      () =>
+        new Promise((res) => {
+          resolveParse = res;
+        }),
+    );
+    const snapSpy = vi.spyOn(aiClient, 'getSnapshot').mockResolvedValue({
+      capabilitiesReady: {
+        task_assist: true,
+        voice_dictation_general: false,
+        voice_dictation_low_resource: false,
+        semantic_search: false,
+      },
+    } as unknown as Awaited<ReturnType<typeof aiClient.getSnapshot>>);
+
+    render(
+      <I18nProvider lang="tr" onChangeLanguage={vi.fn()}>
+        <QuickAddBar
+          inputRef={inputRef}
+          categories={SAMPLE_CATEGORIES}
+          todayStr="2026-12-16"
+          defaultCategoryId={null}
+          defaultImportant={false}
+          defaultDueDate={null}
+          onAdd={onAdd}
+        />
+      </I18nProvider>,
+    );
+
+    const input = screen.getByRole('textbox');
+    await user.type(input, 'Hemen gönderilecek test görevi');
+    await user.click(screen.getByTestId('quickadd-ai-parse-btn'));
+    // Submit while Smart Parse is still pending (invalidates reqSeq)
+    input.focus();
+    await user.keyboard('{Enter}');
+    expect(onAdd).toHaveBeenCalledTimes(1);
+
+    // Resolve stale parse response; lock & busy state MUST still release!
+    resolveParse({
+      title: 'Stale',
+      priority: 'normal',
+      dueDate: null,
+      dueTime: null,
+      tags: [],
+      subtasks: [],
+      notes: '',
+      providerUsed: 'managed_llama_cpp',
+      modelUsed: 'Qwen3.5',
+      latencyMs: 100,
+    });
+
+    const micBtn = screen.getByTestId('quickadd-voice-btn');
+    await waitFor(() => expect(micBtn).not.toBeDisabled());
+    await user.click(micBtn);
+    await waitFor(() => expect(snapSpy).toHaveBeenCalledTimes(1));
   });
 });

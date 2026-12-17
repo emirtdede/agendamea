@@ -95,19 +95,70 @@ export interface VoiceCaptureOptions {
   onAutoStop?: () => void;
 }
 
+const GET_USER_MEDIA_TIMEOUT_MS = 10_000;
+
+async function acquireMicrophoneStreamWithFallback(): Promise<MediaStream> {
+  const acquireWithTimeout = async (constraints: MediaStreamConstraints): Promise<MediaStream> => {
+    let timedOut = false;
+    let timerId: number | null = null;
+    try {
+      const stream = await new Promise<MediaStream>((resolve, reject) => {
+        timerId = window.setTimeout(() => {
+          timedOut = true;
+          reject(new Error('Microphone initialization timed out. Please check your audio device.'));
+        }, GET_USER_MEDIA_TIMEOUT_MS);
+
+        navigator.mediaDevices
+          .getUserMedia(constraints)
+          .then((mediaStream) => {
+            if (timedOut) {
+              for (const track of mediaStream.getTracks()) {
+                try {
+                  track.stop();
+                } catch {
+                  /* ignore late track stop errors */
+                }
+              }
+              return;
+            }
+            resolve(mediaStream);
+          })
+          .catch(reject);
+      });
+      return stream;
+    } finally {
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+      }
+    }
+  };
+
+  try {
+    return await acquireWithTimeout({
+      audio: {
+        channelCount: 1,
+        echoCancellation: true,
+        noiseSuppression: true,
+      },
+    });
+  } catch (err) {
+    const name = err instanceof Error ? err.name : '';
+    // Virtual audio devices (e.g. NVIDIA Broadcast) or mono USB mics can reject strict constraints;
+    // retry once with basic { audio: true } before surfacing an error.
+    if (name === 'OverconstrainedError' || name === 'NotReadableError' || name === 'AbortError') {
+      return await acquireWithTimeout({ audio: true });
+    }
+    throw err;
+  }
+}
+
 export async function startOfflineVoiceCapture(
   options?: VoiceCaptureOptions,
 ): Promise<VoiceCaptureSession> {
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
     throw new Error('Microphone capture is not available in this environment.');
   }
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: {
-      channelCount: 1,
-      echoCancellation: true,
-      noiseSuppression: true,
-    },
-  });
+  const stream = await acquireMicrophoneStreamWithFallback();
 
   let ctx: AudioContext | null = null;
   let source: MediaStreamAudioSourceNode | null = null;
@@ -134,6 +185,9 @@ export async function startOfflineVoiceCapture(
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     ctx = new AudioCtx();
+    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+      await ctx.resume();
+    }
     source = ctx.createMediaStreamSource(stream);
     processor = ctx.createScriptProcessor(4096, 1, 1);
 

@@ -73,13 +73,16 @@ export const QuickAddBar = React.memo(function QuickAddBar({
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState<Priority>(defaultPriority);
   const [isRecordingVoice, setIsRecordingVoice] = useState(false);
+  const [isStartingVoice, setIsStartingVoice] = useState(false);
+  const [isTranscribingVoice, setIsTranscribingVoice] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [isAiBusy, setIsAiBusy] = useState(false);
   const [aiDraft, setAiDraft] = useState<AiParsedTaskDraft | null>(null);
   const [aiNotice, setAiNotice] = useState<{ text: string; needsSetup?: boolean } | null>(null);
   const voiceSessionRef = useRef<VoiceCaptureSession | null>(null);
   const aiActionLockRef = useRef(false);
-  const lastAiTriggerAtRef = useRef(0);
+  const lastVoiceTriggerAtRef = useRef(0);
+  const lastParseTriggerAtRef = useRef(0);
   const aiParseSeqRef = useRef(0);
 
   useEffect(() => {
@@ -145,6 +148,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     aiActionLockRef.current = true;
     voiceSessionRef.current = null;
     setIsRecordingVoice(false);
+    setIsTranscribingVoice(true);
     setIsAiBusy(true);
     try {
       const audio = await session.stop();
@@ -171,22 +175,26 @@ export const QuickAddBar = React.memo(function QuickAddBar({
       setAiNotice(localizeAiError(err, aiCopy));
     } finally {
       aiActionLockRef.current = false;
-      if (isMountedRef.current) setIsAiBusy(false);
+      lastVoiceTriggerAtRef.current = 0;
+      if (isMountedRef.current) {
+        setIsTranscribingVoice(false);
+        setIsAiBusy(false);
+      }
     }
   }, [lang, inputRef, aiCopy]);
 
   const handleToggleVoiceDictation = useCallback(async () => {
-    const now = Date.now();
     if (isRecordingVoice && voiceSessionRef.current) {
       await finishVoiceCapture();
       return;
     }
 
-    // Anti-spam guard against rapid mic clicks
-    if (aiActionLockRef.current || now - lastAiTriggerAtRef.current < 1000) {
+    const now = Date.now();
+    // Lightweight double-click guard without blocking back-to-back dictations
+    if (aiActionLockRef.current || now - lastVoiceTriggerAtRef.current < 350) {
       return;
     }
-    lastAiTriggerAtRef.current = now;
+    lastVoiceTriggerAtRef.current = now;
 
     if (!aiClient.isSupported()) {
       setAiNotice({ text: aiCopy.aiNotInstalledPrompt, needsSetup: true });
@@ -194,6 +202,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     }
 
     aiActionLockRef.current = true;
+    setIsStartingVoice(true);
     try {
       const snap = await aiClient.getSnapshot(false);
       if (!isMountedRef.current) return;
@@ -223,6 +232,9 @@ export const QuickAddBar = React.memo(function QuickAddBar({
       }
     } finally {
       aiActionLockRef.current = false;
+      if (isMountedRef.current) {
+        setIsStartingVoice(false);
+      }
     }
   }, [isRecordingVoice, finishVoiceCapture, aiCopy]);
 
@@ -234,11 +246,11 @@ export const QuickAddBar = React.memo(function QuickAddBar({
       isRecordingVoice ||
       isAiBusy ||
       aiActionLockRef.current ||
-      now - lastAiTriggerAtRef.current < 1200
+      now - lastParseTriggerAtRef.current < 1200
     ) {
       return;
     }
-    lastAiTriggerAtRef.current = now;
+    lastParseTriggerAtRef.current = now;
     setAiDraft(null);
     if (!aiClient.isSupported()) {
       setAiNotice({ text: aiCopy.aiNotInstalledPrompt, needsSetup: true });
@@ -257,9 +269,10 @@ export const QuickAddBar = React.memo(function QuickAddBar({
       if (!isMountedRef.current || aiParseSeqRef.current !== reqSeq) return;
       setAiNotice(localizeAiError(err, aiCopy));
     } finally {
-      if (aiParseSeqRef.current === reqSeq) {
-        aiActionLockRef.current = false;
-        if (isMountedRef.current) setIsAiBusy(false);
+      // ALWAYS release the single-flight lock even if handleSubmit invalidated reqSeq in-flight
+      aiActionLockRef.current = false;
+      if (isMountedRef.current) {
+        setIsAiBusy(false);
       }
     }
   }, [title, isRecordingVoice, isAiBusy, lang, todayStr, aiCopy]);
@@ -634,7 +647,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
         {isRecordingVoice && (
           <span
             data-testid="quickadd-voice-timer"
-            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-rose-500/35 bg-rose-500/12 px-1.5 py-0.5 font-mono-tabular text-[11px] font-medium text-rose-400"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-rose-500/35 bg-rose-500/12 px-1.5 py-0.5 font-mono-tabular text-[11px] font-medium text-rose-700 dark:text-rose-400"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse" />
             {`${Math.floor(recordingSeconds / 60)}:${String(recordingSeconds % 60).padStart(2, '0')}`}
@@ -643,18 +656,23 @@ export const QuickAddBar = React.memo(function QuickAddBar({
         <button
           type="button"
           data-testid="quickadd-voice-btn"
-          disabled={isAiBusy}
+          disabled={isAiBusy || isStartingVoice}
+          aria-busy={isStartingVoice || isTranscribingVoice}
           onClick={() => void handleToggleVoiceDictation()}
           aria-label={isRecordingVoice ? aiCopy.quickAddMicListening : aiCopy.quickAddMicTitle}
           title={isRecordingVoice ? aiCopy.quickAddMicListening : aiCopy.quickAddMicTitle}
-          className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center transition-colors disabled:opacity-45 ${
+          className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors disabled:cursor-wait disabled:opacity-65 ${
             isRecordingVoice
-              ? 'text-rose-500 animate-pulse'
-              : 'text-[var(--app-text-muted)] ag-hover-crisp'
+              ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 animate-pulse'
+              : isStartingVoice || isTranscribingVoice
+                ? 'text-[var(--app-accent-text)]'
+                : 'text-[var(--app-text-muted)] ag-hover-crisp'
           }`}
         >
           {isRecordingVoice ? (
             <Square className="h-3.5 w-3.5 fill-current" />
+          ) : isStartingVoice || isTranscribingVoice ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <Mic className="h-4 w-4" />
           )}
@@ -663,13 +681,13 @@ export const QuickAddBar = React.memo(function QuickAddBar({
           <button
             type="button"
             data-testid="quickadd-ai-parse-btn"
-            disabled={isAiBusy || isRecordingVoice}
+            disabled={isAiBusy || isRecordingVoice || isStartingVoice}
             onClick={() => void handleAiSmartParse()}
             aria-label={aiCopy.quickAddAiParseTitle}
             title={aiCopy.quickAddAiParseTitle}
-            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center text-[var(--app-accent-text)] ag-hover-crisp disabled:opacity-45"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--app-accent-text)] ag-hover-crisp disabled:opacity-45"
           >
-            {isAiBusy ? (
+            {isAiBusy && !isTranscribingVoice ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Sparkles className="h-4 w-4" />
