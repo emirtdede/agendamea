@@ -30,7 +30,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-7.0-000000?style=flat-square&logo=typescript&logoColor=white)
 ![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-4.3-000000?style=flat-square&logo=tailwindcss&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-WAL_v6-000000?style=flat-square&logo=sqlite&logoColor=white)
-![Languages](https://img.shields.io/badge/Languages-21_Global-000000?style=flat-square&logo=googletranslate&logoColor=white)
+![Languages](https://img.shields.io/badge/Languages-73_Global-000000?style=flat-square&logo=googletranslate&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-000000?style=flat-square&logo=opensourceinitiative&logoColor=white)
 [![Sponsor](https://img.shields.io/badge/Sponsor-Vellium-000000?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/emirtdede)
 

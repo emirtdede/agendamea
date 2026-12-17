@@ -24,7 +24,7 @@ Agendamea uses bundled SQLite (`rusqlite`) in `%APPDATA%\agendamea\agendamea.db`
 - `todos`: `id`, `title`, `notes`, `completed`, `important`, `pinned`, `priority`, `start_date`, `due_date`, `due_time`, `tags` (JSON array, max 12), `category_id`, `sort_order`, `created_at`, `updated_at`, `deleted_at`
 - `subtasks`: `id`, `todo_id` (`ON DELETE CASCADE`), `title`, `completed`, `sort_order`
 - `todos_fts` + sync triggers (`todos_fts_ai`, `todos_fts_ad`, `todos_fts_au`): FTS5 full-text index with automatic self-healing
-- `settings`: Key-value preferences decoded via `src-tauri/src/db/settings.rs` (theme, multi-stop gradients, live icon, customizable priority colors, accessibility, 21 global locales, custom shortcuts, notification profiles/channels, App Lock hashes & lockout metadata, cloud sync)
+- `settings`: Key-value preferences decoded via `src-tauri/src/db/settings.rs` (theme, multi-stop gradients, live icon, customizable priority colors, accessibility, 73 global locales, custom shortcuts, notification profiles/channels, App Lock hashes & lockout metadata, cloud sync)
 
 ### Self-Healing Startup Recovery
 
