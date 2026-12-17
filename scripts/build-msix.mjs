@@ -212,7 +212,6 @@ ${MSIX_LANGUAGES.map((lang) => `    <Resource Language="${lang}" />`).join('\n')
   <Capabilities>
     <Capability Name="internetClient" />
     <rescap:Capability Name="runFullTrust" />
-    <DeviceCapability Name="microphone" />
   </Capabilities>
 </Package>
 `;

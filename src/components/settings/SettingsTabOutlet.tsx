@@ -14,9 +14,6 @@ const AboutLegalSettingsTab = React.lazy(() =>
 const AccessibilitySettingsTab = React.lazy(() =>
   import('./AccessibilitySettingsTab').then((m) => ({ default: m.AccessibilitySettingsTab })),
 );
-const AiSettingsTab = React.lazy(() =>
-  import('./AiSettingsTab').then((m) => ({ default: m.AiSettingsTab })),
-);
 const AppIconSettingsTab = React.lazy(() =>
   import('./AppIconSettingsTab').then((m) => ({ default: m.AppIconSettingsTab })),
 );
@@ -429,8 +426,6 @@ export const SettingsTabOutlet = React.memo(function SettingsTabOutlet({
         return <ConnectedShortcutsTab onExecuteShortcutAction={actions.onExecuteShortcutAction} />;
       case 'notifications':
         return <ConnectedNotificationsTab onSendTest={actions.onSendTestNotification} />;
-      case 'ai':
-        return <AiSettingsTab onNotifyInfo={actions.onNotifyInfo} />;
       case 'security':
         return (
           <ConnectedSecurityTab

@@ -1,4 +1,3 @@
-import type { AiCopyDictionary } from '../../i18n/core/aiCopy';
 import type { UiDictionary } from '../../i18n/translations';
 import type { SettingsTabId } from '../../types';
 
@@ -8,7 +7,6 @@ export interface SettingsSearchEntry {
   expandSectionId?: string;
   settingId: string;
   labelKey: keyof UiDictionary;
-  aiCopyKey?: keyof AiCopyDictionary;
   descKeys?: Array<keyof UiDictionary>;
   keywords: string;
 }
@@ -179,15 +177,6 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
     labelKey: 'keyboardShortcutsTitle',
     descKeys: ['shortcutNewTask', 'shortcutSearch', 'shortcutOpenSettings'],
     keywords: 'keybind kanban calendar search reorder kisayol',
-  },
-  {
-    id: 'ai-packages',
-    tab: 'ai',
-    settingId: 'ai-packages',
-    labelKey: 'settings',
-    aiCopyKey: 'pageTitle',
-    keywords:
-      'local ai yapay zeka qwen gemma whisper omnilingual ollama voice dictation semantic search model paket',
   },
   {
     id: 'general-app-lock',

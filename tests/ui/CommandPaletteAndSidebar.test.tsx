@@ -2,7 +2,6 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { aiClient } from '../../src/api/aiClient';
 import { CommandPalette } from '../../src/components/CommandPalette';
 import { Sidebar } from '../../src/components/Sidebar';
 import { AboutLegalSettingsTab } from '../../src/components/settings/AboutLegalSettingsTab';
@@ -208,49 +207,5 @@ describe('Sidebar Minimal Mode & Spotlight Command Palette', () => {
     expect(screen.getByTestId('about-open-source-grid')).toBeInTheDocument();
     expect(screen.getByText('Tauri')).toBeInTheDocument();
     expect(screen.getByText('Rusqlite & SQLite')).toBeInTheDocument();
-  });
-
-  it('keeps Command Palette open when running Daily AI Focus Brief and displays summary & focus order', async () => {
-    const user = userEvent.setup();
-    const onClose = vi.fn();
-    vi.spyOn(aiClient, 'isSupported').mockReturnValue(true);
-    vi.spyOn(aiClient, 'getSnapshot').mockResolvedValue({
-      capabilitiesReady: { semantic_search: false },
-    } as never);
-    vi.spyOn(aiClient, 'dailyBrief').mockResolvedValue({
-      summary: 'Bugün önce yüksek öncelikli sunuma odaklanın.',
-      focusOrder: ['Q4 müşteri sunumunu hazırla', 'Elektrik faturasını öde'],
-      providerUsed: 'managed_llama_cpp',
-      modelUsed: 'Qwen3.5 2B (Q4_K_M)',
-      latencyMs: 510,
-    });
-
-    render(
-      <I18nProvider lang="tr" onChangeLanguage={vi.fn()}>
-        <CommandPalette
-          open={true}
-          onClose={onClose}
-          todos={SAMPLE_TODOS}
-          categories={SAMPLE_CATEGORIES}
-          counts={{
-            smart: { all: 2, today: 1, important: 1, completed: 0 },
-            categories: { 'cat-work': 1 },
-          }}
-          onNewTask={vi.fn()}
-          onSelectView={vi.fn()}
-          onSelectLayout={vi.fn()}
-          onSelectTodo={vi.fn()}
-          onOpenSettings={vi.fn()}
-          onOpenWelcomeWizard={vi.fn()}
-        />
-      </I18nProvider>,
-    );
-
-    await user.click(screen.getByTestId('cmd-option-action-ai-daily-brief'));
-    const brief = await screen.findByTestId('cmd-palette-ai-brief');
-    expect(brief).toHaveTextContent('Bugün önce yüksek öncelikli sunuma odaklanın.');
-    expect(brief).toHaveTextContent('Q4 müşteri sunumunu hazırla');
-    expect(onClose).not.toHaveBeenCalled();
-    vi.restoreAllMocks();
   });
 });

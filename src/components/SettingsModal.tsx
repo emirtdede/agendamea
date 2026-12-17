@@ -56,7 +56,7 @@ export function SettingsModal({
   actions,
   isClosing = false,
 }: SettingsModalProps) {
-  const { t, meta, aiCopy } = useI18n();
+  const { t, meta } = useI18n();
   const hasAppUpdate = useUpdaterSelector(
     (s) => s.updateState.status === 'available' || s.updateState.status === 'downloaded',
     Object.is,
@@ -218,7 +218,6 @@ export function SettingsModal({
           { id: 'language', label: t.settingsTabLanguage, icon: Globe },
           { id: 'notifications', label: t.settingsTabNotifications, icon: Bell },
           { id: 'shortcuts', label: t.keyboardShortcutsTitle, icon: Keyboard },
-          { id: 'ai', label: aiCopy.tabLabel, icon: Sparkles },
         ],
       },
       {
@@ -260,7 +259,6 @@ export function SettingsModal({
       t.settingsTabLanguage,
       t.settingsTabNotifications,
       t.keyboardShortcutsTitle,
-      aiCopy.tabLabel,
       t.settingsNavGroupSecurityData,
       t.settingsTabSecurity,
       t.dataAndBackupTitle,
@@ -283,7 +281,7 @@ export function SettingsModal({
     const q = settingsSearch.trim();
     if (!q) return [];
     return SETTINGS_SEARCH_INDEX.filter((entry) => {
-      const label = entry.aiCopyKey ? aiCopy[entry.aiCopyKey] : String(t[entry.labelKey] ?? '');
+      const label = String(t[entry.labelKey] ?? '');
       const tabName = tabLabelById.get(entry.tab) ?? '';
       if (
         matchesLocaleQuery(label, q) ||
@@ -297,7 +295,7 @@ export function SettingsModal({
       }
       return false;
     }).slice(0, 8);
-  }, [settingsSearch, t, tabLabelById, aiCopy]);
+  }, [settingsSearch, t, tabLabelById]);
 
   const handleSelectSearchResult = (entry: SettingsSearchEntry) => {
     navSeqRef.current += 1;
@@ -337,7 +335,7 @@ export function SettingsModal({
 
   const activeNavMeta = navItems.find((item) => item.id === activeTab) ?? navItems[0];
   const ActiveTabIcon = activeNavMeta?.icon ?? Palette;
-  const isWideTab = activeTab === 'about' || activeTab === 'shortcuts' || activeTab === 'ai';
+  const isWideTab = activeTab === 'about' || activeTab === 'shortcuts';
 
   const renderSearchBox = () => (
     <div className="relative">
@@ -384,7 +382,7 @@ export function SettingsModal({
             className="flex w-full flex-col items-start rounded-md px-2.5 py-1.5 text-start ag-hover-crisp transition-colors"
           >
             <span className="text-xs font-medium text-[var(--app-text)]">
-              {entry.aiCopyKey ? aiCopy[entry.aiCopyKey] : String(t[entry.labelKey] ?? '')}
+              {String(t[entry.labelKey] ?? '')}
             </span>
             <span className="text-[10.5px] text-[var(--app-text-muted)]">
               {tabLabelById.get(entry.tab)}

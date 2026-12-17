@@ -1,4 +1,3 @@
-pub mod ai_core;
 pub mod cloud_sync;
 pub mod commands;
 pub mod db;
@@ -29,7 +28,6 @@ use tauri::{
 };
 use tokio::sync::Notify;
 
-use crate::ai_core::AiCoreService;
 use crate::cloud_sync::CloudSyncService;
 use crate::db::AppDatabase;
 use crate::models::{AppSettings, PendingUiIntent, TrayLabels, WindowPrefs};
@@ -45,7 +43,6 @@ pub struct AppState {
     pub reminders: Arc<ReminderScheduler>,
     pub shortcuts: Arc<ShortcutManager>,
     pub updater: Arc<UpdaterState>,
-    pub ai_core: Arc<AiCoreService>,
     pub data_dir: PathBuf,
     pub installer_locale: Mutex<Option<String>>,
     pub window_prefs: Mutex<WindowPrefs>,
@@ -63,7 +60,6 @@ pub struct AppState {
     pub cloud_sync_dirty: Arc<AtomicBool>,
     pub cloud_sync_enabled: AtomicBool,
     pub trash_notify: Arc<Notify>,
-    pub ai_idle_unload_seq: Arc<AtomicU64>,
     pub started_at: Instant,
 }
 
@@ -184,7 +180,6 @@ impl AppState {
         {
             self.cloud_sync.flush_auto_sync_if_enabled();
         }
-        self.ai_core.router.force_shutdown_sync();
         self.db.optimize_and_checkpoint_on_shutdown();
     }
 
@@ -792,7 +787,6 @@ pub fn run() {
         prefs.global_quick_add_key.clone(),
     ));
     let updater = Arc::new(UpdaterState::default());
-    let ai_core = Arc::new(AiCoreService::new(&data_dir, env!("CARGO_PKG_VERSION")));
 
     let relaunch_flag = data_dir.join("relaunch-show.flag");
     let force_show_after_relaunch = relaunch_flag.exists();
@@ -811,7 +805,6 @@ pub fn run() {
         reminders: Arc::clone(&reminders),
         shortcuts: Arc::clone(&shortcuts),
         updater: Arc::clone(&updater),
-        ai_core: Arc::clone(&ai_core),
         data_dir: data_dir.clone(),
         installer_locale: Mutex::new(installer_locale),
         window_prefs: Mutex::new(prefs),
@@ -829,7 +822,6 @@ pub fn run() {
         cloud_sync_dirty: Arc::new(AtomicBool::new(false)),
         cloud_sync_enabled: AtomicBool::new(initial_cloud_enabled),
         trash_notify: Arc::clone(&trash_notify),
-        ai_idle_unload_seq: Arc::new(AtomicU64::new(0)),
         started_at: Instant::now(),
     };
 
@@ -1052,26 +1044,6 @@ pub fn run() {
             commands::cmd_updater_download_and_install,
             commands::cmd_updater_cancel_download,
             commands::cmd_updater_quit_and_install,
-            commands::cmd_ai_get_snapshot,
-            commands::cmd_ai_redetect_hardware,
-            commands::cmd_ai_install_package,
-            commands::cmd_ai_pause_install,
-            commands::cmd_ai_resume_install,
-            commands::cmd_ai_cancel_install,
-            commands::cmd_ai_repair_package,
-            commands::cmd_ai_uninstall_package,
-            commands::cmd_ai_cleanup_storage,
-            commands::cmd_ai_update_preferences,
-            commands::cmd_ai_switch_mode,
-            commands::cmd_ai_configure_ollama,
-            commands::cmd_ai_test_ollama_health,
-            commands::cmd_ai_export_diagnostics,
-            commands::cmd_ai_unload_models,
-            commands::cmd_ai_parse_task,
-            commands::cmd_ai_suggest_subtasks,
-            commands::cmd_ai_daily_brief,
-            commands::cmd_ai_transcribe_wav,
-            commands::cmd_ai_semantic_search,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Agendamea Tauri application");

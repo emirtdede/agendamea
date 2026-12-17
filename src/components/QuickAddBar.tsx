@@ -1,29 +1,10 @@
-import {
-  Calendar,
-  Check,
-  ChevronDown,
-  Clock,
-  Flag,
-  Folder,
-  Loader2,
-  Mic,
-  Plus,
-  Search,
-  Sparkles,
-  Square,
-  X,
-} from 'lucide-react';
+import { Calendar, Check, ChevronDown, Clock, Flag, Folder, Plus, Search, X } from 'lucide-react';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { aiClient } from '../api/aiClient';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
-import { localizeAiError } from '../i18n/core/aiCopy';
 import { useI18n } from '../i18n/I18nContext';
 import { usePreferencesSelector } from '../store/preferencesStore';
-import { workspaceUiStore } from '../store/workspaceUiStore';
 import type { Category, Priority } from '../types';
-import type { AiParsedTaskDraft } from '../types/ai';
-import { startOfflineVoiceCapture, type VoiceCaptureSession } from '../utils/audioRecorder';
 import { createClientId } from '../utils/id';
 import {
   addDaysToDateString,
@@ -67,25 +48,11 @@ export const QuickAddBar = React.memo(function QuickAddBar({
   defaultDueDate,
   onAdd,
 }: QuickAddBarProps) {
-  const { t, lang, meta, aiCopy } = useI18n();
+  const { t, meta } = useI18n();
   const defaultPriority = usePreferencesSelector((s) => s.defaultPriority, Object.is);
   const timeFormat = usePreferencesSelector((s) => s.timeFormat, Object.is);
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState<Priority>(defaultPriority);
-  const [isRecordingVoice, setIsRecordingVoice] = useState(false);
-  const [isStartingVoice, setIsStartingVoice] = useState(false);
-  const [isTranscribingVoice, setIsTranscribingVoice] = useState(false);
-  const [recordingSeconds, setRecordingSeconds] = useState(0);
-  const [isAiBusy, setIsAiBusy] = useState(false);
-  const [aiDraft, setAiDraft] = useState<AiParsedTaskDraft | null>(null);
-  const [aiNotice, setAiNotice] = useState<{ text: string; needsSetup?: boolean } | null>(null);
-  const voiceSessionRef = useRef<VoiceCaptureSession | null>(null);
-  const aiActionLockRef = useRef(false);
-  const lastVoiceTriggerAtRef = useRef(0);
-  const lastParseTriggerAtRef = useRef(0);
-  const aiParseSeqRef = useRef(0);
-  const titleRef = useRef(title);
-  titleRef.current = title;
 
   useEffect(() => {
     setPriority(defaultPriority);
@@ -127,243 +94,11 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
-      voiceSessionRef.current?.cancel();
-      voiceSessionRef.current = null;
     };
   }, []);
 
-  useEffect(() => {
-    if (!isRecordingVoice) {
-      setRecordingSeconds(0);
-      return;
-    }
-    setRecordingSeconds(0);
-    const interval = window.setInterval(() => {
-      setRecordingSeconds((prev) => prev + 1);
-    }, 1000);
-    return () => window.clearInterval(interval);
-  }, [isRecordingVoice]);
-
-  const finishVoiceCapture = useCallback(async () => {
-    const session = voiceSessionRef.current;
-    if (!session || aiActionLockRef.current) return;
-    aiActionLockRef.current = true;
-    voiceSessionRef.current = null;
-    setIsRecordingVoice(false);
-    setIsTranscribingVoice(true);
-    setIsAiBusy(true);
-    try {
-      const audio = await session.stop();
-      if (audio.durationMs < 250) {
-        if (isMountedRef.current) {
-          setAiNotice({ text: aiCopy.errAudioTooShort, needsSetup: false });
-        }
-        return;
-      }
-      if (!audio.hadSpeech || !audio.wavBase64) {
-        if (isMountedRef.current) {
-          setAiNotice({ text: aiCopy.errNoSpeechDetected, needsSetup: false });
-        }
-        return;
-      }
-      const result = await aiClient.transcribeWav(audio.wavBase64, lang);
-      if (!isMountedRef.current) return;
-      const cleanText = result.text.trim();
-      if (cleanText) {
-        const prevTitle = titleRef.current.trim();
-        const combinedText = prevTitle ? `${prevTitle} ${cleanText}` : cleanText;
-        titleRef.current = combinedText;
-        setTitle(combinedText);
-        setAiDraft(null);
-        inputRef.current?.focus();
-        const fallbackNotice = result.fallbackNotice
-          ? { text: aiCopy.limitationVoiceAfrican, needsSetup: false }
-          : null;
-        setAiNotice(fallbackNotice);
-
-        // Automatically run local AI Smart Parse after voice dictation when Task Assistant is ready:
-        // fixes dictation spelling errors and extracts date/time/priority/selective subtasks in one flow.
-        if (combinedText.length >= 3 && aiClient.isSupported()) {
-          const snap = await aiClient.getSnapshot(false).catch(() => null);
-          if (isMountedRef.current && snap?.capabilitiesReady.task_assist) {
-            setIsTranscribingVoice(false);
-            const reqSeq = ++aiParseSeqRef.current;
-            try {
-              const draft = await aiClient.parseTask(combinedText, lang, todayStr);
-              if (isMountedRef.current && aiParseSeqRef.current === reqSeq) {
-                const corrected = draft.correctedInput?.trim();
-                if (
-                  corrected &&
-                  corrected !== combinedText &&
-                  titleRef.current.trim() === combinedText
-                ) {
-                  titleRef.current = corrected;
-                  setTitle(corrected);
-                }
-                setAiDraft(draft);
-              }
-            } catch (parseErr) {
-              // Keep the dictated text intact even if Smart Parse fails transiently
-              if (isMountedRef.current && aiParseSeqRef.current === reqSeq && !fallbackNotice) {
-                setAiNotice(localizeAiError(parseErr, aiCopy));
-              }
-            }
-          }
-        }
-      } else {
-        setAiNotice({ text: aiCopy.errNoSpeechDetected, needsSetup: false });
-      }
-    } catch (err) {
-      if (!isMountedRef.current) return;
-      setAiNotice(localizeAiError(err, aiCopy));
-    } finally {
-      aiActionLockRef.current = false;
-      lastVoiceTriggerAtRef.current = 0;
-      if (isMountedRef.current) {
-        setIsTranscribingVoice(false);
-        setIsAiBusy(false);
-      }
-    }
-  }, [lang, todayStr, inputRef, aiCopy]);
-
-  const handleToggleVoiceDictation = useCallback(async () => {
-    if (isRecordingVoice && voiceSessionRef.current) {
-      await finishVoiceCapture();
-      return;
-    }
-
-    const now = Date.now();
-    // Lightweight double-click guard without blocking back-to-back dictations
-    if (aiActionLockRef.current || now - lastVoiceTriggerAtRef.current < 350) {
-      return;
-    }
-    lastVoiceTriggerAtRef.current = now;
-
-    if (!aiClient.isSupported()) {
-      setAiNotice({ text: aiCopy.aiNotInstalledPrompt, needsSetup: true });
-      return;
-    }
-
-    aiActionLockRef.current = true;
-    setIsStartingVoice(true);
-    try {
-      const snap = await aiClient.getSnapshot(false);
-      if (!isMountedRef.current) return;
-      const voiceReady =
-        snap.capabilitiesReady.voice_dictation_general ||
-        snap.capabilitiesReady.voice_dictation_low_resource;
-      if (!voiceReady) {
-        setAiNotice({ text: aiCopy.aiNotInstalledPrompt, needsSetup: true });
-        return;
-      }
-      setAiNotice(null);
-      const session = await startOfflineVoiceCapture({
-        maxDurationMs: 60_000,
-        silenceStopMs: 1_600,
-        noSpeechTimeoutMs: 8_000,
-        onAutoStop: () => {
-          void finishVoiceCapture();
-        },
-      });
-      if (!isMountedRef.current) {
-        session.cancel();
-        return;
-      }
-      voiceSessionRef.current = session;
-      setIsRecordingVoice(true);
-    } catch (err) {
-      if (isMountedRef.current) {
-        setAiNotice(localizeAiError(err, aiCopy));
-      }
-    } finally {
-      aiActionLockRef.current = false;
-      if (isMountedRef.current) {
-        setIsStartingVoice(false);
-      }
-    }
-  }, [isRecordingVoice, finishVoiceCapture, aiCopy]);
-
-  const handleAiSmartParse = useCallback(async () => {
-    const raw = title.trim();
-    const now = Date.now();
-    if (
-      !raw ||
-      isRecordingVoice ||
-      isAiBusy ||
-      aiActionLockRef.current ||
-      now - lastParseTriggerAtRef.current < 1200
-    ) {
-      return;
-    }
-    lastParseTriggerAtRef.current = now;
-    setAiDraft(null);
-    if (!aiClient.isSupported()) {
-      setAiNotice({ text: aiCopy.aiNotInstalledPrompt, needsSetup: true });
-      return;
-    }
-    const reqSeq = ++aiParseSeqRef.current;
-    aiActionLockRef.current = true;
-    setIsAiBusy(true);
-    try {
-      const draft = await aiClient.parseTask(raw, lang, todayStr);
-      if (isMountedRef.current && aiParseSeqRef.current === reqSeq) {
-        const corrected = draft.correctedInput?.trim();
-        if (corrected && corrected !== raw && titleRef.current.trim() === raw) {
-          titleRef.current = corrected;
-          setTitle(corrected);
-        }
-        setAiNotice(null);
-        setAiDraft(draft);
-      }
-    } catch (err) {
-      if (!isMountedRef.current || aiParseSeqRef.current !== reqSeq) return;
-      setAiNotice(localizeAiError(err, aiCopy));
-    } finally {
-      // ALWAYS release the single-flight lock even if handleSubmit invalidated reqSeq in-flight
-      aiActionLockRef.current = false;
-      if (isMountedRef.current) {
-        setIsAiBusy(false);
-      }
-    }
-  }, [title, isRecordingVoice, isAiBusy, lang, todayStr, aiCopy]);
-
   const effectiveCategoryId = categoryOverride !== undefined ? categoryOverride : defaultCategoryId;
   const effectiveDueDate = dueDateOverride !== undefined ? dueDateOverride : defaultDueDate;
-
-  const handleApplyAiDraft = useCallback(async () => {
-    if (!aiDraft || isSubmittingRef.current) return;
-    isSubmittingRef.current = true;
-    setIsSubmitting(true);
-    try {
-      await onAdd({
-        id: createClientId(),
-        title: aiDraft.title,
-        notes: aiDraft.notes.trim() || undefined,
-        priority: aiDraft.priority,
-        dueDate: aiDraft.dueDate ?? effectiveDueDate,
-        dueTime: aiDraft.dueTime,
-        tags: aiDraft.tags.length > 0 ? aiDraft.tags : undefined,
-        subtasks:
-          aiDraft.subtasks.length > 0
-            ? aiDraft.subtasks.map((st) => ({ title: st, completed: false }))
-            : undefined,
-        categoryId: effectiveCategoryId,
-        important: defaultImportant || aiDraft.priority === 'high',
-      });
-      if (isMountedRef.current) {
-        aiParseSeqRef.current += 1;
-        titleRef.current = '';
-        setTitle('');
-        setAiDraft(null);
-        setAiNotice(null);
-      }
-    } catch {
-      // Error feedback already shown inside onAdd; retain draft for safe retry
-    } finally {
-      isSubmittingRef.current = false;
-      if (isMountedRef.current) setIsSubmitting(false);
-    }
-  }, [aiDraft, onAdd, effectiveDueDate, effectiveCategoryId, defaultImportant]);
 
   const showCatSearch = categories.length > 8;
   const filteredCatEntries = useMemo(() => {
@@ -604,9 +339,6 @@ export const QuickAddBar = React.memo(function QuickAddBar({
         important: defaultImportant,
       });
       if (!isMountedRef.current) return;
-      aiParseSeqRef.current += 1;
-      setAiDraft(null);
-      titleRef.current = '';
       setTitle('');
       setPriority(defaultPriority);
       setStartDate(null);
@@ -690,65 +422,12 @@ export const QuickAddBar = React.memo(function QuickAddBar({
           ref={inputRef}
           type="text"
           value={title}
-          onChange={(e) => {
-            titleRef.current = e.target.value;
-            setTitle(e.target.value);
-          }}
+          onChange={(e) => setTitle(e.target.value)}
           maxLength={300}
           placeholder={t.addTaskPlaceholder}
           aria-label={t.addTaskPlaceholder}
           className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--app-text)] placeholder:text-[var(--app-text-muted)] focus:outline-none"
         />
-        {isRecordingVoice && (
-          <span
-            data-testid="quickadd-voice-timer"
-            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-rose-500/35 bg-rose-500/12 px-1.5 py-0.5 font-mono-tabular text-[11px] font-medium text-rose-700 dark:text-rose-400"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse" />
-            {`${Math.floor(recordingSeconds / 60)}:${String(recordingSeconds % 60).padStart(2, '0')}`}
-          </span>
-        )}
-        <button
-          type="button"
-          data-testid="quickadd-voice-btn"
-          disabled={isAiBusy || isStartingVoice}
-          aria-busy={isStartingVoice || isTranscribingVoice}
-          onClick={() => void handleToggleVoiceDictation()}
-          aria-label={isRecordingVoice ? aiCopy.quickAddMicListening : aiCopy.quickAddMicTitle}
-          title={isRecordingVoice ? aiCopy.quickAddMicListening : aiCopy.quickAddMicTitle}
-          className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors disabled:cursor-wait disabled:opacity-65 ${
-            isRecordingVoice
-              ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 animate-pulse'
-              : isStartingVoice || isTranscribingVoice
-                ? 'text-[var(--app-accent-text)]'
-                : 'text-[var(--app-text-muted)] ag-hover-crisp'
-          }`}
-        >
-          {isRecordingVoice ? (
-            <Square className="h-3.5 w-3.5 fill-current" />
-          ) : isStartingVoice || isTranscribingVoice ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Mic className="h-4 w-4" />
-          )}
-        </button>
-        {title.trim().length >= 3 && (
-          <button
-            type="button"
-            data-testid="quickadd-ai-parse-btn"
-            disabled={isAiBusy || isRecordingVoice || isStartingVoice}
-            onClick={() => void handleAiSmartParse()}
-            aria-label={aiCopy.quickAddAiParseTitle}
-            title={aiCopy.quickAddAiParseTitle}
-            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--app-accent-text)] ag-hover-crisp disabled:opacity-45"
-          >
-            {isAiBusy && !isTranscribingVoice ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="h-4 w-4" />
-            )}
-          </button>
-        )}
         <button
           type="submit"
           disabled={!title.trim() || isSubmitting}
@@ -757,124 +436,6 @@ export const QuickAddBar = React.memo(function QuickAddBar({
         >
           {t.addButton}
         </button>
-      </div>
-
-      {/* Smoothly animated, theme-coherent inset AI notice (matches Glass/Acrylic/Black/Ocean surfaces) */}
-      <div className="ag-collapse" data-open={aiNotice ? 'true' : 'false'}>
-        <div className="ag-collapse-inner">
-          {aiNotice && (
-            <div className="px-3 pb-2.5">
-              <div
-                data-testid="quickadd-ai-notice"
-                data-gradient-transparent="true"
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--app-border)]/75 bg-[var(--app-surface-muted)]/45 px-3 py-2 text-[11.5px] text-[var(--app-text-muted)]"
-              >
-                <span className="inline-flex min-w-0 flex-1 items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
-                  <span className="min-w-0 leading-snug">{aiNotice.text}</span>
-                </span>
-                <div className="flex shrink-0 items-center gap-2">
-                  {aiNotice.needsSetup && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAiNotice(null);
-                        workspaceUiStore.openSettings('ai');
-                      }}
-                      className="cursor-pointer rounded-md border border-[var(--app-accent)]/35 bg-[var(--app-accent)]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--app-accent-text)] transition-colors duration-150 ag-hover-crisp"
-                    >
-                      {aiCopy.openAiSettingsButton}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setAiNotice(null)}
-                    aria-label={t.closeMenu}
-                    className="flex h-5 w-5 cursor-pointer items-center justify-center text-[var(--app-text-muted)] transition-colors ag-hover-crisp"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Smoothly animated, theme-coherent inset AI task draft preview */}
-      <div className="ag-collapse" data-open={aiDraft ? 'true' : 'false'}>
-        <div className="ag-collapse-inner">
-          {aiDraft && (
-            <div className="px-3 pb-2.5">
-              <div
-                data-testid="quickadd-ai-draft-preview"
-                data-gradient-transparent="true"
-                className="space-y-2 rounded-lg border border-[var(--app-accent)]/35 bg-[var(--app-accent)]/10 px-3 py-2.5 text-xs"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--app-accent-text)]">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    {aiCopy.aiDraftPreviewTitle} · {aiDraft.modelUsed}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setAiDraft(null)}
-                    className="cursor-pointer text-[var(--app-text-muted)] ag-hover-crisp"
-                    aria-label={aiCopy.cancelButton}
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-                <p className="font-semibold text-[var(--app-text)]">{aiDraft.title}</p>
-                <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--app-text-muted)]">
-                  <span>
-                    {aiDraft.priority === 'high'
-                      ? t.priorityHigh
-                      : aiDraft.priority === 'low'
-                        ? t.priorityLow
-                        : t.priorityNormal}
-                  </span>
-                  {aiDraft.dueDate && <span>· {aiDraft.dueDate}</span>}
-                  {aiDraft.dueTime && <span>{aiDraft.dueTime}</span>}
-                  {aiDraft.tags.map((tg) => (
-                    <span key={tg} className="text-[var(--app-accent-text)]">
-                      #{tg}
-                    </span>
-                  ))}
-                </div>
-                {aiDraft.notes.trim() && (
-                  <p className="text-[11px] leading-snug text-[var(--app-text-muted)]">
-                    {aiDraft.notes.trim()}
-                  </p>
-                )}
-                {aiDraft.subtasks.length > 0 && (
-                  <ul className="space-y-0.5 ps-3.5 text-[11px] list-disc text-[var(--app-text-muted)]">
-                    {Array.from(new Set(aiDraft.subtasks)).map((st) => (
-                      <li key={st}>{st}</li>
-                    ))}
-                  </ul>
-                )}
-                <div className="flex items-center justify-end gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setAiDraft(null)}
-                    className="cursor-pointer rounded-md border border-[var(--app-border)] px-2.5 py-1 text-[11px] text-[var(--app-text-muted)] transition-colors ag-hover-crisp"
-                  >
-                    {aiCopy.cancelButton}
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="quickadd-ai-apply-btn"
-                    onClick={() => void handleApplyAiDraft()}
-                    className="app-accent-bg cursor-pointer rounded-md bg-[var(--app-accent)] px-3 py-1 text-[11px] font-semibold text-[var(--app-accent-fg)] transition-opacity ag-hover-accent-glow"
-                  >
-                    {aiCopy.aiApplyDraftButton}
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
       </div>
 
       <div

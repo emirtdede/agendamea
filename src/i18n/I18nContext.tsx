@@ -7,7 +7,6 @@ import {
   EMPTY_SHORTCUTS_COPY,
   type ShortcutsTabCopy,
 } from './core/aboutAndShortcutsCopy';
-import { type AiCopyDictionary, EMPTY_AI_COPY } from './core/aiCopy';
 import { resolveCategoryColorName, resolveThemeColorName } from './core/errorLocalizer';
 import type { LegalDocId, LegalDocumentContent, UiDictionary } from './core/types';
 import {
@@ -31,7 +30,6 @@ interface I18nContextValue {
   getThemeDisplayName: (themeId: string, fallbackName: string) => string;
   getCategoryColorDisplayName: (hex: string, fallbackName: string) => string;
   legalDocs: Record<LegalDocId, LegalDocumentContent>;
-  aiCopy: AiCopyDictionary;
   aboutCopy: AboutTabCopy;
   shortcutsCopy: ShortcutsTabCopy;
 }
@@ -50,7 +48,6 @@ const I18nContext = createContext<I18nContextValue>({
   getThemeDisplayName: (_themeId, fallback) => fallback,
   getCategoryColorDisplayName: (_hex, fallback) => fallback,
   legalDocs: EMPTY_LOCALE_BUNDLE.legal,
-  aiCopy: EMPTY_AI_COPY,
   aboutCopy: EMPTY_ABOUT_COPY,
   shortcutsCopy: EMPTY_SHORTCUTS_COPY,
 });
@@ -112,7 +109,7 @@ export function I18nProvider({
   children: React.ReactNode;
 }) {
   const meta = useMemo(() => getLanguageMeta(lang), [lang]);
-  const { dict, legalDocs, aiCopy, aboutCopy, shortcutsCopy } = useResolvedLocaleBundle(lang);
+  const { dict, legalDocs, aboutCopy, shortcutsCopy } = useResolvedLocaleBundle(lang);
 
   useEffect(() => {
     const nextTitle = dict.appTitleSuffix ? `Agendamea - ${dict.appTitleSuffix}` : 'Agendamea';
@@ -143,7 +140,6 @@ export function I18nProvider({
       getCategoryColorDisplayName: (hex, fallbackName) =>
         resolveCategoryColorName(hex, fallbackName, dict),
       legalDocs,
-      aiCopy,
       aboutCopy,
       shortcutsCopy,
     }),
@@ -155,7 +151,6 @@ export function I18nProvider({
       onChangeLanguage,
       onRestartApp,
       legalDocs,
-      aiCopy,
       aboutCopy,
       shortcutsCopy,
     ],

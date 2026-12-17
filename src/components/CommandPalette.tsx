@@ -11,7 +11,6 @@ import {
   Inbox,
   Keyboard,
   List,
-  Loader2,
   Lock,
   Monitor,
   Moon,
@@ -31,8 +30,6 @@ import {
 } from 'lucide-react';
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { aiClient } from '../api/aiClient';
-import { localizeAiError } from '../i18n/core/aiCopy';
 import { useI18n } from '../i18n/I18nContext';
 import { preferencesStore, usePreferencesSelector } from '../store/preferencesStore';
 import { useShortcutSelector } from '../store/shortcutStore';
@@ -47,7 +44,6 @@ import type {
 } from '../types';
 import { formatShortcutDisplay, matchesShortcutEvent } from '../utils/shortcuts';
 import { COLOR_THEME_PRESETS } from '../utils/themes';
-import { getLocalDateString } from '../utils/todoLogic';
 
 type CommandGroupKey = 'actions' | 'records' | 'navigation' | 'themes';
 
@@ -124,7 +120,7 @@ export function CommandPalette({
   appLockEnabled = false,
   onLockAppNow,
 }: CommandPaletteProps) {
-  const { t, lang, aiCopy, getThemeDisplayName } = useI18n();
+  const { t, getThemeDisplayName } = useI18n();
   const prefs = usePreferencesSelector((s) => ({
     themeMode: s.themeMode,
     themeId: s.themeId,
@@ -138,136 +134,16 @@ export function CommandPalette({
   const [isClosing, setIsClosing] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
-  const [semanticMatchIds, setSemanticMatchIds] = useState<string[]>([]);
-  const [dailyBrief, setDailyBrief] = useState<{
-    summary: string;
-    focusOrder: string[];
-    model: string;
-    isError?: boolean;
-    needsSetup?: boolean;
-  } | null>(null);
-  const [briefLoading, setBriefLoading] = useState(false);
-  const [semanticReady, setSemanticReady] = useState(false);
-  const isMountedRef = useRef(true);
-  const briefInFlightRef = useRef(false);
-  const briefSeqRef = useRef(0);
-  const lastBriefAtRef = useRef(0);
-  const semanticSeqRef = useRef(0);
   const actionTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    isMountedRef.current = true;
     return () => {
-      isMountedRef.current = false;
-      briefSeqRef.current += 1;
       if (actionTimerRef.current !== null) {
         window.clearTimeout(actionTimerRef.current);
         actionTimerRef.current = null;
       }
     };
   }, []);
-
-  // Check semantic search availability ONCE per palette open (zero wasted IPC spam on every keystroke)
-  useEffect(() => {
-    if (!open || !aiClient.isSupported()) {
-      setSemanticReady(false);
-      return;
-    }
-    let active = true;
-    void aiClient
-      .getSnapshot(false)
-      .then((snap) => {
-        if (active) {
-          setSemanticReady(Boolean(snap.capabilitiesReady.semantic_search));
-        }
-      })
-      .catch(() => {
-        if (active) setSemanticReady(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [open]);
-
-  const handleGenerateDailyBrief = useCallback(async () => {
-    const now = Date.now();
-    if (briefInFlightRef.current || now - lastBriefAtRef.current < 1500) return;
-    lastBriefAtRef.current = now;
-    if (!aiClient.isSupported()) {
-      setDailyBrief({
-        summary: aiCopy.aiNotInstalledPrompt,
-        focusOrder: [],
-        model: '',
-        isError: true,
-        needsSetup: true,
-      });
-      return;
-    }
-    const reqSeq = ++briefSeqRef.current;
-    briefInFlightRef.current = true;
-    setBriefLoading(true);
-    setDailyBrief(null);
-    try {
-      const todayIso = getLocalDateString();
-      const res = await aiClient.dailyBrief(lang, todayIso);
-      if (!isMountedRef.current || briefSeqRef.current !== reqSeq) return;
-      if (res.summary.trim()) {
-        setDailyBrief({
-          summary: res.summary.trim(),
-          focusOrder: Array.from(new Set(res.focusOrder.map((f) => f.trim()).filter(Boolean))),
-          model: res.modelUsed,
-        });
-      } else {
-        setDailyBrief({
-          summary: aiCopy.aiDailyBriefEmpty,
-          focusOrder: [],
-          model: '',
-        });
-      }
-    } catch (err) {
-      if (!isMountedRef.current || briefSeqRef.current !== reqSeq) return;
-      const localized = localizeAiError(err, aiCopy);
-      setDailyBrief({
-        summary: localized.text,
-        focusOrder: [],
-        model: '',
-        isError: true,
-        needsSetup: localized.needsSetup,
-      });
-    } finally {
-      if (briefSeqRef.current === reqSeq) {
-        briefInFlightRef.current = false;
-        if (isMountedRef.current) setBriefLoading(false);
-      }
-    }
-  }, [lang, aiCopy]);
-
-  // Debounced optional local semantic search (Qwen3-Embedding-0.6B / Ollama) merged with lexical search
-  useEffect(() => {
-    const clean = query.trim();
-    if (!open || clean.length < 3 || !aiClient.isSupported() || !semanticReady) {
-      setSemanticMatchIds([]);
-      return;
-    }
-    let cancelled = false;
-    const reqSeq = ++semanticSeqRef.current;
-    const timer = window.setTimeout(() => {
-      void aiClient
-        .semanticSearch(clean, 6)
-        .then((res) => {
-          if (!cancelled && semanticSeqRef.current === reqSeq) {
-            setSemanticMatchIds(res.matches.map((m) => m.todoId));
-          }
-        })
-        .catch(() => {
-          if (!cancelled && semanticSeqRef.current === reqSeq) setSemanticMatchIds([]);
-        });
-    }, 300);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [open, query, semanticReady]);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -285,7 +161,6 @@ export function CommandPalette({
       setIsClosing(false);
       setQuery('');
       setActiveIndex(0);
-      setDailyBrief(null);
       const raf = window.requestAnimationFrame(() => {
         inputRef.current?.focus();
       });
@@ -400,16 +275,6 @@ export function CommandPalette({
         badge: formatShortcutDisplay(shortcuts.openSettings || 'Ctrl+,'),
         icon: <Settings className="h-[15px] w-[15px]" />,
         onSelect: () => onOpenSettings('appearance'),
-      },
-      {
-        id: 'action-ai-daily-brief',
-        group: 'actions',
-        title: aiCopy.aiDailyBriefTitle,
-        subtitle: aiCopy.aiDailyBriefAction,
-        keywords: 'ai daily brief focus summary plan gunluk ozet odak yapay zeka',
-        icon: <Sparkles className="h-[15px] w-[15px]" />,
-        keepOpen: true,
-        onSelect: () => void handleGenerateDailyBrief(),
       },
       ...(appLockEnabled && onLockAppNow
         ? [
@@ -615,16 +480,6 @@ export function CommandPalette({
         onSelect: () => onOpenSettings('trash'),
       },
       {
-        id: 'nav-settings-ai',
-        group: 'navigation',
-        title: aiCopy.tabLabel,
-        subtitle: t.settingsNavGroupWorkspace,
-        keywords:
-          'local ai yapay zeka qwen gemma whisper omnilingual ollama voice dictation semantic search model',
-        icon: <Sparkles className="h-[15px] w-[15px]" />,
-        onSelect: () => onOpenSettings('ai'),
-      },
-      {
         id: 'nav-settings-system',
         group: 'navigation',
         title: t.settingsTabSystem,
@@ -759,9 +614,6 @@ export function CommandPalette({
       searchHaystack: foldLocaleSearchText(`${item.title} ${item.subtitle ?? ''} ${item.keywords}`),
     }));
   }, [
-    aiCopy.aiDailyBriefAction,
-    aiCopy.aiDailyBriefTitle,
-    aiCopy.tabLabel,
     categories,
     categoryById,
     counts.categories,
@@ -769,7 +621,6 @@ export function CommandPalette({
     counts.smart.completed,
     counts.smart.important,
     counts.smart.today,
-    handleGenerateDailyBrief,
     getThemeDisplayName,
     mounted,
     appLockEnabled,
@@ -807,36 +658,6 @@ export function CommandPalette({
       ? allItems.filter((item) => matchesCommandQuery(item.searchHaystack ?? '', tokens))
       : allItems;
 
-    // Append verified local semantic matches that were not caught by exact lexical search,
-    // explicitly labeled with the distinct semantic badge (never presented as exact match).
-    const lexicalIds = new Set(filtered.map((item) => item.id));
-    const semanticExtras: CommandItem[] = [];
-    if (hasQuery && semanticMatchIds.length > 0) {
-      const todoById = new Map(todos.map((td) => [td.id, td]));
-      for (const tid of semanticMatchIds) {
-        if (lexicalIds.has(`todo-${tid}`)) continue;
-        const recordId = `record-todo-${tid}`;
-        if (lexicalIds.has(recordId)) continue;
-        const td = todoById.get(tid);
-        if (!td || td.deletedAt) continue;
-        semanticExtras.push({
-          id: recordId,
-          group: 'records',
-          title: td.title,
-          subtitle: td.dueDate ?? undefined,
-          keywords: td.title,
-          badge: aiCopy.semanticMatchBadge,
-          icon: td.completed ? (
-            <CheckCircle2 className="h-[15px] w-[15px] text-emerald-500" />
-          ) : (
-            <Sparkles className="h-[15px] w-[15px] text-[var(--app-accent-text)]" />
-          ),
-          onSelect: () => onSelectTodo(td),
-        });
-      }
-    }
-    const mergedFiltered = semanticExtras.length > 0 ? [...filtered, ...semanticExtras] : filtered;
-
     const groupMeta: Array<{ key: CommandGroupKey; label: string; limit: number }> = [
       { key: 'actions', label: t.cmdPaletteGroupActions, limit: hasQuery ? 12 : 6 },
       { key: 'records', label: t.cmdPaletteGroupRecords, limit: hasQuery ? 20 : 6 },
@@ -848,7 +669,7 @@ export function CommandPalette({
     const flat: CommandItem[] = [];
 
     for (const meta of groupMeta) {
-      const bucket = mergedFiltered.filter((item) => item.group === meta.key).slice(0, meta.limit);
+      const bucket = filtered.filter((item) => item.group === meta.key).slice(0, meta.limit);
       if (bucket.length > 0) {
         sections.push({ key: meta.key, label: meta.label, items: bucket });
         for (const item of bucket) flat.push(item);
@@ -857,16 +678,12 @@ export function CommandPalette({
 
     return { groupedSections: sections, flatItems: flat };
   }, [
-    aiCopy.semanticMatchBadge,
     allItems,
-    onSelectTodo,
     query,
-    semanticMatchIds,
     t.cmdPaletteGroupActions,
     t.cmdPaletteGroupNavigation,
     t.cmdPaletteGroupRecords,
     t.cmdPaletteGroupThemes,
-    todos,
   ]);
 
   useEffect(() => {
@@ -988,73 +805,6 @@ export function CommandPalette({
           >
             Esc
           </button>
-        </div>
-
-        <div className="ag-collapse" data-open={briefLoading || dailyBrief ? 'true' : 'false'}>
-          <div className="ag-collapse-inner">
-            {(briefLoading || dailyBrief) && (
-              <div
-                data-testid="cmd-palette-ai-brief"
-                data-gradient-transparent="true"
-                className="border-b border-[var(--app-border)] bg-[var(--app-accent)]/10 px-3.5 py-2.5 text-xs space-y-1.5"
-              >
-                <div className="flex items-center justify-between gap-2 font-semibold text-[var(--app-accent-text)]">
-                  <span className="inline-flex items-center gap-1.5">
-                    {briefLoading ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Sparkles className="h-3.5 w-3.5" />
-                    )}
-                    {aiCopy.aiDailyBriefTitle}
-                    {dailyBrief?.model ? ` · ${dailyBrief.model}` : ''}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      briefSeqRef.current += 1;
-                      briefInFlightRef.current = false;
-                      setBriefLoading(false);
-                      setDailyBrief(null);
-                    }}
-                    className="cursor-pointer text-[11px] text-[var(--app-text-muted)] ag-hover-crisp"
-                  >
-                    {aiCopy.cancelButton}
-                  </button>
-                </div>
-                {briefLoading ? (
-                  <p className="text-[11px] text-[var(--app-text-muted)]">
-                    {aiCopy.aiDailyBriefLoading}
-                  </p>
-                ) : (
-                  dailyBrief && (
-                    <>
-                      <p className="text-[11.5px] leading-relaxed text-[var(--app-text)]">
-                        {dailyBrief.summary}
-                      </p>
-                      {dailyBrief.focusOrder.length > 0 && (
-                        <ol className="list-decimal ps-4 text-[11px] text-[var(--app-text-muted)] space-y-0.5">
-                          {dailyBrief.focusOrder.map((item) => (
-                            <li key={item}>{item}</li>
-                          ))}
-                        </ol>
-                      )}
-                      {dailyBrief.needsSetup && (
-                        <div className="pt-1">
-                          <button
-                            type="button"
-                            onClick={() => runAndClose(() => onOpenSettings('ai'))}
-                            className="app-accent-bg cursor-pointer rounded-md bg-[var(--app-accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--app-accent-fg)] transition-opacity ag-hover-accent-glow"
-                          >
-                            {aiCopy.openAiSettingsButton}
-                          </button>
-                        </div>
-                      )}
-                    </>
-                  )
-                )}
-              </div>
-            )}
-          </div>
         </div>
 
         <div

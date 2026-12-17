@@ -29,7 +29,6 @@ test('QA: Agendamea Windows, Microsoft Store, and canonical Vellium README asset
     'public/icons/windows/SplashScreen.scale-200.png',
     'assets/vellium-banner.svg',
     'assets/agendamea-logo.svg',
-    'assets/icons/ai.svg',
     'assets/icons/bolt.svg',
     'assets/icons/chart.svg',
     'assets/icons/cpu.svg',

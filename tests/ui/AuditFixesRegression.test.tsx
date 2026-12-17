@@ -1,15 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { aiClient } from '../../src/api/aiClient';
 import { findRowIndexAtOffset } from '../../src/components/VirtualizedTodoList';
 import { OPEN_SOURCE_COMPONENTS } from '../../src/data/openSourceLicenses';
 import { OFFICIAL_SOCIAL_LINKS } from '../../src/i18n/core/aboutAndShortcutsCopy';
-import { localizeCompatibilityReason } from '../../src/i18n/core/aiCopy';
-import { EN_AI_COPY } from '../../src/i18n/core/enAiCopy';
 import { EN_DICTIONARY } from '../../src/i18n/core/enDictionary';
 import { localizeErrorMessage } from '../../src/i18n/core/errorLocalizer';
-import { TR_AI_COPY } from '../../src/i18n/core/trAiCopy';
 import { TR_DICTIONARY } from '../../src/i18n/core/trDictionary';
 import { appLockStore } from '../../src/store/appLockStore';
 import { createPreferencesStore } from '../../src/store/preferencesStore';
@@ -118,40 +114,6 @@ describe('Pre-deployment audit regression suite', () => {
     expect(
       localizeErrorMessage(trErr, TR_DICTIONARY.operationFailedToast, 'tr', TR_DICTIONARY),
     ).toBe('Görev başlığı boş olamaz.');
-  });
-
-  it('localizeCompatibilityReason strips English words from disk-space details in non-English locales', () => {
-    const raw = 'Insufficient free disk space (2.4 GB needed, 1.1 GB free)';
-    const trOut = localizeCompatibilityReason(raw, TR_AI_COPY);
-    expect(trOut).toContain('2.4 GB / 1.1 GB');
-    expect(trOut).not.toMatch(/\bneeded\b|\bfree\b/i);
-
-    const enOut = localizeCompatibilityReason(raw, EN_AI_COPY);
-    expect(enOut).toContain('2.4 GB / 1.1 GB');
-  });
-
-  it('aiClient transitions appLockStore to locked when Rust returns APP_LOCKED', async () => {
-    (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = {
-      invoke: vi.fn().mockRejectedValue({
-        code: 'APP_LOCKED',
-        message: 'Application is locked.',
-        lock: {
-          enabled: true,
-          locked: true,
-          type: 'pin4',
-          autoLockMinutes: 5,
-          lockOnMinimize: false,
-          hasRecoveryCode: true,
-          failedAttempts: 0,
-          retryAfterSeconds: 0,
-        },
-      }),
-    };
-
-    expect(appLockStore.getState().locked).toBe(false);
-    await expect(aiClient.getSnapshot()).rejects.toThrow('APP_LOCKED');
-    expect(appLockStore.getState().locked).toBe(true);
-    expect(appLockStore.getState().enabled).toBe(true);
   });
 
   it('every external URL in OPEN_SOURCE_COMPONENTS and OFFICIAL_SOCIAL_LINKS is covered by Rust allowlist.rs', () => {

@@ -1,9 +1,6 @@
 import type { AboutTabCopy, ShortcutsTabCopy } from '../../src/i18n/core/aboutAndShortcutsCopy';
-import type { AiCopyDictionary } from '../../src/i18n/core/aiCopy';
 import { EN_ABOUT_COPY, EN_SHORTCUTS_COPY } from '../../src/i18n/core/enAboutAndShortcuts';
-import { EN_AI_COPY } from '../../src/i18n/core/enAiCopy';
 import { TR_ABOUT_COPY, TR_SHORTCUTS_COPY } from '../../src/i18n/core/trAboutAndShortcuts';
-import { TR_AI_COPY } from '../../src/i18n/core/trAiCopy';
 import type { LanguageCode } from '../../src/i18n/languages';
 import * as loc_af from '../../src/i18n/locales/af';
 import * as loc_am from '../../src/i18n/locales/am';
@@ -89,7 +86,6 @@ import {
 interface LocaleBundle {
   readonly dict: UiDictionary;
   readonly legal: Record<LegalDocId, LegalDocumentContent>;
-  readonly ai?: AiCopyDictionary;
   readonly about?: AboutTabCopy;
   readonly shortcuts?: ShortcutsTabCopy;
 }
@@ -181,12 +177,6 @@ export function getLegalDocumentsForLanguage(
   if (lang === 'tr') return TR_LEGAL_DOCUMENTS;
   if (lang === 'en') return EN_LEGAL_DOCUMENTS;
   return WORLD_LOCALES[lang]?.legal ?? EN_LEGAL_DOCUMENTS;
-}
-
-export function getAiCopyForLanguage(lang: LanguageCode): AiCopyDictionary {
-  if (lang === 'tr') return TR_AI_COPY;
-  if (lang === 'en') return EN_AI_COPY;
-  return WORLD_LOCALES[lang]?.ai ?? EN_AI_COPY;
 }
 
 export function getAboutCopyForLanguage(lang: LanguageCode): AboutTabCopy {

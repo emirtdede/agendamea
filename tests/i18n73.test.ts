@@ -3,9 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { EN_ABOUT_COPY, EN_SHORTCUTS_COPY } from '../src/i18n/core/enAboutAndShortcuts.ts';
-import { EN_AI_COPY } from '../src/i18n/core/enAiCopy.ts';
 import { TR_ABOUT_COPY, TR_SHORTCUTS_COPY } from '../src/i18n/core/trAboutAndShortcuts.ts';
-import { TR_AI_COPY } from '../src/i18n/core/trAiCopy.ts';
 import { SUPPORTED_LANGUAGES } from '../src/i18n/languages.ts';
 import {
   EN_DICTIONARY,
@@ -15,7 +13,6 @@ import {
 } from '../src/i18n/translations.ts';
 import {
   getAboutCopyForLanguage,
-  getAiCopyForLanguage,
   getDictionary,
   getLegalDocuments,
   getShortcutsCopyForLanguage,
@@ -91,8 +88,7 @@ test('73-language Desktop UI: all keys non-empty, exact placeholders, zero em/en
   }
 });
 
-test('73-language AI, About & Shortcuts Copy: 100% natively localized with zero English/Turkish fallback', () => {
-  const aiKeys = Object.keys(EN_AI_COPY) as Array<keyof typeof EN_AI_COPY>;
+test('73-language About & Shortcuts Copy: 100% natively localized with zero English/Turkish fallback', () => {
   const aboutScalarKeys = (Object.keys(EN_ABOUT_COPY) as Array<keyof typeof EN_ABOUT_COPY>).filter(
     (k) => typeof EN_ABOUT_COPY[k] === 'string' && k !== 'companyInfoUrl',
   );
@@ -103,32 +99,6 @@ test('73-language AI, About & Shortcuts Copy: 100% natively localized with zero 
   ).filter((k) => typeof EN_SHORTCUTS_COPY[k] === 'string');
 
   for (const meta of SUPPORTED_LANGUAGES) {
-    const ai = getAiCopyForLanguage(meta.code);
-    for (const k of aiKeys) {
-      const val = ai[k];
-      assert.equal(typeof val, 'string', `${meta.code}.ai.${k} must be string`);
-      assert.ok(val.trim().length > 0, `${meta.code}.ai.${k} must be non-empty`);
-      assert.ok(!FORBIDDEN_DASH_RE.test(val), `${meta.code}.ai.${k} contains forbidden dash`);
-      assert.ok(!FORBIDDEN_EMOJI_RE.test(val), `${meta.code}.ai.${k} contains forbidden emoji`);
-      if (meta.code !== 'en' && EN_AI_COPY[k].length >= 18) {
-        assert.notEqual(val, EN_AI_COPY[k], `${meta.code}.ai.${k} leaked English fallback`);
-      }
-      if (meta.code !== 'tr' && TR_AI_COPY[k].length >= 18) {
-        assert.notEqual(val, TR_AI_COPY[k], `${meta.code}.ai.${k} leaked Turkish fallback`);
-      }
-    }
-
-    if (meta.code !== 'en') {
-      assert.ok(
-        !/\bEnter\b/.test(ai.errOllamaInvalidUrl),
-        `${meta.code}.ai.errOllamaInvalidUrl leaked English "Enter"`,
-      );
-      assert.ok(
-        !/\bTask Assistant\b/.test(ai.ollamaTaskModelLabel),
-        `${meta.code}.ai.ollamaTaskModelLabel leaked English "Task Assistant"`,
-      );
-    }
-
     const about = getAboutCopyForLanguage(meta.code);
     for (const k of aboutScalarKeys) {
       const val = about[k] as string;

@@ -56,10 +56,7 @@ pub fn is_allowed_external_url(raw_url: &str) -> bool {
                 || path.starts_with("/velliumhq/")
                 || path == "/rusqlite/rusqlite"
                 || path == "/dotnet/wpf"
-                || path == "/ggml-org/llama.cpp"
-                || path == "/facebookresearch/omnilingual-asr"
         }
-        "huggingface.co" => path == "/qwen" || path == "/qwen/",
         "react.dev"
         | "tailwindcss.com"
         | "lucide.dev"
@@ -281,14 +278,14 @@ mod tests {
         assert!(is_allowed_external_url(
             "ms-windows-store://pdp/?ProductId=9MT5X1NGZJXZ&mode=mini"
         ));
-        // Every open-source AI/runtime license card URL must pass allowlist; unknown repos stay blocked
-        assert!(is_allowed_external_url(
+        // Removed local AI runtime URLs must stay blocked
+        assert!(!is_allowed_external_url(
             "https://github.com/ggml-org/llama.cpp"
         ));
-        assert!(is_allowed_external_url(
+        assert!(!is_allowed_external_url(
             "https://github.com/facebookresearch/omnilingual-asr"
         ));
-        assert!(is_allowed_external_url("https://huggingface.co/Qwen"));
+        assert!(!is_allowed_external_url("https://huggingface.co/Qwen"));
         assert!(!is_allowed_external_url("https://huggingface.co/other-org"));
         assert!(!is_allowed_external_url(
             "https://github.com/ggml-org/other"

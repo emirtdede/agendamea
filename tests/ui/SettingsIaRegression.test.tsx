@@ -18,7 +18,6 @@ import { ShortcutsSettingsTab } from '../../src/components/settings/ShortcutsSet
 import { SETTINGS_SEARCH_INDEX } from '../../src/components/settings/settingsSearchIndex';
 import { TrashSettingsTab } from '../../src/components/settings/TrashSettingsTab';
 import { ToggleSwitch } from '../../src/components/ToggleSwitch';
-import { getAiCopy } from '../../src/i18n/core/aiCopy';
 import { I18nProvider } from '../../src/i18n/I18nContext';
 import { EN_DICTIONARY } from '../../src/i18n/translations';
 import type { NotificationChannelsMap } from '../../src/types';
@@ -141,8 +140,8 @@ describe('Settings Popup & All 12 Tabs Regression Suite (Zero Advanced Accordion
 
     const tablist = screen.getByRole('tablist');
     const tabs = within(tablist).getAllByRole('tab');
-    expect(tabs).toHaveLength(13);
-    expect(screen.getByTestId('settings-tab-ai')).toBeInTheDocument();
+    expect(tabs).toHaveLength(12);
+    expect(screen.queryByTestId('settings-tab-ai')).not.toBeInTheDocument();
     expect(screen.queryByTestId('settings-tab-docs')).not.toBeInTheDocument();
     expect(screen.queryByTestId('settings-tab-guide')).not.toBeInTheDocument();
 
@@ -173,14 +172,11 @@ describe('Settings Popup & All 12 Tabs Regression Suite (Zero Advanced Accordion
       </I18nProvider>,
     );
 
-    const enAi = getAiCopy('en');
     for (const entry of SETTINGS_SEARCH_INDEX) {
       if (desktopOnlyIds.has(entry.settingId)) continue;
       await user.keyboard('{Control>}f{/Control}');
       const searchInput = screen.getByTestId('settings-deep-search-input');
-      const labelText = entry.aiCopyKey
-        ? enAi[entry.aiCopyKey]
-        : String(EN_DICTIONARY[entry.labelKey]);
+      const labelText = String(EN_DICTIONARY[entry.labelKey]);
       fireEvent.change(searchInput, { target: { value: labelText } });
       const hit = screen.getByTestId(`settings-search-hit-${entry.id}`);
       await user.click(hit);

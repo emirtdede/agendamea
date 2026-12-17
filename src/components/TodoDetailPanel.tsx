@@ -1,9 +1,6 @@
-import { Check, Copy, Loader2, Pencil, Pin, Sparkles, Star, Trash2, X } from 'lucide-react';
+import { Check, Copy, Pencil, Pin, Star, Trash2, X } from 'lucide-react';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { aiClient } from '../api/aiClient';
-import { localizeAiError } from '../i18n/core/aiCopy';
 import { useI18n } from '../i18n/I18nContext';
-import { workspaceUiStore } from '../store/workspaceUiStore';
 import type { Category, Subtask, Todo, TodoPatch } from '../types';
 import { getCachedDateTimeFormatter } from '../utils/intlCache';
 import { addDaysToDateString, sanitizeTags } from '../utils/todoLogic';
@@ -60,17 +57,9 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
   onRenameSubtask,
   onDeleteSubtask,
 }: TodoDetailPanelProps) {
-  const { t, lang, meta, aiCopy } = useI18n();
+  const { t, meta } = useI18n();
   const [title, setTitle] = useState(todo.title);
   const [notes, setNotes] = useState(todo.notes);
-  const [aiSubtaskLoading, setAiSubtaskLoading] = useState(false);
-  const [aiSuggestedSubtasks, setAiSuggestedSubtasks] = useState<
-    Array<{ text: string; selected: boolean }>
-  >([]);
-  const [aiSubtaskError, setAiSubtaskError] = useState<{
-    text: string;
-    needsSetup?: boolean;
-  } | null>(null);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
   const [editingSubtaskId, setEditingSubtaskId] = useState<string | null>(null);
   const [editingSubtaskTitle, setEditingSubtaskTitle] = useState('');
@@ -86,9 +75,6 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
   const titleTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const notesTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const isAddingSubtaskRef = useRef(false);
-  const aiSubtaskLockRef = useRef(false);
-  const lastAiSubtaskAtRef = useRef(0);
-  const aiSubtaskSeqRef = useRef(0);
   const skipFlushTodoIdRef = useRef<string | null>(null);
   const isMountedRef = useRef(true);
   const onUpdateRef = useRef(onUpdate);
@@ -158,11 +144,6 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
       setEditingSubtaskId(null);
       setEditingSubtaskTitle('');
       setNewTagInput('');
-      setAiSuggestedSubtasks([]);
-      setAiSubtaskError(null);
-      aiSubtaskSeqRef.current += 1;
-      aiSubtaskLockRef.current = false;
-      setAiSubtaskLoading(false);
       skipFlushTodoIdRef.current = null;
       lastSavedRef.current = { id: todo.id, title: todo.title, notes: todo.notes };
       draftRef.current = { id: todo.id, title: todo.title, notes: todo.notes };
@@ -459,156 +440,6 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
             placeholder={t.notesPlaceholder}
             className="w-full resize-y min-h-[84px] max-h-[280px] rounded-lg border border-[var(--border)] bg-[var(--canvas)] px-3 py-2 text-sm leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--border-strong)] focus:outline-none"
           />
-        </div>
-
-        <div className="space-y-2">
-          <div className="flex items-center justify-end">
-            <button
-              type="button"
-              data-testid="detail-ai-subtasks-btn"
-              disabled={aiSubtaskLoading}
-              onClick={async () => {
-                const now = Date.now();
-                if (aiSubtaskLockRef.current || now - lastAiSubtaskAtRef.current < 1400) {
-                  return;
-                }
-                lastAiSubtaskAtRef.current = now;
-                setAiSuggestedSubtasks([]);
-                if (!aiClient.isSupported()) {
-                  setAiSubtaskError({ text: aiCopy.aiNotInstalledPrompt, needsSetup: true });
-                  return;
-                }
-                const reqSeq = ++aiSubtaskSeqRef.current;
-                aiSubtaskLockRef.current = true;
-                setAiSubtaskLoading(true);
-                try {
-                  const res = await aiClient.suggestSubtasks(title || todo.title, notes, lang);
-                  if (!isMountedRef.current || aiSubtaskSeqRef.current !== reqSeq) return;
-                  setAiSubtaskError(null);
-                  const uniqueSubtasks = Array.from(
-                    new Set(res.subtasks.map((s) => s.trim()).filter(Boolean)),
-                  );
-                  setAiSuggestedSubtasks(uniqueSubtasks.map((s) => ({ text: s, selected: true })));
-                } catch (err) {
-                  if (!isMountedRef.current || aiSubtaskSeqRef.current !== reqSeq) return;
-                  setAiSubtaskError(localizeAiError(err, aiCopy));
-                } finally {
-                  if (aiSubtaskSeqRef.current === reqSeq) {
-                    aiSubtaskLockRef.current = false;
-                    if (isMountedRef.current) setAiSubtaskLoading(false);
-                  }
-                }
-              }}
-              className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[var(--app-accent-text)] transition-opacity ag-hover-crisp disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {aiSubtaskLoading ? (
-                <Loader2 className="h-3 w-3 animate-spin" />
-              ) : (
-                <Sparkles className="h-3 w-3" />
-              )}
-              <span>{aiCopy.aiSuggestSubtasksButton}</span>
-            </button>
-          </div>
-
-          <div className="ag-collapse" data-open={aiSubtaskError ? 'true' : 'false'}>
-            <div className="ag-collapse-inner">
-              {aiSubtaskError && (
-                <div
-                  data-gradient-transparent="true"
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--app-border)]/75 bg-[var(--app-surface-muted)]/45 p-2.5 text-[11px] text-[var(--app-text-muted)]"
-                >
-                  <span className="min-w-0 flex-1 leading-snug">{aiSubtaskError.text}</span>
-                  <div className="flex shrink-0 items-center gap-2">
-                    {aiSubtaskError.needsSetup && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAiSubtaskError(null);
-                          workspaceUiStore.openSettings('ai');
-                        }}
-                        className="cursor-pointer rounded-md border border-[var(--app-accent)]/35 bg-[var(--app-accent)]/12 px-2 py-0.5 text-[11px] font-semibold text-[var(--app-accent-text)] transition-colors ag-hover-crisp"
-                      >
-                        {aiCopy.openAiSettingsButton}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setAiSubtaskError(null)}
-                      aria-label={t.closeMenu}
-                      className="cursor-pointer text-[var(--app-text-muted)] ag-hover-crisp"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div
-            className="ag-collapse"
-            data-open={aiSuggestedSubtasks.length > 0 ? 'true' : 'false'}
-          >
-            <div className="ag-collapse-inner">
-              {aiSuggestedSubtasks.length > 0 && (
-                <div
-                  data-testid="detail-ai-subtasks-preview"
-                  data-gradient-transparent="true"
-                  className="space-y-2 rounded-xl border border-[var(--app-accent)]/35 bg-[var(--app-accent)]/10 p-3 text-xs"
-                >
-                  <div className="space-y-1.5">
-                    {aiSuggestedSubtasks.map((item, idx) => (
-                      <label
-                        key={item.text}
-                        className="flex items-center gap-2 text-[var(--app-text)]"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={item.selected}
-                          onChange={(e) => {
-                            const checked = e.target.checked;
-                            setAiSuggestedSubtasks((prev) =>
-                              prev.map((row, i) =>
-                                i === idx ? { ...row, selected: checked } : row,
-                              ),
-                            );
-                          }}
-                        />
-                        <span className="min-w-0 flex-1">{item.text}</span>
-                      </label>
-                    ))}
-                  </div>
-                  <div className="flex items-center justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setAiSuggestedSubtasks([])}
-                      className="cursor-pointer rounded-md border border-[var(--app-border)] px-2.5 py-1 text-[11px] text-[var(--app-text-muted)] transition-colors ag-hover-crisp"
-                    >
-                      {aiCopy.cancelButton}
-                    </button>
-                    <button
-                      type="button"
-                      data-testid="detail-ai-apply-subtasks-btn"
-                      disabled={!aiSuggestedSubtasks.some((s) => s.selected)}
-                      onClick={async () => {
-                        const chosen = aiSuggestedSubtasks
-                          .filter((s) => s.selected)
-                          .map((s) => s.text);
-                        if (chosen.length === 0) return;
-                        setAiSuggestedSubtasks([]);
-                        for (const sub of chosen) {
-                          await onAddSubtask(todo.id, sub);
-                        }
-                      }}
-                      className="app-accent-bg cursor-pointer rounded-md bg-[var(--app-accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--app-accent-fg)] transition-opacity ag-hover-accent-glow disabled:cursor-not-allowed disabled:opacity-45"
-                    >
-                      {aiCopy.aiApplySubtasksButton}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
         </div>
 
         <TodoSubtaskList

@@ -6,14 +6,12 @@ import {
   registerAboutAndShortcutsResolvers,
   type ShortcutsTabCopy,
 } from './core/aboutAndShortcutsCopy';
-import { type AiCopyDictionary, EMPTY_AI_COPY, registerAiCopyResolver } from './core/aiCopy';
 import type { LegalDocId, LegalDocumentContent, UiDictionary } from './core/types';
 import type { LanguageCode } from './languages';
 
 export interface LocaleBundle {
   readonly dict: UiDictionary;
   readonly legal: Record<LegalDocId, LegalDocumentContent>;
-  readonly ai?: AiCopyDictionary;
   readonly about?: AboutTabCopy;
   readonly shortcuts?: ShortcutsTabCopy;
 }
@@ -42,7 +40,6 @@ const EMPTY_LEGAL_FALLBACK: Record<LegalDocId, LegalDocumentContent> = {
 export const EMPTY_LOCALE_BUNDLE: LocaleBundle = {
   dict: EMPTY_DICT_FALLBACK,
   legal: EMPTY_LEGAL_FALLBACK,
-  ai: EMPTY_AI_COPY,
   about: EMPTY_ABOUT_COPY,
   shortcuts: EMPTY_SHORTCUTS_COPY,
 };
@@ -184,7 +181,6 @@ export function getCachedLegalDocuments(
   return getCachedLocaleBundle(lang).legal;
 }
 
-registerAiCopyResolver((lang) => loadedBundles.get(lang)?.ai);
 registerAboutAndShortcutsResolvers(
   (lang) => loadedBundles.get(lang as LanguageCode)?.about,
   (lang) => loadedBundles.get(lang as LanguageCode)?.shortcuts,
@@ -205,7 +201,6 @@ export function loadLocaleBundle(lang: LanguageCode): Promise<LocaleBundle> {
       const bundle: LocaleBundle = {
         dict: mod.dict,
         legal: mod.legal,
-        ai: mod.ai,
         about: mod.about,
         shortcuts: mod.shortcuts,
       };
@@ -230,7 +225,6 @@ export function loadLocaleBundle(lang: LanguageCode): Promise<LocaleBundle> {
 export function useResolvedLocaleBundle(lang: LanguageCode): {
   dict: UiDictionary;
   legalDocs: Record<LegalDocId, LegalDocumentContent>;
-  aiCopy: AiCopyDictionary;
   aboutCopy: AboutTabCopy;
   shortcutsCopy: ShortcutsTabCopy;
   isLoading: boolean;
@@ -254,7 +248,6 @@ export function useResolvedLocaleBundle(lang: LanguageCode): {
     return {
       dict: active.dict,
       legalDocs: active.legal,
-      aiCopy: active.ai ?? EMPTY_AI_COPY,
       aboutCopy: active.about ?? EMPTY_ABOUT_COPY,
       shortcutsCopy: active.shortcuts ?? EMPTY_SHORTCUTS_COPY,
       isLoading: !loaded,

@@ -299,9 +299,9 @@ pub(crate) fn is_trusted_webview_origin(uri: &str) -> bool {
 
 /// Hardens WebView2 desktop shell UX so the app behaves 100% as a native Windows desktop product:
 /// - Suppresses every raw `http://tauri.localhost wants to...` Edge permission bubble via
-///   `ICoreWebView2::add_PermissionRequested` (grants only Microphone & Clipboard Read strictly
-///   for our own app origin while Windows Privacy Settings + MSIX `microphone` capability enforce
-///   OS-level consent; explicitly denies all other permissions & any untrusted origin).
+///   `ICoreWebView2::add_PermissionRequested` (permits only Clipboard Read on our own app origin;
+///   explicitly denies all other permissions including camera/microphone & any untrusted origin,
+///   because dictation is handled natively by Windows 11 OS Voice Typing).
 /// - Disables Edge status bar, script dialogs (`tauri.localhost says:`), password autosave,
 ///   general autofill, browser accelerator keys (`F5`/`Ctrl+P`/`Ctrl+S`/`Ctrl+F`/`F12`),
 ///   DevTools in release builds, pinch-to-zoom viewport shifting, and swipe navigation.
@@ -312,10 +312,9 @@ pub fn configure_webview2_desktop_ux(win: &tauri::WebviewWindow) {
     {
         use webview2_com::Microsoft::Web::WebView2::Win32::{
             COREWEBVIEW2_PERMISSION_KIND, COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ,
-            COREWEBVIEW2_PERMISSION_KIND_MICROPHONE, COREWEBVIEW2_PERMISSION_STATE_ALLOW,
-            COREWEBVIEW2_PERMISSION_STATE_DENY, ICoreWebView2PermissionRequestedEventArgs2,
-            ICoreWebView2Settings3, ICoreWebView2Settings4, ICoreWebView2Settings5,
-            ICoreWebView2Settings6,
+            COREWEBVIEW2_PERMISSION_STATE_ALLOW, COREWEBVIEW2_PERMISSION_STATE_DENY,
+            ICoreWebView2PermissionRequestedEventArgs2, ICoreWebView2Settings3,
+            ICoreWebView2Settings4, ICoreWebView2Settings5, ICoreWebView2Settings6,
         };
         use webview2_com::{PermissionRequestedEventHandler, take_pwstr};
         use windows::core::{Interface, PWSTR};
@@ -342,8 +341,7 @@ pub fn configure_webview2_desktop_ux(win: &tauri::WebviewWindow) {
 
                     let allow = kind_ok
                         && is_trusted_webview_origin(&uri)
-                        && (kind == COREWEBVIEW2_PERMISSION_KIND_MICROPHONE
-                            || kind == COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ);
+                        && kind == COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ;
 
                     let next_state = if allow {
                         COREWEBVIEW2_PERMISSION_STATE_ALLOW
@@ -1364,6 +1362,76 @@ fn update_windows_jump_list_sta(icon_path: Option<&Path>, labels: &TrayLabels) {
                 let _ = cdl.AbortList();
             }
         }
+    }
+}
+
+pub fn detect_os_version() -> String {
+    #[cfg(windows)]
+    {
+        use windows::Win32::System::Registry::{
+            HKEY, HKEY_LOCAL_MACHINE, KEY_READ, REG_SZ, RegCloseKey, RegOpenKeyExW, RegQueryValueExW,
+        };
+        use windows::core::w;
+
+        let mut hkey = HKEY::default();
+        let open_res = unsafe {
+            RegOpenKeyExW(
+                HKEY_LOCAL_MACHINE,
+                w!("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion"),
+                Some(0),
+                KEY_READ,
+                &mut hkey,
+            )
+        };
+        if open_res.is_ok() {
+            let read_sz = |name: windows::core::PCWSTR| -> Option<String> {
+                let mut buf = [0u16; 128];
+                let mut byte_len = (buf.len() * 2) as u32;
+                let mut reg_type = REG_SZ;
+                let ok = unsafe {
+                    RegQueryValueExW(
+                        hkey,
+                        name,
+                        None,
+                        Some(&mut reg_type),
+                        Some(buf.as_mut_ptr() as *mut u8),
+                        Some(&mut byte_len),
+                    )
+                };
+                if ok.is_ok() && byte_len >= 2 {
+                    let count = (byte_len as usize / 2).min(buf.len());
+                    let slice = &buf[..count];
+                    let trimmed = slice.iter().take_while(|&&c| c != 0).copied().collect::<Vec<u16>>();
+                    let text = String::from_utf16_lossy(&trimmed).trim().to_string();
+                    if !text.is_empty() {
+                        return Some(text);
+                    }
+                }
+                None
+            };
+
+            let build_str = read_sz(w!("CurrentBuildNumber")).unwrap_or_default();
+            let display_ver = read_sz(w!("DisplayVersion")).unwrap_or_default();
+            let _ = unsafe { RegCloseKey(hkey) };
+
+            if let Ok(build_num) = build_str.parse::<u32>() {
+                let edition = if build_num >= 22000 {
+                    "Windows 11"
+                } else {
+                    "Windows 10"
+                };
+                if !display_ver.is_empty() {
+                    return format!("{edition} {display_ver} (Build {build_num})");
+                }
+                return format!("{edition} (Build {build_num})");
+            }
+        }
+        "Windows".to_string()
+    }
+
+    #[cfg(not(windows))]
+    {
+        std::env::consts::OS.to_string()
     }
 }
 

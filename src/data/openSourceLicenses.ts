@@ -81,25 +81,4 @@ export const OPEN_SOURCE_COMPONENTS: readonly OpenSourceComponentEntry[] = [
     author: '© .NET Foundation & Microsoft',
     url: 'https://github.com/dotnet/wpf',
   },
-  {
-    name: 'llama.cpp & whisper.cpp',
-    version: '2026',
-    license: 'MIT',
-    author: '© Georgi Gerganov & ggml-org contributors',
-    url: 'https://github.com/ggml-org/llama.cpp',
-  },
-  {
-    name: 'sherpa-onnx & Meta Omnilingual ASR',
-    version: '1.12 / 300M',
-    license: 'Apache-2.0',
-    author: '© k2-fsa & Meta FAIR',
-    url: 'https://github.com/facebookresearch/omnilingual-asr',
-  },
-  {
-    name: 'Qwen3.5, Gemma 4 & Qwen3-Embedding',
-    version: '2026',
-    license: 'Apache-2.0',
-    author: '© Alibaba Qwen Team & Google DeepMind',
-    url: 'https://huggingface.co/Qwen',
-  },
 ];
