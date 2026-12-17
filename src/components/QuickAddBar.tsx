@@ -84,6 +84,8 @@ export const QuickAddBar = React.memo(function QuickAddBar({
   const lastVoiceTriggerAtRef = useRef(0);
   const lastParseTriggerAtRef = useRef(0);
   const aiParseSeqRef = useRef(0);
+  const titleRef = useRef(title);
+  titleRef.current = title;
 
   useEffect(() => {
     setPriority(defaultPriority);
@@ -168,11 +170,46 @@ export const QuickAddBar = React.memo(function QuickAddBar({
       if (!isMountedRef.current) return;
       const cleanText = result.text.trim();
       if (cleanText) {
-        setTitle((prev) => (prev.trim() ? `${prev.trim()} ${cleanText}` : cleanText));
+        const prevTitle = titleRef.current.trim();
+        const combinedText = prevTitle ? `${prevTitle} ${cleanText}` : cleanText;
+        titleRef.current = combinedText;
+        setTitle(combinedText);
+        setAiDraft(null);
         inputRef.current?.focus();
-        setAiNotice(
-          result.fallbackNotice ? { text: aiCopy.limitationVoiceAfrican, needsSetup: false } : null,
-        );
+        const fallbackNotice = result.fallbackNotice
+          ? { text: aiCopy.limitationVoiceAfrican, needsSetup: false }
+          : null;
+        setAiNotice(fallbackNotice);
+
+        // Automatically run local AI Smart Parse after voice dictation when Task Assistant is ready:
+        // fixes dictation spelling errors and extracts date/time/priority/selective subtasks in one flow.
+        if (combinedText.length >= 3 && aiClient.isSupported()) {
+          const snap = await aiClient.getSnapshot(false).catch(() => null);
+          if (isMountedRef.current && snap?.capabilitiesReady.task_assist) {
+            setIsTranscribingVoice(false);
+            const reqSeq = ++aiParseSeqRef.current;
+            try {
+              const draft = await aiClient.parseTask(combinedText, lang, todayStr);
+              if (isMountedRef.current && aiParseSeqRef.current === reqSeq) {
+                const corrected = draft.correctedInput?.trim();
+                if (
+                  corrected &&
+                  corrected !== combinedText &&
+                  titleRef.current.trim() === combinedText
+                ) {
+                  titleRef.current = corrected;
+                  setTitle(corrected);
+                }
+                setAiDraft(draft);
+              }
+            } catch (parseErr) {
+              // Keep the dictated text intact even if Smart Parse fails transiently
+              if (isMountedRef.current && aiParseSeqRef.current === reqSeq && !fallbackNotice) {
+                setAiNotice(localizeAiError(parseErr, aiCopy));
+              }
+            }
+          }
+        }
       } else {
         setAiNotice({ text: aiCopy.errNoSpeechDetected, needsSetup: false });
       }
@@ -187,7 +224,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
         setIsAiBusy(false);
       }
     }
-  }, [lang, inputRef, aiCopy]);
+  }, [lang, todayStr, inputRef, aiCopy]);
 
   const handleToggleVoiceDictation = useCallback(async () => {
     if (isRecordingVoice && voiceSessionRef.current) {
@@ -270,6 +307,11 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     try {
       const draft = await aiClient.parseTask(raw, lang, todayStr);
       if (isMountedRef.current && aiParseSeqRef.current === reqSeq) {
+        const corrected = draft.correctedInput?.trim();
+        if (corrected && corrected !== raw && titleRef.current.trim() === raw) {
+          titleRef.current = corrected;
+          setTitle(corrected);
+        }
         setAiNotice(null);
         setAiDraft(draft);
       }
@@ -310,6 +352,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
       });
       if (isMountedRef.current) {
         aiParseSeqRef.current += 1;
+        titleRef.current = '';
         setTitle('');
         setAiDraft(null);
         setAiNotice(null);
@@ -563,6 +606,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
       if (!isMountedRef.current) return;
       aiParseSeqRef.current += 1;
       setAiDraft(null);
+      titleRef.current = '';
       setTitle('');
       setPriority(defaultPriority);
       setStartDate(null);
@@ -646,7 +690,10 @@ export const QuickAddBar = React.memo(function QuickAddBar({
           ref={inputRef}
           type="text"
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => {
+            titleRef.current = e.target.value;
+            setTitle(e.target.value);
+          }}
           maxLength={300}
           placeholder={t.addTaskPlaceholder}
           aria-label={t.addTaskPlaceholder}

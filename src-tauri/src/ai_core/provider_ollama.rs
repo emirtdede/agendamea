@@ -321,23 +321,29 @@ pub async fn ollama_chat_completion(
     binding: &ProviderBinding,
     model_name: &str,
     system_prompt: &str,
+    few_shot: &[(&str, &str)],
     user_prompt: &str,
     json_mode: bool,
 ) -> AppResult<String> {
     let base_url = validate_ollama_url(&binding.base_url, binding.allow_remote_host)?;
     let client = shared_ollama_client();
 
+    let mut messages = Vec::with_capacity(2 + few_shot.len() * 2);
+    messages.push(json!({ "role": "system", "content": system_prompt }));
+    for (example_user, example_assistant) in few_shot {
+        messages.push(json!({ "role": "user", "content": example_user }));
+        messages.push(json!({ "role": "assistant", "content": example_assistant }));
+    }
+    messages.push(json!({ "role": "user", "content": user_prompt }));
+
     let mut payload = json!({
         "model": model_name,
         "stream": false,
         "options": {
-            "temperature": 0.15,
+            "temperature": if json_mode { 0.08 } else { 0.15 },
             "num_predict": 512
         },
-        "messages": [
-            { "role": "system", "content": system_prompt },
-            { "role": "user", "content": user_prompt }
-        ]
+        "messages": messages
     });
     if json_mode {
         payload["format"] = json!("json");

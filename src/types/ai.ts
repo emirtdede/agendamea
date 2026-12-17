@@ -255,6 +255,7 @@ export interface AiCoreSnapshot {
 }
 
 export interface AiParsedTaskDraft {
+  correctedInput?: string | null;
   title: string;
   priority: 'low' | 'normal' | 'high';
   dueDate: string | null;

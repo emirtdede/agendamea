@@ -823,6 +823,8 @@ pub struct AiCoreSnapshot {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AiParsedTaskDraft {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub corrected_input: Option<String>,
     pub title: String,
     pub priority: String,
     pub due_date: Option<String>,

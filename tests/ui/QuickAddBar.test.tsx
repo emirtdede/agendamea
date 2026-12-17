@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -6,6 +6,7 @@ import { aiClient } from '../../src/api/aiClient';
 import { QuickAddBar } from '../../src/components/QuickAddBar';
 import { I18nProvider } from '../../src/i18n/I18nContext';
 import type { Category } from '../../src/types';
+import * as audioRecorder from '../../src/utils/audioRecorder';
 
 const SAMPLE_CATEGORIES: Category[] = [
   {
@@ -286,5 +287,98 @@ describe('QuickAddBar (React 19 UI Contract)', () => {
     await waitFor(() => expect(micBtn).not.toBeDisabled());
     await user.click(micBtn);
     await waitFor(() => expect(snapSpy).toHaveBeenCalledTimes(1));
+  });
+
+  it('automatically runs Smart Parse after voice dictation, fixes spelling in input, and omits empty subtasks', async () => {
+    const user = userEvent.setup();
+    const onAdd = vi.fn().mockResolvedValue({ id: 'todo-voice-ai-1' });
+    const inputRef = React.createRef<HTMLInputElement>();
+
+    vi.spyOn(aiClient, 'isSupported').mockReturnValue(true);
+    vi.spyOn(aiClient, 'getSnapshot').mockResolvedValue({
+      capabilitiesReady: {
+        task_assist: true,
+        voice_dictation_general: true,
+        voice_dictation_low_resource: false,
+        semantic_search: false,
+      },
+    } as unknown as Awaited<ReturnType<typeof aiClient.getSnapshot>>);
+
+    let captureAutoStop: (() => void) | undefined;
+    vi.spyOn(audioRecorder, 'startOfflineVoiceCapture').mockImplementation(async (opts) => {
+      captureAutoStop = opts?.onAutoStop;
+      return {
+        stop: async () => ({
+          wavBase64: 'UklGRg==',
+          durationMs: 1800,
+          hadSpeech: true,
+        }),
+        cancel: vi.fn(),
+      };
+    });
+
+    vi.spyOn(aiClient, 'transcribeWav').mockResolvedValue({
+      text: 'Yarın okula gidicem',
+      language: 'tr',
+      engineUsed: 'whisper_cpp',
+      modelUsed: 'Whisper Large-v3-Turbo (Q5_0)',
+      latencyMs: 320,
+      fallbackNotice: null,
+    });
+
+    const parseSpy = vi.spyOn(aiClient, 'parseTask').mockResolvedValue({
+      correctedInput: 'Yarın okula gideceğim.',
+      title: 'Okula git',
+      priority: 'normal',
+      dueDate: '2026-12-18',
+      dueTime: null,
+      tags: ['okul'],
+      subtasks: [],
+      notes: '',
+      providerUsed: 'managed_llama_cpp',
+      modelUsed: 'Qwen3.5 2B (Q4_K_M)',
+      latencyMs: 210,
+    });
+
+    render(
+      <I18nProvider lang="tr" onChangeLanguage={vi.fn()}>
+        <QuickAddBar
+          inputRef={inputRef}
+          categories={SAMPLE_CATEGORIES}
+          todayStr="2026-12-17"
+          defaultCategoryId={null}
+          defaultImportant={false}
+          defaultDueDate={null}
+          onAdd={onAdd}
+        />
+      </I18nProvider>,
+    );
+
+    // Click Mic once; silence auto-stop ends capture without clicking Square or Sparkles
+    await user.click(screen.getByTestId('quickadd-voice-btn'));
+    await waitFor(() => expect(captureAutoStop).toBeDefined());
+    await act(async () => {
+      captureAutoStop?.();
+    });
+
+    const preview = await screen.findByTestId('quickadd-ai-draft-preview');
+    expect(parseSpy).toHaveBeenCalledWith('Yarın okula gidicem', 'tr', '2026-12-17');
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('Yarın okula gideceğim.');
+    expect(preview).toHaveTextContent('Okula git');
+    expect(preview).toHaveTextContent('2026-12-18');
+    expect(preview).toHaveTextContent('#okul');
+    // Atomic task has zero subtasks -> no bullet list rendered
+    expect(preview.querySelector('ul')).toBeNull();
+
+    await user.click(screen.getByTestId('quickadd-ai-apply-btn'));
+    expect(onAdd).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Okula git',
+        dueDate: '2026-12-18',
+        tags: ['okul'],
+        subtasks: undefined,
+        notes: undefined,
+      }),
+    );
   });
 });
