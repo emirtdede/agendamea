@@ -821,12 +821,21 @@ impl InferenceRouter {
 
         let whisper_lang = resolve_whisper_language_arg(lang_base);
         let mut cmd = tokio::process::Command::new(whisper_exe);
+        // Use 5-beam deterministic decoding + non-speech token suppression so agglutinative
+        // languages (e.g. Turkish suffixes) transcribe accurately without phantom artifacts.
         cmd.arg("-m")
             .arg(whisper_model)
             .arg("-l")
             .arg(whisper_lang)
             .arg("-t")
             .arg(whisper_binding.threads.max(2).to_string())
+            .arg("-bs")
+            .arg("5")
+            .arg("-bo")
+            .arg("5")
+            .arg("-tp")
+            .arg("0.0")
+            .arg("-sns")
             .arg("-nt")
             .arg("-np")
             .arg("-f")

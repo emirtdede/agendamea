@@ -158,6 +158,12 @@ export const QuickAddBar = React.memo(function QuickAddBar({
         }
         return;
       }
+      if (!audio.hadSpeech || !audio.wavBase64) {
+        if (isMountedRef.current) {
+          setAiNotice({ text: aiCopy.errNoSpeechDetected, needsSetup: false });
+        }
+        return;
+      }
       const result = await aiClient.transcribeWav(audio.wavBase64, lang);
       if (!isMountedRef.current) return;
       const cleanText = result.text.trim();
@@ -216,6 +222,8 @@ export const QuickAddBar = React.memo(function QuickAddBar({
       setAiNotice(null);
       const session = await startOfflineVoiceCapture({
         maxDurationMs: 60_000,
+        silenceStopMs: 1_600,
+        noSpeechTimeoutMs: 8_000,
         onAutoStop: () => {
           void finishVoiceCapture();
         },
