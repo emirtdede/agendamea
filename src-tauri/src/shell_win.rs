@@ -562,8 +562,7 @@ pub fn apply_launch_at_startup(enabled: bool, minimized_to_tray: bool) -> bool {
     #[cfg(windows)]
     {
         if is_windows_store_runtime() {
-            apply_msix_startup_task(enabled);
-            return enabled;
+            return apply_msix_startup_task(enabled);
         }
 
         use windows::Win32::System::Registry::{
@@ -582,28 +581,31 @@ pub fn apply_launch_at_startup(enabled: bool, minimized_to_tray: bool) -> bool {
                 &mut hkey,
             )
         };
-        if open_res.is_ok() {
-            if enabled {
-                if let Ok(exe) = std::env::current_exe() {
-                    let cmd = if minimized_to_tray {
-                        format!("\"{}\" --tray", exe.to_string_lossy())
-                    } else {
-                        format!("\"{}\"", exe.to_string_lossy())
-                    };
-                    let wide: Vec<u16> = cmd.encode_utf16().chain(std::iter::once(0)).collect();
-                    let bytes = unsafe {
-                        std::slice::from_raw_parts(wide.as_ptr() as *const u8, wide.len() * 2)
-                    };
-                    let _ = unsafe {
-                        RegSetValueExW(hkey, w!("Agendamea"), Some(0), REG_SZ, Some(bytes))
-                    };
-                }
-            } else {
-                let _ = unsafe { RegDeleteValueW(hkey, w!("Agendamea")) };
-            }
-            let _ = unsafe { RegCloseKey(hkey) };
+        if open_res.is_err() {
+            return false;
         }
-        enabled
+        let applied = if enabled {
+            if let Ok(exe) = std::env::current_exe() {
+                let cmd = if minimized_to_tray {
+                    format!("\"{}\" --tray", exe.to_string_lossy())
+                } else {
+                    format!("\"{}\"", exe.to_string_lossy())
+                };
+                let wide: Vec<u16> = cmd.encode_utf16().chain(std::iter::once(0)).collect();
+                let bytes = unsafe {
+                    std::slice::from_raw_parts(wide.as_ptr() as *const u8, wide.len() * 2)
+                };
+                unsafe { RegSetValueExW(hkey, w!("Agendamea"), Some(0), REG_SZ, Some(bytes)) }
+                    .is_ok()
+            } else {
+                false
+            }
+        } else {
+            let _ = unsafe { RegDeleteValueW(hkey, w!("Agendamea")) };
+            false
+        };
+        let _ = unsafe { RegCloseKey(hkey) };
+        applied
     }
 
     #[cfg(not(windows))]
@@ -614,8 +616,8 @@ pub fn apply_launch_at_startup(enabled: bool, minimized_to_tray: bool) -> bool {
 }
 
 #[cfg(windows)]
-fn apply_msix_startup_task(enabled: bool) {
-    use windows::ApplicationModel::StartupTask;
+fn apply_msix_startup_task(enabled: bool) -> bool {
+    use windows::ApplicationModel::{StartupTask, StartupTaskState};
     use windows::core::HSTRING;
 
     let task_id = HSTRING::from("AgendameaStartup");
@@ -623,13 +625,25 @@ fn apply_msix_startup_task(enabled: bool) {
         && let Ok(task) = op.join()
     {
         if enabled {
-            if let Ok(req) = task.RequestEnableAsync() {
-                let _ = req.join();
+            if let Ok(req) = task.RequestEnableAsync()
+                && let Ok(state) = req.join()
+            {
+                return matches!(
+                    state,
+                    StartupTaskState::Enabled | StartupTaskState::EnabledByPolicy
+                );
             }
-        } else {
-            let _ = task.Disable();
+            return task.State().is_ok_and(|s| {
+                matches!(
+                    s,
+                    StartupTaskState::Enabled | StartupTaskState::EnabledByPolicy
+                )
+            });
         }
+        let _ = task.Disable();
+        return false;
     }
+    false
 }
 
 pub fn show_native_notification(
@@ -897,15 +911,35 @@ pub fn hide_main_window_to_tray(app: &AppHandle) {
             if epoch_ref.load(Ordering::SeqCst) != target_epoch {
                 return;
             }
-            st.db.shrink_memory();
+            let db_clone = Arc::clone(&st.db);
+            let _ = tokio::task::spawn_blocking(move || {
+                db_clone.shrink_memory();
+            })
+            .await;
         }
-        if let Some(win) = app_clone.get_webview_window("main")
-            && !win.is_visible().unwrap_or(false)
-        {
-            suspended_ref.store(false, Ordering::SeqCst);
-            clear_window_taskbar_properties(&win);
-            let _ = win.destroy();
-        }
+        // Re-check epoch and visibility atomically on the UI main thread right before destroying
+        // the WebView2 window so a concurrent tray reopen can never race into `win.destroy()`.
+        let app_for_destroy = app_clone.clone();
+        let epoch_for_destroy = Arc::clone(&epoch_ref);
+        let suspended_for_destroy = Arc::clone(&suspended_ref);
+        let _ = app_clone.run_on_main_thread(move || {
+            if epoch_for_destroy.load(Ordering::SeqCst) != target_epoch {
+                return;
+            }
+            if app_for_destroy
+                .try_state::<crate::AppState>()
+                .is_some_and(|st| st.is_quitting())
+            {
+                return;
+            }
+            if let Some(win) = app_for_destroy.get_webview_window("main")
+                && !win.is_visible().unwrap_or(true)
+            {
+                suspended_for_destroy.store(false, Ordering::SeqCst);
+                clear_window_taskbar_properties(&win);
+                let _ = win.destroy();
+            }
+        });
     });
 }
 
@@ -1048,8 +1082,20 @@ pub fn update_windows_jump_list(icon_path: Option<&Path>, labels: &TrayLabels) {
             ("--jump-view=important", important_label),
         ];
 
+        struct ComGuard(bool);
+        impl Drop for ComGuard {
+            fn drop(&mut self) {
+                if self.0 {
+                    unsafe {
+                        windows::Win32::System::Com::CoUninitialize();
+                    }
+                }
+            }
+        }
+
         unsafe {
-            let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+            let com_hr = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+            let _com_guard = ComGuard(com_hr.is_ok());
             let Ok(cdl): Result<ICustomDestinationList, _> =
                 CoCreateInstance(&DestinationList, None, CLSCTX_INPROC_SERVER)
             else {
@@ -1066,6 +1112,7 @@ pub fn update_windows_jump_list(icon_path: Option<&Path>, labels: &TrayLabels) {
             let Ok(collection): Result<IObjectCollection, _> =
                 CoCreateInstance(&EnumerableObjectCollection, None, CLSCTX_INPROC_SERVER)
             else {
+                let _ = cdl.AbortList();
                 return;
             };
 
@@ -1092,9 +1139,12 @@ pub fn update_windows_jump_list(icon_path: Option<&Path>, labels: &TrayLabels) {
                 let _ = collection.AddObject(&link);
             }
 
-            if let Ok(arr) = collection.cast::<IObjectArray>() {
-                let _ = cdl.AddUserTasks(&arr);
+            if let Ok(arr) = collection.cast::<IObjectArray>()
+                && cdl.AddUserTasks(&arr).is_ok()
+            {
                 let _ = cdl.CommitList();
+            } else {
+                let _ = cdl.AbortList();
             }
         }
     }

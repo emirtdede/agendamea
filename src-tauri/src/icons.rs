@@ -279,29 +279,34 @@ struct BoundedPolygon {
     pts: &'static [(f64, f64)],
 }
 
-fn bounded_emblem_polygons() -> Vec<BoundedPolygon> {
-    EMBLEM_POLYGONS
-        .iter()
-        .map(|&pts| {
-            let mut min_x = f64::INFINITY;
-            let mut max_x = f64::NEG_INFINITY;
-            let mut min_y = f64::INFINITY;
-            let mut max_y = f64::NEG_INFINITY;
-            for &(x, y) in pts {
-                min_x = min_x.min(x);
-                max_x = max_x.max(x);
-                min_y = min_y.min(y);
-                max_y = max_y.max(y);
-            }
-            BoundedPolygon {
-                min_x,
-                max_x,
-                min_y,
-                max_y,
-                pts,
-            }
+fn bounded_emblem_polygons() -> &'static [BoundedPolygon] {
+    static CACHE: std::sync::OnceLock<Vec<BoundedPolygon>> = std::sync::OnceLock::new();
+    CACHE
+        .get_or_init(|| {
+            EMBLEM_POLYGONS
+                .iter()
+                .map(|&pts| {
+                    let mut min_x = f64::INFINITY;
+                    let mut max_x = f64::NEG_INFINITY;
+                    let mut min_y = f64::INFINITY;
+                    let mut max_y = f64::NEG_INFINITY;
+                    for &(x, y) in pts {
+                        min_x = min_x.min(x);
+                        max_x = max_x.max(x);
+                        min_y = min_y.min(y);
+                        max_y = max_y.max(y);
+                    }
+                    BoundedPolygon {
+                        min_x,
+                        max_x,
+                        min_y,
+                        max_y,
+                        pts,
+                    }
+                })
+                .collect()
         })
-        .collect()
+        .as_slice()
 }
 
 fn point_in_polygon(px: f64, py: f64, pts: &[(f64, f64)]) -> bool {
@@ -373,6 +378,21 @@ fn sample_gradient(stops: &[[f64; 3]], t: f64) -> [f64; 3] {
     ]
 }
 
+fn resolve_gradient_stops(gradient: Option<&GradientSpec>) -> Option<Vec<String>> {
+    let g = gradient?;
+    if let Some(ref stops) = g.stops
+        && stops.len() >= 2
+    {
+        return Some(stops.iter().take(6).cloned().collect());
+    }
+    let from = g.from.trim();
+    let to = g.to.trim();
+    if !from.is_empty() && !to.is_empty() {
+        return Some(vec![from.to_string(), to.to_string()]);
+    }
+    None
+}
+
 pub fn render_agendamea_rgba(
     size: u32,
     bg_hex: &str,
@@ -382,13 +402,8 @@ pub fn render_agendamea_rgba(
     let bg = parse_hex_rgb(bg_hex, [24.0, 24.0, 27.0]);
     let fg = parse_hex_rgb(fg_hex, [255.0, 255.0, 255.0]);
 
-    let grad_stops: Option<Vec<[f64; 3]>> = gradient.and_then(|g| {
-        let stops = g.stops.as_ref()?;
-        if stops.len() < 2 {
-            return None;
-        }
-        Some(stops.iter().map(|s| parse_hex_rgb(s, bg)).collect())
-    });
+    let grad_stops: Option<Vec<[f64; 3]>> = resolve_gradient_stops(gradient)
+        .map(|stops| stops.iter().map(|s| parse_hex_rgb(s, bg)).collect());
     let angle_deg = gradient.and_then(|g| g.angle).unwrap_or(135) as f64;
     let grad_rad = (angle_deg - 90.0).to_radians();
     let grad_cos = grad_rad.cos();
@@ -436,7 +451,7 @@ pub fn render_agendamea_rgba(
                         continue;
                     }
 
-                    let (r, g, b) = if point_in_emblem(px, py, &emblem_polys) {
+                    let (r, g, b) = if point_in_emblem(px, py, emblem_polys) {
                         (fg[0], fg[1], fg[2])
                     } else {
                         let base = if let Some(ref stops) = grad_stops {
@@ -576,7 +591,9 @@ pub fn read_saved_active_icon(user_data_dir: &Path) -> Option<SavedActiveIconMet
 pub fn compute_icon_hash(bg_hex: &str, fg_hex: &str, gradient: Option<&GradientSpec>) -> String {
     let grad_sig = gradient
         .map(|g| {
-            let stops = g.stops.as_deref().unwrap_or(&[]).join(",");
+            let stops = resolve_gradient_stops(Some(g))
+                .unwrap_or_default()
+                .join(",");
             format!("{}:{stops}", g.angle.unwrap_or(135))
         })
         .unwrap_or_default();

@@ -37,7 +37,8 @@ pub const STORE_PDP_URL: &str = "ms-windows-store://pdp/?ProductId=9MT5X1NGZJXZ"
 
 pub struct UpdaterState {
     cancelled: AtomicBool,
-    downloaded_installer_path: Mutex<Option<PathBuf>>,
+    downloading: AtomicBool,
+    downloaded_installer: Mutex<Option<(PathBuf, String)>>,
     downloaded_version: Mutex<Option<String>>,
     last_etag: Mutex<Option<String>>,
     last_result: Mutex<Option<UpdateCheckResult>>,
@@ -49,7 +50,8 @@ impl Default for UpdaterState {
     fn default() -> Self {
         Self {
             cancelled: AtomicBool::new(false),
-            downloaded_installer_path: Mutex::new(None),
+            downloading: AtomicBool::new(false),
+            downloaded_installer: Mutex::new(None),
             downloaded_version: Mutex::new(None),
             last_etag: Mutex::new(None),
             last_result: Mutex::new(None),
@@ -64,8 +66,8 @@ impl UpdaterState {
         self.cancelled.store(true, AtomicOrdering::SeqCst);
     }
 
-    pub fn take_downloaded_installer(&self) -> Option<PathBuf> {
-        self.downloaded_installer_path
+    pub fn take_downloaded_installer(&self) -> Option<(PathBuf, String)> {
+        self.downloaded_installer
             .lock()
             .ok()
             .and_then(|mut g| g.take())
@@ -142,6 +144,9 @@ impl UpdaterState {
         checked_at: &str,
     ) -> Option<UpdateCheckResult> {
         let mut cached = self.last_result.lock().ok()?.clone()?;
+        cached.current_version = current_version.to_string();
+        cached.update_available =
+            compare_semver(&cached.latest_version, current_version) == Ordering::Greater;
         cached.checked_at = checked_at.to_string();
         cached.downloaded = Some(
             self.downloaded_version
@@ -373,6 +378,7 @@ async fn fetch_expected_sha512(client: &reqwest::Client, download_url: &str) -> 
 
 pub async fn download_and_verify_update(
     app: &AppHandle,
+    data_dir: &std::path::Path,
     current_version: &str,
     download_url: &str,
     state: &UpdaterState,
@@ -386,10 +392,22 @@ pub async fn download_and_verify_update(
         return Ok(json!({ "ok": true, "launchedExternal": true }));
     }
 
+    if state.downloading.swap(true, AtomicOrdering::SeqCst) {
+        return Ok(json!({ "ok": false, "alreadyDownloading": true }));
+    }
+    struct DownloadGuard<'a>(&'a AtomicBool);
+    impl Drop for DownloadGuard<'_> {
+        fn drop(&mut self) {
+            self.0.store(false, AtomicOrdering::SeqCst);
+        }
+    }
+    let _dl_guard = DownloadGuard(&state.downloading);
+
     state.cancelled.store(false, AtomicOrdering::SeqCst);
 
     let client = reqwest::Client::builder()
-        .timeout(Duration::from_secs(120))
+        .connect_timeout(Duration::from_secs(20))
+        .read_timeout(Duration::from_secs(30))
         .user_agent(format!("Agendamea/{current_version} (Vellium)"))
         .build()
         .map_err(|e| AppError::Internal(e.to_string()))?;
@@ -410,14 +428,20 @@ pub async fn download_and_verify_update(
     }
 
     let total_bytes = resp.content_length().unwrap_or(0);
-    let temp_dir = std::env::temp_dir().join("agendamea-updates");
-    fs::create_dir_all(&temp_dir)?;
-    let file_name = download_url
-        .rsplit('/')
-        .next()
-        .filter(|n| n.ends_with(".exe"))
-        .unwrap_or("Agendamea-Setup-update.exe");
-    let dest_path = temp_dir.join(file_name);
+    // Keep downloaded installers inside user-private app data instead of shared %TEMP%
+    let updates_dir = data_dir.join("updates");
+    tokio::fs::create_dir_all(&updates_dir).await?;
+    let parsed_file_name = url::Url::parse(download_url)
+        .ok()
+        .and_then(|u| {
+            u.path_segments()
+                .and_then(|mut s| s.next_back().map(ToString::to_string))
+        })
+        .filter(|n| {
+            n.ends_with(".exe") && !n.contains('/') && !n.contains('\\') && !n.contains("..")
+        })
+        .unwrap_or_else(|| "Agendamea-Setup-update.exe".to_string());
+    let dest_path = updates_dir.join(&parsed_file_name);
     let mut file = tokio::fs::File::create(&dest_path)
         .await
         .map_err(|e| AppError::Io(e.to_string()))?;
@@ -430,7 +454,7 @@ pub async fn download_and_verify_update(
     while let Some(chunk_res) = stream.next().await {
         if state.cancelled.load(AtomicOrdering::SeqCst) {
             drop(file);
-            let _ = fs::remove_file(&dest_path);
+            let _ = tokio::fs::remove_file(&dest_path).await;
             return Ok(json!({ "ok": false, "cancelled": true }));
         }
         let chunk = chunk_res.map_err(|e| AppError::Io(e.to_string()))?;
@@ -454,21 +478,36 @@ pub async fn download_and_verify_update(
 
     let actual_sha512 = BASE64_STANDARD.encode(hasher.finalize());
     if actual_sha512 != expected_sha512 {
-        let _ = fs::remove_file(&dest_path);
+        let _ = tokio::fs::remove_file(&dest_path).await;
         let _ = app.emit("updater:error", "SHA-512 verification failed");
         return Ok(json!({ "ok": false }));
     }
 
-    if let Ok(mut guard) = state.downloaded_installer_path.lock() {
-        *guard = Some(dest_path);
+    if let Ok(mut guard) = state.downloaded_installer.lock() {
+        *guard = Some((dest_path, expected_sha512));
     }
-    let version_label =
-        extract_version_from_filename(file_name).unwrap_or_else(|| current_version.to_string());
+    let version_label = extract_version_from_filename(&parsed_file_name)
+        .unwrap_or_else(|| current_version.to_string());
     if let Ok(mut guard) = state.downloaded_version.lock() {
         *guard = Some(version_label.clone());
     }
     let _ = app.emit("updater:downloaded", json!({ "version": version_label }));
     Ok(json!({ "ok": true, "downloaded": true, "nativeAutoUpdater": true }))
+}
+
+pub fn verify_installer_sha512(path: &std::path::Path, expected_sha512: &str) -> AppResult<bool> {
+    use std::io::Read;
+    let mut file = fs::File::open(path)?;
+    let mut hasher = Sha512::new();
+    let mut buf = [0u8; 64 * 1024];
+    loop {
+        let n = file.read(&mut buf)?;
+        if n == 0 {
+            break;
+        }
+        hasher.update(&buf[..n]);
+    }
+    Ok(BASE64_STANDARD.encode(hasher.finalize()) == expected_sha512)
 }
 
 fn extract_version_from_filename(name: &str) -> Option<String> {
@@ -520,6 +559,21 @@ mod tests {
             .unwrap();
         assert!(refreshed.ok);
         assert_eq!(refreshed.latest_version, "1.1.0");
+        assert!(!refreshed.update_available);
         assert_eq!(refreshed.checked_at, "2026-12-16T06:00:00.000Z");
+
+        // After upgrading app to 2.0.0, a 304 for cached 1.1.0 must reflect current_version=2.0.0 & update_available=false
+        let upgraded = reloaded
+            .cached_result_for_not_modified("2.0.0", "2026-12-17T06:00:00.000Z")
+            .unwrap();
+        assert_eq!(upgraded.current_version, "2.0.0");
+        assert!(!upgraded.update_available);
+
+        // Conversely, if current_version is older (1.0.0 < 1.1.0), update_available must become true
+        let older = reloaded
+            .cached_result_for_not_modified("1.0.0", "2026-12-17T06:00:00.000Z")
+            .unwrap();
+        assert_eq!(older.current_version, "1.0.0");
+        assert!(older.update_available);
     }
 }

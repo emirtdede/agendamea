@@ -45,10 +45,14 @@ struct BlockingEvalResult {
     icon_path: Option<PathBuf>,
 }
 
+struct SentKeyRing {
+    queue: VecDeque<String>,
+    set: HashSet<String>,
+}
+
 pub struct ReminderScheduler {
     notify: Notify,
-    sent_keys: Mutex<VecDeque<String>>,
-    sent_set: Mutex<HashSet<String>>,
+    sent: Mutex<SentKeyRing>,
     pending_ui_events: Mutex<VecDeque<FiredReminderEvent>>,
 }
 
@@ -72,8 +76,7 @@ impl ReminderScheduler {
         }
         Self {
             notify: Notify::new(),
-            sent_keys: Mutex::new(queue),
-            sent_set: Mutex::new(set),
+            sent: Mutex::new(SentKeyRing { queue, set }),
             pending_ui_events: Mutex::new(VecDeque::new()),
         }
     }
@@ -83,11 +86,9 @@ impl ReminderScheduler {
     }
 
     pub fn clear_sent_keys(&self, db: &AppDatabase) {
-        if let Ok(mut q) = self.sent_keys.lock() {
-            q.clear();
-        }
-        if let Ok(mut s) = self.sent_set.lock() {
-            s.clear();
+        if let Ok(mut ring) = self.sent.lock() {
+            ring.queue.clear();
+            ring.set.clear();
         }
         if let Ok(mut p) = self.pending_ui_events.lock() {
             p.clear();
@@ -104,18 +105,16 @@ impl ReminderScheduler {
     }
 
     fn record_sent_key(&self, key: &str) -> bool {
-        let Ok(mut set) = self.sent_set.lock() else {
+        let Ok(mut ring) = self.sent.lock() else {
             return false;
         };
-        if !set.insert(key.to_string()) {
+        if !ring.set.insert(key.to_string()) {
             return false;
         }
-        if let Ok(mut q) = self.sent_keys.lock() {
-            q.push_back(key.to_string());
-            while q.len() > MAX_PERSISTED_REMINDER_KEYS {
-                if let Some(old) = q.pop_front() {
-                    set.remove(&old);
-                }
+        ring.queue.push_back(key.to_string());
+        while ring.queue.len() > MAX_PERSISTED_REMINDER_KEYS {
+            if let Some(old) = ring.queue.pop_front() {
+                ring.set.remove(&old);
             }
         }
         true
@@ -123,9 +122,9 @@ impl ReminderScheduler {
 
     fn persist_sent_keys(&self, db: &AppDatabase) {
         let snapshot: Vec<String> = self
-            .sent_keys
+            .sent
             .lock()
-            .map(|q| q.iter().cloned().collect())
+            .map(|r| r.queue.iter().cloned().collect())
             .unwrap_or_default();
         if let Ok(json) = serde_json::to_string(&snapshot) {
             let _ = db.write_raw_settings_tx(&[(SENT_REMINDERS_SETTING_KEY, Some(json.as_str()))]);
@@ -147,6 +146,12 @@ impl ReminderScheduler {
             let _ = tokio::time::timeout(Duration::from_secs(4), self.notify.notified()).await;
 
             loop {
+                if app
+                    .try_state::<crate::AppState>()
+                    .is_some_and(|st| st.is_quitting())
+                {
+                    break;
+                }
                 let db_clone = Arc::clone(&db);
                 let data_dir_clone = data_dir.clone();
                 let labels = app
@@ -170,9 +175,9 @@ impl ReminderScheduler {
                     let now =
                         OffsetDateTime::now_local().unwrap_or_else(|_| OffsetDateTime::now_utc());
                     let mut sent_snapshot = scheduler_clone
-                        .sent_set
+                        .sent
                         .lock()
-                        .map(|s| s.clone())
+                        .map(|s| s.set.clone())
                         .unwrap_or_default();
                     let outcome = evaluate_reminders_and_next_wake(
                         &candidates,
@@ -217,21 +222,43 @@ impl ReminderScheduler {
                 };
 
                 if !outcome.fired.is_empty() {
-                    let can_emit_live = app.get_webview_window("main").is_some()
+                    let is_locked = app
+                        .try_state::<crate::AppState>()
+                        .is_some_and(|st| st.app_lock.is_app_locked());
+                    let can_emit_live = !is_locked
+                        && app.get_webview_window("main").is_some()
                         && !app
                             .try_state::<crate::AppState>()
                             .is_some_and(|st| st.is_webview_suspended());
 
                     for mut item in outcome.fired {
                         if item.send_desktop {
-                            let ok = shell_win::show_native_notification(
-                                &app,
-                                &item.title,
-                                &item.body,
-                                item.todo_id.clone(),
-                                icon_path.as_deref(),
-                                !sound_enabled,
-                            );
+                            // Redact private task titles from native OS toasts while App Lock is active
+                            let toast_body = if is_locked {
+                                String::new()
+                            } else {
+                                item.body.clone()
+                            };
+                            let toast_todo_id = if is_locked {
+                                None
+                            } else {
+                                item.todo_id.clone()
+                            };
+                            let app_toast = app.clone();
+                            let title_owned = item.title.clone();
+                            let icon_owned = icon_path.clone();
+                            let ok = tokio::task::spawn_blocking(move || {
+                                shell_win::show_native_notification(
+                                    &app_toast,
+                                    &title_owned,
+                                    &toast_body,
+                                    toast_todo_id,
+                                    icon_owned.as_deref(),
+                                    !sound_enabled,
+                                )
+                            })
+                            .await
+                            .unwrap_or(false);
                             item.desktop_delivered = ok;
                         }
                         if item.send_in_app || item.send_desktop {
@@ -242,6 +269,13 @@ impl ReminderScheduler {
                             }
                         }
                     }
+                }
+
+                if app
+                    .try_state::<crate::AppState>()
+                    .is_some_and(|st| st.is_quitting())
+                {
+                    break;
                 }
 
                 // Pure event-driven sleep: if no upcoming reminders or digest exist, sleep
@@ -264,12 +298,20 @@ impl ReminderScheduler {
 }
 
 fn channel_delivery(settings: &AppSettings, event_key: &str) -> (bool, bool) {
+    let default_for_profile = match settings.notification_profile.as_deref() {
+        Some("silent_inapp") => "inApp",
+        Some("focus") => match event_key {
+            "taskDue" => "both",
+            _ => "off",
+        },
+        _ => "both",
+    };
     let mode = settings
         .notification_channels
         .as_ref()
         .and_then(|map| map.get(event_key))
         .map(String::as_str)
-        .unwrap_or("both");
+        .unwrap_or(default_for_profile);
     let in_app = matches!(mode, "both" | "inApp");
     let desktop = matches!(mode, "both" | "desktop");
     (in_app, desktop)

@@ -20,11 +20,13 @@ struct LockRuntimeState {
 pub struct AppLockService {
     db: Arc<AppDatabase>,
     state: Mutex<LockRuntimeState>,
+    auth_op_lock: Mutex<()>,
 }
 
 impl AppLockService {
     pub fn new(db: Arc<AppDatabase>) -> Self {
-        let start_locked = read_meta(&db).enabled;
+        // Fail closed on startup if DB metadata cannot be read.
+        let start_locked = read_meta(&db).map(|m| m.enabled).unwrap_or(true);
         Self {
             db,
             state: Mutex::new(LockRuntimeState {
@@ -32,23 +34,28 @@ impl AppLockService {
                 failed_attempts: 0,
                 locked_until: None,
             }),
+            auth_op_lock: Mutex::new(()),
         }
     }
 
     pub fn is_app_locked(&self) -> bool {
-        let mut st = match self.state.lock() {
-            Ok(g) => g,
+        let locked = match self.state.lock() {
+            Ok(g) => g.is_locked,
             Err(_) => return true,
         };
-        if !st.is_locked {
+        if !locked {
             return false;
         }
-        let meta = read_meta(&self.db);
-        if !meta.enabled {
-            st.is_locked = false;
-            return false;
+        // Perform DB I/O outside `self.state` lock; fail CLOSED on any DB error.
+        match read_meta(&self.db) {
+            Ok(meta) if !meta.enabled => {
+                if let Ok(mut st) = self.state.lock() {
+                    st.is_locked = false;
+                }
+                false
+            }
+            _ => true,
         }
-        true
     }
 
     pub fn ensure_unlocked(&self) -> AppResult<()> {
@@ -59,7 +66,28 @@ impl AppLockService {
     }
 
     pub fn get_status(&self) -> AppLockStatus {
-        let meta = read_meta(&self.db);
+        let meta = match read_meta(&self.db) {
+            Ok(m) => m,
+            Err(_) => {
+                let mut st = match self.state.lock() {
+                    Ok(g) => g,
+                    Err(poisoned) => poisoned.into_inner(),
+                };
+                st.is_locked = true;
+                let retry_after = remaining_cooldown_seconds(&mut st);
+                return AppLockStatus {
+                    enabled: true,
+                    locked: true,
+                    lock_type: "pin4".to_string(),
+                    auto_lock_minutes: 5,
+                    lock_on_minimize: false,
+                    has_recovery_code: false,
+                    failed_attempts: st.failed_attempts,
+                    retry_after_seconds: retry_after,
+                };
+            }
+        };
+        let has_recovery = meta.enabled && has_recovery_hash(&self.db);
         let mut st = match self.state.lock() {
             Ok(g) => g,
             Err(poisoned) => poisoned.into_inner(),
@@ -74,16 +102,16 @@ impl AppLockService {
             lock_type: meta.lock_type,
             auto_lock_minutes: meta.auto_lock_minutes,
             lock_on_minimize: meta.lock_on_minimize,
-            has_recovery_code: meta.enabled && has_recovery_hash(&self.db),
+            has_recovery_code: has_recovery,
             failed_attempts: st.failed_attempts,
             retry_after_seconds: retry_after,
         }
     }
 
     pub fn lock_now(&self) -> AppLockStatus {
-        let meta = read_meta(&self.db);
+        let should_lock = read_meta(&self.db).map(|m| m.enabled).unwrap_or(true);
         if let Ok(mut st) = self.state.lock()
-            && meta.enabled
+            && should_lock
         {
             st.is_locked = true;
         }
@@ -99,7 +127,22 @@ impl AppLockService {
     }
 
     pub fn verify_and_unlock(&self, credential: &str) -> AppLockActionResponse {
-        let meta = read_meta(&self.db);
+        let _op_guard = match self.auth_op_lock.lock() {
+            Ok(g) => g,
+            Err(poisoned) => poisoned.into_inner(),
+        };
+        let meta = match read_meta(&self.db) {
+            Ok(m) => m,
+            Err(_) => {
+                return AppLockActionResponse {
+                    ok: false,
+                    status: self.get_status(),
+                    recovery_code: None,
+                    code: Some("LOCK_STORAGE_ERROR".to_string()),
+                    retry_after_seconds: None,
+                };
+            }
+        };
         if !meta.enabled {
             self.reset_lock_state();
             return AppLockActionResponse {
@@ -113,16 +156,26 @@ impl AppLockService {
         if let Some(resp) = self.check_cooldown() {
             return resp;
         }
-        let stored_hash = self.db.read_raw_setting(SECRET_HASH_KEY).ok().flatten();
-        let Some(stored_hash) = stored_hash else {
-            self.reset_lock_state();
-            return AppLockActionResponse {
-                ok: true,
-                status: self.get_status(),
-                recovery_code: None,
-                code: None,
-                retry_after_seconds: None,
-            };
+        let stored_hash = match self.db.read_raw_setting(SECRET_HASH_KEY) {
+            Ok(Some(h)) if h.starts_with("scrypt$") => h,
+            Ok(_) => {
+                return AppLockActionResponse {
+                    ok: false,
+                    status: self.get_status(),
+                    recovery_code: None,
+                    code: Some("INVALID_CREDENTIAL".to_string()),
+                    retry_after_seconds: None,
+                };
+            }
+            Err(_) => {
+                return AppLockActionResponse {
+                    ok: false,
+                    status: self.get_status(),
+                    recovery_code: None,
+                    code: Some("LOCK_STORAGE_ERROR".to_string()),
+                    retry_after_seconds: None,
+                };
+            }
         };
 
         if !crypto::verify_secret(credential, &stored_hash) {
@@ -139,7 +192,11 @@ impl AppLockService {
     }
 
     pub fn recover_and_disable(&self, raw_recovery_code: &str) -> AppResult<AppLockActionResponse> {
-        let meta = read_meta(&self.db);
+        let _op_guard = match self.auth_op_lock.lock() {
+            Ok(g) => g,
+            Err(poisoned) => poisoned.into_inner(),
+        };
+        let meta = read_meta(&self.db)?;
         if !meta.enabled {
             self.reset_lock_state();
             return Ok(AppLockActionResponse {
@@ -153,7 +210,7 @@ impl AppLockService {
         if let Some(resp) = self.check_cooldown() {
             return Ok(resp);
         }
-        let stored_recovery = self.db.read_raw_setting(RECOVERY_HASH_KEY).ok().flatten();
+        let stored_recovery = self.db.read_raw_setting(RECOVERY_HASH_KEY)?;
         let normalized = crypto::normalize_recovery_code(raw_recovery_code);
         let Some(stored_recovery) = stored_recovery else {
             return Ok(self.record_failure("INVALID_RECOVERY_CODE"));
@@ -184,7 +241,11 @@ impl AppLockService {
         auto_lock_minutes: Option<i32>,
         lock_on_minimize: Option<bool>,
     ) -> AppResult<AppLockActionResponse> {
-        let meta = read_meta(&self.db);
+        let _op_guard = match self.auth_op_lock.lock() {
+            Ok(g) => g,
+            Err(poisoned) => poisoned.into_inner(),
+        };
+        let meta = read_meta(&self.db)?;
         if meta.enabled {
             return Ok(AppLockActionResponse {
                 ok: false,
@@ -238,8 +299,12 @@ impl AppLockService {
         next_type: &str,
         new_secret: &str,
     ) -> AppResult<AppLockActionResponse> {
+        let _op_guard = match self.auth_op_lock.lock() {
+            Ok(g) => g,
+            Err(poisoned) => poisoned.into_inner(),
+        };
         self.ensure_unlocked()?;
-        let meta = read_meta(&self.db);
+        let meta = read_meta(&self.db)?;
         if !meta.enabled {
             return Ok(AppLockActionResponse {
                 ok: false,
@@ -252,7 +317,7 @@ impl AppLockService {
         if let Some(resp) = self.check_cooldown() {
             return Ok(resp);
         }
-        let stored_hash = self.db.read_raw_setting(SECRET_HASH_KEY).ok().flatten();
+        let stored_hash = self.db.read_raw_setting(SECRET_HASH_KEY)?;
         let Some(stored_hash) = stored_hash else {
             return Ok(self.record_failure("INVALID_CREDENTIAL"));
         };
@@ -289,8 +354,12 @@ impl AppLockService {
     }
 
     pub fn disable_lock(&self, current_secret: &str) -> AppResult<AppLockActionResponse> {
+        let _op_guard = match self.auth_op_lock.lock() {
+            Ok(g) => g,
+            Err(poisoned) => poisoned.into_inner(),
+        };
         self.ensure_unlocked()?;
-        let meta = read_meta(&self.db);
+        let meta = read_meta(&self.db)?;
         if !meta.enabled {
             self.reset_lock_state();
             return Ok(AppLockActionResponse {
@@ -304,7 +373,7 @@ impl AppLockService {
         if let Some(resp) = self.check_cooldown() {
             return Ok(resp);
         }
-        let stored_hash = self.db.read_raw_setting(SECRET_HASH_KEY).ok().flatten();
+        let stored_hash = self.db.read_raw_setting(SECRET_HASH_KEY)?;
         let Some(stored_hash) = stored_hash else {
             return Ok(self.record_failure("INVALID_CREDENTIAL"));
         };
@@ -402,13 +471,6 @@ struct LockMeta {
     lock_on_minimize: bool,
 }
 
-fn has_valid_hash(db: &AppDatabase) -> bool {
-    db.read_raw_setting(SECRET_HASH_KEY)
-        .ok()
-        .flatten()
-        .is_some_and(|h| h.starts_with("scrypt$"))
-}
-
 fn has_recovery_hash(db: &AppDatabase) -> bool {
     db.read_raw_setting(RECOVERY_HASH_KEY)
         .ok()
@@ -416,22 +478,33 @@ fn has_recovery_hash(db: &AppDatabase) -> bool {
         .is_some_and(|h| h.starts_with("scrypt$"))
 }
 
-fn read_meta(db: &AppDatabase) -> LockMeta {
-    let settings = db.get_settings().unwrap_or_default();
-    let enabled = settings.app_lock_enabled.unwrap_or(false) && has_valid_hash(db);
-    let lock_type = settings
-        .app_lock_type
+fn read_meta(db: &AppDatabase) -> AppResult<LockMeta> {
+    // Query only the 5 lock keys directly and propagate DB errors (fail closed).
+    let enabled_raw = db.read_raw_setting("appLockEnabled")?;
+    let secret_hash = db.read_raw_setting(SECRET_HASH_KEY)?;
+    let enabled = matches!(enabled_raw.as_deref(), Some("1" | "true"))
+        && secret_hash
+            .as_deref()
+            .is_some_and(|h| h.starts_with("scrypt$"));
+    let lock_type = db
+        .read_raw_setting("appLockType")?
         .filter(|t| crypto::is_valid_lock_type(t))
         .unwrap_or_else(|| "pin4".to_string());
-    let auto_lock_minutes =
-        crypto::normalize_auto_lock_minutes(settings.app_lock_auto_lock_minutes.unwrap_or(5));
-    let lock_on_minimize = settings.app_lock_on_minimize.unwrap_or(false);
-    LockMeta {
+    let auto_lock_minutes = db
+        .read_raw_setting("appLockAutoLockMinutes")?
+        .and_then(|v| v.parse::<i32>().ok())
+        .map(crypto::normalize_auto_lock_minutes)
+        .unwrap_or(5);
+    let lock_on_minimize = matches!(
+        db.read_raw_setting("appLockOnMinimize")?.as_deref(),
+        Some("1" | "true")
+    );
+    Ok(LockMeta {
         enabled,
         lock_type,
         auto_lock_minutes,
         lock_on_minimize,
-    }
+    })
 }
 
 fn remaining_cooldown_seconds(st: &mut LockRuntimeState) -> u64 {

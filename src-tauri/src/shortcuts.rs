@@ -77,7 +77,7 @@ impl ShortcutManager {
         let desired_enabled = enabled_opt.unwrap_or(st.enabled);
         let desired_key = key_opt
             .map(str::trim)
-            .filter(|s| !s.is_empty())
+            .filter(|s| !s.is_empty() && s.len() <= 64)
             .map(ToString::to_string)
             .unwrap_or_else(|| st.key.clone());
 
@@ -94,16 +94,17 @@ impl ShortcutManager {
             };
         }
 
-        st.enabled = desired_enabled;
-        st.key = desired_key;
-
-        if let Some(prev) = st.currently_bound.take() {
+        let prev_key = st.key.clone();
+        let prev_bound = st.currently_bound.take();
+        if let Some(ref prev) = prev_bound {
             let _ = app
                 .global_shortcut()
-                .unregister(normalize_tauri_shortcut(&prev).as_str());
+                .unregister(normalize_tauri_shortcut(prev).as_str());
         }
 
+        st.enabled = desired_enabled;
         if !st.enabled {
+            st.key = desired_key;
             st.registered = true;
             return ShortcutStatus {
                 quick_add_enabled: false,
@@ -112,10 +113,12 @@ impl ShortcutManager {
             };
         }
 
-        let mut registered = try_register_quick_add(app, &st.key);
+        let mut registered = try_register_quick_add(app, &desired_key);
         if registered {
-            st.currently_bound = Some(st.key.clone());
-        } else if auto_fallback && st.key.eq_ignore_ascii_case(DEFAULT_QUICK_ADD_KEY) {
+            st.key = desired_key.clone();
+            st.currently_bound = Some(desired_key);
+        } else if auto_fallback && desired_key.eq_ignore_ascii_case(DEFAULT_QUICK_ADD_KEY) {
+            st.key = desired_key;
             for &candidate in QUICK_ADD_FALLBACK_CANDIDATES {
                 if candidate.eq_ignore_ascii_case(&st.key) {
                     continue;
@@ -127,6 +130,21 @@ impl ShortcutManager {
                     break;
                 }
             }
+        } else if key_opt.is_some()
+            && prev_bound.is_some()
+            && try_register_quick_add(app, &prev_key)
+        {
+            // Roll back to previous working shortcut when an explicit new key fails registration
+            st.key = prev_key.clone();
+            st.currently_bound = Some(prev_key);
+            st.registered = true;
+            return ShortcutStatus {
+                quick_add_enabled: true,
+                quick_add_key: st.key.clone(),
+                quick_add_registered: false,
+            };
+        } else {
+            st.key = desired_key;
         }
 
         st.registered = registered;

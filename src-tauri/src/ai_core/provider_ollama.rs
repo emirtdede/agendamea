@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use futures_util::StreamExt;
 use serde_json::{Value, json};
 
 use crate::ai_core::types::{OllamaModelInfo, ProviderBinding};
@@ -16,6 +17,16 @@ pub fn validate_ollama_url(raw_url: &str, allow_remote_host: bool) -> AppResult<
     if scheme != "http" && scheme != "https" {
         return Err(AppError::Validation(
             "Ollama URL must use http:// or https://.".to_string(),
+        ));
+    }
+
+    if !parsed.username().is_empty()
+        || parsed.password().is_some()
+        || parsed.query().is_some()
+        || parsed.fragment().is_some()
+    {
+        return Err(AppError::Validation(
+            "Ollama URL must not include credentials, query parameters, or fragments.".to_string(),
         ));
     }
 
@@ -38,12 +49,23 @@ pub fn validate_ollama_url(raw_url: &str, allow_remote_host: bool) -> AppResult<
         ));
     }
 
-    Ok(trimmed.to_string())
+    let path = parsed.path().trim_end_matches('/');
+    let host_formatted = if host.contains(':') && !host.starts_with('[') {
+        format!("[{host}]")
+    } else {
+        host
+    };
+    let canonical = match parsed.port() {
+        Some(port) => format!("{scheme}://{host_formatted}:{port}{path}"),
+        None => format!("{scheme}://{host_formatted}{path}"),
+    };
+    Ok(canonical)
 }
 
 fn build_client(timeout_secs: u64) -> AppResult<reqwest::Client> {
     reqwest::Client::builder()
         .timeout(Duration::from_secs(timeout_secs))
+        .redirect(reqwest::redirect::Policy::none())
         .no_proxy()
         .build()
         .map_err(|e| AppError::Internal(format!("HTTP client init failed: {e}")))
@@ -107,57 +129,65 @@ pub async fn probe_ollama(mut binding: ProviderBinding) -> AppResult<ProviderBin
         .cloned()
         .unwrap_or_default();
 
-    let mut verified_models = Vec::new();
-    for item in raw_models.into_iter().take(40) {
-        let Some(name) = item.get("name").and_then(Value::as_str) else {
-            continue;
-        };
-        let size_bytes = item.get("size").and_then(Value::as_u64).unwrap_or(0);
-        let details = item.get("details");
-        let parameter_size = details
-            .and_then(|d| d.get("parameter_size"))
-            .and_then(Value::as_str)
-            .map(String::from);
-        let quantization_level = details
-            .and_then(|d| d.get("quantization_level"))
-            .and_then(Value::as_str)
-            .map(String::from);
-        let family = details
-            .and_then(|d| d.get("family"))
-            .and_then(Value::as_str)
-            .map(String::from);
+    let block_cloud_proxy = binding.block_cloud_proxy;
+    let verified_models: Vec<OllamaModelInfo> =
+        futures_util::stream::iter(raw_models.into_iter().take(40))
+            .map(|item| {
+                let client_ref = &client;
+                let base_ref = base_url.as_str();
+                async move {
+                    let name = item.get("name").and_then(Value::as_str)?.to_string();
+                    let size_bytes = item.get("size").and_then(Value::as_u64).unwrap_or(0);
+                    let details = item.get("details");
+                    let parameter_size = details
+                        .and_then(|d| d.get("parameter_size"))
+                        .and_then(Value::as_str)
+                        .map(String::from);
+                    let quantization_level = details
+                        .and_then(|d| d.get("quantization_level"))
+                        .and_then(Value::as_str)
+                        .map(String::from);
+                    let family = details
+                        .and_then(|d| d.get("family"))
+                        .and_then(Value::as_str)
+                        .map(String::from);
 
-        // Query /api/show for real reported capabilities and cloud-proxy detection
-        let (verified_caps, is_cloud_proxy) =
-            inspect_ollama_model_show(&client, &base_url, name).await;
+                    // Query /api/show concurrently (bounded to 6 in-flight) for real reported capabilities
+                    let (verified_caps, is_cloud_proxy) =
+                        inspect_ollama_model_show(client_ref, base_ref, &name).await;
 
-        if binding.block_cloud_proxy && is_cloud_proxy {
-            continue;
-        }
+                    if block_cloud_proxy && is_cloud_proxy {
+                        return None;
+                    }
 
-        let supports_embedding = verified_caps
-            .iter()
-            .any(|c| c.eq_ignore_ascii_case("embedding"));
-        let supports_chat = verified_caps
-            .iter()
-            .any(|c| c.eq_ignore_ascii_case("completion") || c.eq_ignore_ascii_case("chat"));
-        let supports_vision = verified_caps
-            .iter()
-            .any(|c| c.eq_ignore_ascii_case("vision"));
+                    let supports_embedding = verified_caps
+                        .iter()
+                        .any(|c| c.eq_ignore_ascii_case("embedding"));
+                    let supports_chat = verified_caps.iter().any(|c| {
+                        c.eq_ignore_ascii_case("completion") || c.eq_ignore_ascii_case("chat")
+                    });
+                    let supports_vision = verified_caps
+                        .iter()
+                        .any(|c| c.eq_ignore_ascii_case("vision"));
 
-        verified_models.push(OllamaModelInfo {
-            name: name.to_string(),
-            size_bytes,
-            parameter_size,
-            quantization_level,
-            family,
-            verified_capabilities: verified_caps,
-            supports_chat,
-            supports_embedding,
-            supports_vision,
-            is_remote_cloud_proxy: is_cloud_proxy,
-        });
-    }
+                    Some(OllamaModelInfo {
+                        name,
+                        size_bytes,
+                        parameter_size,
+                        quantization_level,
+                        family,
+                        verified_capabilities: verified_caps,
+                        supports_chat,
+                        supports_embedding,
+                        supports_vision,
+                        is_remote_cloud_proxy: is_cloud_proxy,
+                    })
+                }
+            })
+            .buffer_unordered(6)
+            .filter_map(|opt| async move { opt })
+            .collect()
+            .await;
 
     binding.connected = true;
     binding.server_version = version;
@@ -379,4 +409,25 @@ pub async fn ollama_embed_texts(
         vectors.push(vec_f32);
     }
     Ok(vectors)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::validate_ollama_url;
+
+    #[test]
+    fn ollama_url_validator_blocks_userinfo_query_fragment_and_canonicalizes() {
+        assert_eq!(
+            validate_ollama_url("http://127.0.0.1:11434/", false).unwrap(),
+            "http://127.0.0.1:11434"
+        );
+        assert!(validate_ollama_url("http://user:pass@127.0.0.1:11434", false).is_err());
+        assert!(validate_ollama_url("http://127.0.0.1:11434?x=1", false).is_err());
+        assert!(validate_ollama_url("http://127.0.0.1:11434#frag", false).is_err());
+        assert!(validate_ollama_url("http://192.168.1.20:11434", true).is_err());
+        assert_eq!(
+            validate_ollama_url("https://ollama.example.com:8443/", true).unwrap(),
+            "https://ollama.example.com:8443"
+        );
+    }
 }

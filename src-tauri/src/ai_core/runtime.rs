@@ -1,9 +1,9 @@
-use std::collections::HashMap;
-use std::fs;
+use std::collections::{HashMap, HashSet};
 use std::net::TcpListener;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Stdio;
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
@@ -19,10 +19,67 @@ use crate::ai_core::types::{
     AiSemanticSearchResult, AiSubtaskSuggestionResult, AiTranscriptionResult, CapabilityId,
     HardwareComputePreference, InstallationRecord, ProviderBinding, ResolvedCapabilityBinding,
 };
+use crate::db::settings::is_valid_hhmm;
 use crate::error::{AppError, AppResult};
 use crate::models::Todo;
+use crate::time_util::is_valid_iso_date;
 
 const EMBEDDINGS_CACHE_FILE: &str = "embeddings-cache.json";
+
+fn loopback_health_client() -> &'static reqwest::Client {
+    static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
+    CLIENT.get_or_init(|| {
+        reqwest::Client::builder()
+            .timeout(Duration::from_secs(2))
+            .redirect(reqwest::redirect::Policy::none())
+            .no_proxy()
+            .build()
+            .unwrap_or_else(|_| reqwest::Client::new())
+    })
+}
+
+fn loopback_inference_client() -> &'static reqwest::Client {
+    static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
+    CLIENT.get_or_init(|| {
+        reqwest::Client::builder()
+            .timeout(Duration::from_secs(60))
+            .redirect(reqwest::redirect::Policy::none())
+            .no_proxy()
+            .build()
+            .unwrap_or_else(|_| reqwest::Client::new())
+    })
+}
+
+fn generate_ephemeral_api_key() -> String {
+    let mut bytes = [0u8; 24];
+    if getrandom::fill(&mut bytes).is_ok() {
+        hex::encode(bytes)
+    } else {
+        format!(
+            "{}{}",
+            uuid::Uuid::new_v4().simple(),
+            uuid::Uuid::new_v4().simple()
+        )
+    }
+}
+
+#[cfg(windows)]
+fn terminate_pid_sync(pid: u32) {
+    if pid == 0 {
+        return;
+    }
+    use windows::Win32::Foundation::CloseHandle;
+    use windows::Win32::System::Threading::{OpenProcess, PROCESS_TERMINATE, TerminateProcess};
+    unsafe {
+        if let Ok(handle) = OpenProcess(PROCESS_TERMINATE, false, pid) {
+            let _ = TerminateProcess(handle, 1);
+            let _ = CloseHandle(handle);
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn terminate_pid_sync(_pid: u32) {}
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -41,6 +98,7 @@ struct CachedTodoEmbedding {
 struct ManagedLlamaServer {
     child: Child,
     port: u16,
+    api_key: String,
     model_id: String,
     mode_embedding: bool,
     last_used: Instant,
@@ -49,11 +107,12 @@ struct ManagedLlamaServer {
 /// Inference Router & Resource Scheduler (Sections 17 & 18):
 /// - Zero models loaded on app startup (strict lazy loading)
 /// - Automatic idle unload to preserve baseline RAM
-/// - Ephemeral 127.0.0.1 loopback server lifecycle with crash protection and graceful shutdown
-/// - Language-aware ASR routing: `am`, `sw`, `af` -> Meta Omnilingual ASR (`sherpa-onnx`);
-///   other 18 languages -> Whisper Large-v3-Turbo (`whisper.cpp`)
+/// - Ephemeral 127.0.0.1 loopback server lifecycle with per-session bearer key, crash protection, and graceful shutdown
+/// - Language-aware ASR routing: low-resource & non-Whisper languages -> Meta Omnilingual ASR (`sherpa-onnx`);
+///   high-resource global languages -> Whisper Large-v3-Turbo (`whisper.cpp`)
 pub struct InferenceRouter {
     llama_proc: tokio::sync::Mutex<Option<ManagedLlamaServer>>,
+    active_llama_pid: AtomicU32,
     consecutive_failures: Mutex<u8>,
 }
 
@@ -67,6 +126,7 @@ impl InferenceRouter {
     pub fn new() -> Self {
         Self {
             llama_proc: tokio::sync::Mutex::new(None),
+            active_llama_pid: AtomicU32::new(0),
             consecutive_failures: Mutex::new(0),
         }
     }
@@ -83,15 +143,24 @@ impl InferenceRouter {
         let mut guard = self.llama_proc.lock().await;
         if let Some(mut srv) = guard.take() {
             let _ = srv.child.kill().await;
+            self.active_llama_pid.store(0, Ordering::SeqCst);
         }
+        self.reset_circuit_breaker();
     }
 
     /// Blocking shutdown cleanup invoked from `AppState::prepare_for_shutdown`.
+    /// Also terminates any active `llama-server` PID directly if the async mutex is currently held.
     pub fn force_shutdown_sync(&self) {
         if let Ok(mut guard) = self.llama_proc.try_lock()
             && let Some(mut srv) = guard.take()
         {
             let _ = srv.child.start_kill();
+            self.active_llama_pid.store(0, Ordering::SeqCst);
+            return;
+        }
+        let pid = self.active_llama_pid.swap(0, Ordering::SeqCst);
+        if pid != 0 {
+            terminate_pid_sync(pid);
         }
     }
 
@@ -103,13 +172,18 @@ impl InferenceRouter {
             && let Some(mut old) = guard.take()
         {
             let _ = old.child.kill().await;
+            self.active_llama_pid.store(0, Ordering::SeqCst);
+        }
+    }
+
+    pub fn reset_circuit_breaker(&self) {
+        if let Ok(mut g) = self.consecutive_failures.lock() {
+            *g = 0;
         }
     }
 
     fn record_success(&self) {
-        if let Ok(mut g) = self.consecutive_failures.lock() {
-            *g = 0;
-        }
+        self.reset_circuit_breaker();
     }
 
     fn record_failure(&self) -> u8 {
@@ -140,7 +214,7 @@ impl InferenceRouter {
         model_path: &Path,
         embedding_mode: bool,
         prefs: &AiRuntimePreferences,
-    ) -> AppResult<u16> {
+    ) -> AppResult<(u16, String)> {
         self.check_crash_circuit_breaker()?;
 
         let mut guard = self.llama_proc.lock().await;
@@ -148,10 +222,11 @@ impl InferenceRouter {
             let alive = srv.child.try_wait().ok().flatten().is_none();
             if alive && srv.model_id == binding.variant_id && srv.mode_embedding == embedding_mode {
                 srv.last_used = Instant::now();
-                return Ok(srv.port);
+                return Ok((srv.port, srv.api_key.clone()));
             }
             if let Some(mut old) = guard.take() {
                 let _ = old.child.kill().await;
+                self.active_llama_pid.store(0, Ordering::SeqCst);
             }
         }
 
@@ -165,6 +240,7 @@ impl InferenceRouter {
             })?;
 
         let port = reserve_ephemeral_loopback_port()?;
+        let api_key = generate_ephemeral_api_key();
         let gpu_layers = match prefs.compute_preference {
             HardwareComputePreference::CpuOnly => 0,
             _ => binding.gpu_layers,
@@ -177,6 +253,8 @@ impl InferenceRouter {
             .arg("127.0.0.1")
             .arg("--port")
             .arg(port.to_string())
+            .arg("--api-key")
+            .arg(&api_key)
             .arg("-m")
             .arg(model_path)
             .arg("-c")
@@ -186,6 +264,7 @@ impl InferenceRouter {
             .arg("-ngl")
             .arg(gpu_layers.to_string())
             .arg("--no-webui")
+            .kill_on_drop(true)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
@@ -204,18 +283,17 @@ impl InferenceRouter {
         let mut child = cmd
             .spawn()
             .map_err(|e| AppError::Internal(format!("Failed to launch llama-server: {e}")))?;
+        self.active_llama_pid
+            .store(child.id().unwrap_or(0), Ordering::SeqCst);
 
-        let client = reqwest::Client::builder()
-            .timeout(Duration::from_secs(2))
-            .no_proxy()
-            .build()
-            .map_err(|e| AppError::Internal(format!("Loopback HTTP client error: {e}")))?;
+        let client = loopback_health_client();
 
         // Wait up to 30s for loopback `/health` readiness
         let deadline = Instant::now() + Duration::from_secs(30);
         let mut healthy = false;
         while Instant::now() < deadline {
             if let Ok(Some(status)) = child.try_wait() {
+                self.active_llama_pid.store(0, Ordering::SeqCst);
                 self.record_failure();
                 return Err(AppError::Internal(format!(
                     "llama-server exited early with status {status}."
@@ -223,6 +301,7 @@ impl InferenceRouter {
             }
             if let Ok(resp) = client
                 .get(format!("http://127.0.0.1:{port}/health"))
+                .bearer_auth(&api_key)
                 .send()
                 .await
                 && resp.status().is_success()
@@ -235,6 +314,7 @@ impl InferenceRouter {
 
         if !healthy {
             let _ = child.kill().await;
+            self.active_llama_pid.store(0, Ordering::SeqCst);
             self.record_failure();
             return Err(AppError::Internal(
                 "Timed out waiting for local llama-server to load model.".to_string(),
@@ -245,11 +325,12 @@ impl InferenceRouter {
         *guard = Some(ManagedLlamaServer {
             child,
             port,
+            api_key: api_key.clone(),
             model_id: binding.variant_id.clone(),
             mode_embedding: embedding_mode,
             last_used: Instant::now(),
         });
-        Ok(port)
+        Ok((port, api_key))
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -310,15 +391,11 @@ impl InferenceRouter {
             AppError::NotFound("Task Assistant model file missing on disk; run Repair.".to_string())
         })?;
 
-        let port = self
+        let (port, api_key) = self
             .ensure_llama_server(storage, binding, &model_path, false, prefs)
             .await?;
 
-        let client = reqwest::Client::builder()
-            .timeout(Duration::from_secs(60))
-            .no_proxy()
-            .build()
-            .map_err(|e| AppError::Internal(format!("HTTP client error: {e}")))?;
+        let client = loopback_inference_client();
 
         let mut payload = json!({
             "messages": [
@@ -336,6 +413,7 @@ impl InferenceRouter {
 
         let resp = client
             .post(format!("http://127.0.0.1:{port}/v1/chat/completions"))
+            .bearer_auth(&api_key)
             .json(&payload)
             .send()
             .await
@@ -382,7 +460,7 @@ impl InferenceRouter {
         today_iso: &str,
     ) -> AppResult<AiParsedTaskDraft> {
         let trimmed = input_text.trim();
-        if trimmed.is_empty() || trimmed.len() > 2000 {
+        if trimmed.is_empty() || trimmed.chars().count() > 2000 {
             return Err(AppError::Validation(
                 "Task input must be between 1 and 2000 characters.".to_string(),
             ));
@@ -600,16 +678,16 @@ impl InferenceRouter {
                 .any(|l| *l == lang_base);
 
         // Write temporary audio strictly inside staging with automatic cleanup
-        storage.ensure_dirs()?;
+        tokio::fs::create_dir_all(&storage.staging_dir).await?;
         let tmp_wav = storage
             .staging_dir
             .join(format!("dictation-{}.wav", uuid::Uuid::new_v4()));
-        fs::write(&tmp_wav, wav_bytes)?;
+        tokio::fs::write(&tmp_wav, wav_bytes).await?;
 
         let result = self
             .run_asr_engine(storage, inst, &tmp_wav, &lang_base, wants_specialist)
             .await;
-        let _ = fs::remove_file(&tmp_wav);
+        let _ = tokio::fs::remove_file(&tmp_wav).await;
         result
     }
 
@@ -644,6 +722,7 @@ impl InferenceRouter {
                     .arg(format!("--tokens={}", tokens.display()))
                     .arg(format!("--num-threads={}", bind.threads.max(2)))
                     .arg(wav_path)
+                    .kill_on_drop(true)
                     .stdin(Stdio::null())
                     .stdout(Stdio::piped())
                     .stderr(Stdio::piped());
@@ -728,6 +807,7 @@ impl InferenceRouter {
             .arg("-np")
             .arg("-f")
             .arg(wav_path)
+            .kill_on_drop(true)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
@@ -833,27 +913,40 @@ impl InferenceRouter {
             let path = storage.resolve_asset_path(&asset.asset_id).ok_or_else(|| {
                 AppError::NotFound("Embedding model file missing on disk.".to_string())
             })?;
-            let port = self
+            let (port, api_key) = self
                 .ensure_llama_server(storage, bind, &path, true, prefs)
                 .await?;
             (
                 "managed_llama_cpp".to_string(),
                 bind.variant_id.clone(),
                 bind.display_name.clone(),
-                Some(port),
+                Some((port, api_key)),
             )
         };
 
         let cache_path = storage.root_dir.join(EMBEDDINGS_CACHE_FILE);
-        let mut cache: EmbeddingCacheFile = fs::read_to_string(&cache_path)
+        let mut cache: EmbeddingCacheFile = tokio::fs::read_to_string(&cache_path)
+            .await
             .ok()
             .and_then(|s| serde_json::from_str(&s).ok())
             .unwrap_or_default();
 
         // Invalidate stale embeddings automatically when embedding model changes (Section 22)
+        let mut cache_dirty = false;
         if cache.model_id != model_id {
             cache.model_id = model_id.clone();
             cache.vectors.clear();
+            cache_dirty = true;
+        }
+
+        // Prune vectors belonging to deleted/trashed todos so cache stays bounded
+        let active_id_set: HashSet<&str> = active_todos.iter().map(|t| t.id.as_str()).collect();
+        let before_prune = cache.vectors.len();
+        cache
+            .vectors
+            .retain(|id, _| active_id_set.contains(id.as_str()));
+        if cache.vectors.len() != before_prune {
+            cache_dirty = true;
         }
 
         let mut missing_items: Vec<(String, String, String)> = Vec::new();
@@ -879,7 +972,7 @@ impl InferenceRouter {
         }
 
         let vectors = match port_opt {
-            Some(port) => llama_embed_texts(port, &texts_to_embed).await?,
+            Some((port, api_key)) => llama_embed_texts(port, &api_key, &texts_to_embed).await?,
             None => ollama_embed_texts(provider, &model_label, &texts_to_embed).await?,
         };
 
@@ -899,9 +992,18 @@ impl InferenceRouter {
                             vector: vec.clone(),
                         },
                     );
+                    cache_dirty = true;
                 }
             }
-            let _ = storage.write_json_atomic(&cache_path, &cache);
+        }
+        if cache_dirty {
+            let storage_clone = storage.clone();
+            let cache_path_clone = cache_path.clone();
+            let cache_clone = cache.clone();
+            let _ = tokio::task::spawn_blocking(move || {
+                let _ = storage_clone.write_json_atomic(&cache_path_clone, &cache_clone);
+            })
+            .await;
         }
 
         let mut scored: Vec<AiSemanticMatch> = active_todos
@@ -936,15 +1038,16 @@ impl InferenceRouter {
     }
 }
 
-async fn llama_embed_texts(port: u16, inputs: &[String]) -> AppResult<Vec<Vec<f32>>> {
-    let client = reqwest::Client::builder()
-        .timeout(Duration::from_secs(30))
-        .no_proxy()
-        .build()
-        .map_err(|e| AppError::Internal(format!("HTTP client error: {e}")))?;
+async fn llama_embed_texts(
+    port: u16,
+    api_key: &str,
+    inputs: &[String],
+) -> AppResult<Vec<Vec<f32>>> {
+    let client = loopback_inference_client();
 
     let resp = client
         .post(format!("http://127.0.0.1:{port}/v1/embeddings"))
+        .bearer_auth(api_key)
         .json(&json!({ "input": inputs }))
         .send()
         .await
@@ -1193,26 +1296,6 @@ pub fn sanitize_subtask_list_json(raw: &str) -> AppResult<Vec<String>> {
     Ok(list)
 }
 
-fn is_valid_iso_date(s: &str) -> bool {
-    let b = s.as_bytes();
-    b.len() == 10
-        && b[4] == b'-'
-        && b[7] == b'-'
-        && b[0..4].iter().all(u8::is_ascii_digit)
-        && b[5..7].iter().all(u8::is_ascii_digit)
-        && b[8..10].iter().all(u8::is_ascii_digit)
-}
-
-fn is_valid_hhmm(s: &str) -> bool {
-    let b = s.as_bytes();
-    b.len() == 5
-        && b[2] == b':'
-        && b[0..2].iter().all(u8::is_ascii_digit)
-        && b[3..5].iter().all(u8::is_ascii_digit)
-        && s[0..2].parse::<u8>().is_ok_and(|h| h <= 23)
-        && s[3..5].parse::<u8>().is_ok_and(|m| m <= 59)
-}
-
 fn parse_sherpa_output(stdout: &str, stderr: &str) -> String {
     // sherpa-onnx-offline emits JSON line `{"text": "..."}` in stdout or stderr
     for stream in [stdout, stderr] {
@@ -1229,5 +1312,3 @@ fn parse_sherpa_output(stdout: &str, stderr: &str) -> String {
     }
     stdout.trim().to_string()
 }
-
-pub fn _keep_pathbuf_used(_p: PathBuf) {}

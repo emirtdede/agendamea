@@ -8,10 +8,10 @@ use crate::ai_core::catalog::{
 };
 use crate::ai_core::types::{
     AI_ALGORITHM_VERSION, AI_CATALOG_VERSION, AI_POLICY_VERSION, CapabilityCapacityReport,
-    CapabilityId, CompatibilityStatus, EvidenceLevel, HardwareComputePreference, HardwareProfile,
-    LiveResourceSnapshot, ManifestFilePlan, ModelVariant, PackageId, PackagePolicy,
-    PackageResolutionSummary, ReferenceProfile, ReferenceProfileId, ResolvedCapabilityBinding,
-    ResolvedPackageManifest, RuntimeKind,
+    CapabilityId, CapabilitySpec, CompatibilityStatus, EvidenceLevel, HardwareComputePreference,
+    HardwareProfile, LiveResourceSnapshot, ManifestFilePlan, ModelVariant, PackageId,
+    PackagePolicy, PackageResolutionSummary, ReferenceProfile, ReferenceProfileId,
+    ResolvedCapabilityBinding, ResolvedPackageManifest, RuntimeKind,
 };
 
 #[derive(Debug, Clone)]
@@ -64,15 +64,7 @@ pub fn resolve_packages_with_catalog(
     // 1. Independent per-capability capacity assessment (Section 5)
     let capability_reports: Vec<CapabilityCapacityReport> = specs
         .iter()
-        .map(|spec| {
-            assess_capability_capacity(
-                spec.id,
-                hardware,
-                catalog,
-                compute_pref,
-                max_threads_override,
-            )
-        })
+        .map(|spec| assess_capability_capacity(spec, hardware, catalog, compute_pref))
         .collect();
 
     // 2. Solve each of the 4 fixed main packages (P01..P04) across its 6 reference profiles + dynamic configs
@@ -86,6 +78,7 @@ pub fn resolve_packages_with_catalog(
             solve_single_package(
                 policy,
                 &pkg_profiles,
+                &specs,
                 hardware,
                 live,
                 installed_asset_ids,
@@ -146,12 +139,12 @@ fn binding_signature(manifest: &ResolvedPackageManifest) -> String {
 }
 
 fn assess_capability_capacity(
-    capability: CapabilityId,
+    spec: &CapabilitySpec,
     hardware: &HardwareProfile,
     catalog: &[ModelVariant],
     compute_pref: HardwareComputePreference,
-    max_threads_override: Option<u32>,
 ) -> CapabilityCapacityReport {
+    let capability = spec.id;
     let safe_ram = ((hardware.ram.usable_mb as f64) * 0.85) as u64;
     let safe_vram = match compute_pref {
         HardwareComputePreference::CpuOnly => 0,
@@ -160,10 +153,6 @@ fn assess_capability_capacity(
 
     let mut eligible: Vec<&ModelVariant> = Vec::new();
     let mut reasons = Vec::new();
-    let spec = capability_specs()
-        .into_iter()
-        .find(|s| s.id == capability)
-        .expect("all 4 capability specs exist");
 
     for variant in catalog
         .iter()
@@ -198,7 +187,6 @@ fn assess_capability_capacity(
         CompatibilityStatus::Incompatible
     };
 
-    let _threads = optimal_threads(hardware, max_threads_override);
     let expected_quality_band = match best {
         Some(v) if v.evidence.normalized_quality >= 90.0 => "high".to_string(),
         Some(v) if v.evidence.normalized_quality >= 75.0 => "good".to_string(),
@@ -297,6 +285,7 @@ struct BestProfileSolution {
 fn solve_single_package(
     policy: &PackagePolicy,
     pkg_profiles: &[&ReferenceProfile],
+    specs: &[CapabilitySpec],
     hardware: &HardwareProfile,
     live: &LiveResourceSnapshot,
     installed_asset_ids: &BTreeSet<String>,
@@ -312,7 +301,6 @@ fn solve_single_package(
     };
 
     let threads = optimal_threads(hardware, max_threads_override);
-    let specs = capability_specs();
 
     // Evaluate all 6 reference profiles for this package and pick the one that best fulfills policy
     let mut best_solution: Option<BestProfileSolution> = None;
@@ -324,7 +312,7 @@ fn solve_single_package(
         let mut required_missing = false;
         let mut any_perf_risk = false;
 
-        for spec in &specs {
+        for spec in specs {
             let include_cap = match spec.id {
                 CapabilityId::SemanticSearch => profile.include_semantic_search,
                 CapabilityId::VoiceDictationLowResource => profile.include_low_resource_asr,
@@ -934,7 +922,7 @@ fn select_recommended_package(
         return (
             Some(m.package_id),
             format!(
-                "Dedicated GPU ({} GB VRAM) and {} GB RAM smoothly run high-accuracy 21-language models.",
+                "Dedicated GPU ({} GB VRAM) and {} GB RAM smoothly run high-accuracy 73-language models.",
                 vram / 1024,
                 ram / 1024
             ),
@@ -947,7 +935,7 @@ fn select_recommended_package(
     {
         return (
             Some(m.package_id),
-            "Balanced package provides strong 21-language task planning, voice dictation, and semantic search with smooth responsiveness.".to_string(),
+            "Balanced package provides strong 73-language task planning, voice dictation, and semantic search with smooth responsiveness.".to_string(),
         );
     }
 

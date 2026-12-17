@@ -23,41 +23,41 @@ pub enum AppError {
 }
 
 impl AppError {
-    pub fn into_payload(self) -> CommandErrorPayload {
+    pub fn to_payload(&self) -> CommandErrorPayload {
         match self {
             AppError::Locked(lock) => CommandErrorPayload {
                 code: "APP_LOCKED".to_string(),
-                message: "Uygulama kilitli.".to_string(),
-                lock: Some(lock),
+                message: "APP_LOCKED".to_string(),
+                lock: Some(lock.clone()),
             },
             AppError::Validation(msg) => CommandErrorPayload {
                 code: "VALIDATION_ERROR".to_string(),
-                message: msg,
+                message: crate::diagnostics::redact_sensitive(msg),
                 lock: None,
             },
             AppError::NotFound(msg) => CommandErrorPayload {
                 code: "NOT_FOUND".to_string(),
-                message: msg,
+                message: crate::diagnostics::redact_sensitive(msg),
                 lock: None,
             },
             AppError::Forbidden(msg) => CommandErrorPayload {
                 code: "FORBIDDEN".to_string(),
-                message: msg,
+                message: crate::diagnostics::redact_sensitive(msg),
                 lock: None,
             },
-            AppError::Database(msg) => CommandErrorPayload {
+            AppError::Database(_) => CommandErrorPayload {
                 code: "DATABASE_ERROR".to_string(),
-                message: msg,
+                message: "Database operation failed.".to_string(),
                 lock: None,
             },
-            AppError::Io(msg) => CommandErrorPayload {
+            AppError::Io(_) => CommandErrorPayload {
                 code: "IO_ERROR".to_string(),
-                message: msg,
+                message: "File system operation failed.".to_string(),
                 lock: None,
             },
             AppError::Internal(msg) => CommandErrorPayload {
                 code: "INTERNAL_ERROR".to_string(),
-                message: msg,
+                message: crate::diagnostics::redact_sensitive(msg),
                 lock: None,
             },
         }
@@ -97,45 +97,36 @@ impl Serialize for AppError {
     where
         S: serde::Serializer,
     {
-        let payload = match self {
-            AppError::Locked(lock) => CommandErrorPayload {
-                code: "APP_LOCKED".to_string(),
-                message: "Uygulama kilitli.".to_string(),
-                lock: Some(lock.clone()),
-            },
-            AppError::Validation(m) => CommandErrorPayload {
-                code: "VALIDATION_ERROR".to_string(),
-                message: m.clone(),
-                lock: None,
-            },
-            AppError::NotFound(m) => CommandErrorPayload {
-                code: "NOT_FOUND".to_string(),
-                message: m.clone(),
-                lock: None,
-            },
-            AppError::Forbidden(m) => CommandErrorPayload {
-                code: "FORBIDDEN".to_string(),
-                message: m.clone(),
-                lock: None,
-            },
-            AppError::Database(m) => CommandErrorPayload {
-                code: "DATABASE_ERROR".to_string(),
-                message: m.clone(),
-                lock: None,
-            },
-            AppError::Io(m) => CommandErrorPayload {
-                code: "IO_ERROR".to_string(),
-                message: m.clone(),
-                lock: None,
-            },
-            AppError::Internal(m) => CommandErrorPayload {
-                code: "INTERNAL_ERROR".to_string(),
-                message: m.clone(),
-                lock: None,
-            },
-        };
-        payload.serialize(serializer)
+        self.to_payload().serialize(serializer)
     }
 }
 
 pub type AppResult<T> = Result<T, AppError>;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn serialized_errors_sanitize_db_io_and_redact_paths() {
+        let db_err = AppError::Database(
+            "SQLITE_CORRUPT in C:\\Users\\emir\\AppData\\Roaming\\agendamea\\agendamea.db"
+                .to_string(),
+        );
+        let db_json = serde_json::to_value(&db_err).unwrap();
+        assert_eq!(db_json["code"], "DATABASE_ERROR");
+        assert_eq!(db_json["message"], "Database operation failed.");
+
+        let io_err = AppError::Io("Access denied: C:\\Users\\emir\\secret.txt".to_string());
+        let io_json = serde_json::to_value(&io_err).unwrap();
+        assert_eq!(io_json["code"], "IO_ERROR");
+        assert_eq!(io_json["message"], "File system operation failed.");
+
+        let internal_err = AppError::Internal(
+            "Failed reading C:\\Users\\emir\\AppData\\Roaming\\agendamea\\model.gguf".to_string(),
+        );
+        let int_json = serde_json::to_value(&internal_err).unwrap();
+        assert_eq!(int_json["code"], "INTERNAL_ERROR");
+        assert!(!int_json["message"].as_str().unwrap().contains("emir"));
+    }
+}

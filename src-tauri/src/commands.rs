@@ -322,19 +322,25 @@ pub fn cmd_delete_subtask(state: State<'_, AppState>, id: String) -> AppResult<V
 }
 
 #[tauri::command]
-pub fn cmd_export_backup(state: State<'_, AppState>) -> AppResult<Value> {
+pub async fn cmd_export_backup(state: State<'_, AppState>) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
-    let (json_text, file_name) = state.db.export_backup()?;
+    let db = std::sync::Arc::clone(&state.db);
+    let (json_text, file_name) = tokio::task::spawn_blocking(move || db.export_backup())
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))??;
     Ok(json!({ "jsonText": json_text, "fileName": file_name }))
 }
 
 #[tauri::command]
-pub fn cmd_import_backup(
+pub async fn cmd_import_backup(
     state: State<'_, AppState>,
     payload: Value,
 ) -> AppResult<BootstrapPayload> {
     state.app_lock.ensure_unlocked()?;
-    let restored = state.db.import_backup(&payload)?;
+    let db = std::sync::Arc::clone(&state.db);
+    let restored = tokio::task::spawn_blocking(move || db.import_backup(&payload))
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))??;
     state.sync_cloud_enabled_flag(&restored.settings);
     notify_data_changed(&state, true, true);
     Ok(restored)
@@ -358,30 +364,47 @@ pub fn cmd_reset_all_data(
 }
 
 #[tauri::command]
-pub fn cmd_get_system_info(state: State<'_, AppState>) -> AppResult<SystemInfoPayload> {
+pub async fn cmd_get_system_info(state: State<'_, AppState>) -> AppResult<SystemInfoPayload> {
     state.app_lock.ensure_unlocked()?;
-    let counts = state.db.get_system_counts()?;
-    let cloud = state.cloud_sync.resolve_status()?;
-    let reports = diagnostics::list_crash_reports(&state.data_dir);
+    let db = std::sync::Arc::clone(&state.db);
+    let cloud_sync = std::sync::Arc::clone(&state.cloud_sync);
+    let data_dir = state.data_dir.clone();
+    let uptime = state.started_at.elapsed().as_secs();
 
-    Ok(SystemInfoPayload {
-        app_version: env!("CARGO_PKG_VERSION").to_string(),
-        schema_version: state.db.schema_version()?,
-        db_size_bytes: state.db.db_size_bytes(),
-        active_todos: counts.active_todos,
-        completed_todos: counts.completed_todos,
-        trashed_todos: counts.trashed_todos,
-        categories_count: counts.categories_count,
-        trashed_categories: counts.trashed_categories,
-        runtime_port: 0,
-        uptime_seconds: state.started_at.elapsed().as_secs(),
-        crash_report_count: reports.len(),
-        data_dir: state.data_dir.to_string_lossy().to_string(),
-        logs_dir: diagnostics::logs_dir(&state.data_dir)
-            .to_string_lossy()
-            .to_string(),
-        cloud_connected: cloud.connected,
+    tokio::task::spawn_blocking(move || {
+        let counts = db.get_system_counts()?;
+        let cloud = cloud_sync.resolve_status()?;
+        let crash_dir = diagnostics::crashes_dir(&data_dir);
+        let crash_report_count = fs::read_dir(&crash_dir)
+            .map(|entries| {
+                entries
+                    .flatten()
+                    .filter(|e| e.path().extension().and_then(|x| x.to_str()) == Some("json"))
+                    .count()
+            })
+            .unwrap_or(0);
+
+        Ok(SystemInfoPayload {
+            app_version: env!("CARGO_PKG_VERSION").to_string(),
+            schema_version: db.schema_version()?,
+            db_size_bytes: db.db_size_bytes(),
+            active_todos: counts.active_todos,
+            completed_todos: counts.completed_todos,
+            trashed_todos: counts.trashed_todos,
+            categories_count: counts.categories_count,
+            trashed_categories: counts.trashed_categories,
+            runtime_port: 0,
+            uptime_seconds: uptime,
+            crash_report_count,
+            data_dir: data_dir.to_string_lossy().to_string(),
+            logs_dir: diagnostics::logs_dir(&data_dir)
+                .to_string_lossy()
+                .to_string(),
+            cloud_connected: cloud.connected,
+        })
     })
+    .await
+    .map_err(|e| AppError::Internal(e.to_string()))?
 }
 
 #[tauri::command]
@@ -391,12 +414,6 @@ pub fn cmd_write_crash_report(
 ) -> AppResult<Value> {
     let ok = diagnostics::write_crash_report(&state.data_dir, &report);
     Ok(json!({ "ok": ok }))
-}
-
-#[tauri::command]
-pub fn cmd_list_crash_reports(state: State<'_, AppState>) -> AppResult<Value> {
-    let reports = diagnostics::list_crash_reports(&state.data_dir);
-    Ok(json!({ "reports": reports }))
 }
 
 // ============================================================================
@@ -491,61 +508,85 @@ pub fn cmd_app_lock_update_config(
 // ============================================================================
 
 #[tauri::command]
-pub fn cmd_cloud_status(state: State<'_, AppState>) -> AppResult<OneDriveStatus> {
+pub async fn cmd_cloud_status(state: State<'_, AppState>) -> AppResult<OneDriveStatus> {
     state.app_lock.ensure_unlocked()?;
-    state.cloud_sync.resolve_status()
+    let cloud = std::sync::Arc::clone(&state.cloud_sync);
+    tokio::task::spawn_blocking(move || cloud.resolve_status())
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))?
 }
 
 #[tauri::command]
-pub fn cmd_cloud_connect(
+pub async fn cmd_cloud_connect(
     state: State<'_, AppState>,
     folder_path: Option<String>,
     auto_sync: Option<bool>,
 ) -> AppResult<OneDriveStatus> {
     state.app_lock.ensure_unlocked()?;
-    let status = state
-        .cloud_sync
-        .connect(folder_path.as_deref(), auto_sync)?;
+    let cloud = std::sync::Arc::clone(&state.cloud_sync);
+    let status =
+        tokio::task::spawn_blocking(move || cloud.connect(folder_path.as_deref(), auto_sync))
+            .await
+            .map_err(|e| AppError::Internal(e.to_string()))??;
     state.set_cloud_sync_enabled(status.connected && status.auto_sync);
     Ok(status)
 }
 
 #[tauri::command]
-pub fn cmd_cloud_disconnect(state: State<'_, AppState>) -> AppResult<OneDriveStatus> {
+pub async fn cmd_cloud_disconnect(state: State<'_, AppState>) -> AppResult<OneDriveStatus> {
     state.app_lock.ensure_unlocked()?;
-    let status = state.cloud_sync.disconnect()?;
+    let cloud = std::sync::Arc::clone(&state.cloud_sync);
+    let status = tokio::task::spawn_blocking(move || cloud.disconnect())
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))??;
     state.set_cloud_sync_enabled(false);
     Ok(status)
 }
 
 #[tauri::command]
-pub fn cmd_cloud_sync_push(state: State<'_, AppState>) -> AppResult<OneDriveStatus> {
+pub async fn cmd_cloud_sync_push(state: State<'_, AppState>) -> AppResult<OneDriveStatus> {
     state.app_lock.ensure_unlocked()?;
-    let status = state.cloud_sync.sync_push()?;
+    let cloud = std::sync::Arc::clone(&state.cloud_sync);
+    let status = tokio::task::spawn_blocking(move || cloud.sync_push())
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))??;
     state.set_cloud_sync_enabled(status.connected && status.auto_sync);
     Ok(status)
 }
 
 #[tauri::command]
-pub fn cmd_cloud_sync_pull(state: State<'_, AppState>) -> AppResult<Value> {
+pub async fn cmd_cloud_sync_pull(state: State<'_, AppState>) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
-    let (status, bootstrap) = state.cloud_sync.sync_pull()?;
+    let cloud = std::sync::Arc::clone(&state.cloud_sync);
+    let (status, bootstrap) = tokio::task::spawn_blocking(move || cloud.sync_pull())
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))??;
     state.set_cloud_sync_enabled(status.connected && status.auto_sync);
     notify_data_changed(&state, true, true);
     Ok(json!({ "status": status, "bootstrap": bootstrap }))
 }
 
 #[tauri::command]
-pub fn cmd_cloud_list_backups(state: State<'_, AppState>) -> AppResult<Value> {
+pub async fn cmd_cloud_list_backups(state: State<'_, AppState>) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
-    let backups: Vec<CloudBackupFileEntry> = state.cloud_sync.list_backups()?;
+    let cloud = std::sync::Arc::clone(&state.cloud_sync);
+    let backups: Vec<CloudBackupFileEntry> =
+        tokio::task::spawn_blocking(move || cloud.list_backups())
+            .await
+            .map_err(|e| AppError::Internal(e.to_string()))??;
     Ok(json!({ "backups": backups }))
 }
 
 #[tauri::command]
-pub fn cmd_cloud_restore_file(state: State<'_, AppState>, file_name: String) -> AppResult<Value> {
+pub async fn cmd_cloud_restore_file(
+    state: State<'_, AppState>,
+    file_name: String,
+) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
-    let (status, bootstrap) = state.cloud_sync.restore_file(&file_name)?;
+    let cloud = std::sync::Arc::clone(&state.cloud_sync);
+    let (status, bootstrap) = tokio::task::spawn_blocking(move || cloud.restore_file(&file_name))
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))??;
     state.set_cloud_sync_enabled(status.connected && status.auto_sync);
     notify_data_changed(&state, true, true);
     Ok(json!({ "status": status, "bootstrap": bootstrap }))
@@ -576,28 +617,38 @@ pub async fn cmd_cloud_pick_folder(state: State<'_, AppState>) -> AppResult<Valu
 }
 
 #[tauri::command]
-pub fn cmd_cloud_open_folder(
+pub async fn cmd_cloud_open_folder(
     state: State<'_, AppState>,
     folder_path: Option<String>,
 ) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
-    let target: PathBuf = match folder_path
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-    {
-        Some(raw) => assert_safe_local_sync_folder(raw)?,
-        None => {
-            let status = state.cloud_sync.resolve_status()?;
-            status
-                .folder_path
-                .map(PathBuf::from)
-                .unwrap_or_else(|| state.cloud_sync.detect_default_folder())
+    let cloud = std::sync::Arc::clone(&state.cloud_sync);
+    tokio::task::spawn_blocking(move || {
+        let target: PathBuf = match folder_path
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            Some(raw) => assert_safe_local_sync_folder(raw)?,
+            None => {
+                let status = cloud.resolve_status()?;
+                let raw = status
+                    .folder_path
+                    .unwrap_or_else(|| cloud.detect_default_folder().to_string_lossy().to_string());
+                assert_safe_local_sync_folder(&raw)?
+            }
+        };
+        fs::create_dir_all(&target)?;
+        if !target.is_dir() {
+            return Err(AppError::Validation(
+                "Geçersiz yerel eşitleme klasör yolu.".to_string(),
+            ));
         }
-    };
-    fs::create_dir_all(&target)?;
-    shell_win::open_path_in_explorer(&target)?;
-    Ok(json!({ "ok": true, "path": target.to_string_lossy().to_string() }))
+        shell_win::open_path_in_explorer(&target)?;
+        Ok(json!({ "ok": true, "path": target.to_string_lossy().to_string() }))
+    })
+    .await
+    .map_err(|e| AppError::Internal(e.to_string()))?
 }
 
 // ============================================================================
@@ -692,27 +743,33 @@ pub fn cmd_perform_close_action(
 }
 
 #[tauri::command]
-pub fn cmd_set_launch_at_startup(
+pub async fn cmd_set_launch_at_startup(
     state: State<'_, AppState>,
     enabled: bool,
     minimized_to_tray: Option<bool>,
 ) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
     let (eff_min, changed) = {
-        let mut prefs = state
+        let prefs = state
             .window_prefs
             .lock()
             .map_err(|_| AppError::Internal("Prefs mutex poisoned".to_string()))?;
         let next_min = minimized_to_tray.unwrap_or(prefs.launch_minimized_to_tray);
         let did_change =
             prefs.launch_at_startup != enabled || prefs.launch_minimized_to_tray != next_min;
-        prefs.launch_at_startup = enabled;
-        prefs.launch_minimized_to_tray = next_min;
         (next_min, did_change)
     };
     if !changed {
         return Ok(json!({ "ok": true, "launchAtStartup": enabled }));
     }
-    let applied = shell_win::apply_launch_at_startup(enabled, eff_min);
+    let applied =
+        tokio::task::spawn_blocking(move || shell_win::apply_launch_at_startup(enabled, eff_min))
+            .await
+            .map_err(|e| AppError::Internal(e.to_string()))?;
+    if let Ok(mut prefs) = state.window_prefs.lock() {
+        prefs.launch_at_startup = applied;
+        prefs.launch_minimized_to_tray = eff_min;
+    }
     state.save_window_prefs();
     Ok(json!({ "ok": true, "launchAtStartup": applied }))
 }
@@ -740,10 +797,16 @@ pub fn cmd_set_global_quick_add_key(
     state: State<'_, AppState>,
     shortcut: String,
 ) -> AppResult<Value> {
+    let trimmed = shortcut.trim();
+    if trimmed.is_empty() || trimmed.len() > 64 {
+        return Err(AppError::Validation("Invalid shortcut key.".to_string()));
+    }
     let st = state
         .shortcuts
-        .sync_quick_add(&app, None, Some(&shortcut), false);
-    state.save_window_prefs();
+        .sync_quick_add(&app, None, Some(trimmed), false);
+    if st.quick_add_registered {
+        state.save_window_prefs();
+    }
     Ok(json!({
         "ok": st.quick_add_registered,
         "registered": st.quick_add_registered,
@@ -780,6 +843,7 @@ pub fn cmd_show_desktop_notification(
     todo_id: Option<String>,
     silent: Option<bool>,
 ) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
     let safe_title: String = {
         let trimmed = title.trim();
         if trimmed.is_empty() {
@@ -808,11 +872,13 @@ pub fn cmd_show_desktop_notification(
 pub fn cmd_take_pending_reminders(
     state: State<'_, AppState>,
 ) -> AppResult<Vec<FiredReminderEvent>> {
+    state.app_lock.ensure_unlocked()?;
     Ok(state.reminders.take_pending_ui_events())
 }
 
 #[tauri::command]
 pub fn cmd_clear_sent_reminders(state: State<'_, AppState>) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
     state.reminders.clear_sent_keys(&state.db);
     Ok(json!({ "ok": true }))
 }
@@ -842,7 +908,7 @@ pub fn cmd_get_diagnostics(app: AppHandle, state: State<'_, AppState>) -> AppRes
         "nodeVersion": "Rust Native Core",
         "platform": if cfg!(windows) { "win32" } else { std::env::consts::OS },
         "arch": std::env::consts::ARCH,
-        "osRelease": "",
+        "osRelease": crate::ai_core::hardware::detect_os_version(),
         "isWindowsStore": is_store,
         "distributionChannel": channel,
         "locale": shell_win::detect_os_locale(),
@@ -855,6 +921,7 @@ pub fn cmd_get_diagnostics(app: AppHandle, state: State<'_, AppState>) -> AppRes
 
 #[tauri::command]
 pub fn cmd_open_data_folder(state: State<'_, AppState>) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
     fs::create_dir_all(&state.data_dir)?;
     shell_win::open_path_in_explorer(&state.data_dir)?;
     Ok(json!({ "ok": true, "path": state.data_dir.to_string_lossy().to_string() }))
@@ -862,6 +929,7 @@ pub fn cmd_open_data_folder(state: State<'_, AppState>) -> AppResult<Value> {
 
 #[tauri::command]
 pub fn cmd_open_logs_folder(state: State<'_, AppState>) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
     let dir = diagnostics::logs_dir(&state.data_dir);
     fs::create_dir_all(&dir)?;
     shell_win::open_path_in_explorer(&dir)?;
@@ -885,15 +953,22 @@ pub fn cmd_update_tray_labels(
 }
 
 #[tauri::command]
-pub fn cmd_apply_app_icon(
+pub async fn cmd_apply_app_icon(
     app: AppHandle,
     state: State<'_, AppState>,
     bg: String,
     fg: String,
     gradient: Option<GradientSpec>,
 ) -> AppResult<Value> {
+    // Clamp gradient stops to max 6 before hashing/rasterizing
+    let safe_gradient = gradient.map(|mut g| {
+        if let Some(ref mut stops) = g.stops {
+            stops.truncate(6);
+        }
+        g
+    });
     // Fast hash pre-check: avoid 32x32 + 64x64 SDF rasterization & disk I/O when icon is unchanged!
-    let target_hash = icons::compute_icon_hash(&bg, &fg, gradient.as_ref());
+    let target_hash = icons::compute_icon_hash(&bg, &fg, safe_gradient.as_ref());
     let expected_ico = icons::icon_ico_path_for_hash(&state.data_dir, &target_hash);
     if let Ok(last_hash) = state.last_applied_icon_hash.lock()
         && last_hash.as_deref() == Some(target_hash.as_str())
@@ -905,7 +980,12 @@ pub fn cmd_apply_app_icon(
         }));
     }
 
-    let generated = icons::ensure_dynamic_icon_files(&state.data_dir, &bg, &fg, gradient.as_ref())?;
+    let data_dir = state.data_dir.clone();
+    let generated = tokio::task::spawn_blocking(move || {
+        icons::ensure_dynamic_icon_files(&data_dir, &bg, &fg, safe_gradient.as_ref())
+    })
+    .await
+    .map_err(|e| AppError::Internal(e.to_string()))??;
 
     let mut needs_apply = generated.changed;
     if let Ok(mut last_hash) = state.last_applied_icon_hash.lock()
@@ -1036,7 +1116,12 @@ pub fn cmd_set_window_theme_mode(
 
 #[tauri::command]
 pub fn cmd_get_initial_locale(state: State<'_, AppState>) -> AppResult<Value> {
-    let installer_locale = state.installer_locale.clone();
+    // Consume one-shot installer_locale so reopening after 30s tray reclaim never reverts user language
+    let installer_locale = state
+        .installer_locale
+        .lock()
+        .ok()
+        .and_then(|mut g| g.take());
     let os_locale = shell_win::detect_os_locale();
     let preferred = installer_locale
         .clone()
@@ -1050,6 +1135,9 @@ pub fn cmd_get_initial_locale(state: State<'_, AppState>) -> AppResult<Value> {
 
 #[tauri::command]
 pub fn cmd_relaunch(app: AppHandle, state: State<'_, AppState>) -> AppResult<Value> {
+    // One-shot flag ensures restarting after a language change opens visibly even if the process
+    // originally booted at login with `--tray` / `--minimized` or `--jump-*` flags.
+    let _ = fs::write(state.data_dir.join("relaunch-show.flag"), b"1");
     state.prepare_for_shutdown();
     app.restart();
 }
@@ -1069,9 +1157,11 @@ pub async fn cmd_updater_download_and_install(
     state: State<'_, AppState>,
     url: Option<String>,
 ) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
     let target_url = url.unwrap_or_default();
     updater::download_and_verify_update(
         &app,
+        &state.data_dir,
         env!("CARGO_PKG_VERSION"),
         &target_url,
         &state.updater,
@@ -1086,17 +1176,31 @@ pub fn cmd_updater_cancel_download(state: State<'_, AppState>) -> AppResult<Valu
 }
 
 #[tauri::command]
-pub fn cmd_updater_quit_and_install(
+pub async fn cmd_updater_quit_and_install(
     app: AppHandle,
     state: State<'_, AppState>,
 ) -> AppResult<Value> {
+    state.app_lock.ensure_unlocked()?;
     if shell_win::is_windows_store_runtime() {
         return Ok(json!({ "ok": false, "storeManaged": true }));
     }
-    if let Some(installer_path) = state.updater.take_downloaded_installer()
+    if let Some((installer_path, expected_sha512)) = state.updater.take_downloaded_installer()
         && installer_path.exists()
     {
-        let _ = std::process::Command::new(&installer_path).spawn();
+        let path_for_verify = installer_path.clone();
+        let sha_for_verify = expected_sha512.clone();
+        let verified = tokio::task::spawn_blocking(move || {
+            updater::verify_installer_sha512(&path_for_verify, &sha_for_verify)
+        })
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))??;
+        if !verified {
+            let _ = fs::remove_file(&installer_path);
+            return Err(AppError::Validation(
+                "Downloaded installer failed SHA-512 verification.".to_string(),
+            ));
+        }
+        std::process::Command::new(&installer_path).spawn()?;
         state.prepare_for_shutdown();
         app.exit(0);
         return Ok(json!({ "ok": true }));
@@ -1188,9 +1292,12 @@ pub async fn cmd_ai_uninstall_package(state: State<'_, AppState>) -> AppResult<V
 }
 
 #[tauri::command]
-pub fn cmd_ai_cleanup_storage(state: State<'_, AppState>) -> AppResult<Value> {
+pub async fn cmd_ai_cleanup_storage(state: State<'_, AppState>) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
-    let (removed, freed) = state.ai_core.storage.cleanup_unused_blobs()?;
+    let ai = std::sync::Arc::clone(&state.ai_core);
+    let (removed, freed) = tokio::task::spawn_blocking(move || ai.cleanup_storage())
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))??;
     Ok(json!({ "ok": true, "removedFiles": removed, "freedBytes": freed }))
 }
 
@@ -1245,9 +1352,12 @@ pub async fn cmd_ai_test_ollama_health(
 }
 
 #[tauri::command]
-pub fn cmd_ai_export_diagnostics(state: State<'_, AppState>) -> AppResult<Value> {
+pub async fn cmd_ai_export_diagnostics(state: State<'_, AppState>) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
-    Ok(state.ai_core.build_redacted_diagnostics_report())
+    let ai = std::sync::Arc::clone(&state.ai_core);
+    tokio::task::spawn_blocking(move || ai.build_redacted_diagnostics_report())
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))
 }
 
 #[tauri::command]
@@ -1293,7 +1403,10 @@ pub async fn cmd_ai_daily_brief(
     today_iso: String,
 ) -> AppResult<AiDailyBriefResult> {
     state.app_lock.ensure_unlocked()?;
-    let boot = state.db.get_bootstrap()?;
+    let db = std::sync::Arc::clone(&state.db);
+    let boot = tokio::task::spawn_blocking(move || db.get_bootstrap())
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))??;
     let res = state
         .ai_core
         .daily_brief(&boot.todos, &locale, &today_iso)
@@ -1309,9 +1422,16 @@ pub async fn cmd_ai_transcribe_wav(
     language: String,
 ) -> AppResult<AiTranscriptionResult> {
     state.app_lock.ensure_unlocked()?;
+    const MAX_WAV_BASE64_LEN: usize = 34_000_000;
+    let trimmed = wav_base64.trim();
+    if trimmed.is_empty() || trimmed.len() > MAX_WAV_BASE64_LEN {
+        return Err(AppError::Validation(
+            "WAV audio payload is empty or exceeds size limit.".to_string(),
+        ));
+    }
     use base64::Engine as _;
     let bytes = base64::engine::general_purpose::STANDARD
-        .decode(wav_base64.trim())
+        .decode(trimmed)
         .map_err(|_| AppError::Validation("Invalid base64 WAV audio payload.".to_string()))?;
     state.ai_core.transcribe_wav(&bytes, &language).await
 }
@@ -1323,7 +1443,10 @@ pub async fn cmd_ai_semantic_search(
     top_k: Option<usize>,
 ) -> AppResult<AiSemanticSearchResult> {
     state.app_lock.ensure_unlocked()?;
-    let boot = state.db.get_bootstrap()?;
+    let db = std::sync::Arc::clone(&state.db);
+    let boot = tokio::task::spawn_blocking(move || db.get_bootstrap())
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))??;
     let res = state
         .ai_core
         .semantic_search(&query, &boot.todos, top_k.unwrap_or(8))
@@ -1333,11 +1456,24 @@ pub async fn cmd_ai_semantic_search(
 }
 
 fn schedule_idle_unload(state: &AppState) {
+    let seq = state
+        .ai_idle_unload_seq
+        .fetch_add(1, std::sync::atomic::Ordering::SeqCst)
+        + 1;
+    let seq_ref = std::sync::Arc::clone(&state.ai_idle_unload_seq);
     let ai = std::sync::Arc::clone(&state.ai_core);
-    let secs = ai.storage.load_preferences().idle_unload_seconds.max(30);
     tauri::async_runtime::spawn(async move {
+        let ai_prefs = std::sync::Arc::clone(&ai);
+        let secs = tokio::task::spawn_blocking(move || {
+            ai_prefs.storage.load_preferences().idle_unload_seconds
+        })
+        .await
+        .unwrap_or(120)
+        .max(30);
         tokio::time::sleep(std::time::Duration::from_secs(secs + 2)).await;
-        ai.router.unload_if_idle(secs).await;
+        if seq_ref.load(std::sync::atomic::Ordering::SeqCst) == seq {
+            ai.router.unload_if_idle(secs).await;
+        }
     });
 }
 

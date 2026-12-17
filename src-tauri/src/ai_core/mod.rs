@@ -202,7 +202,11 @@ impl AiCoreService {
             } else {
                 "idle".to_string()
             },
-            task: "idle".to_string(),
+            task: if self.inference_gate.available_permits() == 0 {
+                "running".to_string()
+            } else {
+                "idle".to_string()
+            },
             update: "none".to_string(),
         };
 
@@ -310,8 +314,9 @@ impl AiCoreService {
             _ => {}
         }
 
-        // Unload active inference server cleanly before swapping blobs
+        // Unload active inference server cleanly and clear crash circuit breaker before swapping blobs
         self.router.unload_all().await;
+        self.router.reset_circuit_breaker();
 
         let record = run_managed_install(
             &self.storage,
@@ -326,6 +331,7 @@ impl AiCoreService {
         )
         .await?;
 
+        self.router.reset_circuit_breaker();
         Ok(record)
     }
 
@@ -340,7 +346,16 @@ impl AiCoreService {
     }
 
     pub async fn uninstall_managed_package(&self) -> AppResult<(usize, u64)> {
+        if self
+            .install_running
+            .load(std::sync::atomic::Ordering::SeqCst)
+        {
+            return Err(AppError::Validation(
+                "Cannot uninstall while an AI package installation is in progress.".to_string(),
+            ));
+        }
         self.router.unload_all().await;
+        self.router.reset_circuit_breaker();
         self.storage.clear_active_installation()?;
         self.storage.clear_uninstall_artifacts();
         let cleaned = self.storage.cleanup_unused_blobs()?;
@@ -352,6 +367,18 @@ impl AiCoreService {
             prog.message.clear();
         }
         Ok(cleaned)
+    }
+
+    pub fn cleanup_storage(&self) -> AppResult<(usize, u64)> {
+        if self
+            .install_running
+            .load(std::sync::atomic::Ordering::SeqCst)
+        {
+            return Err(AppError::Validation(
+                "Cannot clean AI storage while an installation is in progress.".to_string(),
+            ));
+        }
+        self.storage.cleanup_unused_blobs()
     }
 
     pub fn update_preferences(
@@ -415,7 +442,10 @@ impl AiCoreService {
 
     /// Exports a redacted diagnostic report (zero user tasks, prompts, audio, or credentials - Section 14.1 & 21).
     pub fn build_redacted_diagnostics_report(&self) -> Value {
-        let snap = self.snapshot(true);
+        let mut snap = self.snapshot(true);
+        if let Some(ref mut hw) = snap.hardware {
+            hw.storage.models_dir = crate::diagnostics::redact_sensitive(&hw.storage.models_dir);
+        }
         json!({
             "generatedAt": now_iso_utc(),
             "appVersion": self.app_version,

@@ -1,6 +1,5 @@
-use std::fs::{self, OpenOptions};
-use std::io::Write;
-use std::path::Path;
+use std::fs;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
@@ -8,6 +7,7 @@ use std::time::{Duration, Instant};
 use futures_util::StreamExt;
 use reqwest::header::{CONTENT_RANGE, ETAG, RANGE};
 use tauri::{AppHandle, Emitter};
+use tokio::io::AsyncWriteExt;
 
 use crate::ai_core::catalog::is_allowed_download_url;
 use crate::ai_core::storage::{
@@ -158,7 +158,7 @@ pub async fn run_managed_install(
                 ));
             }
 
-            while control.is_paused() {
+            if control.is_paused() {
                 emit(
                     InstallStage::Paused,
                     Some(plan.file_name.clone()),
@@ -170,16 +170,33 @@ pub async fn run_managed_install(
                     "Download paused.".to_string(),
                     None,
                 );
-                tokio::time::sleep(Duration::from_millis(250)).await;
-                if control.is_cancelled() {
-                    return Err(AppError::Validation(
-                        "Installation cancelled by user.".to_string(),
-                    ));
+                while control.is_paused() {
+                    tokio::time::sleep(Duration::from_millis(250)).await;
+                    if control.is_cancelled() {
+                        emit(
+                            InstallStage::Cancelled,
+                            Some(plan.file_name.clone()),
+                            idx + 1,
+                            completed_bytes,
+                            0,
+                            None,
+                            true,
+                            "Installation cancelled. Partial download kept in staging for resume."
+                                .to_string(),
+                            None,
+                        );
+                        return Err(AppError::Validation(
+                            "Installation cancelled by user.".to_string(),
+                        ));
+                    }
                 }
             }
 
-            let existing_len = fs::metadata(&part_path).map(|m| m.len()).unwrap_or(0);
-            let saved_etag = fs::read_to_string(&etag_path).ok();
+            let existing_len = tokio::fs::metadata(&part_path)
+                .await
+                .map(|m| m.len())
+                .unwrap_or(0);
+            let saved_etag = tokio::fs::read_to_string(&etag_path).await.ok();
 
             let mut req = client.get(&plan.url);
             if existing_len > 0 {
@@ -216,75 +233,158 @@ pub async fn run_managed_install(
                 .get(ETAG)
                 .and_then(|v| v.to_str().ok())
                 .map(String::from);
+            let content_range = resp
+                .headers()
+                .get(CONTENT_RANGE)
+                .and_then(|v| v.to_str().ok())
+                .map(str::trim);
 
-            let resumed_ok = status.as_u16() == 206
-                && resp.headers().contains_key(CONTENT_RANGE)
-                && match (&saved_etag, &server_etag) {
-                    (Some(a), Some(b)) => a.trim() == b.trim(),
-                    _ => true,
-                };
-
-            if !status.is_success() && status.as_u16() != 206 {
-                let msg = format!(
-                    "Download server returned HTTP {} for {}",
-                    status.as_u16(),
-                    plan.file_name
-                );
-                emit(
-                    InstallStage::Error,
-                    Some(plan.file_name.clone()),
-                    idx + 1,
-                    completed_bytes,
-                    0,
-                    None,
-                    false,
-                    msg.clone(),
-                    Some(msg.clone()),
-                );
-                return Err(AppError::Internal(msg));
+            // Handle HTTP 416 Range Not Satisfiable (already fully downloaded or stale .part file)
+            let mut already_complete_part = false;
+            if status.as_u16() == 416 && existing_len > 0 {
+                let total_from_range = content_range
+                    .and_then(|cr| cr.rsplit('/').next())
+                    .and_then(|s| s.parse::<u64>().ok());
+                if total_from_range == Some(existing_len) {
+                    already_complete_part = true;
+                } else {
+                    let _ = tokio::fs::remove_file(&part_path).await;
+                    let _ = tokio::fs::remove_file(&etag_path).await;
+                    if attempt <= max_attempts {
+                        attempt = attempt.saturating_sub(1);
+                        continue;
+                    }
+                }
             }
 
-            if let Some(ref et) = server_etag {
-                let _ = fs::write(&etag_path, et);
-            }
+            let mut file_downloaded = existing_len;
+            if !already_complete_part {
+                let expected_range_prefix = format!("bytes {existing_len}-");
+                let range_matches =
+                    content_range.is_some_and(|cr| cr.starts_with(&expected_range_prefix));
+                let resumed_ok = status.as_u16() == 206
+                    && existing_len > 0
+                    && range_matches
+                    && match (&saved_etag, &server_etag) {
+                        (Some(a), Some(b)) => a.trim() == b.trim(),
+                        _ => true,
+                    };
 
-            let mut file = if resumed_ok {
-                OpenOptions::new()
-                    .create(true)
-                    .append(true)
-                    .open(&part_path)?
-            } else {
-                OpenOptions::new()
-                    .create(true)
-                    .write(true)
-                    .truncate(true)
-                    .open(&part_path)?
-            };
-
-            let mut file_downloaded = if resumed_ok { existing_len } else { 0 };
-            let started = Instant::now();
-            let mut last_emit = Instant::now();
-            let mut stream = resp.bytes_stream();
-            let mut stream_err: Option<String> = None;
-
-            while let Some(chunk_res) = stream.next().await {
-                if control.is_cancelled() {
+                if !status.is_success() && status.as_u16() != 206 {
+                    let msg = format!(
+                        "Download server returned HTTP {} for {}",
+                        status.as_u16(),
+                        plan.file_name
+                    );
                     emit(
-                        InstallStage::Cancelled,
+                        InstallStage::Error,
                         Some(plan.file_name.clone()),
                         idx + 1,
-                        completed_bytes + file_downloaded,
+                        completed_bytes,
                         0,
                         None,
-                        resumed_ok || file_downloaded > 0,
-                        "Installation cancelled. Partial file preserved in staging.".to_string(),
-                        None,
+                        false,
+                        msg.clone(),
+                        Some(msg.clone()),
                     );
-                    return Err(AppError::Validation(
-                        "Installation cancelled by user.".to_string(),
-                    ));
+                    return Err(AppError::Internal(msg));
                 }
-                while control.is_paused() {
+
+                if let Some(ref et) = server_etag {
+                    let _ = tokio::fs::write(&etag_path, et).await;
+                }
+
+                let mut file = if resumed_ok {
+                    tokio::fs::OpenOptions::new()
+                        .create(true)
+                        .append(true)
+                        .open(&part_path)
+                        .await?
+                } else {
+                    tokio::fs::OpenOptions::new()
+                        .create(true)
+                        .write(true)
+                        .truncate(true)
+                        .open(&part_path)
+                        .await?
+                };
+
+                file_downloaded = if resumed_ok { existing_len } else { 0 };
+                let started = Instant::now();
+                let mut last_emit = Instant::now();
+                let mut stream = resp.bytes_stream();
+                let mut stream_err: Option<String> = None;
+                let mut paused_mid_stream = false;
+
+                while let Some(chunk_res) = stream.next().await {
+                    if control.is_cancelled() {
+                        let _ = file.flush().await;
+                        emit(
+                            InstallStage::Cancelled,
+                            Some(plan.file_name.clone()),
+                            idx + 1,
+                            completed_bytes + file_downloaded,
+                            0,
+                            None,
+                            resumed_ok || file_downloaded > 0,
+                            "Installation cancelled. Partial file preserved in staging."
+                                .to_string(),
+                            None,
+                        );
+                        return Err(AppError::Validation(
+                            "Installation cancelled by user.".to_string(),
+                        ));
+                    }
+                    if control.is_paused() {
+                        paused_mid_stream = true;
+                        break;
+                    }
+
+                    match chunk_res {
+                        Ok(chunk) => {
+                            file.write_all(&chunk).await?;
+                            file_downloaded = file_downloaded.saturating_add(chunk.len() as u64);
+                            if last_emit.elapsed() >= Duration::from_millis(200) {
+                                let elapsed_s = started.elapsed().as_secs_f64().max(0.1);
+                                let delta = file_downloaded.saturating_sub(if resumed_ok {
+                                    existing_len
+                                } else {
+                                    0
+                                });
+                                let speed = (delta as f64 / elapsed_s) as u64;
+                                let overall = completed_bytes.saturating_add(file_downloaded);
+                                let remaining = total_bytes.saturating_sub(overall);
+                                let eta = if speed > 1024 {
+                                    Some(remaining / speed)
+                                } else {
+                                    None
+                                };
+                                emit(
+                                    InstallStage::Downloading,
+                                    Some(plan.file_name.clone()),
+                                    idx + 1,
+                                    overall,
+                                    speed,
+                                    eta,
+                                    resumed_ok,
+                                    format!("Downloading {}", plan.file_name),
+                                    None,
+                                );
+                                last_emit = Instant::now();
+                            }
+                        }
+                        Err(e) => {
+                            stream_err = Some(e.to_string());
+                            break;
+                        }
+                    }
+                }
+
+                file.flush().await?;
+                drop(file);
+                drop(stream);
+
+                if paused_mid_stream {
                     emit(
                         InstallStage::Paused,
                         Some(plan.file_name.clone()),
@@ -296,78 +396,53 @@ pub async fn run_managed_install(
                         "Download paused.".to_string(),
                         None,
                     );
-                    tokio::time::sleep(Duration::from_millis(250)).await;
-                    if control.is_cancelled() {
-                        return Err(AppError::Validation(
-                            "Installation cancelled by user.".to_string(),
-                        ));
-                    }
-                }
-
-                match chunk_res {
-                    Ok(chunk) => {
-                        file.write_all(&chunk)?;
-                        file_downloaded = file_downloaded.saturating_add(chunk.len() as u64);
-                        if last_emit.elapsed() >= Duration::from_millis(200) {
-                            let elapsed_s = started.elapsed().as_secs_f64().max(0.1);
-                            let delta = file_downloaded.saturating_sub(if resumed_ok {
-                                existing_len
-                            } else {
-                                0
-                            });
-                            let speed = (delta as f64 / elapsed_s) as u64;
-                            let overall = completed_bytes.saturating_add(file_downloaded);
-                            let remaining = total_bytes.saturating_sub(overall);
-                            let eta = if speed > 1024 {
-                                Some(remaining / speed)
-                            } else {
-                                None
-                            };
+                    while control.is_paused() {
+                        tokio::time::sleep(Duration::from_millis(250)).await;
+                        if control.is_cancelled() {
                             emit(
-                                InstallStage::Downloading,
+                                InstallStage::Cancelled,
                                 Some(plan.file_name.clone()),
                                 idx + 1,
-                                overall,
-                                speed,
-                                eta,
-                                resumed_ok,
-                                format!("Downloading {}", plan.file_name),
+                                completed_bytes + file_downloaded,
+                                0,
+                                None,
+                                true,
+                                "Installation cancelled. Partial file preserved in staging."
+                                    .to_string(),
                                 None,
                             );
-                            last_emit = Instant::now();
+                            return Err(AppError::Validation(
+                                "Installation cancelled by user.".to_string(),
+                            ));
                         }
                     }
-                    Err(e) => {
-                        stream_err = Some(e.to_string());
-                        break;
-                    }
-                }
-            }
-
-            file.flush()?;
-            drop(file);
-
-            if let Some(err_str) = stream_err {
-                if attempt < max_attempts {
-                    tokio::time::sleep(Duration::from_secs(2 * attempt as u64)).await;
+                    // Reconnect cleanly from saved byte offset without consuming a retry attempt
+                    attempt = attempt.saturating_sub(1);
                     continue;
                 }
-                let msg = format!("Interrupted download for {}: {err_str}", plan.file_name);
-                emit(
-                    InstallStage::Error,
-                    Some(plan.file_name.clone()),
-                    idx + 1,
-                    completed_bytes + file_downloaded,
-                    0,
-                    None,
-                    true,
-                    msg.clone(),
-                    Some(msg.clone()),
-                );
-                return Err(AppError::Internal(msg));
+
+                if let Some(err_str) = stream_err {
+                    if attempt < max_attempts {
+                        tokio::time::sleep(Duration::from_secs(2 * attempt as u64)).await;
+                        continue;
+                    }
+                    let msg = format!("Interrupted download for {}: {err_str}", plan.file_name);
+                    emit(
+                        InstallStage::Error,
+                        Some(plan.file_name.clone()),
+                        idx + 1,
+                        completed_bytes + file_downloaded,
+                        0,
+                        None,
+                        true,
+                        msg.clone(),
+                        Some(msg.clone()),
+                    );
+                    return Err(AppError::Internal(msg));
+                }
             }
 
-            // Verification stage (SHA-256 + binary format header smoke check)
+            // Verification stage (SHA-256 + binary format header smoke check offloaded to blocking pool)
             emit(
                 InstallStage::Verifying,
                 Some(plan.file_name.clone()),
@@ -380,9 +455,13 @@ pub async fn run_managed_install(
                 None,
             );
 
-            let (digest, actual_bytes) = sha256_file(&part_path)?;
+            let part_for_hash = part_path.clone();
+            let (digest, actual_bytes) =
+                tokio::task::spawn_blocking(move || sha256_file(&part_for_hash))
+                    .await
+                    .map_err(|e| AppError::Internal(e.to_string()))??;
             if actual_bytes == 0 {
-                let _ = fs::remove_file(&part_path);
+                let _ = tokio::fs::remove_file(&part_path).await;
                 return Err(AppError::Validation(format!(
                     "Downloaded file {} was empty.",
                     plan.file_name
@@ -391,7 +470,7 @@ pub async fn run_managed_install(
             if let Some(ref expected_sha) = plan.sha256
                 && !digest.eq_ignore_ascii_case(expected_sha)
             {
-                let _ = fs::remove_file(&part_path);
+                let _ = tokio::fs::remove_file(&part_path).await;
                 let msg = format!("SHA-256 verification failed for {}", plan.file_name);
                 emit(
                     InstallStage::Error,
@@ -407,7 +486,13 @@ pub async fn run_managed_install(
                 return Err(AppError::Validation(msg));
             }
 
-            verify_model_magic_header(&part_path, &plan.file_name)?;
+            let part_for_magic = part_path.clone();
+            let name_for_magic = plan.file_name.clone();
+            tokio::task::spawn_blocking(move || {
+                verify_model_magic_header(&part_for_magic, &name_for_magic)
+            })
+            .await
+            .map_err(|e| AppError::Internal(e.to_string()))??;
 
             // Atomic move into content-addressed blobs/ directory
             emit(
@@ -426,13 +511,13 @@ pub async fn run_managed_install(
             let blob_rel = format!("blobs/{}", safe_name.to_string_lossy().replace('\\', "/"));
             let blob_dest = storage.root_dir.join(&blob_rel);
             if let Some(parent) = blob_dest.parent() {
-                fs::create_dir_all(parent)?;
+                tokio::fs::create_dir_all(parent).await?;
             }
             if blob_dest.exists() {
-                let _ = fs::remove_file(&blob_dest);
+                let _ = tokio::fs::remove_file(&blob_dest).await;
             }
-            fs::rename(&part_path, &blob_dest)?;
-            let _ = fs::remove_file(&etag_path);
+            tokio::fs::rename(&part_path, &blob_dest).await?;
+            let _ = tokio::fs::remove_file(&etag_path).await;
 
             let mut extracted_subdir = None;
             if plan.is_archive
@@ -440,14 +525,22 @@ pub async fn run_managed_install(
             {
                 let safe_sub = sanitize_archive_relative_path(sub)?;
                 let target_dir = storage.runtimes_dir.join(&safe_sub);
-                if target_dir.exists() {
-                    let _ = fs::remove_dir_all(&target_dir);
-                }
-                if plan.file_name.to_ascii_lowercase().ends_with(".zip") {
-                    extract_zip_safely(&blob_dest, &target_dir)?;
-                } else if plan.file_name.to_ascii_lowercase().ends_with(".tar.bz2") {
-                    extract_tar_bz2_safely(&blob_dest, &target_dir)?;
-                }
+                let blob_for_extract = blob_dest.clone();
+                let target_for_extract = target_dir.clone();
+                let lower_name = plan.file_name.to_ascii_lowercase();
+                tokio::task::spawn_blocking(move || -> AppResult<()> {
+                    if target_for_extract.exists() {
+                        let _ = fs::remove_dir_all(&target_for_extract);
+                    }
+                    if lower_name.ends_with(".zip") {
+                        extract_zip_safely(&blob_for_extract, &target_for_extract)?;
+                    } else if lower_name.ends_with(".tar.bz2") {
+                        extract_tar_bz2_safely(&blob_for_extract, &target_for_extract)?;
+                    }
+                    Ok(())
+                })
+                .await
+                .map_err(|e| AppError::Internal(e.to_string()))??;
                 extracted_subdir = Some(safe_sub.to_string_lossy().to_string());
             }
 
@@ -564,13 +657,34 @@ pub fn verify_model_magic_header(path: &Path, file_name: &str) -> AppResult<()> 
     Ok(())
 }
 
-/// Safe `.tar.bz2` extraction on Windows using built-in `bsdtar` ONLY after pre-listing
-/// and validating every single path entry against Zip-Slip / root escape.
+fn resolve_system_tar_exe() -> PathBuf {
+    #[cfg(windows)]
+    {
+        if let Some(sysroot) = std::env::var_os("SystemRoot") {
+            let candidate = PathBuf::from(sysroot).join("System32").join("tar.exe");
+            if candidate.is_file() {
+                return candidate;
+            }
+        }
+        PathBuf::from(r"C:\Windows\System32\tar.exe")
+    }
+    #[cfg(not(windows))]
+    {
+        PathBuf::from("/usr/bin/tar")
+    }
+}
+
+/// Safe `.tar.bz2` extraction on Windows using `%SystemRoot%\System32\tar.exe` ONLY after verbose
+/// pre-listing (`-tvjf`) verifies entry types (no symlinks/hardlinks/devices), cumulative
+/// uncompressed size (<= 512 MB), and every path against Zip-Slip / root escape.
 fn extract_tar_bz2_safely(archive_path: &Path, dest_dir: &Path) -> AppResult<()> {
     use std::process::Command;
 
-    let mut list_cmd = Command::new("tar");
-    list_cmd.arg("-tjf").arg(archive_path);
+    const MAX_EXTRACTED_BYTES: u64 = 512 * 1024 * 1024;
+    let tar_exe = resolve_system_tar_exe();
+
+    let mut list_cmd = Command::new(&tar_exe);
+    list_cmd.arg("-tvjf").arg(archive_path);
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -585,7 +699,62 @@ fn extract_tar_bz2_safely(archive_path: &Path, dest_dir: &Path) -> AppResult<()>
         ));
     }
 
-    let entries: Vec<&str> = std::str::from_utf8(&list_out.stdout)
+    let verbose_lines: Vec<&str> = std::str::from_utf8(&list_out.stdout)
+        .unwrap_or("")
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .collect();
+    if verbose_lines.len() > 1024 {
+        return Err(AppError::Validation(
+            "Archive exceeds safe entry limit.".to_string(),
+        ));
+    }
+
+    let mut total_uncompressed: u64 = 0;
+    for line in &verbose_lines {
+        let first_char = line.chars().next().unwrap_or('?');
+        if first_char != '-' && first_char != 'd' {
+            return Err(AppError::Validation(
+                "Archive contains disallowed non-regular entry type (link or special file)."
+                    .to_string(),
+            ));
+        }
+        if line.contains(" -> ") || line.contains(" link to ") {
+            return Err(AppError::Validation(
+                "Archive contains disallowed link target.".to_string(),
+            ));
+        }
+        // bsdtar `-tv` output: `<perms> <links> <owner> <group> <size> <mon> <day> <time/year> <name>`
+        let fields: Vec<&str> = line.split_whitespace().collect();
+        if let Some(size_str) = fields.get(4)
+            && let Ok(sz) = size_str.parse::<u64>()
+        {
+            total_uncompressed = total_uncompressed.saturating_add(sz);
+            if total_uncompressed > MAX_EXTRACTED_BYTES {
+                return Err(AppError::Validation(
+                    "Archive exceeds safe uncompressed extraction limit.".to_string(),
+                ));
+            }
+        }
+    }
+
+    // Also run plain `-tjf` to get exact unparsed paths (handles spaces in filenames cleanly)
+    let mut names_cmd = Command::new(&tar_exe);
+    names_cmd.arg("-tjf").arg(archive_path);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        names_cmd.creation_flags(0x0800_0000);
+    }
+    let names_out = names_cmd
+        .output()
+        .map_err(|e| AppError::Internal(format!("tar path listing failed: {e}")))?;
+    if !names_out.status.success() {
+        return Err(AppError::Validation(
+            "Failed to inspect tar.bz2 archive paths.".to_string(),
+        ));
+    }
+    let entries: Vec<&str> = std::str::from_utf8(&names_out.stdout)
         .unwrap_or("")
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -600,7 +769,7 @@ fn extract_tar_bz2_safely(archive_path: &Path, dest_dir: &Path) -> AppResult<()>
     }
 
     fs::create_dir_all(dest_dir)?;
-    let mut extract_cmd = Command::new("tar");
+    let mut extract_cmd = Command::new(&tar_exe);
     extract_cmd
         .arg("-xjf")
         .arg(archive_path)

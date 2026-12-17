@@ -56,9 +56,12 @@ pub fn is_valid_iso_date(ymd: &str) -> bool {
 }
 
 pub fn crash_filename_stamp_and_iso() -> (String, String) {
+    use std::sync::atomic::{AtomicU32, Ordering};
+    static CRASH_SEQ: AtomicU32 = AtomicU32::new(0);
+    let seq = CRASH_SEQ.fetch_add(1, Ordering::Relaxed) % 1000;
     let utc = OffsetDateTime::now_utc();
     let stamp = format!(
-        "{:04}{:02}{:02}-{:02}{:02}{:02}-{}",
+        "{:04}{:02}{:02}-{:02}{:02}{:02}-{:03}-{:03}",
         utc.year(),
         u8::from(utc.month()),
         utc.day(),
@@ -66,6 +69,7 @@ pub fn crash_filename_stamp_and_iso() -> (String, String) {
         utc.minute(),
         utc.second(),
         utc.millisecond(),
+        seq,
     );
     (stamp, format_utc_iso_millis(utc))
 }

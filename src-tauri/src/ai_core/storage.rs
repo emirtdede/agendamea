@@ -41,6 +41,7 @@ pub struct BlobRecord {
     pub extracted_dir: Option<String>,
 }
 
+#[derive(Debug, Clone)]
 pub struct AiStorage {
     pub root_dir: PathBuf,
     pub blobs_dir: PathBuf,
@@ -313,11 +314,21 @@ impl AiStorage {
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent)?;
         }
-        let tmp = path.with_extension("json.tmp");
+        let mut tmp_os = path.as_os_str().to_os_string();
+        tmp_os.push(format!(
+            ".tmp-{}-{}",
+            std::process::id(),
+            uuid::Uuid::new_v4().simple()
+        ));
+        let tmp = PathBuf::from(tmp_os);
         let payload = serde_json::to_string_pretty(value)
             .map_err(|e| AppError::Internal(format!("JSON serialization error: {e}")))?;
         fs::write(&tmp, payload)?;
-        fs::rename(&tmp, path)?;
+        if fs::rename(&tmp, path).is_err() {
+            let copy_res = fs::copy(&tmp, path);
+            let _ = fs::remove_file(&tmp);
+            copy_res?;
+        }
         Ok(())
     }
 }
@@ -460,7 +471,7 @@ pub fn extract_zip_safely(zip_path: &Path, dest_dir: &Path) -> AppResult<usize> 
             )));
         }
 
-        if raw_name.ends_with('/') {
+        if raw_name.ends_with('/') || raw_name.ends_with('\\') {
             continue;
         }
 
@@ -472,8 +483,8 @@ pub fn extract_zip_safely(zip_path: &Path, dest_dir: &Path) -> AppResult<usize> 
             )));
         }
 
-        total_written = total_written.saturating_add(uncomp_size);
-        if total_written > MAX_ARCHIVE_EXTRACTED_BYTES {
+        let remaining = MAX_ARCHIVE_EXTRACTED_BYTES.saturating_sub(total_written);
+        if uncomp_size > remaining {
             return Err(AppError::Validation(
                 "Archive exceeded safe extraction byte ceiling".to_string(),
             ));
@@ -502,14 +513,27 @@ pub fn extract_zip_safely(zip_path: &Path, dest_dir: &Path) -> AppResult<usize> 
         let slice = &data[payload_start..payload_end];
 
         let decoded: Vec<u8> = match compression {
-            0 => slice.to_vec(),
+            0 => {
+                if slice.len() as u64 > remaining {
+                    return Err(AppError::Validation(
+                        "Archive exceeded safe extraction byte ceiling".to_string(),
+                    ));
+                }
+                slice.to_vec()
+            }
             8 => {
                 let mut decoder = DeflateDecoder::new(slice);
-                let mut out = Vec::with_capacity(uncomp_size.min(16 * 1024 * 1024) as usize);
+                let mut out =
+                    Vec::with_capacity(uncomp_size.min(remaining).min(16 * 1024 * 1024) as usize);
                 decoder
                     .by_ref()
-                    .take(MAX_ARCHIVE_EXTRACTED_BYTES)
+                    .take(remaining.saturating_add(1))
                     .read_to_end(&mut out)?;
+                if out.len() as u64 > remaining {
+                    return Err(AppError::Validation(
+                        "Archive exceeded safe extraction byte ceiling".to_string(),
+                    ));
+                }
                 out
             }
             other => {
@@ -518,6 +542,18 @@ pub fn extract_zip_safely(zip_path: &Path, dest_dir: &Path) -> AppResult<usize> 
                 )));
             }
         };
+
+        if decoded.len() as u64 != uncomp_size {
+            return Err(AppError::Validation(format!(
+                "ZIP entry size mismatch while extracting {raw_name}"
+            )));
+        }
+        total_written = total_written.saturating_add(decoded.len() as u64);
+        if total_written > MAX_ARCHIVE_EXTRACTED_BYTES {
+            return Err(AppError::Validation(
+                "Archive exceeded safe extraction byte ceiling".to_string(),
+            ));
+        }
 
         let actual_crc = crc32fast::hash(&decoded);
         if actual_crc != expected_crc {

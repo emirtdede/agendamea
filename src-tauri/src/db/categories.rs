@@ -111,7 +111,7 @@ pub fn create_category(conn: &mut Connection, input: CreateCategoryInput) -> App
         [],
         |row| row.get(0),
     )?;
-    let sort_order = max_order + 1;
+    let sort_order = max_order.saturating_add(1);
     let now = now_utc_iso_millis();
 
     tx.execute(

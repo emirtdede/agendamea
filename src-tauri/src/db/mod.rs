@@ -536,13 +536,17 @@ fn open_connection_with_recovery(db_path: &Path) -> AppResult<Connection> {
             let mut backup_os = db_path.as_os_str().to_os_string();
             backup_os.push(format!(".corrupt-{ts}.bak"));
             let backup_path = PathBuf::from(backup_os);
-            if db_path.exists() {
-                let _ = fs::rename(db_path, &backup_path);
-            }
-            for suffix in ["-wal", "-shm"] {
-                let mut sidecar = db_path.as_os_str().to_os_string();
-                sidecar.push(suffix);
-                let _ = fs::remove_file(PathBuf::from(sidecar));
+            let renamed_ok = if db_path.exists() {
+                fs::rename(db_path, &backup_path).is_ok()
+            } else {
+                true
+            };
+            if renamed_ok {
+                for suffix in ["-wal", "-shm"] {
+                    let mut sidecar = db_path.as_os_str().to_os_string();
+                    sidecar.push(suffix);
+                    let _ = fs::remove_file(PathBuf::from(sidecar));
+                }
             }
             let conn = try_open()?;
             Ok(conn)
@@ -575,19 +579,12 @@ fn configure_and_migrate(conn: &Connection, in_memory: bool) -> rusqlite::Result
 
     let current_version: i32 = conn.pragma_query_value(None, "user_version", |r| r.get(0))?;
     if current_version >= SCHEMA_VERSION {
-        // Verify tables exist & self-heal FTS5 if needed
-        let todo_count: Result<i64, _> =
-            conn.query_row("SELECT COUNT(*) FROM todos", [], |r| r.get(0));
-        let fts_count: Result<i64, _> =
-            conn.query_row("SELECT COUNT(*) FROM todos_fts", [], |r| r.get(0));
-        match (todo_count, fts_count) {
-            (Ok(tc), Ok(fc)) if tc != fc => {
-                let _ = conn.execute_batch("INSERT INTO todos_fts(todos_fts) VALUES('rebuild');");
-            }
-            (Ok(_), Err(_)) => {
-                let _ = conn.execute_batch("INSERT INTO todos_fts(todos_fts) VALUES('rebuild');");
-            }
-            _ => {}
+        // Run real FTS5 inverted-index integrity check (external-content COUNT(*) always matches todos)
+        if conn
+            .execute_batch("INSERT INTO todos_fts(todos_fts) VALUES('integrity-check');")
+            .is_err()
+        {
+            let _ = conn.execute_batch("INSERT INTO todos_fts(todos_fts) VALUES('rebuild');");
         }
         return Ok(());
     }

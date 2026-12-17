@@ -86,10 +86,7 @@ pub const SETTING_KEYS: &[&str] = &[
     "autoUpdateCheck",
     "themeCustomized",
     "onboardingCompleted",
-    "onedriveConnected",
     "onedriveAutoSync",
-    "onedriveAccountEmail",
-    "onedriveLastSyncedAt",
     "onedriveCustomPath",
     "weekStartsOn",
     "timeFormat",
@@ -337,10 +334,15 @@ pub fn clamp_lead_minutes(raw: i64) -> i32 {
     raw.clamp(1, 180) as i32
 }
 
+const MAX_CUSTOM_SHORTCUTS: usize = 64;
+
 pub fn sanitize_custom_shortcuts(val: &Value) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
     if let Some(obj) = val.as_object() {
         for (k, v) in obj {
+            if out.len() >= MAX_CUSTOM_SHORTCUTS {
+                break;
+            }
             let key = k.trim();
             if key.is_empty() || key.len() > 64 {
                 continue;
@@ -376,7 +378,10 @@ fn parse_bool(raw: Option<&String>) -> bool {
 
 pub fn read_settings_from_db(conn: &Connection) -> AppResult<AppSettings> {
     let mut map: HashMap<String, String> = HashMap::new();
-    let mut stmt = conn.prepare("SELECT key, value FROM settings")?;
+    let mut stmt = conn.prepare(
+        "SELECT key, value FROM settings WHERE key NOT IN \
+         ('sentReminderKeys', 'updaterEtagCache', 'appLockSecretHash', 'appLockRecoveryHash')",
+    )?;
     let rows = stmt.query_map([], |row| {
         Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
     })?;
@@ -806,15 +811,24 @@ pub fn apply_settings_patch_to_db(conn: &Connection, patch: &Value) -> AppResult
         stmt.execute(params!["closeBehavior", cb])?;
     }
 
-    if let Some(lang) = obj.get("language").and_then(|v| v.as_str())
-        && is_valid_language_code(lang)
-    {
-        stmt.execute(params!["language", lang])?;
+    if let Some(lang) = obj.get("language").and_then(|v| v.as_str()) {
+        let canonical = resolve_system_language(lang, "");
+        if is_valid_language_code(&canonical) {
+            stmt.execute(params!["language", canonical])?;
+        }
     }
 
     if let Some(path) = obj.get("onedriveCustomPath").and_then(|v| v.as_str()) {
         let trimmed: String = path.trim().chars().take(500).collect();
-        stmt.execute(params!["onedriveCustomPath", trimmed])?;
+        if trimmed.is_empty() {
+            stmt.execute(params!["onedriveCustomPath", ""])?;
+        } else if let Ok(safe) = crate::security::allowlist::assert_safe_local_sync_folder(&trimmed)
+        {
+            stmt.execute(params![
+                "onedriveCustomPath",
+                safe.to_string_lossy().as_ref()
+            ])?;
+        }
     }
 
     if let Some(key) = obj

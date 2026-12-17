@@ -58,6 +58,15 @@ impl CloudSyncService {
         self.data_dir.join("Backups")
     }
 
+    fn resolve_validated_folder(&self, configured_raw: Option<&str>) -> AppResult<(PathBuf, bool)> {
+        let custom = configured_raw.map(str::trim).unwrap_or("");
+        if custom.is_empty() {
+            return Ok((self.detect_default_folder(), false));
+        }
+        let safe = assert_safe_local_sync_folder(custom)?;
+        Ok((safe, true))
+    }
+
     pub fn resolve_status(&self) -> AppResult<OneDriveStatus> {
         let settings = self.db.get_settings()?;
         let custom = settings
@@ -65,11 +74,13 @@ impl CloudSyncService {
             .as_deref()
             .map(str::trim)
             .unwrap_or("");
-        let connected = !custom.is_empty();
-        let folder = if connected {
-            PathBuf::from(custom)
+        let (folder, connected) = if custom.is_empty() {
+            (self.detect_default_folder(), false)
         } else {
-            self.detect_default_folder()
+            match assert_safe_local_sync_folder(custom) {
+                Ok(safe) => (safe, true),
+                Err(_) => (self.detect_default_folder(), false),
+            }
         };
         let sync_file = folder.join(PRIMARY_SYNC_FILE);
         let candidates = list_candidate_files(&folder);
@@ -155,16 +166,13 @@ impl CloudSyncService {
     }
 
     pub fn sync_pull(&self) -> AppResult<(OneDriveStatus, BootstrapPayload)> {
-        let current = self.resolve_status()?;
-        let folder = current
-            .folder_path
-            .as_deref()
-            .map(PathBuf::from)
-            .unwrap_or_else(|| self.detect_default_folder());
+        let settings = self.db.get_settings()?;
+        let (folder, connected) =
+            self.resolve_validated_folder(settings.onedrive_custom_path.as_deref())?;
         let valid = read_valid_backup(&folder).ok_or_else(|| {
             AppError::Validation("OneDrive yedek dosyası bulunamadı.".to_string())
         })?;
-        if !current.connected {
+        if !connected {
             self.db.update_settings(&json!({
                 "onedriveCustomPath": folder.to_string_lossy().to_string(),
                 "onedriveAutoSync": true,
@@ -175,12 +183,9 @@ impl CloudSyncService {
     }
 
     pub fn list_backups(&self) -> AppResult<Vec<CloudBackupFileEntry>> {
-        let status = self.resolve_status()?;
-        let folder = status
-            .folder_path
-            .as_deref()
-            .map(PathBuf::from)
-            .unwrap_or_else(|| self.detect_default_folder());
+        let settings = self.db.get_settings()?;
+        let (folder, _) =
+            self.resolve_validated_folder(settings.onedrive_custom_path.as_deref())?;
         let mut out = Vec::new();
         for file_path in list_candidate_files(&folder) {
             if let Some(parsed) = parse_backup_file(&file_path) {
@@ -223,12 +228,9 @@ impl CloudSyncService {
                 "Seçilen yedek dosyası bulunamadı veya geçersiz.".to_string(),
             ));
         }
-        let status = self.resolve_status()?;
-        let folder = status
-            .folder_path
-            .as_deref()
-            .map(PathBuf::from)
-            .unwrap_or_else(|| self.detect_default_folder());
+        let settings = self.db.get_settings()?;
+        let (folder, _) =
+            self.resolve_validated_folder(settings.onedrive_custom_path.as_deref())?;
         let target = folder.join(clean);
         let parsed = parse_backup_file(&target).ok_or_else(|| {
             AppError::Validation("Seçilen yedek dosyası bulunamadı veya geçersiz.".to_string())
@@ -261,18 +263,11 @@ impl CloudSyncService {
 
         let settings = self.db.get_settings()?;
         let folder = match target_folder {
-            Some(p) => p.to_path_buf(),
+            Some(p) => assert_safe_local_sync_folder(&p.to_string_lossy())?,
             None => {
-                let configured = settings
-                    .onedrive_custom_path
-                    .as_deref()
-                    .map(str::trim)
-                    .unwrap_or("");
-                if !configured.is_empty() {
-                    PathBuf::from(configured)
-                } else {
-                    self.detect_default_folder()
-                }
+                let (safe, _) =
+                    self.resolve_validated_folder(settings.onedrive_custom_path.as_deref())?;
+                safe
             }
         };
         fs::create_dir_all(&folder)?;
@@ -358,8 +353,9 @@ pub fn atomic_write_json_file(target_path: &Path, json_text: &str) -> AppResult<
 
     fs::write(&tmp_path, json_text.as_bytes())?;
     if fs::rename(&tmp_path, target_path).is_err() {
-        fs::copy(&tmp_path, target_path)?;
+        let copy_res = fs::copy(&tmp_path, target_path);
         let _ = fs::remove_file(&tmp_path);
+        copy_res?;
     }
     Ok(())
 }

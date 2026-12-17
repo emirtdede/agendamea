@@ -13,7 +13,8 @@ pub fn is_allowed_external_url(raw_url: &str) -> bool {
     if lower == "ms-settings:notifications" {
         return true;
     }
-    if lower.starts_with("ms-windows-store://pdp/?productid=9mt5x1ngzjxz") {
+    const STORE_PDP: &str = "ms-windows-store://pdp/?productid=9mt5x1ngzjxz";
+    if lower == STORE_PDP || lower.starts_with(&format!("{STORE_PDP}&")) {
         return true;
     }
 
@@ -22,8 +23,17 @@ pub fn is_allowed_external_url(raw_url: &str) -> bool {
     };
 
     if parsed.scheme() == "mailto" {
+        if parsed.query().is_some() || parsed.fragment().is_some() {
+            return false;
+        }
         let addr = parsed.path().to_ascii_lowercase();
-        return addr.ends_with("@vellium.dev") && addr.len() > "@vellium.dev".len();
+        let local = addr.strip_suffix("@vellium.dev").unwrap_or("");
+        return !local.is_empty()
+            && local.len() <= 64
+            && !local.contains('@')
+            && local
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-' | b'+'));
     }
 
     if parsed.scheme() != "https" {
@@ -98,7 +108,11 @@ pub fn assert_safe_local_sync_folder(raw_folder: &str) -> AppResult<PathBuf> {
         ));
     }
     let path = PathBuf::from(trimmed);
-    if !path.is_absolute() {
+    if !path.is_absolute()
+        || path
+            .components()
+            .any(|c| matches!(c, std::path::Component::ParentDir))
+    {
         return Err(AppError::Validation(
             "Eşitleme klasörü tam yerel yol olmalıdır.".to_string(),
         ));
@@ -117,17 +131,59 @@ pub fn assert_safe_local_sync_folder(raw_folder: &str) -> AppResult<PathBuf> {
             "Sürücü kök dizini doğrudan eşitleme klasörü olarak kullanılamaz.".to_string(),
         ));
     }
-    if is_symlink_or_reparse(&path) {
-        return Err(AppError::Validation(
-            "Sembolik bağlantı klasörleri eşitleme hedefi olamaz.".to_string(),
-        ));
+    for ancestor in path.ancestors() {
+        if ancestor.parent().is_none() {
+            break;
+        }
+        if is_symlink_or_reparse(ancestor) {
+            return Err(AppError::Validation(
+                "Sembolik bağlantı klasörleri eşitleme hedefi olamaz.".to_string(),
+            ));
+        }
     }
     Ok(path)
 }
 
 fn is_symlink_or_reparse(path: &Path) -> bool {
     match std::fs::symlink_metadata(path) {
-        Ok(meta) => meta.file_type().is_symlink(),
+        Ok(meta) => {
+            if meta.file_type().is_symlink() {
+                return true;
+            }
+            #[cfg(windows)]
+            {
+                use std::os::windows::fs::MetadataExt;
+                const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0400;
+                // Only flag directory junctions/reparse points that are NOT OneDrive/cloud placeholder files
+                const FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS: u32 = 0x0040_0000;
+                const FILE_ATTRIBUTE_RECALL_ON_OPEN: u32 = 0x0004_0000;
+                let attrs = meta.file_attributes();
+                let is_reparse = (attrs & FILE_ATTRIBUTE_REPARSE_POINT) != 0;
+                let is_cloud_placeholder = (attrs
+                    & (FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS | FILE_ATTRIBUTE_RECALL_ON_OPEN))
+                    != 0;
+                if is_reparse && !is_cloud_placeholder {
+                    // Distinguish NTFS symlink/junction from benign cloud-sync folder reparse tags
+                    // by checking canonicalization mismatch or symlink flag; standard OneDrive folders
+                    // carry IO_REPARSE_TAG_CLOUD_* (0x9000_xxxx), whereas junctions carry 0xA000_0003.
+                    if let Ok(canon) = std::fs::canonicalize(path) {
+                        let norm_in = path
+                            .to_string_lossy()
+                            .to_ascii_lowercase()
+                            .replace('/', "\\");
+                        let norm_canon = canon
+                            .to_string_lossy()
+                            .trim_start_matches("\\\\?\\")
+                            .to_ascii_lowercase()
+                            .replace('/', "\\");
+                        if norm_in != norm_canon {
+                            return true;
+                        }
+                    }
+                }
+            }
+            false
+        }
         Err(_) => false,
     }
 }
@@ -160,6 +216,18 @@ mod tests {
         assert!(!is_allowed_external_url("javascript:alert(1)"));
         assert!(!is_allowed_external_url("file:///C:/Windows/win.ini"));
         assert!(!is_allowed_external_url("mailto:attacker@evil.com"));
+        assert!(!is_allowed_external_url(
+            "mailto:attacker@evil.com,support@vellium.dev"
+        ));
+        assert!(!is_allowed_external_url(
+            "mailto:support@vellium.dev?cc=attacker@evil.com"
+        ));
+        assert!(!is_allowed_external_url(
+            "ms-windows-store://pdp/?ProductId=9MT5X1NGZJXZevil"
+        ));
+        assert!(is_allowed_external_url(
+            "ms-windows-store://pdp/?ProductId=9MT5X1NGZJXZ&mode=mini"
+        ));
     }
 
     #[test]
@@ -167,6 +235,9 @@ mod tests {
         assert!(assert_safe_local_sync_folder("\\\\server\\share\\backup").is_err());
         assert!(assert_safe_local_sync_folder("C:\\").is_err());
         assert!(assert_safe_local_sync_folder("C:\\Windows\\System32").is_err());
+        assert!(
+            assert_safe_local_sync_folder("C:\\Users\\Test\\..\\..\\Windows\\System32").is_err()
+        );
         assert!(assert_safe_local_sync_folder("relative\\path").is_err());
         assert!(assert_safe_local_sync_folder("C:\\Users\\Test\\OneDrive\\Agendamea").is_ok());
     }

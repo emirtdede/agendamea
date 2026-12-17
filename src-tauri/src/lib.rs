@@ -46,7 +46,7 @@ pub struct AppState {
     pub updater: Arc<UpdaterState>,
     pub ai_core: Arc<AiCoreService>,
     pub data_dir: PathBuf,
-    pub installer_locale: Option<String>,
+    pub installer_locale: Mutex<Option<String>>,
     pub window_prefs: Mutex<WindowPrefs>,
     pub last_saved_prefs_json: Mutex<Option<String>>,
     pub tray_labels: Mutex<TrayLabels>,
@@ -62,6 +62,7 @@ pub struct AppState {
     pub cloud_sync_dirty: Arc<AtomicBool>,
     pub cloud_sync_enabled: AtomicBool,
     pub trash_notify: Arc<Notify>,
+    pub ai_idle_unload_seq: Arc<AtomicU64>,
     pub started_at: Instant,
 }
 
@@ -117,6 +118,8 @@ impl AppState {
     /// AND cloud sync is enabled, then runs SQLite `PRAGMA optimize` and truncates the WAL file.
     pub fn prepare_for_shutdown(&self) {
         self.mark_quitting();
+        self.reminders.notify_changed();
+        self.trash_notify.notify_one();
         if self.shutdown_completed.swap(true, Ordering::SeqCst) {
             return;
         }
@@ -285,7 +288,11 @@ fn read_window_prefs(data_dir: &Path) -> (WindowPrefs, Option<String>) {
     let window_bg_hex = val
         .get("windowBgHex")
         .and_then(|v| v.as_str())
-        .filter(|s| s.len() == 7 && s.starts_with('#'))
+        .filter(|s| {
+            s.len() == 7
+                && s.starts_with('#')
+                && s.as_bytes()[1..].iter().all(u8::is_ascii_hexdigit)
+        })
         .map(ToString::to_string);
     let window_backdrop = match val.get("windowBackdrop").and_then(|v| v.as_str()) {
         Some("acrylic") => Some("acrylic".to_string()),
@@ -374,10 +381,22 @@ fn dispatch_cli_args(app: &AppHandle, args: &[String]) {
     }
 }
 
-fn build_initialization_script(app_lock: &AppLockService, is_store: bool) -> String {
+fn build_initialization_script(
+    db: &AppDatabase,
+    app_lock: &AppLockService,
+    is_store: bool,
+) -> String {
     let lock_json = serde_json::to_string(&app_lock.get_status()).unwrap_or_else(|_| "null".into());
+    let initial_lang = db
+        .read_raw_setting("language")
+        .ok()
+        .flatten()
+        .filter(|l| crate::db::settings::is_valid_language_code(l));
+    let lang_json = serde_json::to_string(&initial_lang).unwrap_or_else(|_| "null".into());
     format!(
-        "window.__AGENDAMEA_INITIAL_LOCK__ = {lock_json}; window.__AGENDAMEA_WINDOWS_STORE__ = {};",
+        "window.__AGENDAMEA_INITIAL_LOCK__ = {lock_json}; \
+         window.__AGENDAMEA_INITIAL_LANG__ = {lang_json}; \
+         window.__AGENDAMEA_WINDOWS_STORE__ = {};",
         if is_store { "true" } else { "false" }
     )
 }
@@ -386,6 +405,7 @@ pub fn parse_bg_color(bg_hex: Option<&str>, theme_mode: &str) -> Color {
     if let Some(hex) = bg_hex {
         let clean = hex.trim().trim_start_matches('#');
         if clean.len() == 6
+            && clean.bytes().all(|b| b.is_ascii_hexdigit())
             && let (Ok(r), Ok(g), Ok(b)) = (
                 u8::from_str_radix(&clean[0..2], 16),
                 u8::from_str_radix(&clean[2..4], 16),
@@ -415,11 +435,14 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
     }
 
     let is_store = shell_win::is_windows_store_runtime();
-    let (init_script, theme_mode, bg_hex, window_backdrop, data_dir) = if let Some(st) =
+    let (init_script, theme_mode, bg_hex, window_backdrop, data_dir, initial_epoch) = if let Some(
+        st,
+    ) =
         app.try_state::<AppState>()
     {
         st.reset_window_revealed();
-        let script = build_initialization_script(&st.app_lock, is_store);
+        let script = build_initialization_script(&st.db, &st.app_lock, is_store);
+        let epoch = st.suspend_epoch.load(Ordering::SeqCst);
         let (theme, bg, backdrop) = st
             .window_prefs
             .lock()
@@ -431,17 +454,18 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
                 )
             })
             .unwrap_or_else(|_| ("system".to_string(), None, None));
-        (script, theme, bg, backdrop, st.data_dir.clone())
+        (script, theme, bg, backdrop, st.data_dir.clone(), epoch)
     } else {
         (
             format!(
-                "window.__AGENDAMEA_INITIAL_LOCK__ = null; window.__AGENDAMEA_WINDOWS_STORE__ = {};",
+                "window.__AGENDAMEA_INITIAL_LOCK__ = null; window.__AGENDAMEA_INITIAL_LANG__ = null; window.__AGENDAMEA_WINDOWS_STORE__ = {};",
                 if is_store { "true" } else { "false" }
             ),
             "system".to_string(),
             None,
             None,
             resolve_data_dir(),
+            0,
         )
     };
 
@@ -603,6 +627,8 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
         tauri::async_runtime::spawn(async move {
             tokio::time::sleep(Duration::from_millis(450)).await;
             if let Some(st) = app_for_reveal.try_state::<AppState>()
+                && !st.is_quitting()
+                && st.suspend_epoch.load(Ordering::SeqCst) == initial_epoch
                 && st.mark_window_revealed()
                 && let Some(win) = app_for_reveal.get_webview_window("main")
             {
@@ -642,13 +668,18 @@ pub fn run() {
     let (prefs, saved_prefs_json) = read_window_prefs(&data_dir);
     let initial_tray_labels = prefs.tray_labels.clone().unwrap_or_default();
     let initial_jumplist_sig = prefs.last_jumplist_sig.clone();
-    let saved_icon_hash = icons::read_saved_active_icon(&data_dir).map(|m| m.hash);
-    let initial_cloud_enabled = db.get_settings().ok().is_some_and(|s| {
-        s.onedrive_auto_sync.unwrap_or(false)
-            && s.onedrive_custom_path
-                .as_deref()
-                .is_some_and(|p| !p.trim().is_empty())
-    });
+    let saved_active_icon = icons::read_saved_active_icon(&data_dir);
+    let saved_icon_hash = saved_active_icon.as_ref().map(|m| m.hash.clone());
+    let initial_cloud_enabled = db
+        .read_raw_setting("onedriveAutoSync")
+        .ok()
+        .flatten()
+        .is_some_and(|v| matches!(v.as_str(), "1" | "true"))
+        && db
+            .read_raw_setting("onedriveCustomPath")
+            .ok()
+            .flatten()
+            .is_some_and(|p| !p.trim().is_empty());
     let trash_notify = Arc::new(Notify::new());
     let shortcuts = Arc::new(ShortcutManager::new(
         prefs.global_quick_add,
@@ -657,9 +688,15 @@ pub fn run() {
     let updater = Arc::new(UpdaterState::default());
     let ai_core = Arc::new(AiCoreService::new(&data_dir, env!("CARGO_PKG_VERSION")));
 
-    let start_minimized = std::env::args()
-        .skip(1)
-        .any(|a| a == "--minimized" || a == "--tray" || a == "--hidden");
+    let relaunch_flag = data_dir.join("relaunch-show.flag");
+    let force_show_after_relaunch = relaunch_flag.exists();
+    if force_show_after_relaunch {
+        let _ = fs::remove_file(&relaunch_flag);
+    }
+    let start_minimized = !force_show_after_relaunch
+        && std::env::args()
+            .skip(1)
+            .any(|a| a == "--minimized" || a == "--tray" || a == "--hidden");
 
     let state = AppState {
         db: Arc::clone(&db),
@@ -670,7 +707,7 @@ pub fn run() {
         updater: Arc::clone(&updater),
         ai_core: Arc::clone(&ai_core),
         data_dir: data_dir.clone(),
-        installer_locale,
+        installer_locale: Mutex::new(installer_locale),
         window_prefs: Mutex::new(prefs),
         last_saved_prefs_json: Mutex::new(saved_prefs_json),
         tray_labels: Mutex::new(initial_tray_labels.clone()),
@@ -686,6 +723,7 @@ pub fn run() {
         cloud_sync_dirty: Arc::new(AtomicBool::new(false)),
         cloud_sync_enabled: AtomicBool::new(initial_cloud_enabled),
         trash_notify: Arc::clone(&trash_notify),
+        ai_idle_unload_seq: Arc::new(AtomicU64::new(0)),
         started_at: Instant::now(),
     };
 
@@ -731,7 +769,7 @@ pub fn run() {
                     }
                 });
 
-            if let Some(saved_icon) = icons::read_saved_active_icon(&data_dir) {
+            if let Some(ref saved_icon) = saved_active_icon {
                 let tray_rgba = icons::render_agendamea_rgba(
                     32,
                     &saved_icon.bg,
@@ -756,13 +794,15 @@ pub fn run() {
                 ensure_main_window(&handle, true)?;
             }
 
-            // Dispatch initial Jump List args if launched via taskbar Jump List
-            let cli_args: Vec<String> = std::env::args().skip(1).collect();
-            if cli_args
-                .iter()
-                .any(|a| a == "--jump-quick-add" || a.starts_with("--jump-view="))
-            {
-                dispatch_cli_args(&handle, &cli_args);
+            // Dispatch initial Jump List args if launched via taskbar Jump List (skip on relaunch)
+            if !force_show_after_relaunch {
+                let cli_args: Vec<String> = std::env::args().skip(1).collect();
+                if cli_args
+                    .iter()
+                    .any(|a| a == "--jump-quick-add" || a.starts_with("--jump-view="))
+                {
+                    dispatch_cli_args(&handle, &cli_args);
+                }
             }
 
             // Event-driven Rust reminder scheduler (0 CPU wakeups when no reminders/digest active;
@@ -770,17 +810,25 @@ pub fn run() {
             Arc::clone(&reminders).spawn_loop(handle.clone(), Arc::clone(&db), data_dir.clone());
 
             // Event-driven trash auto-purge: sleeps indefinitely with 0 CPU wakeups whenever
-            // `trashAutoPurgeDays == 0` OR trash is empty; only wakes every 6h when trashed items exist!
+            // `trashAutoPurgeDays == 0` OR trash is empty; exits promptly on app shutdown.
             let db_for_purge = Arc::clone(&db);
             let trash_wake = Arc::clone(&trash_notify);
+            let purge_handle = handle.clone();
             tauri::async_runtime::spawn(async move {
                 loop {
+                    if purge_handle
+                        .try_state::<AppState>()
+                        .is_some_and(|st| st.is_quitting())
+                    {
+                        break;
+                    }
                     let db_clone = Arc::clone(&db_for_purge);
                     let should_poll_6h = tokio::task::spawn_blocking(move || {
                         let days = db_clone
-                            .get_settings()
+                            .read_raw_setting("trashAutoPurgeDays")
                             .ok()
-                            .and_then(|s| s.trash_auto_purge_days)
+                            .flatten()
+                            .and_then(|v| v.parse::<i32>().ok())
                             .unwrap_or(0);
                         if days <= 0 || !db_clone.has_trashed_items() {
                             return false;
@@ -791,6 +839,12 @@ pub fn run() {
                     .await
                     .unwrap_or(false);
 
+                    if purge_handle
+                        .try_state::<AppState>()
+                        .is_some_and(|st| st.is_quitting())
+                    {
+                        break;
+                    }
                     if should_poll_6h {
                         let _ = tokio::time::timeout(
                             Duration::from_secs(6 * 60 * 60),
@@ -833,7 +887,6 @@ pub fn run() {
             commands::cmd_reset_all_data,
             commands::cmd_get_system_info,
             commands::cmd_write_crash_report,
-            commands::cmd_list_crash_reports,
             commands::cmd_app_lock_status,
             commands::cmd_app_lock_now,
             commands::cmd_app_lock_verify,
@@ -922,4 +975,22 @@ pub fn run() {
         }
         _ => {}
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_bg_color_rejects_non_ascii_7_byte_utf8_without_panicking() {
+        // "#ğğğ" is 7 bytes (1 + 2 + 2 + 2) where byte index 3 falls inside a multi-byte char!
+        let c = parse_bg_color(Some("#ğğğ"), "dark");
+        assert_eq!(c, tauri::webview::Color(0, 0, 0, 255));
+
+        let c_light = parse_bg_color(Some("#ğğğ"), "light");
+        assert_eq!(c_light, tauri::webview::Color(255, 255, 255, 255));
+
+        let valid = parse_bg_color(Some("#1a2b3c"), "dark");
+        assert_eq!(valid, tauri::webview::Color(0x1a, 0x2b, 0x3c, 255));
+    }
 }

@@ -69,11 +69,21 @@ pub fn save_hardware_profile_atomic(path: &Path, profile: &HardwareProfile) -> s
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
-    let tmp = path.with_extension("json.tmp");
+    let mut tmp_os = path.as_os_str().to_os_string();
+    tmp_os.push(format!(
+        ".tmp-{}-{}",
+        std::process::id(),
+        uuid::Uuid::new_v4().simple()
+    ));
+    let tmp = PathBuf::from(tmp_os);
     let json = serde_json::to_string_pretty(profile)
         .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
     fs::write(&tmp, json)?;
-    fs::rename(&tmp, path)?;
+    if fs::rename(&tmp, path).is_err() {
+        let copy_res = fs::copy(&tmp, path);
+        let _ = fs::remove_file(&tmp);
+        copy_res?;
+    }
     Ok(())
 }
 
@@ -291,7 +301,7 @@ fn query_cpu_brand_string() -> Option<String> {
 }
 
 #[cfg(windows)]
-fn detect_os_version() -> String {
+pub fn detect_os_version() -> String {
     use windows::Win32::System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, RegGetValueW};
     use windows::core::PCWSTR;
 
@@ -341,7 +351,7 @@ fn detect_os_version() -> String {
 }
 
 #[cfg(not(windows))]
-fn detect_os_version() -> String {
+pub fn detect_os_version() -> String {
     "unknown".to_string()
 }
 
@@ -375,11 +385,19 @@ pub fn query_free_disk_mb(path: &Path) -> u64 {
     use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
     use windows::core::PCWSTR;
 
-    let target: PathBuf = if path.exists() {
-        path.to_path_buf()
-    } else {
-        path.parent().unwrap_or(Path::new("C:\\")).to_path_buf()
-    };
+    // Walk up ancestors until an existing directory is found (handles fresh installs where ai-core/blobs does not exist yet)
+    let mut target = path.to_path_buf();
+    while !target.exists() {
+        let Some(parent) = target.parent() else {
+            target = PathBuf::from("C:\\");
+            break;
+        };
+        if parent.as_os_str().is_empty() {
+            target = PathBuf::from("C:\\");
+            break;
+        }
+        target = parent.to_path_buf();
+    }
     let wide: Vec<u16> = target.as_os_str().encode_wide().chain(Some(0)).collect();
     let mut free_avail: u64 = 0;
     let ok =
@@ -396,11 +414,19 @@ pub fn query_free_disk_mb(_path: &Path) -> u64 {
 #[cfg(windows)]
 fn check_system_dll(name: &str) -> bool {
     use windows::Win32::Foundation::FreeLibrary;
-    use windows::Win32::System::LibraryLoader::LoadLibraryW;
+    use windows::Win32::System::LibraryLoader::{
+        DONT_RESOLVE_DLL_REFERENCES, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW,
+    };
     use windows::core::PCWSTR;
 
     let wide: Vec<u16> = format!("{name}\0").encode_utf16().collect();
-    match unsafe { LoadLibraryW(PCWSTR(wide.as_ptr())) } {
+    match unsafe {
+        LoadLibraryExW(
+            PCWSTR(wide.as_ptr()),
+            None,
+            LOAD_LIBRARY_SEARCH_SYSTEM32 | DONT_RESOLVE_DLL_REFERENCES,
+        )
+    } {
         Ok(h) => {
             let _ = unsafe { FreeLibrary(h) };
             true

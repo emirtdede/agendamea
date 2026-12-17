@@ -60,7 +60,7 @@ pub fn sanitize_tags_list(raw: Option<&[String]>) -> Vec<String> {
     };
     let mut seen = HashSet::new();
     let mut out = Vec::new();
-    for item in items {
+    for item in items.iter().take(128) {
         if out.len() >= MAX_TAGS_PER_TODO {
             break;
         }
@@ -281,7 +281,7 @@ pub fn create_todo(conn: &mut Connection, input: CreateTodoInput) -> AppResult<T
         [],
         |row| row.get(0),
     )?;
-    let sort_order = min_order - 1;
+    let sort_order = min_order.saturating_sub(1);
 
     let category_id = match raw_cat_id {
         Some(cid) => {
@@ -541,35 +541,42 @@ pub fn permanent_delete_todo(conn: &Connection, id: &str) -> AppResult<bool> {
 
 pub fn clear_completed(conn: &mut Connection, category_id: Option<&str>) -> AppResult<Vec<Todo>> {
     let tx = conn.transaction()?;
-    let ids: Vec<String> = match category_id.filter(|s| !s.trim().is_empty()) {
+    let now = now_utc_iso_millis();
+    let mut trashed: Vec<Todo> = match category_id.filter(|s| !s.trim().is_empty()) {
         Some(cid) => {
-            let mut stmt = tx.prepare(
-                "SELECT id FROM todos WHERE completed = 1 AND deleted_at IS NULL AND category_id = ?1",
+            tx.execute(
+                "UPDATE todos SET deleted_at = ?1, updated_at = ?1
+                 WHERE completed = 1 AND deleted_at IS NULL AND category_id = ?2",
+                params![now, cid],
             )?;
-            let rows = stmt.query_map(params![cid], |r| r.get::<_, String>(0))?;
+            let mut stmt = tx.prepare(
+                "SELECT id, title, notes, completed, important, pinned, priority,
+                        start_date, due_date, due_time, tags, category_id,
+                        sort_order, created_at, updated_at, deleted_at
+                 FROM todos
+                 WHERE deleted_at = ?1 AND category_id = ?2",
+            )?;
+            let rows = stmt.query_map(params![now, cid], map_todo_row)?;
             rows.collect::<Result<Vec<_>, _>>()?
         }
         None => {
-            let mut stmt =
-                tx.prepare("SELECT id FROM todos WHERE completed = 1 AND deleted_at IS NULL")?;
-            let rows = stmt.query_map([], |r| r.get::<_, String>(0))?;
+            tx.execute(
+                "UPDATE todos SET deleted_at = ?1, updated_at = ?1
+                 WHERE completed = 1 AND deleted_at IS NULL",
+                params![now],
+            )?;
+            let mut stmt = tx.prepare(
+                "SELECT id, title, notes, completed, important, pinned, priority,
+                        start_date, due_date, due_time, tags, category_id,
+                        sort_order, created_at, updated_at, deleted_at
+                 FROM todos
+                 WHERE deleted_at = ?1",
+            )?;
+            let rows = stmt.query_map(params![now], map_todo_row)?;
             rows.collect::<Result<Vec<_>, _>>()?
         }
     };
-    if ids.is_empty() {
-        return Ok(Vec::new());
-    }
-    let now = now_utc_iso_millis();
-    let mut trashed = Vec::with_capacity(ids.len());
-    for id in &ids {
-        tx.execute(
-            "UPDATE todos SET deleted_at = ?1, updated_at = ?1 WHERE id = ?2",
-            params![now, id],
-        )?;
-        if let Some(todo) = get_todo_by_id(&tx, id)? {
-            trashed.push(todo);
-        }
-    }
+    attach_subtasks(&tx, &mut trashed)?;
     tx.commit()?;
     Ok(trashed)
 }
@@ -706,7 +713,7 @@ pub fn create_subtask(
         params![todo_id],
         |r| r.get(0),
     )?;
-    let sort_order = max_order + 1;
+    let sort_order = max_order.saturating_add(1);
     let id = Uuid::new_v4().to_string();
     let now = now_utc_iso_millis();
 

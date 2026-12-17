@@ -188,7 +188,8 @@ pub fn import_backup_tx(conn: &mut Connection, payload: &Value) -> AppResult<()>
         let sort_order = c
             .get("sortOrder")
             .and_then(Value::as_i64)
-            .unwrap_or(idx as i64);
+            .unwrap_or(idx as i64)
+            .clamp(-1_000_000_000, 1_000_000_000);
         prepared_cats.push(PreparedCat {
             id,
             name,
@@ -283,7 +284,8 @@ pub fn import_backup_tx(conn: &mut Connection, payload: &Value) -> AppResult<()>
                     sort_order: s
                         .get("sortOrder")
                         .and_then(Value::as_i64)
-                        .unwrap_or(sub_idx as i64),
+                        .unwrap_or(sub_idx as i64)
+                        .clamp(-1_000_000_000, 1_000_000_000),
                 });
             }
         }
@@ -339,7 +341,8 @@ pub fn import_backup_tx(conn: &mut Connection, payload: &Value) -> AppResult<()>
             sort_order: t
                 .get("sortOrder")
                 .and_then(Value::as_i64)
-                .unwrap_or(idx as i64),
+                .unwrap_or(idx as i64)
+                .clamp(-1_000_000_000, 1_000_000_000),
             created_at,
             updated_at,
             deleted_at: if is_trashed {
