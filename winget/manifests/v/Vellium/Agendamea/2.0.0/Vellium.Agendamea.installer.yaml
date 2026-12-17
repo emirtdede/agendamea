@@ -15,11 +15,11 @@ InstallerSwitches:
   SilentWithProgress: /P
   InstallLocation: /DIR="<INSTALLPATH>"
 UpgradeBehavior: install
-ReleaseDate: 2026-12-16
+ReleaseDate: 2026-12-17
 Installers:
   - Architecture: x64
     InstallerUrl: https://github.com/emirtdede/agendamea/releases/download/v2.0.0/Agendamea-Setup-2.0.0-win-x64.exe
-    InstallerSha256: 8437FD5EF98160906C01ECC19D8E3919BFFA002AF52E3249F7AE558C7E26316B
+    InstallerSha256: CC99960348D8D7359412B51AAE19C752B88C7B3D4205EC35E1FD0CCEF54E597D
     AppsAndFeaturesEntries:
       - DisplayName: Agendamea
         Publisher: Vellium Teknoloji A.S.
