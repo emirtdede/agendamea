@@ -1152,49 +1152,59 @@ html[data-theme-backdrop-active="true"]:not(.high-contrast) [data-gradient-canva
   background-image: none !important;
 }
 
-/* Pure neutral glass tokens (borders, text contrast, translucent accent pills) */
+/* Pure neutral glass tokens (borders, text contrast, translucent accent pills).
+   Must carry !important so active DWM glass overrides the opaque fallback hex inline styles
+   written to documentElement by applyThemeToDocument() (which remain active when OS transparency is OFF). */
 html.dark[data-theme-backdrop-active="true"]:not(.high-contrast) {
-  --app-border: rgba(255, 255, 255, 0.1);
-  --app-border-strong: rgba(255, 255, 255, 0.18);
-  --app-menu-border: rgba(255, 255, 255, 0.18);
-  --border: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.18);
-  --app-text: #fafafa;
-  --app-text-secondary: rgba(244, 244, 247, 0.9);
-  --app-text-muted: rgba(228, 228, 235, 0.76);
-  --text-primary: #fafafa;
-  --text-secondary: rgba(244, 244, 247, 0.9);
-  --text-muted: rgba(228, 228, 235, 0.76);
-  --app-accent-soft: color-mix(in srgb, var(--app-accent) 22%, rgba(255, 255, 255, 0.07));
-  --accent-soft: color-mix(in srgb, var(--app-accent) 22%, rgba(255, 255, 255, 0.07));
+  --app-border: rgba(255, 255, 255, 0.12) !important;
+  --app-border-strong: rgba(255, 255, 255, 0.22) !important;
+  --app-menu-border: rgba(255, 255, 255, 0.22) !important;
+  --border: rgba(255, 255, 255, 0.12) !important;
+  --border-strong: rgba(255, 255, 255, 0.22) !important;
+  --app-text: #fafafa !important;
+  --app-text-secondary: rgba(244, 244, 248, 0.92) !important;
+  --app-text-muted: rgba(228, 230, 238, 0.8) !important;
+  --text-primary: #fafafa !important;
+  --text-secondary: rgba(244, 244, 248, 0.92) !important;
+  --text-muted: rgba(228, 230, 238, 0.8) !important;
+  --app-accent-soft: color-mix(
+    in srgb,
+    var(--app-accent) 24%,
+    rgba(255, 255, 255, 0.08)
+  ) !important;
+  --accent-soft: color-mix(in srgb, var(--app-accent) 24%, rgba(255, 255, 255, 0.08)) !important;
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast) {
-  --app-border: rgba(15, 23, 42, 0.1);
-  --app-border-strong: rgba(15, 23, 42, 0.18);
-  --app-menu-border: rgba(15, 23, 42, 0.18);
-  --border: rgba(15, 23, 42, 0.1);
-  --border-strong: rgba(15, 23, 42, 0.18);
-  --app-text: #09090b;
-  --app-text-secondary: rgba(15, 23, 42, 0.84);
-  --app-text-muted: rgba(15, 23, 42, 0.68);
-  --text-primary: #09090b;
-  --text-secondary: rgba(15, 23, 42, 0.84);
-  --text-muted: rgba(15, 23, 42, 0.68);
-  --app-accent-soft: color-mix(in srgb, var(--app-accent) 14%, rgba(255, 255, 255, 0.58));
-  --accent-soft: color-mix(in srgb, var(--app-accent) 14%, rgba(255, 255, 255, 0.58));
+  --app-border: rgba(15, 23, 42, 0.11) !important;
+  --app-border-strong: rgba(15, 23, 42, 0.2) !important;
+  --app-menu-border: rgba(15, 23, 42, 0.2) !important;
+  --border: rgba(15, 23, 42, 0.11) !important;
+  --border-strong: rgba(15, 23, 42, 0.2) !important;
+  --app-text: #09090b !important;
+  --app-text-secondary: rgba(15, 23, 42, 0.86) !important;
+  --app-text-muted: rgba(15, 23, 42, 0.7) !important;
+  --text-primary: #09090b !important;
+  --text-secondary: rgba(15, 23, 42, 0.86) !important;
+  --text-muted: rgba(15, 23, 42, 0.7) !important;
+  --app-accent-soft: color-mix(
+    in srgb,
+    var(--app-accent) 15%,
+    rgba(255, 255, 255, 0.56)
+  ) !important;
+  --accent-soft: color-mix(in srgb, var(--app-accent) 15%, rgba(255, 255, 255, 0.56)) !important;
 }
 
-/* Main Shell: Pure Neutral Acrylic Dark */
+/* Main Shell: Pure Neutral Acrylic Dark (balanced smoked glass even over bright Windows 11 wallpapers) */
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(.high-contrast)
   :is(header:not([data-gradient-transparent="true"]), main) {
-  background-color: rgba(18, 19, 22, 0.24);
+  background-color: rgba(14, 15, 19, 0.56);
   background-image: none !important;
 }
 
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(.high-contrast)
   aside:not([data-gradient-feathered]) {
-  background-color: rgba(18, 19, 22, 0.22);
+  background-color: rgba(14, 15, 19, 0.58);
   background-image: none !important;
   border-color: var(--app-border);
 }
@@ -1202,13 +1212,13 @@ html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(
 /* Main Shell: Pure Neutral Mica Dark */
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast)
   :is(header:not([data-gradient-transparent="true"]), main) {
-  background-color: rgba(20, 21, 25, 0.18);
+  background-color: rgba(16, 17, 21, 0.34);
   background-image: none !important;
 }
 
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast)
   aside:not([data-gradient-feathered]) {
-  background-color: rgba(20, 21, 25, 0.16);
+  background-color: rgba(16, 17, 21, 0.36);
   background-image: none !important;
   border-color: var(--app-border);
 }
@@ -1218,7 +1228,7 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-back
     .high-contrast
   )
   :is(header:not([data-gradient-transparent="true"]), main) {
-  background-color: rgba(250, 251, 253, 0.4);
+  background-color: rgba(250, 251, 253, 0.54);
   background-image: none !important;
 }
 
@@ -1226,7 +1236,7 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-back
     .high-contrast
   )
   aside:not([data-gradient-feathered]) {
-  background-color: rgba(248, 250, 253, 0.36);
+  background-color: rgba(248, 250, 253, 0.52);
   background-image: none !important;
   border-color: var(--app-border);
 }
@@ -1236,7 +1246,7 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-back
     .high-contrast
   )
   :is(header:not([data-gradient-transparent="true"]), main) {
-  background-color: rgba(251, 252, 254, 0.26);
+  background-color: rgba(251, 252, 254, 0.36);
   background-image: none !important;
 }
 
@@ -1244,7 +1254,7 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-back
     .high-contrast
   )
   aside:not([data-gradient-feathered]) {
-  background-color: rgba(249, 250, 253, 0.22);
+  background-color: rgba(249, 250, 253, 0.34);
   background-image: none !important;
   border-color: var(--app-border);
 }
@@ -1599,7 +1609,7 @@ html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(
     [data-testid="command-palette"],
     [data-mobile-drawer="true"] aside
   ) {
-  background-color: rgba(22, 23, 28, 0.54) !important;
+  background-color: rgba(16, 17, 22, 0.72) !important;
   background-image: none !important;
   -webkit-backdrop-filter: blur(48px) saturate(185%) !important;
   backdrop-filter: blur(48px) saturate(185%) !important;
@@ -1615,7 +1625,7 @@ html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.hi
     [data-testid="command-palette"],
     [data-mobile-drawer="true"] aside
   ) {
-  background-color: rgba(24, 25, 30, 0.58) !important;
+  background-color: rgba(20, 21, 26, 0.7) !important;
   background-image: none !important;
   -webkit-backdrop-filter: blur(40px) saturate(150%) !important;
   backdrop-filter: blur(40px) saturate(150%) !important;
@@ -1665,7 +1675,7 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-back
 @media (max-width: 1023px) {
   html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(.high-contrast)
     [data-testid="todo-detail-panel"] {
-    background-color: rgba(20, 21, 25, 0.58) !important;
+    background-color: rgba(16, 17, 22, 0.72) !important;
     background-image: none !important;
     -webkit-backdrop-filter: blur(44px) saturate(185%) !important;
     backdrop-filter: blur(44px) saturate(185%) !important;
@@ -1674,7 +1684,7 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-back
 
   html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast)
     [data-testid="todo-detail-panel"] {
-    background-color: rgba(26, 27, 32, 0.66) !important;
+    background-color: rgba(20, 21, 26, 0.72) !important;
     background-image: none !important;
     -webkit-backdrop-filter: blur(36px) saturate(150%) !important;
     backdrop-filter: blur(36px) saturate(150%) !important;

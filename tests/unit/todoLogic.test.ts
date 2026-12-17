@@ -717,3 +717,33 @@ test('VA-07/VA-08 & APCA: optimal button text readability and zero WCAG contrast
     }
   }
 });
+
+test('Active Windows Glass/Mica CSS overrides inline documentElement tokens with !important', () => {
+  const css = fs.readFileSync(path.join(process.cwd(), 'src/index.css'), 'utf8');
+  const darkBlock = css.match(
+    /html\.dark\[data-theme-backdrop-active="true"\]:not\(\.high-contrast\)\s*\{([^}]+)\}/,
+  )?.[1];
+  const lightBlock = css.match(
+    /html\[data-theme-mode="light"\]\[data-theme-backdrop-active="true"\]:not\(\.high-contrast\)\s*\{([^}]+)\}/,
+  )?.[1];
+  assert.ok(darkBlock, 'Dark backdrop token block must exist in src/index.css');
+  assert.ok(lightBlock, 'Light backdrop token block must exist in src/index.css');
+
+  for (const token of [
+    '--app-border',
+    '--app-border-strong',
+    '--app-text-muted',
+    '--app-accent-soft',
+  ]) {
+    assert.match(
+      darkBlock,
+      new RegExp(`${token}:[^;]+!important;`),
+      `Dark glass ${token} must use !important to beat inline style tokens on <html>`,
+    );
+    assert.match(
+      lightBlock,
+      new RegExp(`${token}:[^;]+!important;`),
+      `Light glass ${token} must use !important to beat inline style tokens on <html>`,
+    );
+  }
+});
