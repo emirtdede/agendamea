@@ -12,7 +12,7 @@ import {
   resolveTheme,
 } from '../../src/utils/themes';
 
-test('QA: Agendamea Windows, Microsoft Store, and canonical Vellium README assets exist cleanly', () => {
+test('QA: Vellium Tasks Windows, Microsoft Store, and canonical Vellium README assets exist cleanly', () => {
   const requiredFiles = [
     'public/favicon.ico',
     'public/icon.svg',
@@ -28,7 +28,7 @@ test('QA: Agendamea Windows, Microsoft Store, and canonical Vellium README asset
     'public/icons/windows/StoreLogo.scale-200.png',
     'public/icons/windows/SplashScreen.scale-200.png',
     'assets/vellium-banner.svg',
-    'assets/agendamea-logo.svg',
+    'assets/vellium-tasks-logo.svg',
     'assets/icons/bolt.svg',
     'assets/icons/chart.svg',
     'assets/icons/cpu.svg',
@@ -64,7 +64,7 @@ test('QA: Agendamea Windows, Microsoft Store, and canonical Vellium README asset
 
   // Verify README logo is pure solid black without an outer white border ring
   const readmeLogoSvg = fs.readFileSync(
-    path.join(process.cwd(), 'assets/agendamea-logo.svg'),
+    path.join(process.cwd(), 'assets/vellium-tasks-logo.svg'),
     'utf8',
   );
   assert.ok(readmeLogoSvg.includes('fill="#000000"'), 'README logo tile must be solid black');
@@ -77,8 +77,9 @@ test('QA: Agendamea Windows, Microsoft Store, and canonical Vellium README asset
   // Verify README conforms to Vellium bilingual standard (zero emoji, zero em/en-dash)
   const readme = fs.readFileSync(path.join(process.cwd(), 'README.md'), 'utf8');
   assert.ok(readme.includes('assets/vellium-banner.svg'));
+  assert.ok(readme.includes('assets/vellium-tasks-logo.svg'));
   assert.ok(readme.includes('Vellium Teknoloji Anonim Şirketi'));
-  assert.ok(readme.includes('Tauri v2'));
+  assert.ok(readme.includes('Vellium Tasks'));
   assert.equal(/[\u2013\u2014]/.test(readme), false, 'README must contain zero em/en-dashes');
   assert.equal(
     /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(readme),

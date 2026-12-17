@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "Núverandi útgáfa",
   "checkForUpdatesButton": "Leita að uppfærslum",
   "checkingUpdatesLabel": "Leitar að uppfærslum...",
-  "upToDateLabel": "Agendamea er uppfært.",
+  "upToDateLabel": "Vellium Tasks er uppfært.",
   "updateAvailableLabel": "Ný útgáfa í boði",
   "downloadAndInstallButton": "Sækja og uppfæra",
   "downloadingUpdateLabel": "Sækir uppfærslu...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "Skýjasamstillingu lokið.",
   "onedriveOpenFolderButton": "Opna möppu",
   "onedriveBackupDetectedTitle": "Öryggisafrit í skýi fannst",
-  "onedriveBackupDetectedDesc": "Fyrirliggjandi Agendamea öryggisafrit fannst í samstillingarmöppunni þinni. Viltu endurheimta fyrri verkefni eða byrja upp á nýtt?",
+  "onedriveBackupDetectedDesc": "Fyrirliggjandi Vellium Tasks öryggisafrit fannst í samstillingarmöppunni þinni. Viltu endurheimta fyrri verkefni eða byrja upp á nýtt?",
   "onedriveStartFreshButton": "Byrja upp á nýtt",
   "welcomeReplayButton": "Uppsetningarleiðsögn",
   "welcomeSkipButton": "Sleppa",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "Áfram",
   "welcomeStartButton": "Hefja skipulagningu",
   "welcomeOpenSettingsButton": "Skýjastillingar",
-  "welcomeStep1Title": "Velkomin í Agendamea",
+  "welcomeStep1Title": "Velkomin í Vellium Tasks",
   "welcomeStep1Desc": "Hraðvirka daglega skipulagsforritið þitt án nettengingar sem vistar hverja breytingu strax á tækinu. Skoðaðu helstu eiginleika hér að neðan.",
   "welcomeStep2Title": "Skipuleggðu daginn í 4 sýnum",
   "welcomeStep2Desc": "Skiptu áreynslulaust á milli Lista, Kanban-töflu, Dagatals og Eisenhower-fylkis með þægilegri draga-og-sleppa uppsetningu.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "Spyrja alltaf",
   "closeBehaviorTray": "Kerfisbakki",
   "closeBehaviorQuit": "Hætta alveg",
-  "closeModalTitle": "Loka Agendamea?",
+  "closeModalTitle": "Loka Vellium Tasks?",
   "closeModalDesc": "Veldu hvað gerist þegar þú lokar glugganum.",
   "closeActionTrayTitle": "Minnka í kerfisbakka",
   "closeActionTrayDesc": "Keyrir hljóðlega í bakgrunni; smelltu á táknið í bakkanum til að opna.",
   "closeActionQuitTitle": "Hætta alveg",
   "closeActionQuitDesc": "Lokar glugganum og bakgrunnsferlinu alveg.",
   "closeRememberChoiceLabel": "Muna val mitt (hægt að breyta í Stillingum)",
-  "trayOpenApp": "Opna Agendamea",
+  "trayOpenApp": "Opna Vellium Tasks",
   "launchAtStartupTitle": "Ræsa með Windows (í kerfisbakka)",
-  "launchAtStartupDesc": "Ræsir Agendamea hljóðlega í kerfisbakka við innskráningu í Windows.",
+  "launchAtStartupDesc": "Ræsir Vellium Tasks hljóðlega í kerfisbakka við innskráningu í Windows.",
   "globalQuickAddTitle": "Almennur flýtilykill fyrir verkefni (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "Ýttu á Ctrl+Alt+N í hvaða forriti sem er til að kalla Agendamea fram og skrá nýtt verkefni.",
+  "globalQuickAddDesc": "Ýttu á Ctrl+Alt+N í hvaða forriti sem er til að kalla Vellium Tasks fram og skrá nýtt verkefni.",
   "cloudPickFolderButton": "Velja möppu",
   "cloudCustomFolderHint": "Veldu OneDrive, Google Drive, Dropbox eða staðbundna möppu fyrir sjálfvirk öryggisafrit.",
   "copyDiagnosticsButton": "Afrita kerfisupplýsingar",
@@ -282,7 +282,7 @@ export const dict: UiDictionary = {
   "settingsTabLegal": "Lögfræðiskjöl",
   "settingsTabAbout": "Uppfærslur og um",
   "shortcutsSubtitle": "Sérsníddu alla almenna og innri flýtilykla á einum stað.",
-  "welcomeLanguageDesc": "Veldu tungumálið sem þú vilt nota í Agendamea.",
+  "welcomeLanguageDesc": "Veldu tungumálið sem þú vilt nota í Vellium Tasks.",
   "welcomeBenefitOffline": "Virkar án nettengingar",
   "welcomeBenefitInstant": "Tafarlaus sjálfvistun",
   "welcomeBenefitPrivate": "Einkamál án reiknings",
@@ -402,7 +402,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "Virkt netþjónslíkan",
   "aiExternalModelAutoOption": "Sjálfvirkt (Fyrsta fundna líkan)",
   "aiExternalModelCustomPlaceholder": "Sérsniðið líkanheiti (t.d. qwen3:8b)...",
-  "aiExternalOfflineHint": "Ollama (11434) eða LM Studio (1234) virðist ótengt. Agendamea finnur líkanið sjálfkrafa um leið og þjónninn ræsist.",
+  "aiExternalOfflineHint": "Ollama (11434) eða LM Studio (1234) virðist ótengt. Vellium Tasks finnur líkanið sjálfkrafa um leið og þjónninn ræsist.",
   "overlayNoSpeechHint": "Ekkert tal greindist. Athugaðu val á hljóðnema eða hávaðasíu og reyndu aftur.",
   "shortcutRecordPrompt": "Ýttu á lykla...",
   "shortcutResetDefaults": "Endurstilla sjálfgefið",
@@ -448,7 +448,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "Forritsuppfærslur",
   "notificationsEventUpdatesDesc": "Láta vita þegar ný útgáfa er tiltæk eða tilbúin til uppsetningar.",
   "notificationsTestButton": "Senda prufutilkynningu",
-  "notificationsTestTitle": "Agendamea tilkynningapróf",
+  "notificationsTestTitle": "Vellium Tasks tilkynningapróf",
   "notificationsTestBody": "Tilkynningarásir þínar virka rétt.",
   "notificationTaskUpcomingTitle": "Verkefni hefst fljótlega",
   "notificationTaskDueTitle": "Verkefni er tímabært núna",
@@ -479,7 +479,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "Skýr og hæg",
   "aiVoiceTtsPreviewButton": "Forskoða rödd",
   "aiVoiceTtsStopPreviewButton": "Stöðva",
-  "aiVoiceTtsPreviewSample": "Halló, ég er Agendamea raddaðstoðarmaðurinn þinn. Verkefnin þín fyrir daginn í dag eru tilbúin.",
+  "aiVoiceTtsPreviewSample": "Halló, ég er Vellium Tasks raddaðstoðarmaðurinn þinn. Verkefnin þín fyrir daginn í dag eru tilbúin.",
   "aiVoicePiperSectionTitle": "Staðbundnar taugaraddir (Kona / Karl - Piper ONNX)",
   "aiVoicePiperSectionDesc": "Sæktu valfrjálsa náttúrulega raddpakka án nettengingar með einum smelli (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "Kona",
@@ -557,12 +557,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "Endurheimta eða flytja inn staðfest JSON öryggisafrit í einu lagi",
   "docsApiMcpDesc": "MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0 endapunktur",
   "docsApiRagDesc": "Keyra blandaða merkingarleit með SQLite FTS5 + Vector RRF",
-  "docsApiSectionDesc": "Agendamea býður upp á staðbundið loopback REST API og lifandi SSE atburðastraum fyrir skriftur og samþættingar.",
+  "docsApiSectionDesc": "Vellium Tasks býður upp á staðbundið loopback REST API og lifandi SSE atburðastraum fyrir skriftur og samþættingar.",
   "docsApiSectionTitle": "Staðbundið REST API og lifandi atburðir (SSE)",
   "docsApiSseDesc": "Gerast áskrifandi að lifandi SSE atburðum fyrir verkefnabreytingar og framvindu AI",
   "docsApiSystemInfoDesc": "Lesa staðbundna gátt, útgáfu SQLite skema, stærð gagnagrunns og teljara",
   "docsApiUpdateTodoDesc": "Uppfæra hvaða reit sem er í verkefni eftir ID",
-  "docsDesktopOnlyNotice": "CLI PATH uppsetning, opnun skipanalínu og sjálfvirk MCP greining krefjast Agendamea Desktop forritsins.",
+  "docsDesktopOnlyNotice": "CLI PATH uppsetning, opnun skipanalínu og sjálfvirk MCP greining krefjast Vellium Tasks Desktop forritsins.",
   "docsPlaygroundDesc": "Skrifaðu náttúrulega verkefnaskipun hér að neðan eða smelltu á dæmi til að sjá greiningu dagsetninga, tíma, forgangs, merkja og flokka.",
   "docsPlaygroundEmptyTitle": "(Skrifaðu titil verkefnis...)",
   "docsPlaygroundTitle": "Gagnvirkur tilraunavöllur flýtisyntax",
@@ -691,7 +691,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "Einbeitingarhamur og hljóðar stundir",
   "welcomeFocusQuietDesc": "Þaggaðu tilkynningar við djúpa vinnu eða hvíld með einum smelli.",
   "welcomeFocusComfortTitle": "Þægilegur lestur og kerfisbakki",
-  "welcomeFocusComfortDesc": "Stilltu aðdrátt, letur og þéttleika lista og hafðu Agendamea tilbúið hljóðlega í kerfisbakkanum.",
+  "welcomeFocusComfortDesc": "Stilltu aðdrátt, letur og þéttleika lista og hafðu Vellium Tasks tilbúið hljóðlega í kerfisbakkanum.",
   "welcomeAiTitle": "Raddskrift og staðbundin gervigreind",
   "welcomeAiDesc": "Talaðu eðlilega til að bæta við eða finna verkefni og hlusta á glósur. Keyrir aðeins staðbundið ef þú kveikir á því.",
   "welcomeAiVoiceTitle": "Handfrjáls raddskrift",
@@ -701,7 +701,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "Ekkert þvingað niðurhal",
   "welcomeAiZeroDownloadDesc": "Valfrjáls staðbundin líkön taka ekkert pláss fyrr en þú velur þau, eða tengdu þitt eigið Ollama / LM Studio.",
   "welcomePowerTitle": "Valfrjáls sjálfvirkni og öflug verkfæri",
-  "welcomePowerDesc": "Haltu Agendamea einföldu eða opnaðu auka tengingar við uppáhaldsverkfærin þín þegar þú þarft.",
+  "welcomePowerDesc": "Haltu Vellium Tasks einföldu eða opnaðu auka tengingar við uppáhaldsverkfærin þín þegar þú þarft.",
   "welcomePowerAssistantsTitle": "Tengdu gervigreindaraðstoðarmenn",
   "welcomePowerAssistantsDesc": "Tengdu Claude, Cursor eða VS Code með einum smelli til að skipuleggja verkefni með aðstoðarmanni.",
   "welcomePowerAutomationTitle": "Vinnuflæðistilkynningar og skipanalína",
@@ -765,7 +765,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "t.d. Hvaða verkefni á ég í dag?",
   "aiLiveTestAskButton": "Spyrja",
   "settingsTabUserGuide": "Notendahandbók",
-  "guideHeroTitle": "Hvernig á að nota Agendamea",
+  "guideHeroTitle": "Hvernig á að nota Vellium Tasks",
   "guideHeroDesc": "Lærðu hvernig hver eiginleiki virkar skref fyrir skref á skýru og einföldu máli án tæknihrognamáls. Leitaðu að efni hér að neðan.",
   "guideSearchPlaceholder": "Leita í handbók (t.d. raddinnsláttur, flýtilyklar, afritun)...",
   "guideSecQuickStartTitle": "Að bæta við og skipuleggja verkefni",
@@ -796,7 +796,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "Farðu í Gögn og afritun til að flytja út verkefnin þín, verja afrit með lykilorði eða samstilla sjálfkrafa við OneDrive, Google Drive, iCloud eða Dropbox möppuna þína.",
   "guideSecPrivacyOpenButton": "Opna Gögn og afritun",
   "guideFaqTitle": "Algengar spurningar",
-  "guideFaqQ1": "Virkar Agendamea án nettengingar?",
+  "guideFaqQ1": "Virkar Vellium Tasks án nettengingar?",
   "guideFaqA1": "Já. Verkefnastjórnun, dagatalsáætlanir, áminningar og staðbundna gervigreindin ásamt raddinnslætti keyra alfarið án nettengingar.",
   "guideFaqQ2": "Hvaða tungumál styður raddinnslátturinn?",
   "guideFaqA2": "Sjálfgefna stillingin \"Sjálfvirk greining\" skilur ensku, tyrknesku og yfir 70 tungumál sjálfkrafa. Þú getur líka læst einu tungumáli í Stillingar > Gervigreind og raddinnsláttur.",
@@ -826,7 +826,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "Dreifing",
   "aboutSpecCore": "Kjarni",
   "aboutLocalPrivacyBanner": "Öll verkefni þín, talsetning og gervigreindaraðstoð keyra eingöngu á þínu tæki; gögnin þín fara aldrei út af tölvunni.",
-  "aboutWelcomePrompt": "Opnaðu aftur kynningu á eiginleikum Agendamea og flýtiuppsetningarleiðbeiningar.",
+  "aboutWelcomePrompt": "Opnaðu aftur kynningu á eiginleikum Vellium Tasks og flýtiuppsetningarleiðbeiningar.",
   "aboutOpenWelcomeButton": "Opna kynningu",
   "aboutDeviceWorkspaceTitle": "VINNUSVÆÐI Á ÞESSU TÆKI",
   "aboutDeviceActiveTasks": "VIRK VERKEFNI",
@@ -855,7 +855,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "Lesblinduvænt letur notar breiðara stafabil til að draga úr lestrarþreytu í löngum glósum.",
   "appearanceAppIconTooltip": "Sérsníður lit forritstáknsins í titilrönd, verkefnastiku og kerfisbakka.",
   "generalDragLockTooltip": "Kemur í veg fyrir óvart endurröðun verkefna með draga-og-sleppa þegar kveikt er á þessu.",
-  "generalTrayTooltip": "Leyfir Agendamea að vera tilbúið í kerfisbakkanum fyrir áminningar þegar þú lokar glugganum.",
+  "generalTrayTooltip": "Leyfir Vellium Tasks að vera tilbúið í kerfisbakkanum fyrir áminningar þegar þú lokar glugganum.",
   "notifQuietHoursTooltip": "Þaggar skrifborðstilkynningar á völdum tímum án þess að týna áætluðum áminningum.",
   "notifChannelsTooltip": "Veldu hvort hver atburður tilkynni inni í forritinu, á skrifborðinu eða á báðum stöðum.",
   "shortcutsGlobalTooltip": "Opnar flýtiskráningu verkefna eða talsetningu jafnvel þótt þú sért að vinna í öðrum forritum.",
@@ -908,14 +908,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Eisenhower-forgangsfylki",
   "matrixGuideTooltip": "Verkefnum er skipt í 4 fjórðunga eftir mikilvægi og skiladegi; dragðu spjöld eða hægrismelltu á hvaða fjórðung sem er til að skipuleggja hratt.",
   "langRestartModalTitle": "Endurræsing nauðsynleg til að skipta um tungumál",
-  "langRestartModalDesc": "Til að ræsa hratt hleður Agendamea aðeins einu virku tungumáli í hverri lotu. Valið tungumál tekur gildi eftir endurræsingu.",
+  "langRestartModalDesc": "Til að ræsa hratt hleður Vellium Tasks aðeins einu virku tungumáli í hverri lotu. Valið tungumál tekur gildi eftir endurræsingu.",
   "langRestartNowButton": "Endurræsa núna",
   "langRestartLaterButton": "Seinna",
   "langRestartPendingBanner": "Nýtt tungumál vistað. Forritið opnast á völdu tungumáli við næstu endurræsingu.",
   "langRestartCurrentLabel": "Núverandi tungumál",
   "langRestartTargetLabel": "Nýtt tungumál",
   "appLockTitle": "Forritalás (PIN / Lykilorð)",
-  "appLockDesc": "Verndaðu Agendamea valfrjálst með 4, 6 eða 8 stafa PIN-númeri eða sérsniðnu lykilorði.",
+  "appLockDesc": "Verndaðu Vellium Tasks valfrjálst með 4, 6 eða 8 stafa PIN-númeri eða sérsniðnu lykilorði.",
   "appLockInfoTooltip": "Geymt staðbundið sem saltað scrypt-tætigildi; verkefnin þín haldast læst við ræsingu og eftir óvirkni.",
   "appLockEnableButton": "Virkja forritalás",
   "appLockLockNowButton": "Læsa núna",
@@ -936,7 +936,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 klukkustund",
   "appLockOnMinimizeTitle": "Læsa þegar lágmarkað eða falið",
   "appLockOnMinimizeDesc": "Læsir samstundis þegar glugginn er lágmarkaður eða falinn í kerfisbakka.",
-  "appLockScreenTitle": "Agendamea er læst",
+  "appLockScreenTitle": "Vellium Tasks er læst",
   "appLockScreenSubtitle": "Sláðu inn PIN-númer eða lykilorð til að opna vinnusvæðið.",
   "appLockEnterPinPlaceholder": "Sláðu inn PIN",
   "appLockEnterPasswordPlaceholder": "Sláðu inn lykilorð",
@@ -997,7 +997,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "Endurheimta allar stillingar í þessum hluta í sjálfgefin gildi?",
   "confirmClearLogsDesc": "Fjarlægja allar vistaðar sendingarskrár varanlega?",
   "confirmClearNotificationsDesc": "Hreinsa allar tilkynningar úr innhólfinu?",
-  "confirmUninstallClientDesc": "Fjarlægja Agendamea úr þessari biðlarastillingu?",
+  "confirmUninstallClientDesc": "Fjarlægja Vellium Tasks úr þessari biðlarastillingu?",
   "confirmDeleteModelDesc": "Eyða niðurhöluðum líkanaskrám af disknum? Þú getur sótt þær aftur hvenær sem er.",
   "confirmMoveCompletedDesc": "Færa öll lokin verkefni í ruslið? Þú getur endurheimt þau hvenær sem er.",
   "bulkSelectedCount": "{n} valin",
@@ -1035,13 +1035,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "Til baka",
   "topBarForwardLabel": "Áfram",
   "githubModalTitle": "GitHub gagnageymsla og opinn hugbúnaður",
-  "githubModalDesc": "Skoðaðu frumkóðann, útgáfuskýrslur og staðbundna öryggishönnun Agendamea á gagnsæjan hátt í opinberu GitHub gagnageymslunni.",
+  "githubModalDesc": "Skoðaðu frumkóðann, útgáfuskýrslur og staðbundna öryggishönnun Vellium Tasks á gagnsæjan hátt í opinberu GitHub gagnageymslunni.",
   "githubModalItem1": "Farðu beint yfir frumkóðann, staðbundna SQLite geymslulagið og persónuverndarhönnunina.",
   "githubModalItem2": "Tilkynntu villur, stingdu upp á endurbótum á vinnusvæði eða biddu um viðbætur fyrir Windows skjáborðsforrit.",
   "githubModalItem3": "Fylgstu með útgáfusögu, breytingaskrám og framlögum samfélagsins um opinn hugbúnað.",
   "githubModalOpenButton": "Opna GitHub síðu",
   "sponsorModalTitle": "Styrkja verkefnið",
-  "sponsorModalDesc": "Agendamea er þróað algerlega ókeypis, án auglýsinga og án fjarmælinga. Styrktarframlag er algjörlega valfrjálst og styður sjálfstætt langtímaviðhald.",
+  "sponsorModalDesc": "Vellium Tasks er þróað algerlega ókeypis, án auglýsinga og án fjarmælinga. Styrktarframlag er algjörlega valfrjálst og styður sjálfstætt langtímaviðhald.",
   "sponsorModalItem1": "Hjálpar til við að halda forritinu ókeypis, auglýsingalausu og án aðgangskrafna að eilífu.",
   "sponsorModalItem2": "Greiðir fyrir Windows kóðaundirritunarskírteini og Microsoft Store pökkun.",
   "sponsorModalItem3": "Styður áframhaldandi Windows 11 uppfærslur, staðfærslu á 73 tungumálum og stöðuga umhirðu.",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Staðbundin (Offline-First) gagnaarkitektúr",
         "paragraphs": [
-          "Agendamea er smíðað af Vellium Teknoloji Anonim Şirketi (vellium.dev) með strangri staðbundinni persónuverndararkitektúr. Öll verkefni, valfrjálsar upphafs- og skiladagsetningar, undirverkefni, athugasemdir, flokkar og þemastillingar eru geymd eingöngu á þínu eigin tæki (%APPDATA%\\Agendamea).",
+          "Vellium Tasks er smíðað af Vellium Teknoloji Anonim Şirketi (vellium.dev) með strangri staðbundinni persónuverndararkitektúr. Öll verkefni, valfrjálsar upphafs- og skiladagsetningar, undirverkefni, athugasemdir, flokkar og þemastillingar eru geymd eingöngu á þínu eigin tæki (%APPDATA%\\vellium-tasks).",
           "Engin verkefnagögn þín eru nokkru sinni send til netþjóna Vellium, seld þriðja aðila eða notuð til auglýsinga eða persónugreiningar.",
-          "Þegar valfrjáls staðbundin gervigreind og raddritun (v1.1.0) er notuð fer hljóð frá völdum hljóðnema í gegnum staðbundna hávaðasíu og aðlögunarhæfa talgreiningu (VAD) og er ritað eingöngu í vinnsluminni (RAM) með staðbundnu Whisper.cpp; ekkert hljóð er skrifað á disk eða hlaðið upp. Valfrjálsar utanaðkomandi vélar (Ollama / LM Studio) tengjast aðeins um staðbundið loopback (127.0.0.1). Apache 2.0 / MIT líkön eru aðeins í staðbundinni gagnamöppu og má eyða með einum smelli.",
           "Verkefnaáminningar, Windows skjáborðstilkynningar, Fókusstillingsprófílar og sérsniðnir flýtilyklar virka 100% staðbundið án nokkurs push-netþjóns."
         ]
       },
       {
         "heading": "2. Engin fjarmæling, rakning eða greining",
         "paragraphs": [
-          "Agendamea inniheldur enga greiningarrakningu, auglýsingaauðkenni eða hegðunarfjarmælingu. Forritið virkar með fullri getu algjörlega án nettengingar."
+          "Vellium Tasks inniheldur enga greiningarrakningu, auglýsingaauðkenni eða hegðunarfjarmælingu. Forritið virkar með fullri getu algjörlega án nettengingar."
         ]
       },
       {
         "heading": "3. Uppfærslustefna, valfrjálsar skýjamöppur og gagnaflutningur",
         "paragraphs": [
           "Fyrir Microsoft Store uppsetningar sér Microsoft Store eingöngu um uppfærslur og forritið hefur ekki samband við utanaðkomandi uppfærsluþjóna (Microsoft Store Policy 10.2.7). Beinar GitHub skjáborðsútgáfur framkvæma skrifvarðar HTTPS athuganir á GitHub Releases með SHA-512 sannprófun.",
-          "Þegar valfrjáls samstilling skýjamöppu (OneDrive, Google Drive, iCloud Drive, Dropbox) er virkjuð fær Agendamea aldrei aðgang að innskráningum eða OAuth-lyklum - forritið skrifar aðeins staðbundin JSON afrit í valda möppu. Þú getur hvenær sem er flutt út, endurheimt eða eytt öllum staðbundnum gögnum varanlega.",
+          "Þegar valfrjáls samstilling skýjamöppu (OneDrive, Google Drive, iCloud Drive, Dropbox) er virkjuð fær Vellium Tasks aldrei aðgang að innskráningum eða OAuth-lyklum - forritið skrifar aðeins staðbundin JSON afrit í valda möppu. Þú getur hvenær sem er flutt út, endurheimt eða eytt öllum staðbundnum gögnum varanlega.",
           "Opinber persónuverndarstefna: https://vellium.dev/en/legal/privacy · Fyrirspurnir um persónuvernd: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Leyfisveiting og leyfileg notkun",
         "paragraphs": [
-          "Agendamea er veitt af Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) samkvæmt MIT-leyfinu og stöðluðum hugbúnaðarleyfisskilmálum Microsoft Store til persónulegrar og viðskiptalegrar verkefnastjórnunar."
+          "Vellium Tasks er veitt af Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) samkvæmt MIT-leyfinu og stöðluðum hugbúnaðarleyfisskilmálum Microsoft Store til persónulegrar og viðskiptalegrar verkefnastjórnunar."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. Fyrirvari um ábyrgð og hugverkaréttur",
         "paragraphs": [
-          "Hugbúnaðurinn er afhentur \"EINS OG HANN ER\" án nokkurrar ábyrgðar. Nafnið Agendamea, merkið og vörumerkið Vellium eru eign Vellium Teknoloji Anonim Şirketi (vellium.dev).",
+          "Hugbúnaðurinn er afhentur \"EINS OG HANN ER\" án nokkurrar ábyrgðar. Nafnið Vellium Tasks, merkið og vörumerkið Vellium eru eign Vellium Teknoloji Anonim Şirketi (vellium.dev).",
           "Þjónustuskilmálar: https://vellium.dev/en/legal/terms · Fyrirtækjaupplýsingar: https://vellium.dev/en/legal/company-information · Lagaleg tengiliður: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "Síðast uppfært: 24. nóvember 2026 · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Agendamea leyfi (MIT) og viðskiptaöryggisúttekt",
+        "heading": "1. Vellium Tasks leyfi (MIT) og viðskiptaöryggisúttekt",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). Gefið út undir MIT leyfinu. Öll keyrslutengsl eru yfirfarin með tilliti til frjálslyndra leyfa sem henta viðskiptanotkun (MIT, Apache 2.0, BSD, ISC, Public Domain; engin GPL/LGPL keyrslutengsl)."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. Tilvísanir til opins hugbúnaðar þriðju aðila",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust og Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React og React DOM 19 (MIT) · Tailwind CSS og @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 og @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Valfrjáls staðbundin gervigreindarkeyrsluumhverfi og líkön: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 og Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust og Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React og React DOM 19 (MIT) · Tailwind CSS og @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 og @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Aðgengi lyklaborðs, aðdráttar og skjálesara",
         "paragraphs": [
-          "Agendamea er hannað fyrir WCAG 2.1 AA birtuskil, Hábirtuskilstillingu, Minni hreyfingu, 80%-150% aðdrátt (Ctrl + / - / 0), hægrismellsvalmyndir og fullkomlega sérhannaða flýtilykla í Stillingar > Almennt."
+          "Vellium Tasks er hannað fyrir WCAG 2.1 AA birtuskil, Hábirtuskilstillingu, Minni hreyfingu, 80%-150% aðdrátt (Ctrl + / - / 0), hægrismellsvalmyndir og fullkomlega sérhannaða flýtilykla í Stillingar > Almennt."
         ]
       },
       {

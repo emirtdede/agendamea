@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "தற்போதைய பதிப்பு",
   "checkForUpdatesButton": "புதுப்பிப்புகளைச் சரிபார்",
   "checkingUpdatesLabel": "புதுப்பிப்புகள் சரிபார்க்கப்படுகின்றன...",
-  "upToDateLabel": "Agendamea புதிய பதிப்பில் உள்ளது.",
+  "upToDateLabel": "Vellium Tasks புதிய பதிப்பில் உள்ளது.",
   "updateAvailableLabel": "புதிய பதிப்பு உள்ளது",
   "downloadAndInstallButton": "பதிவிறக்கி புதுப்பி",
   "downloadingUpdateLabel": "புதுப்பிப்பு பதிவிறக்கப்படுகிறது...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "கிளவுட் ஒத்திசைவு முடிந்தது.",
   "onedriveOpenFolderButton": "கோப்புறையைத் திற",
   "onedriveBackupDetectedTitle": "கிளவுட் காப்பு கண்டறியப்பட்டது",
-  "onedriveBackupDetectedDesc": "உங்கள் கிளவுட் ஒத்திசைவு கோப்புறையில் ஏற்கனவே உள்ள Agendamea காப்பு காணப்பட்டது. முந்தைய பணிகளை மீட்டெடுக்கவா அல்லது புதிதாகத் தொடங்கவா?",
+  "onedriveBackupDetectedDesc": "உங்கள் கிளவுட் ஒத்திசைவு கோப்புறையில் ஏற்கனவே உள்ள Vellium Tasks காப்பு காணப்பட்டது. முந்தைய பணிகளை மீட்டெடுக்கவா அல்லது புதிதாகத் தொடங்கவா?",
   "onedriveStartFreshButton": "புதிதாகத் தொடங்கு",
   "welcomeReplayButton": "அமைப்பு வழிகாட்டி",
   "welcomeSkipButton": "தவிர்",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "அடுத்து",
   "welcomeStartButton": "திட்டமிடலைத் தொடங்கு",
   "welcomeOpenSettingsButton": "கிளவுட் அமைப்புகள்",
-  "welcomeStep1Title": "Agendamea-க்கு வரவேற்கிறோம்",
+  "welcomeStep1Title": "Vellium Tasks-க்கு வரவேற்கிறோம்",
   "welcomeStep1Desc": "ஒவ்வொரு மாற்றத்தையும் உடனடியாக உங்கள் சாதனத்தில் சேமிக்கும் வேகமான, ஆஃப்லைன் தினசரி திட்டமிடல் செயலி. முக்கிய அம்சங்களைக் கீழே பார்க்கவும்.",
   "welcomeStep2Title": "4 காட்சிகளில் உங்கள் நாளைத் திட்டமிடுங்கள்",
   "welcomeStep2Desc": "மென்மையான இழுத்துப் போடும் வசதியுடன் பட்டியல், கான்பன் பலகை, நாட்காட்டி மற்றும் ஐசன்ஹோவர் அணிக்கோவை இடையே எளிதாக மாறுங்கள்.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "எப்போதும் கேள்",
   "closeBehaviorTray": "கணினி தட்டு",
   "closeBehaviorQuit": "முழுமையாக வெளியேறு",
-  "closeModalTitle": "Agendamea-ஐ மூடவா?",
+  "closeModalTitle": "Vellium Tasks-ஐ மூடவா?",
   "closeModalDesc": "சாளரத்தை மூடும்போது என்ன நடக்க வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்.",
   "closeActionTrayTitle": "கணினி தட்டில் சுருக்கு",
   "closeActionTrayDesc": "பின்னணியில் அமைதியாக இயங்கும்; திறக்க தட்டு ஐகானைக் கிளிக் செய்யவும்.",
   "closeActionQuitTitle": "முழுமையாக வெளியேறு",
   "closeActionQuitDesc": "சாளரத்தையும் பின்னணி செயல்முறையையும் முழுமையாக மூடும்.",
   "closeRememberChoiceLabel": "என் தேர்வை நினைவில் வை (அமைப்புகளில் மாற்றலாம்)",
-  "trayOpenApp": "Agendamea-ஐத் திற",
+  "trayOpenApp": "Vellium Tasks-ஐத் திற",
   "launchAtStartupTitle": "Windows தொடக்கத்தில் இயக்கு (தட்டில் தொடங்கு)",
-  "launchAtStartupDesc": "Windows உள்நுழையும்போது Agendamea-ஐ கணினி தட்டில் அமைதியாகத் தொடங்கும்.",
+  "launchAtStartupDesc": "Windows உள்நுழையும்போது Vellium Tasks-ஐ கணினி தட்டில் அமைதியாகத் தொடங்கும்.",
   "globalQuickAddTitle": "உலகளாவிய விரைவு பணி குறுக்குவழி (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "எந்த செயலியிலிருந்தும் Agendamea-ஐ முன் கொண்டு வந்து புதிய பணியைத் தட்டச்சு செய்ய Ctrl+Alt+N அழுத்தவும்.",
+  "globalQuickAddDesc": "எந்த செயலியிலிருந்தும் Vellium Tasks-ஐ முன் கொண்டு வந்து புதிய பணியைத் தட்டச்சு செய்ய Ctrl+Alt+N அழுத்தவும்.",
   "cloudPickFolderButton": "கோப்புறையைத் தேர்ந்தெடு",
   "cloudCustomFolderHint": "தானியங்கி காப்புக்கு OneDrive, Google Drive, Dropbox அல்லது உள்ளூர் கோப்புறையைத் தேர்ந்தெடுக்கவும்.",
   "copyDiagnosticsButton": "கணினி தகவலை நகலெடு",
@@ -282,7 +282,7 @@ export const dict: UiDictionary = {
   "settingsTabLegal": "சட்ட ஆவணங்கள்",
   "settingsTabAbout": "புதுப்பிப்புகள் & பற்றி",
   "shortcutsSubtitle": "அனைத்து உலகளாவிய மற்றும் செயலி-உள் விசைப்பலகை குறுக்குவழிகளையும் ஒரே இடத்தில் தனிப்பயனாக்கவும்.",
-  "welcomeLanguageDesc": "Agendamea-இல் நீங்கள் பயன்படுத்த விரும்பும் மொழியைத் தேர்ந்தெடுக்கவும்.",
+  "welcomeLanguageDesc": "Vellium Tasks-இல் நீங்கள் பயன்படுத்த விரும்பும் மொழியைத் தேர்ந்தெடுக்கவும்.",
   "welcomeBenefitOffline": "ஆஃப்லைனில் செயல்படும்",
   "welcomeBenefitInstant": "உடனடி தானியங்கி சேமிப்பு",
   "welcomeBenefitPrivate": "தனிப்பட்டது & கணக்கு தேவையில்லை",
@@ -402,7 +402,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "செயலில் உள்ள சேவையக மாதிரி",
   "aiExternalModelAutoOption": "தானியங்கி (முதலில் கண்டறியப்பட்ட மாதிரி)",
   "aiExternalModelCustomPlaceholder": "தனிப்பயன் மாதிரி பெயர் (எ.கா. qwen3:8b)...",
-  "aiExternalOfflineHint": "Ollama (11434) அல்லது LM Studio (1234) ஆஃப்லைனில் உள்ளது போல் தெரிகிறது. சேவையகத்தைத் தொடங்கியதும் Agendamea தானாக மாதிரியைக் கண்டறியும்.",
+  "aiExternalOfflineHint": "Ollama (11434) அல்லது LM Studio (1234) ஆஃப்லைனில் உள்ளது போல் தெரிகிறது. சேவையகத்தைத் தொடங்கியதும் Vellium Tasks தானாக மாதிரியைக் கண்டறியும்.",
   "overlayNoSpeechHint": "பேச்சு எதுவும் கண்டறியப்படவில்லை. உங்கள் மைக்ரோஃபோன் தேர்வு அல்லது இரைச்சல் வடிகட்டியைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
   "shortcutRecordPrompt": "விசைகளை அழுத்தவும்...",
   "shortcutResetDefaults": "இயல்புநிலைகளை மீட்டமை",
@@ -448,7 +448,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "செயலி புதுப்பிப்புகள்",
   "notificationsEventUpdatesDesc": "புதிய பதிப்பு கிடைக்கும்போது அல்லது நிறுவத் தயாராக இருக்கும்போது அறிவி.",
   "notificationsTestButton": "சோதனை அறிவிப்பை அனுப்பு",
-  "notificationsTestTitle": "Agendamea அறிவிப்பு சோதனை",
+  "notificationsTestTitle": "Vellium Tasks அறிவிப்பு சோதனை",
   "notificationsTestBody": "உங்கள் அறிவிப்பு சேனல்கள் சரியாகச் செயல்படுகின்றன.",
   "notificationTaskUpcomingTitle": "பணி விரைவில் தொடங்குகிறது",
   "notificationTaskDueTitle": "பணிக்கான நேரம் வந்துவிட்டது",
@@ -479,7 +479,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "தெளிவான & மெதுவான",
   "aiVoiceTtsPreviewButton": "குரலைக் கேளுங்கள்",
   "aiVoiceTtsStopPreviewButton": "நிறுத்து",
-  "aiVoiceTtsPreviewSample": "வணக்கம், நான் உங்கள் Agendamea குரல் உதவியாளர். இன்றைய உங்கள் பணிகள் தயாராக உள்ளன.",
+  "aiVoiceTtsPreviewSample": "வணக்கம், நான் உங்கள் Vellium Tasks குரல் உதவியாளர். இன்றைய உங்கள் பணிகள் தயாராக உள்ளன.",
   "aiVoicePiperSectionTitle": "உள்ளூர் நியூரல் குரல்கள் (பெண் / ஆண் - Piper ONNX)",
   "aiVoicePiperSectionDesc": "ஒரே கிளிக்கில் விருப்ப ஆஃப்லைன் இயற்கை பெண் மற்றும் ஆண் குரல் தொகுப்புகளைப் பதிவிறக்கவும் (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "பெண்",
@@ -557,12 +557,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "சரிபார்க்கப்பட்ட JSON காப்புப்பிரதியை அணுநிலையாக மீட்டெடு அல்லது இறக்குமதி செய்",
   "docsApiMcpDesc": "MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0 முனைப்புள்ளி",
   "docsApiRagDesc": "SQLite FTS5 + Vector RRF கலப்பின அர்த்தத் தேடலை இயக்கு",
-  "docsApiSectionDesc": "Agendamea ஸ்கிரிப்டுகள் மற்றும் ஒருங்கிணைப்புகளுக்காக உள்ளூர் loopback REST API மற்றும் நேரடி SSE ஓட்டத்தை வழங்குகிறது.",
+  "docsApiSectionDesc": "Vellium Tasks ஸ்கிரிப்டுகள் மற்றும் ஒருங்கிணைப்புகளுக்காக உள்ளூர் loopback REST API மற்றும் நேரடி SSE ஓட்டத்தை வழங்குகிறது.",
   "docsApiSectionTitle": "உள்ளூர் REST API மற்றும் நேரடி நிகழ்வுகள் (SSE)",
   "docsApiSseDesc": "பணி மாற்றங்கள் மற்றும் AI முன்னேற்றத்திற்கான நேரடி SSE நிகழ்வுகளில் இணை",
   "docsApiSystemInfoDesc": "உள்ளூர் போர்ட், SQLite திட்ட பதிப்பு, தரவுத்தள அளவு மற்றும் எண்ணிக்கைகளைப் படி",
   "docsApiUpdateTodoDesc": "உள்ள பணியின் எந்த புலத்தையும் ID வழியாக புதுப்பி",
-  "docsDesktopOnlyNotice": "CLI PATH நிறுவல், முனைய தொடக்கம் மற்றும் MCP வாடிக்கையாளர் கண்டறிதலுக்கு Agendamea Desktop தேவை.",
+  "docsDesktopOnlyNotice": "CLI PATH நிறுவல், முனைய தொடக்கம் மற்றும் MCP வாடிக்கையாளர் கண்டறிதலுக்கு Vellium Tasks Desktop தேவை.",
   "docsPlaygroundDesc": "தேதி, நேரம், முன்னுரிமை, குறிச்சொற்கள் மற்றும் வகைகள் எவ்வாறு பகுப்பாய்வு செய்யப்படுகின்றன என்பதைக் காண கீழே தட்டச்சு செய்யவும் அல்லது எடுத்துக்காட்டைத் தேர்ந்தெடுக்கவும்.",
   "docsPlaygroundEmptyTitle": "(பணித் தலைப்பைத் தட்டச்சு செய்க...)",
   "docsPlaygroundTitle": "ஊடாடும் விரைவு தொடரியல் சோதனைக்களம்",
@@ -691,7 +691,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "கவன நிலை மற்றும் அமைதி நேரம்",
   "welcomeFocusQuietDesc": "ஆழ்ந்த வேலை அல்லது ஓய்வு நேரங்களில் ஒரே கிளிக்கில் அறிவிப்புகளை அமைதியாக்குங்கள்.",
   "welcomeFocusComfortTitle": "வசதியான வாசிப்பு மற்றும் சிஸ்டம் டிரே",
-  "welcomeFocusComfortDesc": "பெரிதாக்கல், எழுத்துரு மற்றும் பட்டியல் அடர்த்தியை அமைத்து Agendamea-ஐ டிரேயில் தயாராக வைத்திருங்கள்.",
+  "welcomeFocusComfortDesc": "பெரிதாக்கல், எழுத்துரு மற்றும் பட்டியல் அடர்த்தியை அமைத்து Vellium Tasks-ஐ டிரேயில் தயாராக வைத்திருங்கள்.",
   "welcomeAiTitle": "குரல் டிக்டேஷன் மற்றும் சாதன AI",
   "welcomeAiDesc": "பணிகளைச் சேர்க்க, தேட மற்றும் குறிப்புகளைக் கேட்க இயல்பாகப் பேசுங்கள். நீங்கள் இயக்கினால் மட்டுமே கணினியில் இயங்கும்.",
   "welcomeAiVoiceTitle": "கைகள் இல்லாத குரல் டிக்டேஷன்",
@@ -701,7 +701,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "கட்டாயப் பதிவிறக்கங்கள் இல்லை",
   "welcomeAiZeroDownloadDesc": "நீங்கள் தேர்ந்தெடுக்கும் வரை உள்ளூர் மாதிரிகள் நிறுவப்படாது, அல்லது உங்கள் Ollama / LM Studio-ஐ இணைக்கவும்.",
   "welcomePowerTitle": "விருப்ப தானியக்கம் மற்றும் மேம்பட்ட கருவிகள்",
-  "welcomePowerDesc": "Agendamea-ஐ எளிமையாக வைத்திருங்கள், அல்லது தேவைப்படும்போது பிடித்த கருவிகளுடன் கூடுதல் இணைப்புகளைத் திறங்கள்.",
+  "welcomePowerDesc": "Vellium Tasks-ஐ எளிமையாக வைத்திருங்கள், அல்லது தேவைப்படும்போது பிடித்த கருவிகளுடன் கூடுதல் இணைப்புகளைத் திறங்கள்.",
   "welcomePowerAssistantsTitle": "உங்கள் AI உதவியாளர்களை இணைக்கவும்",
   "welcomePowerAssistantsDesc": "ஒரே கிளிக்கில் Claude, Cursor அல்லது VS Code-ஐ இணைத்து உதவியாளருடன் பணிகளைத் திட்டமிடுங்கள்.",
   "welcomePowerAutomationTitle": "தானியங்கி அறிவிப்புகள் மற்றும் டெர்மினல்",
@@ -765,7 +765,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "எ.கா. இன்று எனக்கு என்ன பணிகள் உள்ளன?",
   "aiLiveTestAskButton": "கேள்",
   "settingsTabUserGuide": "பயனர் வழிகாட்டி",
-  "guideHeroTitle": "Agendamea பயன்படுத்துவது எப்படி",
+  "guideHeroTitle": "Vellium Tasks பயன்படுத்துவது எப்படி",
   "guideHeroDesc": "தொழில்நுட்பச் சொற்கள் இன்றி ஒவ்வொரு அம்சத்தையும் எளிய, தெளிவான மொழியில் படிப்படியாகக் கற்றுக்கொள்ளுங்கள். கீழே எந்தத் தலைப்பையும் தேடுங்கள்.",
   "guideSearchPlaceholder": "வழிகாட்டித் தலைப்புகளைத் தேடுங்கள் (எ.கா. தட்டச்சு, குறுக்குவழிகள், காப்புப்பிரதி)...",
   "guideSecQuickStartTitle": "பணிகளைச் சேர்த்தல் மற்றும் ஒழுங்குபடுத்துதல்",
@@ -796,7 +796,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "பணிகளை ஏற்றுமதி செய்ய, கடவுச்சொல்லால் காப்புப்பிரதியைப் பாதுகாக்க, அல்லது OneDrive, Google Drive, iCloud அல்லது Dropbox கோப்புறையுடன் தானாக ஒத்திசைக்க தரவு மற்றும் காப்புப்பிரதிக்குச் செல்லவும்.",
   "guideSecPrivacyOpenButton": "தரவு மற்றும் காப்புப்பிரதியைத் திற",
   "guideFaqTitle": "அடிக்கடி கேட்கப்படும் கேள்விகள்",
-  "guideFaqQ1": "இணைய இணைப்பு இல்லாமல் Agendamea செயல்படுமா?",
+  "guideFaqQ1": "இணைய இணைப்பு இல்லாமல் Vellium Tasks செயல்படுமா?",
   "guideFaqA1": "ஆம். பணிகளை நிர்வகித்தல், நாட்காட்டி திட்டமிடல், நினைவூட்டல்கள் மற்றும் நிறுவப்பட்ட உள்ளூர் AI மற்றும் குரல் தட்டச்சு அனைத்தும் முழுமையாக இணையமின்றி இயங்கும்.",
   "guideFaqQ2": "குரல் தட்டச்சு எந்த மொழிகளை ஆதரிக்கிறது?",
   "guideFaqA2": "இயல்புநிலை \"தானாகக் கண்டறி\" விருப்பம் ஆங்கிலம், துருக்கியம் மற்றும் 70+ மொழிகளைத் தானாகப் புரிந்துகொள்ளும். அமைப்புகள் > AI மற்றும் தட்டச்சில் ஒரு மொழியை மட்டும் பூட்டவும் முடியும்.",
@@ -826,7 +826,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "விநியோகம்",
   "aboutSpecCore": "மையம்",
   "aboutLocalPrivacyBanner": "உங்கள் அனைத்து பணிகள், குரல் தட்டச்சு மற்றும் செயற்கை நுண்ணறிவு உதவியாளர் முழுமையாக உங்கள் சாதனத்திலேயே இயங்கும்; உங்கள் தரவு உங்கள் கணினியை விட்டு ஒருபோதும் வெளியேறாது.",
-  "aboutWelcomePrompt": "Agendamea அம்ச அறிமுகம் மற்றும் விரைவு அமைப்பு வழிகாட்டியை மீண்டும் திறக்கவும்.",
+  "aboutWelcomePrompt": "Vellium Tasks அம்ச அறிமுகம் மற்றும் விரைவு அமைப்பு வழிகாட்டியை மீண்டும் திறக்கவும்.",
   "aboutOpenWelcomeButton": "சுற்றுலாவைத் திற",
   "aboutDeviceWorkspaceTitle": "இந்த சாதனத்தில் உள்ள பணியிடம்",
   "aboutDeviceActiveTasks": "செயலில் உள்ள பணிகள்",
@@ -855,7 +855,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "டிஸ்லெக்ஸியா நட்பு எழுத்துரு நீண்ட குறிப்புகளில் வாசிப்பு சோர்வைக் குறைக்க அகலமான எழுத்து இடைவெளியைப் பயன்படுத்துகிறது.",
   "appearanceAppIconTooltip": "தலைப்புப் பட்டி, பணிப்பட்டி மற்றும் கணினித் தட்டில் உள்ள பயன்பாட்டு சின்னத்தின் நிறத்தைத் தனிப்பயனாக்குகிறது.",
   "generalDragLockTooltip": "இயக்கப்பட்டிருக்கும்போது பணிகளைத் தற்செயலாக இழுத்து வரிசையை மாற்றுவதைத் தடுக்கிறது.",
-  "generalTrayTooltip": "சாளரத்தை மூடினாலும் நினைவூட்டல்களுக்காக Agendamea கணினித் தட்டில் தயாராக இயங்க அனுமதிக்கிறது.",
+  "generalTrayTooltip": "சாளரத்தை மூடினாலும் நினைவூட்டல்களுக்காக Vellium Tasks கணினித் தட்டில் தயாராக இயங்க அனுமதிக்கிறது.",
   "notifQuietHoursTooltip": "திட்டமிடப்பட்ட நினைவூட்டல்களை இழக்காமல் நீங்கள் தேர்ந்தெடுத்த நேரங்களில் கணினி அறிவிப்புகளை அமைதியாக்குகிறது.",
   "notifChannelsTooltip": "ஒவ்வொரு நிகழ்வும் பயன்பாட்டிற்குள்ளோ, கணினித் திரையிலோ அல்லது இரண்டிலுமா அறிவிக்கப்பட வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்.",
   "shortcutsGlobalTooltip": "பிற பயன்பாடுகளில் பணிபுரியும்போதும் விரைவான பணி சேர்ப்பு அல்லது குரல் தட்டச்சைத் தொடங்குகிறது.",
@@ -908,14 +908,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Eisenhower முன்னுரிமை அணி",
   "matrixGuideTooltip": "முக்கியத்துவம் மற்றும் முடிவு தேதியின் அடிப்படையில் பணிகள் 4 பகுதிகளாகப் பிரிக்கப்படுகின்றன; விரைவாக ஒழுங்கமைக்க அட்டைகளை இழுக்கவும் அல்லது எந்தப் பகுதியிலும் வலது கிளிக் செய்யவும்.",
   "langRestartModalTitle": "மொழியை மாற்ற மறுதொடக்கம் தேவை",
-  "langRestartModalDesc": "வேகமான தொடக்கத்திற்காக Agendamea ஒவ்வொரு அமர்விலும் ஒரு செயலில் உள்ள மொழியை மட்டுமே ஏற்றுகிறது. தேர்ந்தெடுத்த மொழி மறுதொடக்கத்திற்கு பிறகு செயல்படும்.",
+  "langRestartModalDesc": "வேகமான தொடக்கத்திற்காக Vellium Tasks ஒவ்வொரு அமர்விலும் ஒரு செயலில் உள்ள மொழியை மட்டுமே ஏற்றுகிறது. தேர்ந்தெடுத்த மொழி மறுதொடக்கத்திற்கு பிறகு செயல்படும்.",
   "langRestartNowButton": "இப்போது மறுதொடக்கம் செய்",
   "langRestartLaterButton": "பின்னர்",
   "langRestartPendingBanner": "புதிய மொழி சேமிக்கப்பட்டது. அடுத்த மறுதொடக்கத்தில் பயன்பாடு தேர்ந்தெடுத்த மொழியில் திறக்கும்.",
   "langRestartCurrentLabel": "தற்போதைய மொழி",
   "langRestartTargetLabel": "புதிய மொழி",
   "appLockTitle": "ஆப் பூட்டு (PIN / கடவுச்சொல்)",
-  "appLockDesc": "விருப்பப்படி 4, 6 அல்லது 8 இலக்க PIN அல்லது தனிப்பயன் கடவுச்சொல் மூலம் Agendamea-வை பாதுகாக்கவும்.",
+  "appLockDesc": "விருப்பப்படி 4, 6 அல்லது 8 இலக்க PIN அல்லது தனிப்பயன் கடவுச்சொல் மூலம் Vellium Tasks-வை பாதுகாக்கவும்.",
   "appLockInfoTooltip": "உப்பிடப்பட்ட scrypt ஹாஷாக சாதனத்தில் சேமிக்கப்படும்; தொடக்கத்திலும் செயலற்ற நேரத்திற்குப் பிறகும் பணிகள் பூட்டப்பட்டிருக்கும்.",
   "appLockEnableButton": "ஆப் பூட்டை இயக்கு",
   "appLockLockNowButton": "இப்போதே பூட்டு",
@@ -936,7 +936,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 மணி நேரம்",
   "appLockOnMinimizeTitle": "சிறிதாக்கும்போது அல்லது மறைக்கும்போது பூட்டு",
   "appLockOnMinimizeDesc": "சாளரத்தை சிறிதாக்கும்போது அல்லது சிஸ்டம் ட்ரேயில் மறைக்கும்போது உடனே பூட்டும்.",
-  "appLockScreenTitle": "Agendamea பூட்டப்பட்டுள்ளது",
+  "appLockScreenTitle": "Vellium Tasks பூட்டப்பட்டுள்ளது",
   "appLockScreenSubtitle": "உங்கள் பணியிடத்தை திறக்க PIN அல்லது கடவுச்சொல்லை உள்ளிடவும்.",
   "appLockEnterPinPlaceholder": "உங்கள் PIN-ஐ உள்ளிடவும்",
   "appLockEnterPasswordPlaceholder": "உங்கள் கடவுச்சொல்லை உள்ளிடவும்",
@@ -997,7 +997,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "இந்தப் பிரிவில் உள்ள அனைத்து அமைப்புகளையும் இயல்புநிலை மதிப்புகளுக்கு மீட்டமைக்கவா?",
   "confirmClearLogsDesc": "சேமிக்கப்பட்ட அனைத்து விநியோகப் பதிவுகளையும் நிரந்தரமாக அகற்றவா?",
   "confirmClearNotificationsDesc": "உங்கள் இன்பாக்ஸில் இருந்து அனைத்து அறிவிப்புகளையும் அழிக்கவா?",
-  "confirmUninstallClientDesc": "இந்தக் கிளையன்ட் உள்ளமைவிலிருந்து Agendamea ஐ அகற்றவா?",
+  "confirmUninstallClientDesc": "இந்தக் கிளையன்ட் உள்ளமைவிலிருந்து Vellium Tasks ஐ அகற்றவா?",
   "confirmDeleteModelDesc": "பதிவிறக்கிய மாதிரி கோப்புகளை வட்டிலிருந்து நீக்கவா? நீங்கள் எப்போது வேண்டுமானாலும் அவற்றை மீண்டும் பதிவிறக்கலாம்.",
   "confirmMoveCompletedDesc": "முடிந்த அனைத்து பணிகளையும் குப்பைக்கு நகர்த்தவா? எப்போது வேண்டுமானாலும் அவற்றை மீட்டெடுக்கலாம்.",
   "bulkSelectedCount": "{n} தேர்ந்தெடுக்கப்பட்டது",
@@ -1035,13 +1035,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "பின்செல்",
   "topBarForwardLabel": "முன்செல்",
   "githubModalTitle": "GitHub களஞ்சியம் & திறந்த மூலம்",
-  "githubModalDesc": "அதிகாரப்பூர்வ GitHub களஞ்சியத்தில் Agendamea இன் மூலக் குறியீடு, வெளியீட்டுக் குறிப்புகள் மற்றும் உள்ளூர்-முதல் பாதுகாப்பு கட்டமைப்பை வெளிப்படையாக ஆய்வு செய்யுங்கள்.",
+  "githubModalDesc": "அதிகாரப்பூர்வ GitHub களஞ்சியத்தில் Vellium Tasks இன் மூலக் குறியீடு, வெளியீட்டுக் குறிப்புகள் மற்றும் உள்ளூர்-முதல் பாதுகாப்பு கட்டமைப்பை வெளிப்படையாக ஆய்வு செய்யுங்கள்.",
   "githubModalItem1": "மூலக் குறியீடு, உள்ளூர் SQLite சேமிப்பக அடுக்கு மற்றும் தனியுரிமைக் கட்டமைப்பை நேரடியாக மதிப்பாய்வு செய்யுங்கள்.",
   "githubModalItem2": "சிக்கல்களைப் புகாரளிக்கவும், பணியிட மேம்பாடுகளைப் பரிந்துரைக்கவும் அல்லது Windows டெஸ்க்டாப் மேம்பாடுகளைக் கோரவும்.",
   "githubModalItem3": "வெளியீட்டு வரலாறு, மாற்றப் பதிவுகள் மற்றும் திறந்த-மூல சமூகப் பங்களிப்புகளைப் பின்தொடரவும்.",
   "githubModalOpenButton": "GitHub பக்கத்தைத் திற",
   "sponsorModalTitle": "திட்டத்திற்கு ஆதரவளிக்கவும்",
-  "sponsorModalDesc": "Agendamea முற்றிலும் இலவசமாகவும், விளம்பரங்கள் இன்றியும், தொலை அளவீடு இன்றியும் உருவாக்கப்படுகிறது. நிதி ஆதரவு முற்றிலும் விருப்பமானது மற்றும் சுயாதீன நீண்டகால பராமரிப்பை ஆதரிக்கிறது.",
+  "sponsorModalDesc": "Vellium Tasks முற்றிலும் இலவசமாகவும், விளம்பரங்கள் இன்றியும், தொலை அளவீடு இன்றியும் உருவாக்கப்படுகிறது. நிதி ஆதரவு முற்றிலும் விருப்பமானது மற்றும் சுயாதீன நீண்டகால பராமரிப்பை ஆதரிக்கிறது.",
   "sponsorModalItem1": "செயலியை என்றென்றும் இலவசமாகவும், விளம்பரங்கள் இன்றியும், கணக்குத் தேவையின்றியும் வைத்திருக்க உதவுகிறது.",
   "sponsorModalItem2": "Windows குறியீடு கையொப்பச் சான்றிதழ்கள் மற்றும் Microsoft Store தொகுப்புச் செலவுகளை ஈடுகட்டுகிறது.",
   "sponsorModalItem3": "தொடர்ச்சியான Windows 11 புதுப்பிப்புகள், 73-மொழி உள்ளூர்மயமாக்கல் மற்றும் தொடர் பராமரிப்பை ஆதரிக்கிறது.",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. உள்ளூர்-முதல் (Offline-First) தரவு கட்டமைப்பு",
         "paragraphs": [
-          "Agendamea ஆனது Vellium Teknoloji Anonim Şirketi (vellium.dev) நிறுவனத்தால் கடுமையான உள்ளூர்-முதல் தனியுரிமை கட்டமைப்புடன் உருவாக்கப்பட்டது. உங்கள் பணிகள், தொடக்க மற்றும் முடிவு தேதிகள், துணைப் பணிகள், குறிப்புகள், வகைகள் மற்றும் தீம் அமைப்புகள் அனைத்தும் உங்கள் சாதனத்தில் மட்டுமே (%APPDATA%\\Agendamea) சேமிக்கப்படுகின்றன.",
+          "Vellium Tasks ஆனது Vellium Teknoloji Anonim Şirketi (vellium.dev) நிறுவனத்தால் கடுமையான உள்ளூர்-முதல் தனியுரிமை கட்டமைப்புடன் உருவாக்கப்பட்டது. உங்கள் பணிகள், தொடக்க மற்றும் முடிவு தேதிகள், துணைப் பணிகள், குறிப்புகள், வகைகள் மற்றும் தீம் அமைப்புகள் அனைத்தும் உங்கள் சாதனத்தில் மட்டுமே (%APPDATA%\\vellium-tasks) சேமிக்கப்படுகின்றன.",
           "உங்கள் பணித் தரவு எதுவும் Vellium சேவையகங்களுக்கு அனுப்பப்படாது, மூன்றாம் தரப்பினருக்கு விற்கப்படாது அல்லது விளம்பரத்திற்குப் பயன்படுத்தப்படாது.",
-          "விருப்ப உள்ளூர் AI மற்றும் குரல் கட்டளை (v1.1.0) பயன்படுத்தப்படும்போது, உங்கள் மைக்ரோஃபோன் ஒலி உள்ளூர் இரைச்சல் வடிகட்டி மற்றும் VAD வழியாகச் சென்று சாதன RAM இல் மட்டுமே உள்ளூர் Whisper.cpp மூலம் உரையாக மாற்றப்படுகிறது; எந்த ஒலியும் வட்டில் எழுதப்படவோ பதிவேற்றப்படவோ இல்லை. வெளிப்புற இயந்திரங்கள் (Ollama / LM Studio) உள்ளூர் loopback (127.0.0.1) வழியாக மட்டுமே இணைகின்றன. Apache 2.0 / MIT மாதிரிகள் உள்ளூர் கோப்புறையில் இருந்து ஒரே கிளிக்கில் நீக்கப்படலாம்.",
           "பணி நினைவூட்டல்கள், Windows அறிவிப்புகள், கவனம் பயன்முறை மற்றும் விசைப்பலகை குறுக்குவழிகள் push சேவையகம் இன்றி 100% உள்ளூரில் இயங்குகின்றன."
         ]
       },
       {
         "heading": "2. பூஜ்ஜிய டெலிமெட்ரி, கண்காணிப்பு அல்லது பகுப்பாய்வு",
         "paragraphs": [
-          "Agendamea இல் பகுப்பாய்வு கண்காணிப்பிகள், விளம்பர அடையாளங்காட்டிகள் அல்லது நடத்தை டெலிமெட்ரி இல்லை. பயன்பாடு முழுமையாக ஆஃப்லைனில் முழுத் திறனுடன் இயங்குகிறது."
+          "Vellium Tasks இல் பகுப்பாய்வு கண்காணிப்பிகள், விளம்பர அடையாளங்காட்டிகள் அல்லது நடத்தை டெலிமெட்ரி இல்லை. பயன்பாடு முழுமையாக ஆஃப்லைனில் முழுத் திறனுடன் இயங்குகிறது."
         ]
       },
       {
         "heading": "3. புதுப்பிப்புக் கொள்கை, கிளவுட் கோப்புறைகள் மற்றும் தரவு நகர்வு",
         "paragraphs": [
           "Microsoft Store நிறுவல்களுக்கு, புதுப்பிப்புகள் Microsoft Store மூலமே நிர்வகிக்கப்படுகின்றன; பயன்பாடு வெளிப்புற புதுப்பிப்பு சேவையகங்களை அணுகாது (Microsoft Store Policy 10.2.7). நேரடி GitHub பதிப்புகள் SHA-512 சரிபார்ப்புடன் GitHub Releases இல் வாசிப்பு-மட்டும் HTTPS சோதனை செய்கின்றன.",
-          "விருப்ப கிளவுட் கோப்புறை ஒத்திசைவு (OneDrive, Google Drive, iCloud Drive, Dropbox) இயக்கப்படும்போது, Agendamea ஒருபோதும் கிளவுட் கடவுச்சொற்கள் அல்லது OAuth டோக்கன்களை அணுகாது - நீங்கள் தேர்ந்தெடுத்த கோப்புறையில் உள்ளூர் JSON காப்புப்பிரதிகளை மட்டுமே எழுதும். எப்போது வேண்டுமானாலும் தரவை ஏற்றுமதி, மீட்டமைப்பு அல்லது நிரந்தரமாக நீக்கலாம்.",
+          "விருப்ப கிளவுட் கோப்புறை ஒத்திசைவு (OneDrive, Google Drive, iCloud Drive, Dropbox) இயக்கப்படும்போது, Vellium Tasks ஒருபோதும் கிளவுட் கடவுச்சொற்கள் அல்லது OAuth டோக்கன்களை அணுகாது - நீங்கள் தேர்ந்தெடுத்த கோப்புறையில் உள்ளூர் JSON காப்புப்பிரதிகளை மட்டுமே எழுதும். எப்போது வேண்டுமானாலும் தரவை ஏற்றுமதி, மீட்டமைப்பு அல்லது நிரந்தரமாக நீக்கலாம்.",
           "அதிகாரப்பூர்வ தனியுரிமைக் கொள்கை: https://vellium.dev/en/legal/privacy · தனியுரிமைத் தொடர்பு: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. உரிமம் வழங்குதல் மற்றும் அனுமதிக்கப்பட்ட பயன்பாடு",
         "paragraphs": [
-          "Agendamea ஆனது Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) நிறுவனத்தால் தனிப்பட்ட மற்றும் வணிகப் பணி நிர்வாகத்திற்காக MIT உரிமம் மற்றும் Microsoft Store நிலையான பயன்பாட்டு உரிம விதிமுறைகளின் கீழ் வழங்கப்படுகிறது."
+          "Vellium Tasks ஆனது Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) நிறுவனத்தால் தனிப்பட்ட மற்றும் வணிகப் பணி நிர்வாகத்திற்காக MIT உரிமம் மற்றும் Microsoft Store நிலையான பயன்பாட்டு உரிம விதிமுறைகளின் கீழ் வழங்கப்படுகிறது."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. உத்தரவாத மறுப்பு மற்றும் அறிவுசார் சொத்துரிமை",
         "paragraphs": [
-          "மென்பொருள் எந்த உத்தரவாதமும் இன்றி \"உள்ளபடியே\" வழங்கப்படுகிறது. Agendamea பெயர், சின்னம் மற்றும் Vellium பிராண்ட் அடையாளம் Vellium Teknoloji Anonim Şirketi (vellium.dev) நிறுவனத்திற்குச் சொந்தமானது.",
+          "மென்பொருள் எந்த உத்தரவாதமும் இன்றி \"உள்ளபடியே\" வழங்கப்படுகிறது. Vellium Tasks பெயர், சின்னம் மற்றும் Vellium பிராண்ட் அடையாளம் Vellium Teknoloji Anonim Şirketi (vellium.dev) நிறுவனத்திற்குச் சொந்தமானது.",
           "சேவை விதிமுறைகள்: https://vellium.dev/en/legal/terms · நிறுவனத் தகவல்: https://vellium.dev/en/legal/company-information · சட்டத் தொடர்பு: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "கடைசி புதுப்பிப்பு: நவம்பர் 24, 2026 · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Agendamea உரிமம் (MIT) & வணிக-பாதுகாப்புத் தணிக்கை",
+        "heading": "1. Vellium Tasks உரிமம் (MIT) & வணிக-பாதுகாப்புத் தணிக்கை",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). MIT உரிமத்தின் கீழ் வெளியிடப்பட்டது. அனைத்து இயக்க நேரச் சார்புகளும் அனுமதிக்கும் வணிக-பாதுகாப்பான உரிமங்களுக்காகத் தணிக்கை செய்யப்பட்டுள்ளன (MIT, Apache 2.0, BSD, ISC, Public Domain; GPL/LGPL இயக்க நேரச் சார்புகள் எதுவுமில்லை)."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. மூன்றாம் தரப்பு திறந்த மூல நன்றியறிதல்கள்",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) - Rust & Serde (MIT / Apache 2.0) - Tokio (MIT) - Rusqlite (MIT) - SQLite (Public Domain) - React & React DOM 19 (MIT) - Tailwind CSS & @tailwindcss/vite 4 (MIT) - Lucide React (ISC) - Vite 8 & @vitejs/plugin-react 6 (MIT) - .NET 10 WPF (MIT) - விருப்ப உள்ளூர் செயற்கை நுண்ணறிவு இயக்க நேரங்கள் & மாதிரிகள்: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 & Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) - Rust & Serde (MIT / Apache 2.0) - Tokio (MIT) - Rusqlite (MIT) - SQLite (Public Domain) - React & React DOM 19 (MIT) - Tailwind CSS & @tailwindcss/vite 4 (MIT) - Lucide React (ISC) - Vite 8 & @vitejs/plugin-react 6 (MIT) - .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. விசைப்பலகை, பெரிதாக்கல் மற்றும் திரை வாசிப்பான் அணுகல்தன்மை",
         "paragraphs": [
-          "Agendamea ஆனது WCAG 2.1 AA மாறுபாடு இணக்கம், உயர் மாறுபாடு பயன்முறை, குறைக்கப்பட்ட இயக்கம், 80%-150% பெரிதாக்கல் (Ctrl + / - / 0), வலது-கிளிக் மெனுக்கள் மற்றும் அமைப்புகள் > பொது என்பதில் முழுமையாகத் தனிப்பயனாக்கக்கூடிய குறுக்குவழிகளுடன் வடிவமைக்கப்பட்டுள்ளது."
+          "Vellium Tasks ஆனது WCAG 2.1 AA மாறுபாடு இணக்கம், உயர் மாறுபாடு பயன்முறை, குறைக்கப்பட்ட இயக்கம், 80%-150% பெரிதாக்கல் (Ctrl + / - / 0), வலது-கிளிக் மெனுக்கள் மற்றும் அமைப்புகள் > பொது என்பதில் முழுமையாகத் தனிப்பயனாக்கக்கூடிய குறுக்குவழிகளுடன் வடிவமைக்கப்பட்டுள்ளது."
         ]
       },
       {

@@ -1,17 +1,20 @@
 # Changelog
 
-All notable changes to **Agendamea** are documented in this file.
+All notable changes to **Vellium Tasks** (formerly Agendamea) are documented in this file.
 
-## [2.0.0] - 2026-12-16
+## [2.0.0] - 2026-12-18
 
 ### Breaking Changes
 
-- **Full Native Rust + Tauri v2 Desktop Architecture:** Replaced the Electron + Node.js/Express runtime (`better-sqlite3` loopback HTTP server) with a single native Rust + Tauri v2 Windows binary (`Agendamea.exe`, ~9.8 MB; Store MSIX ~5.8 MB). Existing `%APPDATA%\agendamea\agendamea.db` databases, `window-prefs.json`, and App Lock `scrypt` PIN/password hashes upgrade seamlessly with zero data loss.
-- **Focused Scope & Removed Legacy Surfaces:** Permanently removed legacy Node/Electron AI/RAG/TTS pipelines, terminal CLI (`ag.exe`), built-in MCP server, webhooks (`ag serve`), Eisenhower Matrix view, and standalone Portable SFX2 launcher to eliminate background overhead and focus strictly on fast, reliable daily task management.
+- **Rebrand to Vellium Tasks & Native Rust + Tauri v2 Desktop Architecture:** Replaced the Electron + Node.js/Express runtime with a single native Rust + Tauri v2 Windows binary (`VelliumTasks.exe`). Existing `%APPDATA%\agendamea\agendamea.db` databases and `window-prefs.json` migrate atomically on first launch to `%APPDATA%\vellium-tasks\vellium-tasks.db` with `PRAGMA quick_check` verification and zero data loss. Microsoft Store identity (`Vellium.Agendamea`, Store ID `9MT5X1NGZJXZ`) is preserved for seamless in-place Store upgrades.
+- **Zero-AI, Zero-Bloat Focus:** Permanently removed multi-GB local AI models/runtimes, terminal CLI (`ag.exe`), built-in MCP server, webhooks, Eisenhower Matrix, and standalone Portable launcher in favor of instant `< 1 ms` pure-Rust task intelligence and native Windows OS integrations.
 
 ### Added
 
-- **Universal AI Core v3.1.0 (Optional Local-First AI, 100% Apache 2.0 / MIT):** Added native Rust `ai_core` with Win32 DXGI/CPUID/RAM hardware detection (4-trigger lifecycle, 0 startup scan/RAM overhead), 4 user-visible packages (`Light`, `Balanced`, `Powerful`, `Maximum`) backed by 24 internal reference profiles (`P01-V01..P04-V06`) and dynamic optimization, verified 2026 multilingual models covering all 73 global languages (**Qwen3.5** `0.8B/2B/4B/9B`, **Gemma 4** `E2B/E4B/12B`, **Whisper Large-v3-Turbo**, specialist **Meta Omnilingual ASR 300M INT8** via `sherpa-onnx` for low-resource and non-Whisper languages, and **Qwen3-Embedding 0.6B** hybrid semantic search), resumable SHA-256 download/repair/rollback, and Mode B **Ollama** loopback integration.
+- **Pure-Rust 73-Language Smart Task Capture (`< 1 ms`):** Deterministic natural-language parser extracts dates, exact times (with daytime/nighttime disambiguation), priority/importance markers, and `#tags` live as you type with 1-click dismissible chips and unified single-button submit.
+- **Adaptive Category Suggestions:** 3-layer pure-Rust classifier combines exact category mention, live SQLite Multinomial Naive Bayes + character 3-grams learned privately from your own tasks, and a multilingual domain lexicon with strict confidence gating.
+- **Offline Windows Spell Checker & Batch Proofreader:** Native Rust COM `ISpellChecker` integration proofreads individual notes or scans up to 250 tasks in batch with side-by-side preview, selective apply, and 1-click Undo (zero bundled dictionaries).
+- **Windows 11 Voice Typing Integration (`Win + H`):** Locale-aware microphone button on Microsoft-supported languages (automatically hidden on unsupported languages) paired with a theme-coherent, permanently re-openable Dictation Guide and direct `ms-settings:privacy-speech` link.
 - **Windows 11 Acrylic & Mica Surface Materials:** Added orthogonal **Window Surface** selector (**Opaque**, **Windows Acrylic**, **Windows Mica**) that combines freely with all 20 solid color presets, Custom 2D HSV HEX, Match-Icon, and 24 multi-stop Gradients, with **Windows Acrylic + Ocean Gradient** and OS auto-detected language (English fallback) as clean defaults.
 - **Customizable Priority Colors:** Users can customize High, Normal, and Low priority badge/dot colors in **Settings -> Tasks & View** via preset swatches, 2D HSV picker, or HEX input.
 - **Theme-Matched DatePicker & Calendar Month/Year Jumper:** Replaced all native browser date popups with a custom Acrylic/theme-harmonized `DatePickerField` featuring 1-click 12-Month and 12-Year (`2020 - 2031`) quick-jump grids, plus a clickable Month/Year quick jumper on the main Calendar view.

@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "Versi Saat Ini",
   "checkForUpdatesButton": "Periksa Pembaruan",
   "checkingUpdatesLabel": "Memeriksa pembaruan...",
-  "upToDateLabel": "Agendamea sudah versi terbaru.",
+  "upToDateLabel": "Vellium Tasks sudah versi terbaru.",
   "updateAvailableLabel": "Versi baru tersedia",
   "downloadAndInstallButton": "Unduh & Perbarui",
   "downloadingUpdateLabel": "Mengunduh pembaruan...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "Sinkronisasi cloud selesai.",
   "onedriveOpenFolderButton": "Buka Folder",
   "onedriveBackupDetectedTitle": "Cadangan Cloud Terdeteksi",
-  "onedriveBackupDetectedDesc": "Cadangan Agendamea ditemukan di folder sinkronisasi cloud Anda. Ingin memulihkan tugas sebelumnya atau mulai baru?",
+  "onedriveBackupDetectedDesc": "Cadangan Vellium Tasks ditemukan di folder sinkronisasi cloud Anda. Ingin memulihkan tugas sebelumnya atau mulai baru?",
   "onedriveStartFreshButton": "Mulai Baru",
   "welcomeReplayButton": "Panduan Penyiapan",
   "welcomeSkipButton": "Lewati",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "Berikutnya",
   "welcomeStartButton": "Mulai Merencanakan",
   "welcomeOpenSettingsButton": "Pengaturan Cloud",
-  "welcomeStep1Title": "Selamat Datang di Agendamea",
+  "welcomeStep1Title": "Selamat Datang di Vellium Tasks",
   "welcomeStep1Desc": "Perencana harian cepat berbasis offline yang menyimpan setiap perubahan seketika di perangkat Anda. Lihat tur singkat fitur utama di bawah ini.",
   "welcomeStep2Title": "Rencanakan Hari Anda dalam 4 Tampilan",
   "welcomeStep2Desc": "Beralih mulus antara Daftar, Papan Kanban, Kalender, dan Matriks Eisenhower dengan seret-dan-lepas yang halus.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "Selalu Tanya",
   "closeBehaviorTray": "Baki Sistem",
   "closeBehaviorQuit": "Keluar Sepenuhnya",
-  "closeModalTitle": "Tutup Agendamea?",
+  "closeModalTitle": "Tutup Vellium Tasks?",
   "closeModalDesc": "Pilih yang terjadi saat Anda menutup jendela.",
   "closeActionTrayTitle": "Minimalkan ke Baki Sistem",
   "closeActionTrayDesc": "Tetap diam di latar belakang; klik ikon baki untuk membuka.",
   "closeActionQuitTitle": "Keluar Sepenuhnya",
   "closeActionQuitDesc": "Menutup jendela dan proses latar belakang sepenuhnya.",
   "closeRememberChoiceLabel": "Ingat pilihan saya (dapat diubah di Pengaturan)",
-  "trayOpenApp": "Buka Agendamea",
+  "trayOpenApp": "Buka Vellium Tasks",
   "launchAtStartupTitle": "Jalankan saat Windows Mulai (Mulai di Baki)",
-  "launchAtStartupDesc": "Menjalankan Agendamea diam-diam di baki sistem saat masuk ke Windows.",
+  "launchAtStartupDesc": "Menjalankan Vellium Tasks diam-diam di baki sistem saat masuk ke Windows.",
   "globalQuickAddTitle": "Pintasan Global Tambah Tugas Cepat (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "Tekan Ctrl+Alt+N dari aplikasi mana pun untuk membawa Agendamea ke depan dan fokus ke kolom tugas baru.",
+  "globalQuickAddDesc": "Tekan Ctrl+Alt+N dari aplikasi mana pun untuk membawa Vellium Tasks ke depan dan fokus ke kolom tugas baru.",
   "cloudPickFolderButton": "Pilih Folder",
   "cloudCustomFolderHint": "Pilih OneDrive, Google Drive, Dropbox, atau folder lokal mana pun untuk cadangan otomatis.",
   "copyDiagnosticsButton": "Salin Info Sistem",
@@ -290,7 +290,7 @@ export const dict: UiDictionary = {
   "settingsTabSecurityDesc": "Perlindungan kunci aplikasi dan konfirmasi hapus.",
   "settingsTabSystemDesc": "Perilaku jendela, opsi mulai otomatis, dan pembaruan aplikasi.",
   "shortcutsSubtitle": "Sesuaikan semua pintasan keyboard global dan dalam aplikasi di satu tempat.",
-  "welcomeLanguageDesc": "Pilih bahasa yang ingin Anda gunakan di Agendamea.",
+  "welcomeLanguageDesc": "Pilih bahasa yang ingin Anda gunakan di Vellium Tasks.",
   "welcomeBenefitOffline": "Bekerja offline",
   "welcomeBenefitInstant": "Simpan otomatis instan",
   "welcomeBenefitPrivate": "Pribadi & tanpa akun",
@@ -410,7 +410,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "Model Server Aktif",
   "aiExternalModelAutoOption": "Otomatis (Model pertama terdeteksi)",
   "aiExternalModelCustomPlaceholder": "Nama model kustom (mis. qwen3:8b)...",
-  "aiExternalOfflineHint": "Ollama (11434) atau LM Studio (1234) tampak offline. Agendamea akan mendeteksi model otomatis setelah Anda menjalankan server.",
+  "aiExternalOfflineHint": "Ollama (11434) atau LM Studio (1234) tampak offline. Vellium Tasks akan mendeteksi model otomatis setelah Anda menjalankan server.",
   "overlayNoSpeechHint": "Suara tidak terdeteksi. Periksa pilihan mikrofon atau filter kebisingan Anda lalu coba lagi.",
   "shortcutRecordPrompt": "Tekan tombol...",
   "shortcutResetDefaults": "Kembalikan Bawaan",
@@ -456,7 +456,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "Pembaruan Aplikasi",
   "notificationsEventUpdatesDesc": "Beri tahu saat versi baru tersedia atau siap dipasang.",
   "notificationsTestButton": "Kirim Notifikasi Tes",
-  "notificationsTestTitle": "Tes Notifikasi Agendamea",
+  "notificationsTestTitle": "Tes Notifikasi Vellium Tasks",
   "notificationsTestBody": "Saluran notifikasi Anda berfungsi dengan baik.",
   "notificationTaskUpcomingTitle": "Tugas segera dimulai",
   "notificationTaskDueTitle": "Tugas jatuh tempo sekarang",
@@ -487,7 +487,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "Jelas & Lambat",
   "aiVoiceTtsPreviewButton": "Pratinjau Suara",
   "aiVoiceTtsStopPreviewButton": "Berhenti",
-  "aiVoiceTtsPreviewSample": "Halo, saya asisten suara Agendamea Anda. Tugas Anda untuk hari ini sudah siap.",
+  "aiVoiceTtsPreviewSample": "Halo, saya asisten suara Vellium Tasks Anda. Tugas Anda untuk hari ini sudah siap.",
   "aiVoicePiperSectionTitle": "Suara Neural Lokal (Perempuan / Laki-laki - Piper ONNX)",
   "aiVoicePiperSectionDesc": "Unduh paket suara alami offline opsional dalam satu klik (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "Perempuan",
@@ -565,12 +565,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "Pulihkan atau impor cadangan JSON tervalidasi secara atomik",
   "docsApiMcpDesc": "Endpoint MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0",
   "docsApiRagDesc": "Jalankan pencarian tugas semantik hibrida SQLite FTS5 + Vector RRF",
-  "docsApiSectionDesc": "Agendamea menyediakan REST API loopback khusus lokal dan aliran Server-Sent Events untuk skrip dan integrasi.",
+  "docsApiSectionDesc": "Vellium Tasks menyediakan REST API loopback khusus lokal dan aliran Server-Sent Events untuk skrip dan integrasi.",
   "docsApiSectionTitle": "REST API Lokal & Acara Langsung (SSE)",
   "docsApiSseDesc": "Berlangganan acara SSE langsung untuk perubahan tugas dan progres AI",
   "docsApiSystemInfoDesc": "Baca port runtime lokal, versi skema SQLite, ukuran basis data, dan penghitung",
   "docsApiUpdateTodoDesc": "Perbarui bidang apa pun dari tugas yang ada berdasarkan ID",
-  "docsDesktopOnlyNotice": "Pemasangan CLI PATH, peluncuran terminal, dan deteksi klien MCP otomatis memerlukan aplikasi Agendamea Desktop.",
+  "docsDesktopOnlyNotice": "Pemasangan CLI PATH, peluncuran terminal, dan deteksi klien MCP otomatis memerlukan aplikasi Vellium Tasks Desktop.",
   "docsPlaygroundDesc": "Ketik sintaks tugas alami di bawah atau klik contoh untuk melihat cara penguraian tanggal, waktu, prioritas, tag, dan kategori.",
   "docsPlaygroundEmptyTitle": "(Ketik judul tugas...)",
   "docsPlaygroundTitle": "Arena Uji Sintaks Cepat Interaktif",
@@ -703,7 +703,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "Mode Fokus & Jam Tenang",
   "welcomeFocusQuietDesc": "Bisukan notifikasi saat bekerja fokus atau istirahat hanya dengan satu klik.",
   "welcomeFocusComfortTitle": "Baca Nyaman & Baki Sistem",
-  "welcomeFocusComfortDesc": "Atur zoom, font, dan kepadatan daftar, lalu biarkan Agendamea siap diam-diam di baki sistem.",
+  "welcomeFocusComfortDesc": "Atur zoom, font, dan kepadatan daftar, lalu biarkan Vellium Tasks siap diam-diam di baki sistem.",
   "welcomeAiTitle": "Dikte Suara & AI di Perangkat",
   "welcomeAiDesc": "Bicara secara alami untuk menambah atau mencari tugas dan mendengarkan catatan. Hanya berjalan di PC Anda jika diaktifkan.",
   "welcomeAiVoiceTitle": "Dikte Suara Tanpa Tangan",
@@ -713,7 +713,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "Tanpa Unduhan Paksa",
   "welcomeAiZeroDownloadDesc": "Model lokal opsional tidak terpasang sampai Anda memilihnya, atau hubungkan Ollama / LM Studio Anda.",
   "welcomePowerTitle": "Otomatisasi & Alat Lanjutan Opsional",
-  "welcomePowerDesc": "Gunakan Agendamea secara sederhana, atau aktifkan koneksi tambahan ke alat favorit Anda kapan saja.",
+  "welcomePowerDesc": "Gunakan Vellium Tasks secara sederhana, atau aktifkan koneksi tambahan ke alat favorit Anda kapan saja.",
   "welcomePowerAssistantsTitle": "Hubungkan Asisten AI Anda",
   "welcomePowerAssistantsDesc": "Sambungkan Claude, Cursor, atau VS Code dengan satu klik agar asisten membantu merencanakan tugas.",
   "welcomePowerAutomationTitle": "Notifikasi Alur Kerja & Terminal",
@@ -777,7 +777,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "Contoh: Apa saja tugas saya hari ini?",
   "aiLiveTestAskButton": "Tanya",
   "settingsTabUserGuide": "Panduan Pengguna",
-  "guideHeroTitle": "Cara Menggunakan Agendamea",
+  "guideHeroTitle": "Cara Menggunakan Vellium Tasks",
   "guideHeroDesc": "Pelajari setiap fitur langkah demi langkah dengan bahasa yang jelas dan sederhana tanpa istilah teknis. Cari topik apa pun di bawah ini.",
   "guideSearchPlaceholder": "Cari topik panduan (mis. dikte, pintasan, cadangan)...",
   "guideSecQuickStartTitle": "Menambah & Mengatur Tugas",
@@ -808,7 +808,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "Kunjungi Data & Cadangan untuk mengekspor tugas, melindungi cadangan dengan kata sandi, atau menyinkronkan otomatis dengan folder OneDrive, Google Drive, iCloud, atau Dropbox Anda.",
   "guideSecPrivacyOpenButton": "Buka Data & Cadangan",
   "guideFaqTitle": "Pertanyaan yang Sering Diajukan",
-  "guideFaqQ1": "Apakah Agendamea berfungsi tanpa koneksi internet?",
+  "guideFaqQ1": "Apakah Vellium Tasks berfungsi tanpa koneksi internet?",
   "guideFaqA1": "Ya. Mengelola tugas, perencanaan kalender, pengingat, serta AI lokal dan dikte suara yang sudah terpasang semuanya berjalan sepenuhnya secara offline.",
   "guideFaqQ2": "Bahasa apa saja yang didukung oleh dikte suara?",
   "guideFaqA2": "Opsi default \"Deteksi otomatis\" memahami bahasa Inggris, Turki, dan 70+ bahasa secara otomatis. Anda juga dapat mengunci satu bahasa di Pengaturan > AI & Dikte.",
@@ -838,7 +838,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "Distribusi",
   "aboutSpecCore": "Inti",
   "aboutLocalPrivacyBanner": "Semua tugas, kategori, kunci aplikasi, dan cadangan Anda tersimpan sepenuhnya di perangkat Anda.",
-  "aboutWelcomePrompt": "Buka kembali ringkasan fitur Agendamea dan panduan penyiapan cepat.",
+  "aboutWelcomePrompt": "Buka kembali ringkasan fitur Vellium Tasks dan panduan penyiapan cepat.",
   "aboutOpenWelcomeButton": "Buka Tur",
   "aboutDeviceWorkspaceTitle": "RUANG KERJA DI PERANGKAT INI",
   "aboutDeviceActiveTasks": "TUGAS AKTIF",
@@ -867,7 +867,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "Font Ramah Disleksia menggunakan jarak huruf lebih lebar untuk meringankan kelelahan membaca catatan panjang.",
   "appearanceAppIconTooltip": "Menyesuaikan warna ikon aplikasi di bilah judul, bilah tugas, dan baki sistem.",
   "generalDragLockTooltip": "Mencegah perubahan urutan tugas akibat seret-dan-lepas yang tidak disengaja saat diaktifkan.",
-  "generalTrayTooltip": "Memungkinkan Agendamea tetap siaga di baki sistem untuk pengingat saat Anda menutup jendela.",
+  "generalTrayTooltip": "Memungkinkan Vellium Tasks tetap siaga di baki sistem untuk pengingat saat Anda menutup jendela.",
   "notifQuietHoursTooltip": "Membisukan notifikasi desktop selama jam pilihan Anda tanpa kehilangan pengingat terjadwal.",
   "notifChannelsTooltip": "Pilih apakah setiap peristiwa memberi notifikasi di dalam aplikasi, di desktop, atau keduanya.",
   "shortcutsGlobalTooltip": "Membuka entri tugas cepat seketika bahkan saat bekerja di aplikasi lain.",
@@ -920,14 +920,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Matriks Prioritas Eisenhower",
   "matrixGuideTooltip": "Tugas dikelompokkan ke 4 kuadran menurut kepentingan dan tenggat; seret kartu atau klik kanan kuadran mana pun untuk mengatur dengan cepat.",
   "langRestartModalTitle": "Perlu mulai ulang untuk mengganti bahasa",
-  "langRestartModalDesc": "Agar terbuka lebih cepat, Agendamea hanya memuat satu bahasa aktif per sesi. Bahasa pilihan Anda akan berlaku setelah aplikasi dimulai ulang.",
+  "langRestartModalDesc": "Agar terbuka lebih cepat, Vellium Tasks hanya memuat satu bahasa aktif per sesi. Bahasa pilihan Anda akan berlaku setelah aplikasi dimulai ulang.",
   "langRestartNowButton": "Mulai Ulang Sekarang",
   "langRestartLaterButton": "Nanti",
   "langRestartPendingBanner": "Bahasa baru disimpan. Aplikasi akan terbuka dalam bahasa pilihan saat dimulai ulang berikutnya.",
   "langRestartCurrentLabel": "Bahasa Saat Ini",
   "langRestartTargetLabel": "Bahasa Baru",
   "appLockTitle": "Kunci Aplikasi (PIN / Kata Sandi)",
-  "appLockDesc": "Lindungi Agendamea secara opsional dengan PIN 4, 6, atau 8 digit atau kata sandi khusus.",
+  "appLockDesc": "Lindungi Vellium Tasks secara opsional dengan PIN 4, 6, atau 8 digit atau kata sandi khusus.",
   "appLockInfoTooltip": "Disimpan secara lokal sebagai hash scrypt bergaram; tugas Anda tetap terkunci saat mulai dan setelah diam.",
   "appLockEnableButton": "Aktifkan Kunci Aplikasi",
   "appLockLockNowButton": "Kunci Sekarang",
@@ -948,7 +948,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 jam",
   "appLockOnMinimizeTitle": "Kunci Saat Diminimalkan atau Disembunyikan",
   "appLockOnMinimizeDesc": "Langsung mengunci saat Anda meminimalkan jendela atau menyembunyikannya ke baki sistem.",
-  "appLockScreenTitle": "Agendamea Terkunci",
+  "appLockScreenTitle": "Vellium Tasks Terkunci",
   "appLockScreenSubtitle": "Masukkan PIN atau kata sandi Anda untuk membuka ruang kerja.",
   "appLockEnterPinPlaceholder": "Masukkan PIN Anda",
   "appLockEnterPasswordPlaceholder": "Masukkan kata sandi Anda",
@@ -986,7 +986,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "Pulihkan semua pengaturan di bagian ini ke nilai default?",
   "confirmClearLogsDesc": "Hapus permanen semua log pengiriman yang tersimpan?",
   "confirmClearNotificationsDesc": "Hapus semua notifikasi dari kotak masuk?",
-  "confirmUninstallClientDesc": "Hapus Agendamea dari konfigurasi klien ini?",
+  "confirmUninstallClientDesc": "Hapus Vellium Tasks dari konfigurasi klien ini?",
   "confirmDeleteModelDesc": "Hapus file model yang diunduh dari disk? Anda dapat mengunduhnya lagi kapan saja.",
   "confirmMoveCompletedDesc": "Pindahkan semua tugas selesai ke Sampah? Anda dapat memulihkannya kapan saja.",
   "bulkSelectedCount": "{n} dipilih",
@@ -1024,13 +1024,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "Kembali",
   "topBarForwardLabel": "Maju",
   "githubModalTitle": "Repositori GitHub dan Sumber Terbuka",
-  "githubModalDesc": "Tinjau kode sumber, catatan rilis, dan arsitektur keamanan lokal Agendamea secara transparan di GitHub.",
+  "githubModalDesc": "Tinjau kode sumber, catatan rilis, dan arsitektur keamanan lokal Vellium Tasks secara transparan di GitHub.",
   "githubModalItem1": "Periksa langsung kode sumber, penyimpanan SQLite WAL lokal, dan arsitektur offline-first.",
   "githubModalItem2": "Laporkan bug, usulkan fitur ruang kerja baru, atau ajukan peningkatan desktop Windows.",
   "githubModalItem3": "Pantau riwayat rilis, log perubahan, serta kontribusi komunitas secara terbuka.",
   "githubModalOpenButton": "Buka Halaman GitHub",
   "sponsorModalTitle": "Sponsori Proyek Ini",
-  "sponsorModalDesc": "Agendamea sepenuhnya gratis, bebas iklan, dan tanpa telemetri. Dukungan sponsor bersifat opsional untuk keberlanjutan independen.",
+  "sponsorModalDesc": "Vellium Tasks sepenuhnya gratis, bebas iklan, dan tanpa telemetri. Dukungan sponsor bersifat opsional untuk keberlanjutan independen.",
   "sponsorModalItem1": "Membantu menjaga aplikasi tetap gratis, bebas iklan, dan tanpa akun selamanya.",
   "sponsorModalItem2": "Menutup biaya sertifikat penandatanganan kode Windows dan pengemasan Microsoft Store.",
   "sponsorModalItem3": "Mendukung pembaruan Windows 11 yang berkelanjutan, lokalisasi 73 bahasa, dan perawatan berkelanjutan.",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Arsitektur Data Lokal-Pertama (Offline-First)",
         "paragraphs": [
-          "Agendamea dibangun oleh Vellium Teknoloji Anonim Şirketi (vellium.dev) dengan arsitektur privasi lokal-pertama yang ketat. Semua tugas, tanggal mulai dan jatuh tempo opsional, subtugas, catatan, kategori, dan pengaturan tema disimpan secara eksklusif di perangkat Anda sendiri (%APPDATA%\\Agendamea).",
+          "Vellium Tasks dibangun oleh Vellium Teknoloji Anonim Şirketi (vellium.dev) dengan arsitektur privasi lokal-pertama yang ketat. Semua tugas, tanggal mulai dan jatuh tempo opsional, subtugas, catatan, kategori, dan pengaturan tema disimpan secara eksklusif di perangkat Anda sendiri (%APPDATA%\\vellium-tasks).",
           "Tidak ada data tugas Anda yang pernah dikirim ke server Vellium, dijual ke pihak ketiga, atau digunakan untuk iklan maupun pembuatan profil.",
-          "Saat AI Lokal dan Dikte Suara opsional (v1.1.0) digunakan, audio dari mikrofon pilihan Anda melewati filter kebisingan lokal dan deteksi suara adaptif (VAD) lalu ditranskripsi hanya di RAM perangkat menggunakan Whisper.cpp lokal; tidak ada audio yang ditulis ke disk atau diunggah. Mesin eksternal opsional (Ollama / LM Studio) hanya terhubung melalui loopback lokal (127.0.0.1). Model Apache 2.0 / MIT hanya berada di folder data aplikasi lokal dan dapat dihapus dengan satu klik.",
           "Pengingat tugas, notifikasi desktop Windows, profil Mode Fokus, dan pintasan keyboard kustom bekerja 100% lokal di perangkat Anda tanpa server push."
         ]
       },
       {
         "heading": "2. Nol Telemetri, Pelacakan, atau Analitik",
         "paragraphs": [
-          "Agendamea tidak mengandung pelacak analitik, pengenal iklan, atau telemetri perilaku. Aplikasi beroperasi dengan kemampuan penuh sepenuhnya secara offline."
+          "Vellium Tasks tidak mengandung pelacak analitik, pengenal iklan, atau telemetri perilaku. Aplikasi beroperasi dengan kemampuan penuh sepenuhnya secara offline."
         ]
       },
       {
         "heading": "3. Kebijakan Pembaruan, Folder Cloud Opsional & Portabilitas Data",
         "paragraphs": [
           "Untuk instalasi Microsoft Store, pembaruan dikelola sepenuhnya oleh Microsoft Store dan aplikasi tidak menghubungi endpoint pembaruan eksternal (Microsoft Store Policy 10.2.7). Build desktop GitHub langsung melakukan pemeriksaan HTTPS baca-saja ke GitHub Releases dengan verifikasi SHA-512.",
-          "Saat Sinkronisasi Folder Cloud opsional (OneDrive, Google Drive, iCloud Drive, Dropbox) diaktifkan, Agendamea tidak pernah mengakses kredensial cloud atau token OAuth - aplikasi hanya menulis cadangan JSON lokal ke folder yang Anda pilih. Anda dapat mengekspor, memulihkan, atau menghapus permanen semua data lokal kapan saja.",
+          "Saat Sinkronisasi Folder Cloud opsional (OneDrive, Google Drive, iCloud Drive, Dropbox) diaktifkan, Vellium Tasks tidak pernah mengakses kredensial cloud atau token OAuth - aplikasi hanya menulis cadangan JSON lokal ke folder yang Anda pilih. Anda dapat mengekspor, memulihkan, atau menghapus permanen semua data lokal kapan saja.",
           "Kebijakan Privasi Resmi: https://vellium.dev/en/legal/privacy · Pertanyaan Privasi: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Pemberian Lisensi & Penggunaan yang Diizinkan",
         "paragraphs": [
-          "Agendamea disediakan oleh Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) di bawah Lisensi MIT dan Ketentuan Lisensi Aplikasi Standar Microsoft Store untuk manajemen tugas pribadi dan komersial."
+          "Vellium Tasks disediakan oleh Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) di bawah Lisensi MIT dan Ketentuan Lisensi Aplikasi Standar Microsoft Store untuk manajemen tugas pribadi dan komersial."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. Penafian Jaminan & Kekayaan Intelektual",
         "paragraphs": [
-          "Perangkat lunak disediakan \"SEBAGAIMANA ADANYA\" tanpa jaminan apa pun. Nama Agendamea, lambang, dan identitas merek Vellium adalah milik Vellium Teknoloji Anonim Şirketi (vellium.dev).",
+          "Perangkat lunak disediakan \"SEBAGAIMANA ADANYA\" tanpa jaminan apa pun. Nama Vellium Tasks, lambang, dan identitas merek Vellium adalah milik Vellium Teknoloji Anonim Şirketi (vellium.dev).",
           "Ketentuan Layanan: https://vellium.dev/en/legal/terms · Informasi Perusahaan: https://vellium.dev/en/legal/company-information · Kontak Hukum: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "Terakhir diperbarui: 24 November 2026 · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Lisensi Agendamea (MIT)",
+        "heading": "1. Lisensi Vellium Tasks (MIT)",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). Dirilis di bawah Lisensi MIT."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. Atribusi Sumber Terbuka Pihak Ketiga",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Optional Local AI runtimes & models: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 & Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Aksesibilitas Keyboard, Zoom & Pembaca Layar",
         "paragraphs": [
-          "Agendamea dirancang untuk kepatuhan kontras WCAG 2.1 AA, Mode Kontras Tinggi, Gerakan Dikurangi, Zoom 80%-150% (Ctrl + / - / 0), menu konteks klik kanan, dan pintasan keyboard yang dapat disesuaikan sepenuhnya di Pengaturan > Umum."
+          "Vellium Tasks dirancang untuk kepatuhan kontras WCAG 2.1 AA, Mode Kontras Tinggi, Gerakan Dikurangi, Zoom 80%-150% (Ctrl + / - / 0), menu konteks klik kanan, dan pintasan keyboard yang dapat disesuaikan sepenuhnya di Pengaturan > Umum."
         ]
       },
       {

@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "Praegune versioon",
   "checkForUpdatesButton": "Otsi uuendusi",
   "checkingUpdatesLabel": "Uuenduste kontrollimine...",
-  "upToDateLabel": "Agendamea on ajakohane.",
+  "upToDateLabel": "Vellium Tasks on ajakohane.",
   "updateAvailableLabel": "Uus versioon saadaval",
   "downloadAndInstallButton": "Laadi alla ja uuenda",
   "downloadingUpdateLabel": "Uuenduse allalaadimine...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "Pilvesünkroonimine lõpetatud.",
   "onedriveOpenFolderButton": "Ava kaust",
   "onedriveBackupDetectedTitle": "Leiti pilvevarukoopia",
-  "onedriveBackupDetectedDesc": "Sinu pilvesünkroonimise kaustast leiti olemasolev Agendamea varukoopia. Kas soovid taastada eelmised ülesanded või alustada puhtalt lehelt?",
+  "onedriveBackupDetectedDesc": "Sinu pilvesünkroonimise kaustast leiti olemasolev Vellium Tasks varukoopia. Kas soovid taastada eelmised ülesanded või alustada puhtalt lehelt?",
   "onedriveStartFreshButton": "Alusta otsast",
   "welcomeReplayButton": "Seadistusviisard",
   "welcomeSkipButton": "Jäta vahele",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "Edasi",
   "welcomeStartButton": "Alusta planeerimist",
   "welcomeOpenSettingsButton": "Pilveseaded",
-  "welcomeStep1Title": "Tere tulemast Agendameasse",
+  "welcomeStep1Title": "Tere tulemast Vellium Taskssse",
   "welcomeStep1Desc": "Sinu kiire võrguühenduseta päevaplaneerija, mis salvestab iga muudatuse kohe sinu seadmesse. Tutvu allpool põhifunktsioonidega.",
   "welcomeStep2Title": "Planeeri päeva 4 vaates",
   "welcomeStep2Desc": "Lülitu sujuvalt Loendi, Kanbani tahvli, Kalendri ja Eisenhoweri maatriksi vahel mugava lohistamisega.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "Küsi alati",
   "closeBehaviorTray": "Süsteemisalv",
   "closeBehaviorQuit": "Välju täielikult",
-  "closeModalTitle": "Sulgeda Agendamea?",
+  "closeModalTitle": "Sulgeda Vellium Tasks?",
   "closeModalDesc": "Vali, mis juhtub akna sulgemisel.",
   "closeActionTrayTitle": "Minimeeri süsteemisalve",
   "closeActionTrayDesc": "Jääb vaikselt taustale; avamiseks klõpsa salve ikoonil.",
   "closeActionQuitTitle": "Välju täielikult",
   "closeActionQuitDesc": "Sulgeb akna ja taustaprotsessi täielikult.",
   "closeRememberChoiceLabel": "Jäta minu valik meelde (muudetav Seadetes)",
-  "trayOpenApp": "Ava Agendamea",
+  "trayOpenApp": "Ava Vellium Tasks",
   "launchAtStartupTitle": "Käivita koos Windowsiga (süsteemisalves)",
-  "launchAtStartupDesc": "Käivitab Agendamea Windowsi sisselogimisel vaikselt süsteemisalves.",
+  "launchAtStartupDesc": "Käivitab Vellium Tasks Windowsi sisselogimisel vaikselt süsteemisalves.",
   "globalQuickAddTitle": "Globaalne kiirülesande kiirklahv (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "Vajuta Ctrl+Alt+N suvalises rakenduses, et tuua Agendamea esile ja fokusseerida uue ülesande väli.",
+  "globalQuickAddDesc": "Vajuta Ctrl+Alt+N suvalises rakenduses, et tuua Vellium Tasks esile ja fokusseerida uue ülesande väli.",
   "cloudPickFolderButton": "Vali kaust",
   "cloudCustomFolderHint": "Vali OneDrive, Google Drive, Dropbox või suvaline kohalik kaust automaatseteks varukoopiateks.",
   "copyDiagnosticsButton": "Kopeeri süsteemiinfo",
@@ -282,7 +282,7 @@ export const dict: UiDictionary = {
   "settingsTabLegal": "Õigusdokumendid",
   "settingsTabAbout": "Uuendused ja teave",
   "shortcutsSubtitle": "Kohanda kõiki globaalseid ja rakendusesiseseid kiirklahve ühes kohas.",
-  "welcomeLanguageDesc": "Vali keel, mida soovid Agendameas kasutada.",
+  "welcomeLanguageDesc": "Vali keel, mida soovid Vellium Taskss kasutada.",
   "welcomeBenefitOffline": "Töötab võrguühenduseta",
   "welcomeBenefitInstant": "Kohene automaatsalvestus",
   "welcomeBenefitPrivate": "Privaatne ja kontota",
@@ -402,7 +402,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "Aktiivne serverimudel",
   "aiExternalModelAutoOption": "Automaatne (Esimene tuvastatud mudel)",
   "aiExternalModelCustomPlaceholder": "Kohandatud mudeli nimi (nt qwen3:8b)...",
-  "aiExternalOfflineHint": "Ollama (11434) või LM Studio (1234) näib olevat võrguühenduseta. Agendamea tuvastab mudeli automaatselt serveri käivitamisel.",
+  "aiExternalOfflineHint": "Ollama (11434) või LM Studio (1234) näib olevat võrguühenduseta. Vellium Tasks tuvastab mudeli automaatselt serveri käivitamisel.",
   "overlayNoSpeechHint": "Kõnet ei tuvastatud. Kontrolli mikrofoni valikut või mürasummutust ja proovi uuesti.",
   "shortcutRecordPrompt": "Vajuta klahve...",
   "shortcutResetDefaults": "Taasta vaikeväärtused",
@@ -448,7 +448,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "Rakenduse uuendused",
   "notificationsEventUpdatesDesc": "Teavita uue versiooni saadavusest või paigaldusvalmidusest.",
   "notificationsTestButton": "Saada testteavitus",
-  "notificationsTestTitle": "Agendamea teavituse test",
+  "notificationsTestTitle": "Vellium Tasks teavituse test",
   "notificationsTestBody": "Sinu teavituskanalid töötavad korrektselt.",
   "notificationTaskUpcomingTitle": "Ülesanne algab peagi",
   "notificationTaskDueTitle": "Ülesande tähtaeg on nüüd",
@@ -479,7 +479,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "Selge ja aeglane",
   "aiVoiceTtsPreviewButton": "Kuula hääle näidist",
   "aiVoiceTtsStopPreviewButton": "Peata",
-  "aiVoiceTtsPreviewSample": "Tere, olen sinu Agendamea hääleassistent. Sinu tänased ülesanded on valmis.",
+  "aiVoiceTtsPreviewSample": "Tere, olen sinu Vellium Tasks hääleassistent. Sinu tänased ülesanded on valmis.",
   "aiVoicePiperSectionTitle": "Kohalikud neurohääled (Naine / Mees - Piper ONNX)",
   "aiVoicePiperSectionDesc": "Laadi ühe klõpsuga alla valikulised loomulikud võrguühenduseta häälepaketid (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "Naine",
@@ -557,12 +557,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "Taasta või impordi kinnitatud JSON-varukoopia atomaarselt",
   "docsApiMcpDesc": "MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0 lõpp-punkt",
   "docsApiRagDesc": "Käivita hübriidne semantiline otsing SQLite FTS5 + Vector RRF abil",
-  "docsApiSectionDesc": "Agendamea pakub kohalikku loopback REST API-d ja reaalajas SSE sündmuste voogu skriptide ja integratsioonide jaoks.",
+  "docsApiSectionDesc": "Vellium Tasks pakub kohalikku loopback REST API-d ja reaalajas SSE sündmuste voogu skriptide ja integratsioonide jaoks.",
   "docsApiSectionTitle": "Kohalik REST API ja otseüritused (SSE)",
   "docsApiSseDesc": "Telli reaalajas SSE sündmused ülesannete muudatuste ja AI edenemise kohta",
   "docsApiSystemInfoDesc": "Loe kohalikku porti, SQLite skeemi versiooni, andmebaasi mahtu ja loendureid",
   "docsApiUpdateTodoDesc": "Uuenda mis tahes olemasoleva ülesande välja ID alusel",
-  "docsDesktopOnlyNotice": "CLI PATH paigaldamine, terminali avamine ja automaatne MCP-kliendi tuvastamine nõuavad Agendamea Desktop rakendust.",
+  "docsDesktopOnlyNotice": "CLI PATH paigaldamine, terminali avamine ja automaatne MCP-kliendi tuvastamine nõuavad Vellium Tasks Desktop rakendust.",
   "docsPlaygroundDesc": "Sisestage loomulik ülesandesüntaks allpool või klõpsake näitel, et näha kuupäeva, aja, prioriteedi, siltide ja kategooriate tõlgendamist.",
   "docsPlaygroundEmptyTitle": "(Sisesta ülesande pealkiri...)",
   "docsPlaygroundTitle": "Interaktiivne kiirsüntaksi testala",
@@ -691,7 +691,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "Fookusrežiim ja vaiksed tunnid",
   "welcomeFocusQuietDesc": "Vaigista teavitused sügava töö või puhkuse ajaks ühe klõpsuga.",
   "welcomeFocusComfortTitle": "Mugav lugemine ja süsteemisalv",
-  "welcomeFocusComfortDesc": "Kohanda suumi, fonti ja loendi tihedust ning hoia Agendamea vaikselt süsteemisalves valmis.",
+  "welcomeFocusComfortDesc": "Kohanda suumi, fonti ja loendi tihedust ning hoia Vellium Tasks vaikselt süsteemisalves valmis.",
   "welcomeAiTitle": "Häälkäsklused ja seadmesisene AI",
   "welcomeAiDesc": "Räägi loomulikult ülesannete lisamiseks, otsimiseks ja märkmete kuulamiseks. Töötab arvutis vaid siis, kui selle sisse lülitad.",
   "welcomeAiVoiceTitle": "Käed-vabad hääldikteerimine",
@@ -701,7 +701,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "Sundallalaadimisi pole",
   "welcomeAiZeroDownloadDesc": "Valikulised kohalikud mudelid ei võta ruumi enne, kui need valid, või ühenda olemasolev Ollama / LM Studio.",
   "welcomePowerTitle": "Valikuline automatiseerimine ja lisatööriistad",
-  "welcomePowerDesc": "Hoia Agendamea lihtsana või ava lisavõimalused oma lemmiktööriistade ühendamiseks, kui neid vajad.",
+  "welcomePowerDesc": "Hoia Vellium Tasks lihtsana või ava lisavõimalused oma lemmiktööriistade ühendamiseks, kui neid vajad.",
   "welcomePowerAssistantsTitle": "Ühenda oma AI-assistendid",
   "welcomePowerAssistantsDesc": "Seo Claude, Cursor või VS Code ühe klõpsuga, et assistent aitaks sinuga ülesandeid planeerida.",
   "welcomePowerAutomationTitle": "Töövoo teavitused ja terminalikäsud",
@@ -765,7 +765,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "nt Mis ülesanded mul täna on?",
   "aiLiveTestAskButton": "Küsi",
   "settingsTabUserGuide": "Kasutusjuhend",
-  "guideHeroTitle": "Kuidas Agendamead kasutada",
+  "guideHeroTitle": "Kuidas Vellium Tasksd kasutada",
   "guideHeroDesc": "Õpi iga funktsiooni samm-sammult lihtsas ja selges keeles ilma tehnilise žargoonita. Otsi allpool mis tahes teemat.",
   "guideSearchPlaceholder": "Otsi juhendi teemasid (nt dikteerimine, otseteed, varundus)...",
   "guideSecQuickStartTitle": "Ülesannete lisamine ja korrastamine",
@@ -796,7 +796,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "Külasta jaotist Andmed ja varundus, et ülesandeid eksportida, varukoopiaid parooliga kaitsta või sünkroonida automaatselt OneDrive, Google Drive, iCloud või Dropbox kaustaga.",
   "guideSecPrivacyOpenButton": "Ava Andmed ja varundus",
   "guideFaqTitle": "Korduma kippuvad küsimused",
-  "guideFaqQ1": "Kas Agendamea töötab ilma internetiühenduseta?",
+  "guideFaqQ1": "Kas Vellium Tasks töötab ilma internetiühenduseta?",
   "guideFaqA1": "Jah. Ülesannete haldus, kalendriplaneerimine, meeldetuletused ning paigaldatud kohalik AI ja häälestikku dikteerimine töötavad täielikult võrguühenduseta.",
   "guideFaqQ2": "Milliseid keeli häälestikku dikteerimine toetab?",
   "guideFaqA2": "Vaikimisi valik \"Automaatne tuvastus\" mõistab automaatselt inglise, türgi ja üle 70 keele. Saad jaotises Seaded > AI ja dikteerimine lukustada ka ühe kindla keele.",
@@ -826,7 +826,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "Levitamine",
   "aboutSpecCore": "Tuum",
   "aboutLocalPrivacyBanner": "Kõik sinu ülesanded, hääldikteerimine ja tehisintellekti assistent töötavad üksnes sinu seadmes; andmed ei lahku kunagi sinu arvutist.",
-  "aboutWelcomePrompt": "Ava uuesti Agendamea funktsioonide ülevaade ja kiirseadistusviisard.",
+  "aboutWelcomePrompt": "Ava uuesti Vellium Tasks funktsioonide ülevaade ja kiirseadistusviisard.",
   "aboutOpenWelcomeButton": "Ava tutvustus",
   "aboutDeviceWorkspaceTitle": "TÖÖRUUM SELLES SEADMES",
   "aboutDeviceActiveTasks": "AKTIIVSED ÜLESANDED",
@@ -855,7 +855,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "Düsleksiasõbralik font kasutab laiemat tähevahet, mis vähendab pikkade märkmete lugemisel väsimust.",
   "appearanceAppIconTooltip": "Kohandab rakenduse ikooni värvi tiitliribal, tegumiribal ja süsteemisalves.",
   "generalDragLockTooltip": "Kui see on sisse lülitatud, takistab see ülesannete kogemata lohistamise teel ümberjärjestamist.",
-  "generalTrayTooltip": "Lubab Agendameal jääda akna sulgemisel süsteemisalve meeldetuletuste jaoks ootele.",
+  "generalTrayTooltip": "Lubab Vellium Tasksl jääda akna sulgemisel süsteemisalve meeldetuletuste jaoks ootele.",
   "notifQuietHoursTooltip": "Vaigistab töölauateavitused valitud kellaaegadel, kaotamata ajastatud meeldetuletusi.",
   "notifChannelsTooltip": "Vali, kas iga sündmus teavitab rakenduses, töölaual või mõlemas.",
   "shortcutsGlobalTooltip": "Käivitab kiire ülesande lisamise või hääldikteerimise isegi teistes rakendustes töötamise ajal.",
@@ -908,14 +908,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Eisenhoweri prioriteedimaatriks",
   "matrixGuideTooltip": "Ülesanded on jagatud tähtsuse ja tähtaja järgi 4 kvadranti; kiireks korrastamiseks lohista kaarte või tee kvadrandil paremklõps.",
   "langRestartModalTitle": "Keele muutmiseks on vajalik taaskäivitamine",
-  "langRestartModalDesc": "Kiireks käivitumiseks laadib Agendamea igal seansil ainult ühe aktiivse keele. Valitud keel rakendub pärast taaskäivitamist.",
+  "langRestartModalDesc": "Kiireks käivitumiseks laadib Vellium Tasks igal seansil ainult ühe aktiivse keele. Valitud keel rakendub pärast taaskäivitamist.",
   "langRestartNowButton": "Taaskäivita kohe",
   "langRestartLaterButton": "Hiljem",
   "langRestartPendingBanner": "Uus keel salvestatud. Rakendus avaneb valitud keeles järgmisel taaskäivitamisel.",
   "langRestartCurrentLabel": "Praegune keel",
   "langRestartTargetLabel": "Uus keel",
   "appLockTitle": "Rakenduse lukk (PIN / Parool)",
-  "appLockDesc": "Kaitse Agendameat soovi korral 4-, 6- või 8-kohalise PIN-koodi või kohandatud parooliga.",
+  "appLockDesc": "Kaitse Vellium Taskst soovi korral 4-, 6- või 8-kohalise PIN-koodi või kohandatud parooliga.",
   "appLockInfoTooltip": "Salvestatakse lokaalselt soolatud scrypt-räsina; sinu ülesanded jäävad käivitamisel ja jõudeoleku järel lukustatuks.",
   "appLockEnableButton": "Luba rakenduse lukk",
   "appLockLockNowButton": "Lukusta kohe",
@@ -936,7 +936,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 tund",
   "appLockOnMinimizeTitle": "Lukusta minimeerimisel või peitmisel",
   "appLockOnMinimizeDesc": "Lukustab kohe, kui minimeerid akna või peidad selle süsteemisalve.",
-  "appLockScreenTitle": "Agendamea on lukustatud",
+  "appLockScreenTitle": "Vellium Tasks on lukustatud",
   "appLockScreenSubtitle": "Sisesta oma PIN või parool töölaua avamiseks.",
   "appLockEnterPinPlaceholder": "Sisesta oma PIN",
   "appLockEnterPasswordPlaceholder": "Sisesta oma parool",
@@ -997,7 +997,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "Kas taastada kõik selle jaotise seaded vaikeväärtustele?",
   "confirmClearLogsDesc": "Kas eemaldada kõik salvestatud edastuslogid jäädavalt?",
   "confirmClearNotificationsDesc": "Kas tühjendada postkastist kõik teavitused?",
-  "confirmUninstallClientDesc": "Kas eemaldada Agendamea sellest kliendiseadistusest?",
+  "confirmUninstallClientDesc": "Kas eemaldada Vellium Tasks sellest kliendiseadistusest?",
   "confirmDeleteModelDesc": "Kas kustutada allalaaditud mudelifailid kettalt? Saate need igal ajal uuesti alla laadida.",
   "confirmMoveCompletedDesc": "Kas teisaldada kõik lõpetatud ülesanded prügikasti? Saate need igal ajal taastada.",
   "bulkSelectedCount": "{n} valitud",
@@ -1035,13 +1035,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "Tagasi",
   "topBarForwardLabel": "Edasi",
   "githubModalTitle": "GitHubi hoidla ja avatud lähtekood",
-  "githubModalDesc": "Tutvuge ametlikus GitHubi hoidlas läbipaistvalt Agendamea lähtekoodi, väljalaskemärkmete ja kohaliku esmase turvaarhitektuuriga.",
+  "githubModalDesc": "Tutvuge ametlikus GitHubi hoidlas läbipaistvalt Vellium Tasks lähtekoodi, väljalaskemärkmete ja kohaliku esmase turvaarhitektuuriga.",
   "githubModalItem1": "Vaadake otse üle lähtekood, kohalik SQLite salvestuskiht ja privaatsusarhitektuur.",
   "githubModalItem2": "Teatage vigadest, pakkuge välja töölaua täiustusi või taotlege Windowsi töölauarakenduse lisavõimalusi.",
   "githubModalItem3": "Jälgige versiooniajalugu, muudatuste logisid ja avatud lähtekoodiga kogukonna panust.",
   "githubModalOpenButton": "Ava GitHubi leht",
   "sponsorModalTitle": "Toeta projekti",
-  "sponsorModalDesc": "Agendamea on arendatud täiesti tasuta, reklaamivabalt ja ilma telemeetriata. Toetamine on täiesti vabatahtlik ning aitab tagada sõltumatut pikaajalist hooldust.",
+  "sponsorModalDesc": "Vellium Tasks on arendatud täiesti tasuta, reklaamivabalt ja ilma telemeetriata. Toetamine on täiesti vabatahtlik ning aitab tagada sõltumatut pikaajalist hooldust.",
   "sponsorModalItem1": "Aitab hoida rakenduse igavesti tasuta, reklaamivaba ja kontovabana.",
   "sponsorModalItem2": "Katab Windowsi koodiallkirjastamise sertifikaadid ja Microsoft Store pakendamise.",
   "sponsorModalItem3": "Toetab jätkuvaid Windows 11 värskendusi, 73 keele lokaliseerimist ja pidevat hoolt.",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Kohalik-esmane (Offline-First) andmearhitektuur",
         "paragraphs": [
-          "Agendamea on loonud Vellium Teknoloji Anonim Şirketi (vellium.dev) range kohalik-esmane privaatsusarhitektuuriga. Kõik ülesanded, valikulised algus- ja tähtajad, alamülesanded, märkmed, kategooriad ja teemaseaded salvestatakse ainult sinu seadmesse (%APPDATA%\\Agendamea).",
+          "Vellium Tasks on loonud Vellium Teknoloji Anonim Şirketi (vellium.dev) range kohalik-esmane privaatsusarhitektuuriga. Kõik ülesanded, valikulised algus- ja tähtajad, alamülesanded, märkmed, kategooriad ja teemaseaded salvestatakse ainult sinu seadmesse (%APPDATA%\\vellium-tasks).",
           "Ühtegi sinu ülesannete andmetest ei saadeta kunagi Velliumi serveritesse, ei müüda kolmandatele osapooltele ega kasutata reklaamiks ega profileerimiseks.",
-          "Valikulise kohaliku AI ja häälkäskluste (v1.1.0) kasutamisel läbib mikrofoni heli kohaliku mürasummutuse ja adaptiivse kõnetuvastuse (VAD) ning transkribeeritakse ainult seadme RAM-mälus kohaliku Whisper.cpp abil; heli ei kirjutata kettale ega laadita üles. Välised mootorid (Ollama / LM Studio) ühenduvad ainult kohaliku loopbacki (127.0.0.1) kaudu. Apache 2.0 / MIT mudelid jäävad kohalikku kausta ja on ühe klõpsuga kustutatavad.",
           "Ülesannete meeldetuletused, Windowsi töölauateatised, Fookusrežiimi profiilid ja kohandatud kiirklahvid töötavad 100% kohalikult ilma push-serverita."
         ]
       },
       {
         "heading": "2. Null telemeetriat, jälgimist või analüütikat",
         "paragraphs": [
-          "Agendamea ei sisalda analüütikajälgijaid, reklaamiidentifikaatoreid ega käitumuslikku telemeetriat. Rakendus töötab täisfunktsionaalsusega täielikult võrguühenduseta."
+          "Vellium Tasks ei sisalda analüütikajälgijaid, reklaamiidentifikaatoreid ega käitumuslikku telemeetriat. Rakendus töötab täisfunktsionaalsusega täielikult võrguühenduseta."
         ]
       },
       {
         "heading": "3. Uuenduspoliitika, valikulised pilvekaustad ja andmete teisaldatavus",
         "paragraphs": [
           "Microsoft Store'i paigalduste uuendusi haldab ainult Microsoft Store ja rakendus ei päri väliseid uuendusservereid (Microsoft Store Policy 10.2.7). Otsesed GitHubi töölauaversioonid teevad kirjutuskaitstud HTTPS-kontrolle GitHub Releasesi vastu SHA-512 kontrolliga.",
-          "Valikulise pilvekausta sünkroonimise (OneDrive, Google Drive, iCloud Drive, Dropbox) lubamisel ei pääse Agendamea kunagi ligi pilveparoolidele ega OAuth-lubadele - see kirjutab vaid kohalikke JSON-varukoopiaid valitud kausta. Saad kõik kohalikud andmed igal ajal eksportida, taastada või jäädavalt kustutada.",
+          "Valikulise pilvekausta sünkroonimise (OneDrive, Google Drive, iCloud Drive, Dropbox) lubamisel ei pääse Vellium Tasks kunagi ligi pilveparoolidele ega OAuth-lubadele - see kirjutab vaid kohalikke JSON-varukoopiaid valitud kausta. Saad kõik kohalikud andmed igal ajal eksportida, taastada või jäädavalt kustutada.",
           "Ametlik privaatsuspoliitika: https://vellium.dev/en/legal/privacy · Privaatsusküsimused: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Litsentsi andmine ja lubatud kasutus",
         "paragraphs": [
-          "Agendamea pakub Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) MIT-litsentsi ja Microsoft Store'i standardsete rakenduselitsentsi tingimuste alusel isiklikuks ja äriliseks ülesannete haldamiseks."
+          "Vellium Tasks pakub Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) MIT-litsentsi ja Microsoft Store'i standardsete rakenduselitsentsi tingimuste alusel isiklikuks ja äriliseks ülesannete haldamiseks."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. Garantiidest loobumine ja intellektuaalomand",
         "paragraphs": [
-          "Tarkvara pakutakse \"NAGU ON\" ilma igasuguse garantiita. Agendamea nimi, embleem ja Velliumi brändiidentiteet kuuluvad ettevõttele Vellium Teknoloji Anonim Şirketi (vellium.dev).",
+          "Tarkvara pakutakse \"NAGU ON\" ilma igasuguse garantiita. Vellium Tasks nimi, embleem ja Velliumi brändiidentiteet kuuluvad ettevõttele Vellium Teknoloji Anonim Şirketi (vellium.dev).",
           "Kasutustingimused: https://vellium.dev/en/legal/terms · Ettevõtte teave: https://vellium.dev/en/legal/company-information · Õiguskontakt: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "Viimati uuendatud: 24. november 2026 · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Agendamea litsents (MIT) ja kommertskõlblikkuse audit",
+        "heading": "1. Vellium Tasks litsents (MIT) ja kommertskõlblikkuse audit",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). Avaldatud MIT litsentsi alusel. Kõik käitussõltuvused on auditeeritud lubavate kommertskõlblike litsentside osas (MIT, Apache 2.0, BSD, ISC, Public Domain; puuduvad GPL/LGPL käitussõltuvused)."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. Kolmandate osapoolte avatud lähtekoodi viited",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust ja Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React ja React DOM 19 (MIT) · Tailwind CSS ja @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 ja @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Valikulised kohalikud tehisintellekti käituskeskkonnad ja mudelid: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 ja Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust ja Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React ja React DOM 19 (MIT) · Tailwind CSS ja @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 ja @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Klaviatuuri, suumi ja ekraanilugeja ligipääsetavus",
         "paragraphs": [
-          "Agendamea on loodud WCAG 2.1 AA kontrastsuse, Suure kontrastsuse režiimi, Vähendatud liikumise, 80%-150% suumi (Ctrl + / - / 0), kontekstimenüüde ja täielikult kohandatavate kiirklahvidega jaotises Seaded > Üldine."
+          "Vellium Tasks on loodud WCAG 2.1 AA kontrastsuse, Suure kontrastsuse režiimi, Vähendatud liikumise, 80%-150% suumi (Ctrl + / - / 0), kontekstimenüüde ja täielikult kohandatavate kiirklahvidega jaotises Seaded > Üldine."
         ]
       },
       {

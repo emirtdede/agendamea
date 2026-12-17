@@ -128,7 +128,7 @@ export const EN_DICTIONARY: UiDictionary = {
   currentVersionLabel: 'Current Version',
   checkForUpdatesButton: 'Check for Updates',
   checkingUpdatesLabel: 'Checking for updates...',
-  upToDateLabel: 'Agendamea is up to date. You are running the latest version.',
+  upToDateLabel: 'Vellium Tasks is up to date. You are running the latest version.',
   updateAvailableLabel: 'New version available',
   downloadAndInstallButton: 'Download & Update',
   downloadingUpdateLabel: 'Downloading update...',
@@ -187,7 +187,7 @@ export const EN_DICTIONARY: UiDictionary = {
   colorWhite: 'White',
 
   importSizeExceededError: 'Selected backup file exceeds the 5 MB limit.',
-  importInvalidBackupError: 'Selected file is not a valid Agendamea backup.',
+  importInvalidBackupError: 'Selected file is not a valid Vellium Tasks backup.',
   importRestoreFailedError: 'Failed to restore backup.',
   operationFailedToast: 'Operation could not be completed. Please try again.',
   loadFailedError: 'Failed to load data.',
@@ -220,7 +220,7 @@ export const EN_DICTIONARY: UiDictionary = {
   onedriveOpenFolderButton: 'Open Folder',
   onedriveBackupDetectedTitle: 'Cloud Backup Detected',
   onedriveBackupDetectedDesc:
-    'An existing Agendamea backup was found in your cloud sync folder. Would you like to restore your previous tasks or start fresh?',
+    'An existing Vellium Tasks backup was found in your cloud sync folder. Would you like to restore your previous tasks or start fresh?',
   onedriveStartFreshButton: 'Start Fresh',
   welcomeReplayButton: 'Setup Wizard',
   welcomeSkipButton: 'Skip',
@@ -228,7 +228,7 @@ export const EN_DICTIONARY: UiDictionary = {
   welcomeNextButton: 'Next',
   welcomeStartButton: 'Start Planning',
   welcomeOpenSettingsButton: 'Cloud Settings',
-  welcomeStep1Title: 'Welcome to Agendamea',
+  welcomeStep1Title: 'Welcome to Vellium Tasks',
   welcomeStep1Desc:
     'Your fast, offline-first daily planner that saves every change instantly on your device. Take a quick tour of the core features below.',
   welcomeStep2Title: 'Plan Your Day Across 4 Views',
@@ -281,19 +281,19 @@ export const EN_DICTIONARY: UiDictionary = {
   closeBehaviorAsk: 'Always Ask',
   closeBehaviorTray: 'System Tray',
   closeBehaviorQuit: 'Quit Completely',
-  closeModalTitle: 'Close Agendamea?',
+  closeModalTitle: 'Close Vellium Tasks?',
   closeModalDesc: 'Choose what happens when you close the window.',
   closeActionTrayTitle: 'Minimize to System Tray',
   closeActionTrayDesc: 'Stays quietly in the background; click tray icon to open.',
   closeActionQuitTitle: 'Quit Completely',
   closeActionQuitDesc: 'Exits the window and background process completely.',
   closeRememberChoiceLabel: 'Remember my choice (changeable in Settings)',
-  trayOpenApp: 'Open Agendamea',
+  trayOpenApp: 'Open Vellium Tasks',
   launchAtStartupTitle: 'Launch at Windows Startup (Start in Tray)',
-  launchAtStartupDesc: 'Starts Agendamea quietly in the system tray when Windows signs in.',
+  launchAtStartupDesc: 'Starts Vellium Tasks quietly in the system tray when Windows signs in.',
   globalQuickAddTitle: 'Global Quick Task Shortcut (Ctrl+Alt+N)',
   globalQuickAddDesc:
-    'Press Ctrl+Alt+N from any application to bring Agendamea forward and focus the new task input.',
+    'Press Ctrl+Alt+N from any application to bring Vellium Tasks forward and focus the new task input.',
   cloudPickFolderButton: 'Choose Folder',
   cloudCustomFolderHint:
     'Select OneDrive, Google Drive, Dropbox, or any local folder for automatic backups.',
@@ -319,7 +319,7 @@ export const EN_DICTIONARY: UiDictionary = {
   settingsTabSecurityDesc: 'App lock protection and delete confirmation guards.',
   settingsTabSystemDesc: 'Window behavior, startup options, and software updates.',
   shortcutsSubtitle: 'Customize all global and in-app keyboard shortcuts in one place.',
-  welcomeLanguageDesc: 'Choose the language you would like to use in Agendamea.',
+  welcomeLanguageDesc: 'Choose the language you would like to use in Vellium Tasks.',
   welcomeBenefitOffline: 'Works offline',
   welcomeBenefitInstant: 'Instant auto-save',
   welcomeBenefitPrivate: 'Private & no account needed',
@@ -455,7 +455,7 @@ export const EN_DICTIONARY: UiDictionary = {
   aiExternalModelAutoOption: 'Auto (First detected model)',
   aiExternalModelCustomPlaceholder: 'Custom model name (e.g. qwen3:8b)...',
   aiExternalOfflineHint:
-    'Ollama (11434) or LM Studio (1234) appears offline. Agendamea will auto-detect the model once you start the server.',
+    'Ollama (11434) or LM Studio (1234) appears offline. Vellium Tasks will auto-detect the model once you start the server.',
   overlayNoSpeechHint:
     'No speech detected. Check your microphone selection or noise filter and try again.',
   shortcutRecordPrompt: 'Press keys...',
@@ -509,7 +509,7 @@ export const EN_DICTIONARY: UiDictionary = {
   notificationsEventUpdates: 'App Updates',
   notificationsEventUpdatesDesc: 'Notify when a new version is available or ready to install.',
   notificationsTestButton: 'Send Test Notification',
-  notificationsTestTitle: 'Agendamea Notification Test',
+  notificationsTestTitle: 'Vellium Tasks Notification Test',
   notificationsTestBody: 'Your notification channels are working properly.',
   notificationTaskUpcomingTitle: 'Task coming up soon',
   notificationTaskDueTitle: 'Task is due now',
@@ -541,7 +541,7 @@ export const EN_DICTIONARY: UiDictionary = {
   aiVoiceTtsPreviewButton: 'Preview Voice',
   aiVoiceTtsStopPreviewButton: 'Stop',
   aiVoiceTtsPreviewSample:
-    'Hello, I am your Agendamea voice assistant. Your tasks for today are ready.',
+    'Hello, I am your Vellium Tasks voice assistant. Your tasks for today are ready.',
   aiVoicePiperSectionTitle: 'Local Neural Voices (Female / Male - Piper ONNX)',
   aiVoicePiperSectionDesc:
     'Download optional offline natural female and male voice packs with one click (~60 MB, MIT / CC0).',
@@ -629,16 +629,16 @@ export const EN_DICTIONARY: UiDictionary = {
   docsApiMcpDesc: 'MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0 endpoint',
   docsApiRagDesc: 'Run hybrid SQLite FTS5 + vector RRF semantic task search',
   docsApiSectionDesc:
-    'Agendamea exposes a local-only loopback REST API and Server-Sent Events stream for scripts and integrations.',
+    'Vellium Tasks exposes a local-only loopback REST API and Server-Sent Events stream for scripts and integrations.',
   docsApiSectionTitle: 'Local REST API & Live Events (SSE)',
   docsApiSseDesc: 'Subscribe to live Server-Sent Events for task changes and AI progress',
   docsApiSystemInfoDesc:
     'Read local runtime port, SQLite schema version, database size, and counters',
   docsApiUpdateTodoDesc: 'Update any field of an existing task by ID',
   docsDesktopOnlyNotice:
-    'CLI PATH installation, terminal launching, and automatic MCP client detection require the Agendamea Desktop app.',
+    'CLI PATH installation, terminal launching, and automatic MCP client detection require the Vellium Tasks Desktop app.',
   docsPlaygroundDesc:
-    'Type natural task syntax below or click an example to preview how Agendamea parses dates, time, priority, tags, and categories.',
+    'Type natural task syntax below or click an example to preview how Vellium Tasks parses dates, time, priority, tags, and categories.',
   docsPlaygroundEmptyTitle: '(Type a task title...)',
   docsPlaygroundTitle: 'Interactive Quick Syntax Playground',
   docsSearchPlaceholder: 'Filter docs, commands, tools...',
@@ -804,7 +804,7 @@ export const EN_DICTIONARY: UiDictionary = {
     'Silence alerts during deep work or rest hours with one-click notification presets.',
   welcomeFocusComfortTitle: 'Comfortable Reading & System Tray',
   welcomeFocusComfortDesc:
-    'Adjust zoom, fonts, and list density, and keep Agendamea ready quietly in your tray.',
+    'Adjust zoom, fonts, and list density, and keep Vellium Tasks ready quietly in your tray.',
   welcomeAiTitle: 'Voice Dictation & On-Device AI',
   welcomeAiDesc:
     'Speak naturally to create or find tasks and listen to notes. Runs privately on your PC only if you turn it on.',
@@ -819,7 +819,7 @@ export const EN_DICTIONARY: UiDictionary = {
     'Optional local models stay uninstalled until you choose them, or connect your existing Ollama / LM Studio.',
   welcomePowerTitle: 'Optional Automation & Power Tools',
   welcomePowerDesc:
-    'Keep Agendamea simple, or unlock extra ways to connect your favorite tools whenever you need them.',
+    'Keep Vellium Tasks simple, or unlock extra ways to connect your favorite tools whenever you need them.',
   welcomePowerAssistantsTitle: 'Connect Your AI Assistants',
   welcomePowerAssistantsDesc:
     'Link Claude, Cursor, or VS Code in one click so your assistant can plan tasks with you.',
@@ -890,7 +890,7 @@ export const EN_DICTIONARY: UiDictionary = {
   aiLiveTestAskPlaceholder: 'e.g. What tasks do I have today?',
   aiLiveTestAskButton: 'Ask',
   settingsTabUserGuide: 'User Guide',
-  guideHeroTitle: 'How to Use Agendamea',
+  guideHeroTitle: 'How to Use Vellium Tasks',
   guideHeroDesc:
     'Learn every feature step by step in plain, clear language with zero technical jargon. Search any topic below.',
   guideSearchPlaceholder: 'Search guide topics (e.g. dictation, shortcuts, backup)...',
@@ -940,7 +940,7 @@ export const EN_DICTIONARY: UiDictionary = {
     'Visit Data & Backup to export your tasks, protect backups with a password, or sync automatically with your OneDrive, Google Drive, iCloud, or Dropbox folder.',
   guideSecPrivacyOpenButton: 'Open Data & Backup',
   guideFaqTitle: 'Frequently Asked Questions',
-  guideFaqQ1: 'Does Agendamea work without an internet connection?',
+  guideFaqQ1: 'Does Vellium Tasks work without an internet connection?',
   guideFaqA1:
     'Yes. Managing tasks, calendar planning, reminders, and your installed local AI and voice dictation all run completely offline.',
   guideFaqQ2: 'Which languages does voice dictation support?',
@@ -976,7 +976,7 @@ export const EN_DICTIONARY: UiDictionary = {
   aboutSpecCore: 'Core',
   aboutLocalPrivacyBanner:
     'All your tasks, categories, app lock, and backups run strictly on your device; your data never leaves your computer.',
-  aboutWelcomePrompt: 'Reopen the Agendamea feature overview and quick setup wizard.',
+  aboutWelcomePrompt: 'Reopen the Vellium Tasks feature overview and quick setup wizard.',
   aboutOpenWelcomeButton: 'Open Tour',
   aboutDeviceWorkspaceTitle: 'WORKSPACE ON THIS DEVICE',
   aboutDeviceActiveTasks: 'ACTIVE TASKS',
@@ -1017,7 +1017,7 @@ export const EN_DICTIONARY: UiDictionary = {
     'Customizes the app icon color in the titlebar, taskbar, and system tray.',
   generalDragLockTooltip: 'Prevents accidental drag-and-drop reordering of tasks when enabled.',
   generalTrayTooltip:
-    'Allows Agendamea to stay ready in the system tray for reminders when you close the window.',
+    'Allows Vellium Tasks to stay ready in the system tray for reminders when you close the window.',
   notifQuietHoursTooltip:
     'Mutes desktop notifications during your chosen hours without losing scheduled reminders.',
   notifChannelsTooltip:
@@ -1087,7 +1087,7 @@ export const EN_DICTIONARY: UiDictionary = {
     'Tasks are grouped into 4 quadrants by importance and due date; drag cards or right-click any quadrant to organize fast.',
   langRestartModalTitle: 'Restart Required to Change Language',
   langRestartModalDesc:
-    'Agendamea loads only one active language per session for fast startup. Your selected language will take effect once the app restarts.',
+    'Vellium Tasks loads only one active language per session for fast startup. Your selected language will take effect once the app restarts.',
   langRestartNowButton: 'Restart Now',
   langRestartLaterButton: 'Later',
   langRestartPendingBanner:
@@ -1095,7 +1095,7 @@ export const EN_DICTIONARY: UiDictionary = {
   langRestartCurrentLabel: 'Current Language',
   langRestartTargetLabel: 'New Language',
   appLockTitle: 'App Lock (PIN / Password)',
-  appLockDesc: 'Optionally protect Agendamea with a 4, 6, or 8-digit PIN or a custom password.',
+  appLockDesc: 'Optionally protect Vellium Tasks with a 4, 6, or 8-digit PIN or a custom password.',
   appLockInfoTooltip:
     'Stored locally as a salted scrypt hash; your tasks remain locked on startup and after idle time.',
   appLockEnableButton: 'Enable App Lock',
@@ -1117,7 +1117,7 @@ export const EN_DICTIONARY: UiDictionary = {
   appLockAutoLock60m: '1 hour',
   appLockOnMinimizeTitle: 'Lock When Minimized or Hidden',
   appLockOnMinimizeDesc: 'Lock immediately when you minimize the window or hide it to the tray.',
-  appLockScreenTitle: 'Agendamea is Locked',
+  appLockScreenTitle: 'Vellium Tasks is Locked',
   appLockScreenSubtitle: 'Enter your PIN or password to unlock your workspace.',
   appLockEnterPinPlaceholder: 'Enter your PIN',
   appLockEnterPasswordPlaceholder: 'Enter your password',
@@ -1158,7 +1158,7 @@ export const EN_DICTIONARY: UiDictionary = {
   confirmResetSettingsDesc: 'Restore all settings in this section to their default values?',
   confirmClearLogsDesc: 'Remove all saved delivery logs permanently?',
   confirmClearNotificationsDesc: 'Clear all notifications from your inbox?',
-  confirmUninstallClientDesc: 'Remove Agendamea from this client configuration?',
+  confirmUninstallClientDesc: 'Remove Vellium Tasks from this client configuration?',
   confirmDeleteModelDesc:
     'Delete downloaded model files from disk? You can download them again anytime.',
   confirmMoveCompletedDesc: 'Move all completed tasks to Trash? You can restore them anytime.',
@@ -1202,7 +1202,7 @@ export const EN_DICTIONARY: UiDictionary = {
   topBarForwardLabel: 'Forward',
   githubModalTitle: 'GitHub Repository & Open Source',
   githubModalDesc:
-    'Transparently inspect the source code, release notes, and local-first security architecture of Agendamea on the official GitHub repository.',
+    'Transparently inspect the source code, release notes, and local-first security architecture of Vellium Tasks on the official GitHub repository.',
   githubModalItem1:
     'Review the source code, local SQLite storage layer, and privacy architecture directly.',
   githubModalItem2:
@@ -1211,7 +1211,7 @@ export const EN_DICTIONARY: UiDictionary = {
   githubModalOpenButton: 'Open GitHub Page',
   sponsorModalTitle: 'Sponsor the Project',
   sponsorModalDesc:
-    'Agendamea is developed completely free, ad-free, and telemetry-free. Sponsorship is entirely optional and supports independent long-term maintenance.',
+    'Vellium Tasks is developed completely free, ad-free, and telemetry-free. Sponsorship is entirely optional and supports independent long-term maintenance.',
   sponsorModalItem1: 'Helps keep the app forever free, ad-free, and account-free.',
   sponsorModalItem2: 'Covers Windows code signing certificates and Microsoft Store packaging.',
   sponsorModalItem3:

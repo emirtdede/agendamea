@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "ເວີຊັນປັດຈຸບັນ",
   "checkForUpdatesButton": "ກວດສອບການອັບເດດ",
   "checkingUpdatesLabel": "ກຳລັງກວດສອບການອັບເດດ...",
-  "upToDateLabel": "Agendamea ເປັນເວີຊັນລ່າສຸດແລ້ວ.",
+  "upToDateLabel": "Vellium Tasks ເປັນເວີຊັນລ່າສຸດແລ້ວ.",
   "updateAvailableLabel": "ມີເວີຊັນໃໝ່",
   "downloadAndInstallButton": "ດາວໂຫຼດ ແລະ ອັບເດດ",
   "downloadingUpdateLabel": "ກຳລັງດາວໂຫຼດການອັບເດດ...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "ຊິງຄ໌ຄລາວສຳເລັດແລ້ວ.",
   "onedriveOpenFolderButton": "ເປີດໂຟນເດີ",
   "onedriveBackupDetectedTitle": "ພົບຂໍ້ມູນສຳຮອງໃນຄລາວ",
-  "onedriveBackupDetectedDesc": "ພົບໄຟລ໌ສຳຮອງ Agendamea ທີ່ມີຢູ່ແລ້ວໃນໂຟນເດີຊິງຄ໌ຄລາວ. ທ່ານຕ້ອງການກູ້ຄືນວຽກເກົ່າ ຫຼື ເລີ່ມໃໝ່?",
+  "onedriveBackupDetectedDesc": "ພົບໄຟລ໌ສຳຮອງ Vellium Tasks ທີ່ມີຢູ່ແລ້ວໃນໂຟນເດີຊິງຄ໌ຄລາວ. ທ່ານຕ້ອງການກູ້ຄືນວຽກເກົ່າ ຫຼື ເລີ່ມໃໝ່?",
   "onedriveStartFreshButton": "ເລີ່ມຕົ້ນໃໝ່",
   "welcomeReplayButton": "ຕົວຊ່ວຍຕັ້ງຄ່າ",
   "welcomeSkipButton": "ຂ້າມ",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "ຖັດໄປ",
   "welcomeStartButton": "ເລີ່ມວາງແຜນ",
   "welcomeOpenSettingsButton": "ຕັ້ງຄ່າຄລາວ",
-  "welcomeStep1Title": "ຍິນດີຕ້ອນຮັບສູ່ Agendamea",
+  "welcomeStep1Title": "ຍິນດີຕ້ອນຮັບສູ່ Vellium Tasks",
   "welcomeStep1Desc": "ໂປຣແກຣມວາງແຜນປະຈຳວັນແບບອອບລາຍທີ່ໄວ ບັນທຶກທຸກການປ່ຽນແປງໃນອຸປະກອນທັນທີ. ເບິ່ງຄຸນສົມບັດຫຼັກດ້ານລຸ່ມ.",
   "welcomeStep2Title": "ວາງແຜນມື້ຂອງທ່ານໃນ 4 ມຸມມອງ",
   "welcomeStep2Desc": "ສະຫຼັບລະຫວ່າງ ລາຍການ, ກະດານ Kanban, ປະຕິທິນ ແລະ ເມທຣິກ Eisenhower ໄດ້ຢ່າງລື່ນໄຫຼດ້ວຍການລາກວາງ.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "ຖາມທຸກຄັ້ງ",
   "closeBehaviorTray": "ຖາດລະບົບ",
   "closeBehaviorQuit": "ອອກທັງໝົດ",
-  "closeModalTitle": "ປິດ Agendamea ບໍ່?",
+  "closeModalTitle": "ປິດ Vellium Tasks ບໍ່?",
   "closeModalDesc": "ເລືອກສິ່ງທີ່ຈະເກີດຂຶ້ນເມື່ອປິດໜ້າຕ່າງ.",
   "closeActionTrayTitle": "ຫຍໍ້ລົງຖາດລະບົບ",
   "closeActionTrayDesc": "ເຮັດວຽກງຽບໆ ໃນພື້ນຫຼັງ; ຄລິກໄອຄອນຖາດເພື່ອເປີດ.",
   "closeActionQuitTitle": "ອອກທັງໝົດ",
   "closeActionQuitDesc": "ປິດໜ້າຕ່າງ ແລະ ຂະບວນການພື້ນຫຼັງທັງໝົດ.",
   "closeRememberChoiceLabel": "ຈື່ຕົວເລືອກຂອງຂ້ອຍ (ປ່ຽນໄດ້ໃນການຕັ້ງຄ່າ)",
-  "trayOpenApp": "ເປີດ Agendamea",
+  "trayOpenApp": "ເປີດ Vellium Tasks",
   "launchAtStartupTitle": "ເປີດພ້ອມ Windows (ເລີ່ມໃນຖາດ)",
-  "launchAtStartupDesc": "ເປີດ Agendamea ງຽບໆ ໃນຖາດລະບົບເມື່ອເຂົ້າສູ່ລະບົບ Windows.",
+  "launchAtStartupDesc": "ເປີດ Vellium Tasks ງຽບໆ ໃນຖາດລະບົບເມື່ອເຂົ້າສູ່ລະບົບ Windows.",
   "globalQuickAddTitle": "ປຸ່ມລັດເພີ່ມວຽກດ່ວນທົ່ວລະບົບ (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "ກົດ Ctrl+Alt+N ຈາກແອັບໃດກໍໄດ້ເພື່ອເອີ້ນ Agendamea ຂຶ້ນມາ ແລະ ໂຟກັສຊ່ອງເພີ່ມວຽກໃໝ່.",
+  "globalQuickAddDesc": "ກົດ Ctrl+Alt+N ຈາກແອັບໃດກໍໄດ້ເພື່ອເອີ້ນ Vellium Tasks ຂຶ້ນມາ ແລະ ໂຟກັສຊ່ອງເພີ່ມວຽກໃໝ່.",
   "cloudPickFolderButton": "ເລືອກໂຟນເດີ",
   "cloudCustomFolderHint": "ເລືອກ OneDrive, Google Drive, Dropbox ຫຼື ໂຟນເດີໃນເຄື່ອງເພື່ອສຳຮອງອັດຕະໂນມັດ.",
   "copyDiagnosticsButton": "ສຳເນົາຂໍ້ມູນລະບົບ",
@@ -282,7 +282,7 @@ export const dict: UiDictionary = {
   "settingsTabLegal": "ເອກະສານກົດໝາຍ",
   "settingsTabAbout": "ອັບເດດ ແລະ ກ່ຽວກັບ",
   "shortcutsSubtitle": "ປັບແຕ່ງປຸ່ມລັດທົ່ວລະບົບ ແລະ ໃນແອັບທັງໝົດຢູ່ບ່ອນດຽວ.",
-  "welcomeLanguageDesc": "ເລືອກພາສາທີ່ທ່ານຕ້ອງການໃຊ້ໃນ Agendamea.",
+  "welcomeLanguageDesc": "ເລືອກພາສາທີ່ທ່ານຕ້ອງການໃຊ້ໃນ Vellium Tasks.",
   "welcomeBenefitOffline": "ເຮັດວຽກອອບລາຍໄດ້",
   "welcomeBenefitInstant": "ບັນທຶກອັດຕະໂນມັດທັນທີ",
   "welcomeBenefitPrivate": "ສ່ວນຕົວ ແລະ ບໍ່ຕ້ອງມີບັນຊີ",
@@ -402,7 +402,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "ໂມເດວເຊີບເວີທີ່ໃຊ້ງານ",
   "aiExternalModelAutoOption": "ອັດຕະໂນມັດ (ໂມເດວທຳອິດທີ່ພົບ)",
   "aiExternalModelCustomPlaceholder": "ຊື່ໂມເດວກຳນົດເອງ (ເຊັ່ນ: qwen3:8b)...",
-  "aiExternalOfflineHint": "Ollama (11434) ຫຼື LM Studio (1234) ເບິ່ງຄືວ່າອອບລາຍ. Agendamea ຈະກວດພົບໂມເດວອັດຕະໂນມັດເມື່ອທ່ານເປີດເຊີບເວີ.",
+  "aiExternalOfflineHint": "Ollama (11434) ຫຼື LM Studio (1234) ເບິ່ງຄືວ່າອອບລາຍ. Vellium Tasks ຈະກວດພົບໂມເດວອັດຕະໂນມັດເມື່ອທ່ານເປີດເຊີບເວີ.",
   "overlayNoSpeechHint": "ບໍ່ພົບສຽງເວົ້າ. ກວດສອບໄມໂຄຣໂຟນ ຫຼື ຕົວກອງສຽງລົບກວນແລ້ວລອງໃໝ່.",
   "shortcutRecordPrompt": "ກົດປຸ່ມ...",
   "shortcutResetDefaults": "ຄືນຄ່າເລີ່ມຕົ້ນ",
@@ -448,7 +448,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "ອັບເດດແອັບ",
   "notificationsEventUpdatesDesc": "ແຈ້ງເມື່ອມີເວີຊັນໃໝ່ ຫຼື ພ້ອມຕິດຕັ້ງ.",
   "notificationsTestButton": "ສົ່ງການແຈ້ງເຕືອນທົດສອບ",
-  "notificationsTestTitle": "ທົດສອບການແຈ້ງເຕືອນ Agendamea",
+  "notificationsTestTitle": "ທົດສອບການແຈ້ງເຕືອນ Vellium Tasks",
   "notificationsTestBody": "ຊ່ອງທາງການແຈ້ງເຕືອນຂອງທ່ານເຮັດວຽກປົກກະຕິ.",
   "notificationTaskUpcomingTitle": "ວຽກກຳລັງຈະເລີ່ມໃນໄວໆນີ້",
   "notificationTaskDueTitle": "ຮອດເວລາກຳນົດວຽກແລ້ວ",
@@ -479,7 +479,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "ຊັດເຈນ ແລະ ຊ້າ",
   "aiVoiceTtsPreviewButton": "ຟັງຕົວຢ່າງສຽງ",
   "aiVoiceTtsStopPreviewButton": "ຢຸດ",
-  "aiVoiceTtsPreviewSample": "ສະບາຍດີ, ຂ້ອຍແມ່ນຜູ້ຊ່ວຍສຽງ Agendamea ຂອງທ່ານ. ວຽກມື້ນີ້ຂອງທ່ານພ້ອມແລ້ວ.",
+  "aiVoiceTtsPreviewSample": "ສະບາຍດີ, ຂ້ອຍແມ່ນຜູ້ຊ່ວຍສຽງ Vellium Tasks ຂອງທ່ານ. ວຽກມື້ນີ້ຂອງທ່ານພ້ອມແລ້ວ.",
   "aiVoicePiperSectionTitle": "ສຽງນິວຣັລໃນເຄື່ອງ (ຍິງ / ຊາຍ - Piper ONNX)",
   "aiVoicePiperSectionDesc": "ດາວໂຫຼດຊຸດສຽງທຳມະຊາດອອບລາຍທາງເລືອກໃນຄລິກດຽວ (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "ຍິງ",
@@ -557,12 +557,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "ກູ້ຄືນ ຫຼື ນຳເຂົ້າໄຟລ໌ສຳຮອງ JSON ທີ່ກວດສອບແລ້ວແບບອາຕອມມິກ",
   "docsApiMcpDesc": "ຈຸດເຊື່ອມຕໍ່ MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0",
   "docsApiRagDesc": "ດຳເນີນການຄົ້ນຫາຄວາມໝາຍແບບປະສົມ SQLite FTS5 + Vector RRF",
-  "docsApiSectionDesc": "Agendamea ໃຫ້ REST API ແບບ loopback ໃນເຄື່ອງ ແລະ ສະຕຣີມ SSE ສົດສຳລັບສະຄຣິບ ແລະ ການເຊື່ອມຕໍ່.",
+  "docsApiSectionDesc": "Vellium Tasks ໃຫ້ REST API ແບບ loopback ໃນເຄື່ອງ ແລະ ສະຕຣີມ SSE ສົດສຳລັບສະຄຣິບ ແລະ ການເຊື່ອມຕໍ່.",
   "docsApiSectionTitle": "REST API ໃນເຄື່ອງ ແລະ ເຫດການສົດ (SSE)",
   "docsApiSseDesc": "ຕິດຕາມເຫດການ SSE ສົດສຳລັບການປ່ຽນແປງວຽກ ແລະ ຄວາມຄືບໜ້າ AI",
   "docsApiSystemInfoDesc": "ອ່ານພອດໃນເຄື່ອງ, ເວີຊັນໂຄງຮ່າງ SQLite, ຂະໜາດຖານຂໍ້ມູນ ແລະ ຕົວນັບ",
   "docsApiUpdateTodoDesc": "ອັບເດດຊ່ອງຂໍ້ມູນໃດກໍໄດ້ຂອງວຽກທີ່ມີຢູ່ຕາມ ID",
-  "docsDesktopOnlyNotice": "ການຕິດຕັ້ງ CLI PATH, ການເປີດເທີມິນອນ ແລະ ການກວດຈັບໄຄລເອນ MCP ອັດຕະໂນມັດຕ້ອງການ Agendamea Desktop.",
+  "docsDesktopOnlyNotice": "ການຕິດຕັ້ງ CLI PATH, ການເປີດເທີມິນອນ ແລະ ການກວດຈັບໄຄລເອນ MCP ອັດຕະໂນມັດຕ້ອງການ Vellium Tasks Desktop.",
   "docsPlaygroundDesc": "ພິມໄວຍາກອນທຳມະຊາດຂ້າງລຸ່ມ ຫຼື ຄລິກຕົວຢ່າງເພື່ອເບິ່ງການແຍກວັນທີ, ເວລາ, ຄວາມສຳຄັນ, ແທັກ ແລະ ໝວດໝູ່.",
   "docsPlaygroundEmptyTitle": "(ພິມຊື່ວຽກ...)",
   "docsPlaygroundTitle": "ສະໜາມທົດລອງໄວຍາກອນໄວແບບໂຕ້ຕອບ",
@@ -691,7 +691,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "ໂໝດໂຟກັສ ແລະ ຊົ່ວໂມງງຽບ",
   "welcomeFocusQuietDesc": "ປິດສຽງການແຈ້ງເຕືອນລະຫວ່າງເຮັດວຽກໜັກ ຫຼື ພັກຜ່ອນດ້ວຍການຄລິກດຽວ.",
   "welcomeFocusComfortTitle": "ການອ່ານສະບາຍຕາ ແລະ ຖາດລະບົບ",
-  "welcomeFocusComfortDesc": "ປັບຂະໜາດຊູມ, ຟອນ ແລະ ຄວາມໜາແໜ້ນຂອງລາຍການ ແລະ ໃຫ້ Agendamea ພ້ອມໃຊ້ໃນຖາດລະບົບ.",
+  "welcomeFocusComfortDesc": "ປັບຂະໜາດຊູມ, ຟອນ ແລະ ຄວາມໜາແໜ້ນຂອງລາຍການ ແລະ ໃຫ້ Vellium Tasks ພ້ອມໃຊ້ໃນຖາດລະບົບ.",
   "welcomeAiTitle": "ການພິມດ້ວຍສຽງ ແລະ AI ໃນເຄື່ອງ",
   "welcomeAiDesc": "ເວົ້າຕາມທຳມະຊາດເພື່ອເພີ່ມ ຫຼື ຄົ້ນຫາວຽກ ແລະ ຟັງບັນທຶກ. ເຮັດວຽກໃນຄອມພິວເຕີທ່ານສະເພາະເມື່ອເປີດໃຊ້.",
   "welcomeAiVoiceTitle": "ການພິມດ້ວຍສຽງແບບບໍ່ຕ້ອງໃຊ້ມື",
@@ -701,7 +701,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "ບໍ່ມີການດາວໂຫຼດບັງຄັບ",
   "welcomeAiZeroDownloadDesc": "ໂມເດວໃນເຄື່ອງຈະບໍ່ຖືກຕິດຕັ້ງຈົນກວ່າທ່ານຈະເລືອກ, ຫຼື ເຊື່ອມຕໍ່ Ollama / LM Studio ທີ່ມີຢູ່.",
   "welcomePowerTitle": "ລະບົບອັດຕະໂນມັດ ແລະ ເຄື່ອງມືຂັ້ນສູງ",
-  "welcomePowerDesc": "ໃຊ້ Agendamea ແບບງ່າຍດາຍ ຫຼື ເປີດການເຊື່ອມຕໍ່ກັບເຄື່ອງມືທີ່ມັກເມື່ອທ່ານຕ້ອງການ.",
+  "welcomePowerDesc": "ໃຊ້ Vellium Tasks ແບບງ່າຍດາຍ ຫຼື ເປີດການເຊື່ອມຕໍ່ກັບເຄື່ອງມືທີ່ມັກເມື່ອທ່ານຕ້ອງການ.",
   "welcomePowerAssistantsTitle": "ເຊື່ອມຕໍ່ຜູ້ຊ່ວຍ AI ຂອງທ່ານ",
   "welcomePowerAssistantsDesc": "ເຊື່ອມຕໍ່ Claude, Cursor ຫຼື VS Code ໃນຄລິກດຽວ ເພື່ອວາງແຜນວຽກຮ່ວມກັບຜູ້ຊ່ວຍ.",
   "welcomePowerAutomationTitle": "ແຈ້ງເຕືອນອັດຕະໂນມັດ ແລະ ເທີມິນັລ",
@@ -765,7 +765,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "ຕົວຢ່າງ: ມື້ນີ້ຂ້ອຍມີວຽກຫຍັງແດ່?",
   "aiLiveTestAskButton": "ຖາມ",
   "settingsTabUserGuide": "ຄູ່ມືການໃຊ້ງານ",
-  "guideHeroTitle": "ວິທີການໃຊ້ Agendamea",
+  "guideHeroTitle": "ວິທີການໃຊ້ Vellium Tasks",
   "guideHeroDesc": "ຮຽນຮູ້ທຸກຄຸນສົມບັດເທື່ອລະຂັ້ນຕອນດ້ວຍພາສາທີ່ເຂົ້າໃຈງ່າຍ ແລະ ບໍ່ມີຄຳສັບເທັກນິກຊັບຊ້ອນ. ຄົ້ນຫາຫົວຂໍ້ໃດກໍໄດ້ຂ້າງລຸ່ມ.",
   "guideSearchPlaceholder": "ຄົ້ນຫາຫົວຂໍ້ໃນຄູ່ມື (ເຊັ່ນ: ພິມດ້ວຍສຽງ, ປຸ່ມລັດ, ສຳຮອງຂໍ້ມູນ)...",
   "guideSecQuickStartTitle": "ການເພີ່ມ ແລະ ຈັດລະບຽບວຽກ",
@@ -796,7 +796,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "ໄປທີ່ ຂໍ້ມູນ ແລະ ການສຳຮອງຂໍ້ມູນ ເພື່ອສົ່ງອອກວຽກຂອງທ່ານ, ປ້ອງກັນໄຟລ໌ສຳຮອງດ້ວຍລະຫັດຜ່ານ ຫຼື ຊິງຄ໌ອັດຕະໂນມັດກັບໂຟນເດີ OneDrive, Google Drive, iCloud ຫຼື Dropbox ຂອງທ່ານ.",
   "guideSecPrivacyOpenButton": "ເປີດ ຂໍ້ມູນ ແລະ ການສຳຮອງຂໍ້ມູນ",
   "guideFaqTitle": "ຄຳຖາມທີ່ພົບເລື້ອຍ",
-  "guideFaqQ1": "Agendamea ສາມາດໃຊ້ງານໂດຍບໍ່ມີການເຊື່ອມຕໍ່ອິນເຕີເນັດໄດ້ບໍ່?",
+  "guideFaqQ1": "Vellium Tasks ສາມາດໃຊ້ງານໂດຍບໍ່ມີການເຊື່ອມຕໍ່ອິນເຕີເນັດໄດ້ບໍ່?",
   "guideFaqA1": "ໄດ້. ການຈັດການວຽກ, ການວາງແຜນປະຕິທິນ, ການແຈ້ງເຕືອນ ແລະ AI ພາຍໃນເຄື່ອງລວມທັງການພິມດ້ວຍສຽງທີ່ຕິດຕັ້ງແລ້ວ ລ້ວນແຕ່ເຮັດວຽກແບບອອບໄລນ໌ທັງໝົດ.",
   "guideFaqQ2": "ການພິມດ້ວຍສຽງຮອງຮັບພາສາໃດແດ່?",
   "guideFaqA2": "ຕົວເລືອກເລີ່ມຕົ້ນ \"ກວດຈັບອັດຕະໂນມັດ\" ເຂົ້າໃຈພາສາອັງກິດ, ຕຸລະກີ ແລະ ຫຼາຍກວ່າ 70 ພາສາໂດຍອັດຕະໂນມັດ. ທ່ານຍັງສາມາດລັອກໃຊ້ພາສາດຽວໄດ້ໃນ ການຕັ້ງຄ່າ > AI ແລະ ການພິມດ້ວຍສຽງ.",
@@ -826,7 +826,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "ການແຈກຢາຍ",
   "aboutSpecCore": "ແກນຫຼັກ",
   "aboutLocalPrivacyBanner": "ວຽກທັງໝົດ, ການເວົ້າພິມດ້ວຍສຽງ ແລະ ຜູ້ຊ່ວຍ AI ຂອງທ່ານເຮັດວຽກຢູ່ໃນອຸປະກອນຂອງທ່ານເທົ່ານັ້ນ; ຂໍ້ມູນຂອງທ່ານບໍ່ເຄີຍອອກຈາກຄອມພິວເຕີ.",
-  "aboutWelcomePrompt": "ເປີດພາບລວມຄຸນສົມບັດຂອງ Agendamea ແລະ ຕົວຊ່ວຍຕັ້ງຄ່າດ່ວນຄືນໃໝ່.",
+  "aboutWelcomePrompt": "ເປີດພາບລວມຄຸນສົມບັດຂອງ Vellium Tasks ແລະ ຕົວຊ່ວຍຕັ້ງຄ່າດ່ວນຄືນໃໝ່.",
   "aboutOpenWelcomeButton": "ເປີດການແນະນຳ",
   "aboutDeviceWorkspaceTitle": "ພື້ນທີ່ເຮັດວຽກໃນອຸປະກອນນີ້",
   "aboutDeviceActiveTasks": "ວຽກທີ່ກຳລັງເຮັດ",
@@ -855,7 +855,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "ຟອນທີ່ເປັນມິດກັບຜູ້ມີພາວະອ່ານຍາກໃຊ້ໄລຍະຫ່າງຕົວອັກສອນທີ່ກວ້າງຂຶ້ນ ເພື່ອຫຼຸດຄວາມເມື່ອຍລ້າເມື່ອອ່ານບັນທຶກຍາວ.",
   "appearanceAppIconTooltip": "ປັບແຕ່ງສີໄອຄອນແອັບໃນແຖບຊື່ເລື່ອງ, ແຖບວຽກ ແລະ ຖາດລະບົບ.",
   "generalDragLockTooltip": "ປ້ອງກັນການລາກວາງເພື່ອຈັດລຽງລຳດັບວຽກໂດຍບໍ່ໄດ້ຕັ້ງໃຈເມື່ອເປີດໃຊ້ງານ.",
-  "generalTrayTooltip": "ອະນຸຍາດໃຫ້ Agendamea ພ້ອມເຮັດວຽກຢູ່ໃນຖາດລະບົບສຳລັບການແຈ້ງເຕືອນເມື່ອທ່ານປິດໜ້າຕ່າງ.",
+  "generalTrayTooltip": "ອະນຸຍາດໃຫ້ Vellium Tasks ພ້ອມເຮັດວຽກຢູ່ໃນຖາດລະບົບສຳລັບການແຈ້ງເຕືອນເມື່ອທ່ານປິດໜ້າຕ່າງ.",
   "notifQuietHoursTooltip": "ປິດສຽງການແຈ້ງເຕືອນເທິງເດັສທັອບໃນຊ່ວງເວລາທີ່ທ່ານເລືອກ ໂດຍບໍ່ສູນເສຍການເຕືອນທີ່ຕັ້ງໄວ້.",
   "notifChannelsTooltip": "ເລືອກວ່າແຕ່ລະເຫດການຈະແຈ້ງເຕືອນພາຍໃນແອັບ, ເທິງເດັສທັອບ ຫຼື ທັງສອງຢ່າງ.",
   "shortcutsGlobalTooltip": "ເອີ້ນໃຊ້ການເພີ່ມວຽກດ່ວນ ຫຼື ການເວົ້າພິມດ້ວຍສຽງ ເຖິງແມ່ນວ່າກຳລັງເຮັດວຽກຢູ່ໃນແອັບອື່ນ.",
@@ -908,14 +908,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "ເມທຣິກຄວາມສຳຄັນ Eisenhower",
   "matrixGuideTooltip": "ວຽກຖືກຈັດກຸ່ມອອກເປັນ 4 ສ່ວນຕາມຄວາມສຳຄັນ ແລະ ກຳນົດເວລາ; ລາກບັດ ຫຼື ຄລິກຂວາໃສ່ສ່ວນໃດກໍໄດ້ເພື່ອຈັດລະບຽບຢ່າງໄວວາ.",
   "langRestartModalTitle": "ຕ້ອງເປີດໃໝ່ເພື່ອປ່ຽນພາສາ",
-  "langRestartModalDesc": "ເພື່ອໃຫ້ເປີດໄດ້ໄວ, Agendamea ຈະໂຫຼດພຽງພາສາທີ່ໃຊ້ງານຢູ່ພາສາດຽວຕໍ່ຄັ້ງ. ພາສາທີ່ເລືອກຈະມີຜົນຫຼັງຈາກເປີດແອັບໃໝ່.",
+  "langRestartModalDesc": "ເພື່ອໃຫ້ເປີດໄດ້ໄວ, Vellium Tasks ຈະໂຫຼດພຽງພາສາທີ່ໃຊ້ງານຢູ່ພາສາດຽວຕໍ່ຄັ້ງ. ພາສາທີ່ເລືອກຈະມີຜົນຫຼັງຈາກເປີດແອັບໃໝ່.",
   "langRestartNowButton": "ເປີດໃໝ່ດຽວນີ້",
   "langRestartLaterButton": "ພາຍຫຼັງ",
   "langRestartPendingBanner": "ບັນທຶກພາສາໃໝ່ແລ້ວ. ແອັບຈະເປີດເປັນພາສາທີ່ເລືອກໃນການເປີດໃໝ່ຄັ້ງຕໍ່ໄປ.",
   "langRestartCurrentLabel": "ພາສາປັດຈຸບັນ",
   "langRestartTargetLabel": "ພາສາໃໝ່",
   "appLockTitle": "ລັອກແອັບ (PIN / ລະຫັດຜ່ານ)",
-  "appLockDesc": "ປົກປ້ອງ Agendamea ຕາມທາງເລືອກດ້ວຍ PIN 4, 6 ຫຼື 8 ຕົວເລກ ຫຼື ລະຫັດຜ່ານແບບກຳນົດເອງ.",
+  "appLockDesc": "ປົກປ້ອງ Vellium Tasks ຕາມທາງເລືອກດ້ວຍ PIN 4, 6 ຫຼື 8 ຕົວເລກ ຫຼື ລະຫັດຜ່ານແບບກຳນົດເອງ.",
   "appLockInfoTooltip": "ເກັບໄວ້ໃນເຄື່ອງເປັນ scrypt hash ທີ່ມີເກືອ; ວຽກຂອງທ່ານຈະຖືກລັອກເມື່ອເປີດ ແລະ ຫຼັງຈາກບໍ່ໄດ້ໃຊ້ງານ.",
   "appLockEnableButton": "ເປີດໃຊ້ການລັອກແອັບ",
   "appLockLockNowButton": "ລັອກດຽວນີ້",
@@ -936,7 +936,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 ຊົ່ວໂມງ",
   "appLockOnMinimizeTitle": "ລັອກເມື່ອຫຍໍ້ ຫຼື ເຊື່ອງໜ້າຕ່າງ",
   "appLockOnMinimizeDesc": "ລັອກທັນທີເມື່ອທ່ານຫຍໍ້ໜ້າຕ່າງ ຫຼື ເຊື່ອງໄປໄວ້ໃນຖາດລະບົບ.",
-  "appLockScreenTitle": "Agendamea ຖືກລັອກຢູ່",
+  "appLockScreenTitle": "Vellium Tasks ຖືກລັອກຢູ່",
   "appLockScreenSubtitle": "ປ້ອນ PIN ຫຼື ລະຫັດຜ່ານຂອງທ່ານເພື່ອປົດລັອກພື້ນທີ່ເຮັດວຽກ.",
   "appLockEnterPinPlaceholder": "ປ້ອນ PIN ຂອງທ່ານ",
   "appLockEnterPasswordPlaceholder": "ປ້ອນລະຫັດຜ່ານຂອງທ່ານ",
@@ -997,7 +997,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "ກູ້ຄືນການຕັ້ງຄ່າທັງໝົດໃນພາກນີ້ກັບໄປເປັນຄ່າເລີ່ມຕົ້ນບໍ?",
   "confirmClearLogsDesc": "ລຶບບັນທຶກການສົ່ງທີ່ບັນທຶກໄວ້ທັງໝົດຢ່າງຖາວອນບໍ?",
   "confirmClearNotificationsDesc": "ລ້າງການແຈ້ງເຕືອນທັງໝົດອອກຈາກກ່ອງຂໍ້ຄວາມຂອງທ່ານບໍ?",
-  "confirmUninstallClientDesc": "ເອົາ Agendamea ອອກຈາກການຕັ້ງຄ່າລູກຂ່າຍນີ້ບໍ?",
+  "confirmUninstallClientDesc": "ເອົາ Vellium Tasks ອອກຈາກການຕັ້ງຄ່າລູກຂ່າຍນີ້ບໍ?",
   "confirmDeleteModelDesc": "ລຶບໄຟລ໌ໂມເດວທີ່ດາວໂຫຼດແລ້ວອອກຈາກດິສກ໌ບໍ? ທ່ານສາມາດດາວໂຫຼດໃໝ່ໄດ້ທຸກເວລາ.",
   "confirmMoveCompletedDesc": "ຍ້າຍໜ້າວຽກທີ່ສຳເລັດແລ້ວທັງໝົດໄປຖັງຂີ້ເຫຍື້ອບໍ? ທ່ານສາມາດກູ້ຄືນໄດ້ທຸກເວລາ.",
   "bulkSelectedCount": "ເລືອກແລ້ວ {n}",
@@ -1035,13 +1035,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "ກັບຄືນ",
   "topBarForwardLabel": "ໄປໜ້າ",
   "githubModalTitle": "ຄັງເກັບລະຫັດ GitHub ແລະ Open Source",
-  "githubModalDesc": "ກວດສອບຊອດສ໌ໂຄດ, ບັນທຶກການປ່ອຍ, ແລະ ສະຖາປັດຕະຍະກຳຄວາມປອດໄພໃນເຄື່ອງຂອງ Agendamea ຢ່າງໂປ່ງໃສຢູ່ໃນຄັງເກັບລະຫັດ GitHub ທາງການ.",
+  "githubModalDesc": "ກວດສອບຊອດສ໌ໂຄດ, ບັນທຶກການປ່ອຍ, ແລະ ສະຖາປັດຕະຍະກຳຄວາມປອດໄພໃນເຄື່ອງຂອງ Vellium Tasks ຢ່າງໂປ່ງໃສຢູ່ໃນຄັງເກັບລະຫັດ GitHub ທາງການ.",
   "githubModalItem1": "ກວດສອບຊອດສ໌ໂຄດ, ຊັ້ນບ່ອນເກັບຂໍ້ມູນ SQLite ໃນເຄື່ອງ, ແລະ ສະຖາປັດຕະຍະກຳຄວາມເປັນສ່ວນຕົວໂດຍກົງ.",
   "githubModalItem2": "ລາຍງານບັນຫາ, ແນະນຳການປັບປຸງພື້ນທີ່ເຮັດວຽກ, ຫຼື ຂໍຄຸນສົມບັດເພີ່ມເຕີມສຳລັບ Windows desktop.",
   "githubModalItem3": "ຕິດຕາມປະຫວັດການປ່ອຍ, ບັນທຶກການປ່ຽນແປງ, ແລະ ການປະກອບສ່ວນຂອງຊຸມຊົນ open-source.",
   "githubModalOpenButton": "ເປີດໜ້າ GitHub",
   "sponsorModalTitle": "ສະໜັບສະໜູນໂຄງການ",
-  "sponsorModalDesc": "Agendamea ຖືກພັດທະນາໃຫ້ໃຊ້ຟຣີທັງໝົດ, ບໍ່ມີໂຄສະນາ, ແລະ ບໍ່ມີການຕິດຕາມຂໍ້ມູນ. ການສະໜັບສະໜູນແມ່ນຂຶ້ນກັບຄວາມສະໝັກໃຈ ແລະ ຊ່ວຍເຫຼືອການບຳລຸງຮັກສາເອກະລາດໄລຍະຍາວ.",
+  "sponsorModalDesc": "Vellium Tasks ຖືກພັດທະນາໃຫ້ໃຊ້ຟຣີທັງໝົດ, ບໍ່ມີໂຄສະນາ, ແລະ ບໍ່ມີການຕິດຕາມຂໍ້ມູນ. ການສະໜັບສະໜູນແມ່ນຂຶ້ນກັບຄວາມສະໝັກໃຈ ແລະ ຊ່ວຍເຫຼືອການບຳລຸງຮັກສາເອກະລາດໄລຍະຍາວ.",
   "sponsorModalItem1": "ຊ່ວຍຮັກສາແອັບໃຫ້ຟຣີ, ບໍ່ມີໂຄສະນາ, ແລະ ບໍ່ຕ້ອງໃຊ້ບັນຊີຕະຫຼອດໄປ.",
   "sponsorModalItem2": "ຊ່ວຍຄອບຄຸມໃບຮັບຮອງການລົງນາມລະຫັດ Windows ແລະ ການຈັດຊຸດ Microsoft Store.",
   "sponsorModalItem3": "ສະໜັບສະໜູນການອັບເດດ Windows 11 ຢ່າງຕໍ່ເນື່ອງ, ການແປພາສາ 73 ພາສາ, ແລະ ການດູແລຢ່າງຕໍ່ເນື່ອງ.",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. ສະຖາປັດຕະຍະກຳຂໍ້ມູນທ້ອງຖິ່ນເປັນຫຼັກ (Offline-First)",
         "paragraphs": [
-          "Agendamea ສ້າງໂດຍ Vellium Teknoloji Anonim Şirketi (vellium.dev) ດ້ວຍສະຖາປັດຕະຍະກຳຄວາມເປັນສ່ວນຕົວແບບທ້ອງຖິ່ນຢ່າງເຂັ້ມງວດ. ວຽກທັງໝົດ ວັນທີເລີ່ມແລະກຳນົດ ວຽກຍ່ອຍ ບັນທຶກ ໝວດໝູ່ ແລະການຕັ້ງຄ່າທີມຈະຖືກເກັບໄວ້ໃນອຸປະກອນຂອງທ່ານເທົ່ານັ້ນ (%APPDATA%\\Agendamea).",
+          "Vellium Tasks ສ້າງໂດຍ Vellium Teknoloji Anonim Şirketi (vellium.dev) ດ້ວຍສະຖາປັດຕະຍະກຳຄວາມເປັນສ່ວນຕົວແບບທ້ອງຖິ່ນຢ່າງເຂັ້ມງວດ. ວຽກທັງໝົດ ວັນທີເລີ່ມແລະກຳນົດ ວຽກຍ່ອຍ ບັນທຶກ ໝວດໝູ່ ແລະການຕັ້ງຄ່າທີມຈະຖືກເກັບໄວ້ໃນອຸປະກອນຂອງທ່ານເທົ່ານັ້ນ (%APPDATA%\\vellium-tasks).",
           "ບໍ່ມີຂໍ້ມູນວຽກໃດໆຂອງທ່ານຖືກສົ່ງໄປຍັງເຊີບເວີ Vellium, ຂາຍໃຫ້ບຸກຄົນທີສາມ, ຫຼືນຳໃຊ້ເພື່ອໂຄສະນາ.",
-          "ເມື່ອໃຊ້ AI ທ້ອງຖິ່ນ ແລະການພິມດ້ວຍສຽງ (v1.1.0), ສຽງຈາກໄມໂຄຣໂຟນຈະຜ່ານຕົວກອງສຽງລົບກວນ ແລະ VAD ທ້ອງຖິ່ນ ແລ້ວແປງເປັນຂໍ້ຄວາມສະເພາະໃນ RAM ດ້ວຍ Whisper.cpp ໃນເຄື່ອງ; ບໍ່ມີສຽງຖືກຂຽນລົງດິສກ໌ ຫຼືອັບໂຫຼດ. ເຄື່ອງຈັກພາຍນອກ (Ollama / LM Studio) ເຊື່ອມຕໍ່ຜ່ານ loopback ທ້ອງຖິ່ນ (127.0.0.1) ເທົ່ານັ້ນ. ໂມເດວ Apache 2.0 / MIT ຢູ່ໃນໂຟນເດີທ້ອງຖິ່ນ ແລະລຶບໄດ້ດ້ວຍຄລິກດຽວ.",
           "ການແຈ້ງເຕືອນວຽກ, ການແຈ້ງເຕືອນເດສກ໌ທັອບ Windows, ໂໝດໂຟກັສ ແລະປຸ່ມລັດແປ້ນພິມເຮັດວຽກ 100% ໃນເຄື່ອງໂດຍບໍ່ມີເຊີບເວີ push."
         ]
       },
       {
         "heading": "2. ບໍ່ມີເທເລເມຕຣີ, ການຕິດຕາມ ຫຼືການວິເຄາະ",
         "paragraphs": [
-          "Agendamea ບໍ່ມີຕົວຕິດຕາມການວິເຄາະ, ລະຫັດໂຄສະນາ ຫຼືເທເລເມຕຣີພຶດຕິກຳ. ແອັບພລິເຄຊັນເຮັດວຽກໄດ້ເຕັມຄວາມສາມາດແບບອອບໄລນ໌ທັງໝົດ."
+          "Vellium Tasks ບໍ່ມີຕົວຕິດຕາມການວິເຄາະ, ລະຫັດໂຄສະນາ ຫຼືເທເລເມຕຣີພຶດຕິກຳ. ແອັບພລິເຄຊັນເຮັດວຽກໄດ້ເຕັມຄວາມສາມາດແບບອອບໄລນ໌ທັງໝົດ."
         ]
       },
       {
         "heading": "3. ນະໂຍບາຍການອັບເດດ, ໂຟນເດີຄລາວ ແລະການຍ້າຍຂໍ້ມູນ",
         "paragraphs": [
           "ສຳລັບການຕິດຕັ້ງຈາກ Microsoft Store, ການອັບເດດຈະຈັດການໂດຍ Microsoft Store ເທົ່ານັ້ນ ແລະແອັບຈະບໍ່ຕິດຕໍ່ເຊີບເວີອັບເດດພາຍນອກ (Microsoft Store Policy 10.2.7). ລຸ້ນ GitHub ໂດຍກົງຈະກວດສອບ HTTPS ແບບອ່ານຢ່າງດຽວໃນ GitHub Releases ພ້ອມການຢັ້ງຢືນ SHA-512.",
-          "ເມື່ອເປີດການຊິງຄ໌ໂຟນເດີຄລາວ (OneDrive, Google Drive, iCloud Drive, Dropbox), Agendamea ຈະບໍ່ເຂົ້າເຖິງລະຫັດຜ່ານຄລາວ ຫຼືໂທເຄັນ OAuth - ມັນພຽງແຕ່ຂຽນໄຟລ໌ສຳຮອງ JSON ທ້ອງຖິ່ນລົງໃນໂຟນເດີທີ່ທ່ານເລືອກ. ທ່ານສາມາດສົ່ງອອກ, ກູ້ຄືນ ຫຼືລຶບຂໍ້ມູນທັງໝົດຢ່າງຖາວອນໄດ້ທຸກເວລາ.",
+          "ເມື່ອເປີດການຊິງຄ໌ໂຟນເດີຄລາວ (OneDrive, Google Drive, iCloud Drive, Dropbox), Vellium Tasks ຈະບໍ່ເຂົ້າເຖິງລະຫັດຜ່ານຄລາວ ຫຼືໂທເຄັນ OAuth - ມັນພຽງແຕ່ຂຽນໄຟລ໌ສຳຮອງ JSON ທ້ອງຖິ່ນລົງໃນໂຟນເດີທີ່ທ່ານເລືອກ. ທ່ານສາມາດສົ່ງອອກ, ກູ້ຄືນ ຫຼືລຶບຂໍ້ມູນທັງໝົດຢ່າງຖາວອນໄດ້ທຸກເວລາ.",
           "ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວທາງການ: https://vellium.dev/en/legal/privacy · ຕິດຕໍ່ຄວາມເປັນສ່ວນຕົວ: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. ການໃຫ້ໃບອະນຸຍາດ ແລະການນຳໃຊ້ທີ່ອະນຸຍາດ",
         "paragraphs": [
-          "Agendamea ສະໜອງໃຫ້ໂດຍ Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) ພາຍໃຕ້ໃບອະນຸຍາດ MIT ແລະເງື່ອນໄຂໃບອະນຸຍາດມາດຕະຖານຂອງ Microsoft Store ສຳລັບການຈັດການວຽກສ່ວນຕົວ ແລະທຸລະກິດ."
+          "Vellium Tasks ສະໜອງໃຫ້ໂດຍ Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) ພາຍໃຕ້ໃບອະນຸຍາດ MIT ແລະເງື່ອນໄຂໃບອະນຸຍາດມາດຕະຖານຂອງ Microsoft Store ສຳລັບການຈັດການວຽກສ່ວນຕົວ ແລະທຸລະກິດ."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. ການປະຕິເສດການຮັບປະກັນ ແລະຊັບສິນທາງປັນຍາ",
         "paragraphs": [
-          "ຊອບແວນີ້ສະໜອງໃຫ້ \"ຕາມສະພາບ\" ໂດຍບໍ່ມີການຮັບປະກັນໃດໆ. ຊື່ Agendamea, ສັນຍາລັກ ແລະຍີ່ຫໍ້ Vellium ເປັນຊັບສິນຂອງ Vellium Teknoloji Anonim Şirketi (vellium.dev).",
+          "ຊອບແວນີ້ສະໜອງໃຫ້ \"ຕາມສະພາບ\" ໂດຍບໍ່ມີການຮັບປະກັນໃດໆ. ຊື່ Vellium Tasks, ສັນຍາລັກ ແລະຍີ່ຫໍ້ Vellium ເປັນຊັບສິນຂອງ Vellium Teknoloji Anonim Şirketi (vellium.dev).",
           "ເງື່ອນໄຂການບໍລິການ: https://vellium.dev/en/legal/terms · ຂໍ້ມູນບໍລິສັດ: https://vellium.dev/en/legal/company-information · ຕິດຕໍ່ທາງກົດໝາຍ: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "ອັບເດດຫຼ້າສຸດ: 24 ພະຈິກ 2026 · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. ໃບອະນຸຍາດ Agendamea (MIT) ແລະ ການກວດສອບຄວາມປອດໄພທາງການຄ້າ",
+        "heading": "1. ໃບອະນຸຍາດ Vellium Tasks (MIT) ແລະ ການກວດສອບຄວາມປອດໄພທາງການຄ້າ",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). ເຜີຍແຜ່ພາຍໃຕ້ໃບອະນຸຍາດ MIT. ທຸກຊອບແວທີ່ເພິ່ງພາໃນ runtime ໄດ້ຮັບການກວດສອບແລ້ວສຳລັບໃບອະນຸຍາດທີ່ອະນຸຍາດ ແລະ ປອດໄພທາງການຄ້າ (MIT, Apache 2.0, BSD, ISC, Public Domain; ບໍ່ມີ GPL/LGPL runtime dependencies)."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. ການອ້າງອີງ Open Source ພາກສ່ວນທີສາມ",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust ແລະ Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React ແລະ React DOM 19 (MIT) · Tailwind CSS ແລະ @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 ແລະ @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · ລະບົບປະຕິບັດການ ແລະ ໂມເດວ AI ໃນເຄື່ອງທາງເລືອກ: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 ແລະ Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust ແລະ Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React ແລະ React DOM 19 (MIT) · Tailwind CSS ແລະ @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 ແລະ @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. ການເຂົ້າເຖິງແປ້ນພິມ, ການຊູມ ແລະຕົວອ່ານໜ້າຈໍ",
         "paragraphs": [
-          "Agendamea ຖືກອອກແບບຕາມມາດຕະຖານ WCAG 2.1 AA, ໂໝດຄອນທຣາສສູງ, ຫຼຸດການເຄື່ອນໄຫວ, ຊູມ 80%-150% (Ctrl + / - / 0), ເມນູຄລິກຂວາ ແລະປຸ່ມລັດແປ້ນພິມທີ່ປັບແຕ່ງໄດ້ເຕັມທີ່ໃນ ການຕັ້ງຄ່າ > ທົ່ວໄປ."
+          "Vellium Tasks ຖືກອອກແບບຕາມມາດຕະຖານ WCAG 2.1 AA, ໂໝດຄອນທຣາສສູງ, ຫຼຸດການເຄື່ອນໄຫວ, ຊູມ 80%-150% (Ctrl + / - / 0), ເມນູຄລິກຂວາ ແລະປຸ່ມລັດແປ້ນພິມທີ່ປັບແຕ່ງໄດ້ເຕັມທີ່ໃນ ການຕັ້ງຄ່າ > ທົ່ວໄປ."
         ]
       },
       {

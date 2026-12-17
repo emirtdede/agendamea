@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "Fersiwn gyfredol",
   "checkForUpdatesButton": "Gwirio am Ddiweddariadau",
   "checkingUpdatesLabel": "Yn gwirio am ddiweddariadau...",
-  "upToDateLabel": "Mae Agendamea yn gyfredol.",
+  "upToDateLabel": "Mae Vellium Tasks yn gyfredol.",
   "updateAvailableLabel": "Fersiwn newydd ar gael",
   "downloadAndInstallButton": "Lawrlwytho a Diweddaru",
   "downloadingUpdateLabel": "Yn lawrlwytho diweddariad...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "Cysoni cwmwl wedi'i gwblhau.",
   "onedriveOpenFolderButton": "Agor Ffolder",
   "onedriveBackupDetectedTitle": "Canfuwyd Copi Wrth Gefn yn y Cwmwl",
-  "onedriveBackupDetectedDesc": "Canfuwyd copi wrth gefn Agendamea presennol yn eich ffolder cysoni cwmwl. Hoffech chi adfer eich tasgau blaenorol neu ddechrau o'r newydd?",
+  "onedriveBackupDetectedDesc": "Canfuwyd copi wrth gefn Vellium Tasks presennol yn eich ffolder cysoni cwmwl. Hoffech chi adfer eich tasgau blaenorol neu ddechrau o'r newydd?",
   "onedriveStartFreshButton": "Dechrau o'r Newydd",
   "welcomeReplayButton": "Dewin Gosod",
   "welcomeSkipButton": "Hepgor",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "Nesaf",
   "welcomeStartButton": "Dechrau Cynllunio",
   "welcomeOpenSettingsButton": "Gosodiadau Cwmwl",
-  "welcomeStep1Title": "Croeso i Agendamea",
+  "welcomeStep1Title": "Croeso i Vellium Tasks",
   "welcomeStep1Desc": "Eich cynllunydd dyddiol cyflym, all-lein yn gyntaf, sy'n cadw pob newid ar unwaith ar eich dyfais. Cymerwch daith gyflym o'r nodweddion craidd isod.",
   "welcomeStep2Title": "Cynlluniwch Eich Diwrnod mewn 4 Golwg",
   "welcomeStep2Desc": "Newidiwch yn ddidrafferth rhwng Rhestr, Bwrdd Kanban, Calendr a Matrics Eisenhower gyda llusgo a gollwng llyfn.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "Gofyn Bob Tro",
   "closeBehaviorTray": "Hambwrdd System",
   "closeBehaviorQuit": "Gadael yn Llwyr",
-  "closeModalTitle": "Cau Agendamea?",
+  "closeModalTitle": "Cau Vellium Tasks?",
   "closeModalDesc": "Dewiswch beth sy'n digwydd pan fyddwch yn cau'r ffenestr.",
   "closeActionTrayTitle": "Lleihau i'r Hambwrdd System",
   "closeActionTrayDesc": "Yn aros yn dawel yn y cefndir; cliciwch eicon yr hambwrdd i agor.",
   "closeActionQuitTitle": "Gadael yn Llwyr",
   "closeActionQuitDesc": "Yn cau'r ffenestr a'r broses gefndir yn llwyr.",
   "closeRememberChoiceLabel": "Cofio fy newis (gellir ei newid yn y Gosodiadau)",
-  "trayOpenApp": "Agor Agendamea",
+  "trayOpenApp": "Agor Vellium Tasks",
   "launchAtStartupTitle": "Cychwyn gyda Windows (Yn yr Hambwrdd)",
-  "launchAtStartupDesc": "Yn cychwyn Agendamea yn dawel yn yr hambwrdd system wrth fewngofnodi i Windows.",
+  "launchAtStartupDesc": "Yn cychwyn Vellium Tasks yn dawel yn yr hambwrdd system wrth fewngofnodi i Windows.",
   "globalQuickAddTitle": "Llwybr Byr Tasg Gyflym Fyd-eang (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "Pwyswch Ctrl+Alt+N o unrhyw ap i ddod ag Agendamea i'r blaen a ffocysu'r maes tasg newydd.",
+  "globalQuickAddDesc": "Pwyswch Ctrl+Alt+N o unrhyw ap i ddod ag Vellium Tasks i'r blaen a ffocysu'r maes tasg newydd.",
   "cloudPickFolderButton": "Dewis Ffolder",
   "cloudCustomFolderHint": "Dewiswch OneDrive, Google Drive, Dropbox neu unrhyw ffolder leol ar gyfer copïau awtomatig.",
   "copyDiagnosticsButton": "Copïo Gwybodaeth System",
@@ -282,7 +282,7 @@ export const dict: UiDictionary = {
   "settingsTabLegal": "Dogfennau Cyfreithiol",
   "settingsTabAbout": "Diweddariadau ac Ynghylch",
   "shortcutsSubtitle": "Addaswch bob llwybr byr bysellfwrdd byd-eang a mewn-ap mewn un lle.",
-  "welcomeLanguageDesc": "Dewiswch yr iaith yr hoffech ei defnyddio yn Agendamea.",
+  "welcomeLanguageDesc": "Dewiswch yr iaith yr hoffech ei defnyddio yn Vellium Tasks.",
   "welcomeBenefitOffline": "Yn gweithio all-lein",
   "welcomeBenefitInstant": "Awtogadw ar unwaith",
   "welcomeBenefitPrivate": "Preifat a dim angen cyfrif",
@@ -402,7 +402,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "Model Gweinydd Gweithredol",
   "aiExternalModelAutoOption": "Awtomatig (Model cyntaf a ganfuwyd)",
   "aiExternalModelCustomPlaceholder": "Enw model personol (e.e. qwen3:8b)...",
-  "aiExternalOfflineHint": "Mae'n ymddangos bod Ollama (11434) neu LM Studio (1234) all-lein. Bydd Agendamea yn canfod y model yn awtomatig pan gychwynnwch y gweinydd.",
+  "aiExternalOfflineHint": "Mae'n ymddangos bod Ollama (11434) neu LM Studio (1234) all-lein. Bydd Vellium Tasks yn canfod y model yn awtomatig pan gychwynnwch y gweinydd.",
   "overlayNoSpeechHint": "Ni chanfuwyd lleferydd. Gwiriwch eich dewis meicroffon neu hidlydd sŵn a rhowch gynnig arall arni.",
   "shortcutRecordPrompt": "Pwyswch fysellau...",
   "shortcutResetDefaults": "Ailosod Rhagosodiadau",
@@ -448,7 +448,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "Diweddariadau'r Ap",
   "notificationsEventUpdatesDesc": "Hysbysu pan fydd fersiwn newydd ar gael neu'n barod i'w gosod.",
   "notificationsTestButton": "Anfon Hysbysiad Prawf",
-  "notificationsTestTitle": "Prawf Hysbysiad Agendamea",
+  "notificationsTestTitle": "Prawf Hysbysiad Vellium Tasks",
   "notificationsTestBody": "Mae eich sianeli hysbysiad yn gweithio'n iawn.",
   "notificationTaskUpcomingTitle": "Tasg yn dod yn fuan",
   "notificationTaskDueTitle": "Tasg yn ddyledus nawr",
@@ -479,7 +479,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "Clir ac Araf",
   "aiVoiceTtsPreviewButton": "Rhagolwg Llais",
   "aiVoiceTtsStopPreviewButton": "Stopio",
-  "aiVoiceTtsPreviewSample": "Helo, fi yw eich cynorthwyydd llais Agendamea. Mae eich tasgau ar gyfer heddiw yn barod.",
+  "aiVoiceTtsPreviewSample": "Helo, fi yw eich cynorthwyydd llais Vellium Tasks. Mae eich tasgau ar gyfer heddiw yn barod.",
   "aiVoicePiperSectionTitle": "Lleisiau Niwral Lleol (Benyw / Gwryw - Piper ONNX)",
   "aiVoicePiperSectionDesc": "Lawrlwytho pecynnau llais naturiol all-lein dewisol mewn un clic (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "Benyw",
@@ -557,12 +557,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "Adfer neu fewnforio copi JSON wedi'i ddilysu yn atomig",
   "docsApiMcpDesc": "Diweddbwynt MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0",
   "docsApiRagDesc": "Rhedeg chwiliad semantig hybrid SQLite FTS5 + Vector RRF",
-  "docsApiSectionDesc": "Mae Agendamea yn darparu REST API loopback lleol yn unig a ffrwd SSE fyw ar gyfer sgriptiau ac integreiddiadau.",
+  "docsApiSectionDesc": "Mae Vellium Tasks yn darparu REST API loopback lleol yn unig a ffrwd SSE fyw ar gyfer sgriptiau ac integreiddiadau.",
   "docsApiSectionTitle": "REST API Lleol a Digwyddiadau Byw (SSE)",
   "docsApiSseDesc": "Tanysgrifio i ddigwyddiadau SSE byw ar gyfer newidiadau tasgau a chynnydd AI",
   "docsApiSystemInfoDesc": "Darllen porthladd lleol, fersiwn sgema SQLite, maint cronfa ddata a chyfrifon",
   "docsApiUpdateTodoDesc": "Diweddaru unrhyw faes o dasg bresennol yn ôl ID",
-  "docsDesktopOnlyNotice": "Mae gosod CLI PATH, agor terfynell a chanfod cleientiaid MCP awtomatig yn gofyn am Agendamea Desktop.",
+  "docsDesktopOnlyNotice": "Mae gosod CLI PATH, agor terfynell a chanfod cleientiaid MCP awtomatig yn gofyn am Vellium Tasks Desktop.",
   "docsPlaygroundDesc": "Teipiwch gystrawen tasg naturiol isod neu cliciwch enghraifft i weld dadansoddiad dyddiadau, amser, blaenoriaeth, tagiau a chategorïau.",
   "docsPlaygroundEmptyTitle": "(Teipiwch deitl tasg...)",
   "docsPlaygroundTitle": "Maes Profi Cystrawen Gyflym Rhyngweithiol",
@@ -691,7 +691,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "Modd Ffocws ac Oriau Tawel",
   "welcomeFocusQuietDesc": "Tawelwch rybuddion yn ystod gwaith dwfn neu orffwys gydag un clic.",
   "welcomeFocusComfortTitle": "Darllen Cyfforddus a Hambwrdd System",
-  "welcomeFocusComfortDesc": "Addaswch chwyddo, ffontiau a dwysedd rhestr, a chadwch Agendamea yn barod yn yr hambwrdd.",
+  "welcomeFocusComfortDesc": "Addaswch chwyddo, ffontiau a dwysedd rhestr, a chadwch Vellium Tasks yn barod yn yr hambwrdd.",
   "welcomeAiTitle": "Trawsgrifio Llais ac AI ar y Ddyfais",
   "welcomeAiDesc": "Siaradwch yn naturiol i ychwanegu neu ddod o hyd i dasgau a gwrando ar nodiadau. Dim ond os byddwch yn ei droi ymlaen y mae'n rhedeg.",
   "welcomeAiVoiceTitle": "Trawsgrifio Llais Heb Ddwylo",
@@ -701,7 +701,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "Dim Lawrlwythiadau Gorfodol",
   "welcomeAiZeroDownloadDesc": "Mae modelau lleol dewisol yn aros heb eu gosod nes i chi eu dewis, neu cysylltwch eich Ollama / LM Studio.",
   "welcomePowerTitle": "Awtomeiddio Dewisol ac Offer Pwerus",
-  "welcomePowerDesc": "Cadwch Agendamea yn syml, neu agorwch ffyrdd ychwanegol o gysylltu eich hoff offer pan fydd eu hangen.",
+  "welcomePowerDesc": "Cadwch Vellium Tasks yn syml, neu agorwch ffyrdd ychwanegol o gysylltu eich hoff offer pan fydd eu hangen.",
   "welcomePowerAssistantsTitle": "Cysylltwch Eich Cynorthwywyr AI",
   "welcomePowerAssistantsDesc": "Cysylltwch Claude, Cursor neu VS Code mewn un clic fel y gall eich cynorthwyydd gynllunio tasgau gyda chi.",
   "welcomePowerAutomationTitle": "Rhybuddion Llif Gwaith a Gorchmynion Terfynell",
@@ -765,7 +765,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "e.e. Pa dasgau sydd gen i heddiw?",
   "aiLiveTestAskButton": "Gofyn",
   "settingsTabUserGuide": "Canllaw Defnyddiwr",
-  "guideHeroTitle": "Sut i Ddefnyddio Agendamea",
+  "guideHeroTitle": "Sut i Ddefnyddio Vellium Tasks",
   "guideHeroDesc": "Dysgwch bob nodwedd gam wrth gam mewn iaith glir a syml heb ddim jargon technegol. Chwiliwch unrhyw bwnc isod.",
   "guideSearchPlaceholder": "Chwilio pynciau'r canllaw (e.e. arddweud, llwybrau byr, copi wrth gefn)...",
   "guideSecQuickStartTitle": "Ychwanegu a Threfnu Tasgau",
@@ -796,7 +796,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "Ewch i Data a Chymorth Wrth Gefn i allforio eich tasgau, amddiffyn copïau wrth gefn gyda chyfrinair, neu gysoni'n awtomatig â'ch ffolder OneDrive, Google Drive, iCloud neu Dropbox.",
   "guideSecPrivacyOpenButton": "Agor Data a Chymorth Wrth Gefn",
   "guideFaqTitle": "Cwestiynau Cyffredin",
-  "guideFaqQ1": "Ydy Agendamea yn gweithio heb gysylltiad rhyngrwyd?",
+  "guideFaqQ1": "Ydy Vellium Tasks yn gweithio heb gysylltiad rhyngrwyd?",
   "guideFaqA1": "Ydy. Mae rheoli tasgau, cynllunio calendr, nodiadau atgoffa a'ch AI lleol ac arddweud llais wedi'u gosod i gyd yn rhedeg yn gyfan gwbl all-lein.",
   "guideFaqQ2": "Pa ieithoedd mae arddweud llais yn eu cefnogi?",
   "guideFaqA2": "Mae'r opsiwn diofyn \"Canfod yn awtomatig\" yn deall Saesneg, Tyrceg a dros 70 o ieithoedd yn awtomatig. Gallwch hefyd gloi un iaith yn Gosodiadau > AI ac Arddweud.",
@@ -826,7 +826,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "Dosbarthiad",
   "aboutSpecCore": "Craidd",
   "aboutLocalPrivacyBanner": "Mae eich holl dasgau, arddweud llais a chynorthwyydd AI yn rhedeg ar eich dyfais yn unig; nid yw eich data byth yn gadael eich cyfrifiadur.",
-  "aboutWelcomePrompt": "Ailagor trosolwg nodweddion Agendamea a'r dewin gosod cyflym.",
+  "aboutWelcomePrompt": "Ailagor trosolwg nodweddion Vellium Tasks a'r dewin gosod cyflym.",
   "aboutOpenWelcomeButton": "Agor y daith",
   "aboutDeviceWorkspaceTitle": "GWEITHLE AR Y DDYFAIS HON",
   "aboutDeviceActiveTasks": "TASGAU GWEITHREDOL",
@@ -855,7 +855,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "Mae Cyfeillgar i Ddyslecsia yn defnyddio bylchau llythrennau ehangach i leddfu blinder darllen ar nodiadau hir.",
   "appearanceAppIconTooltip": "Yn addasu lliw eicon yr ap yn y bar teitl, y bar tasgau a hambwrdd y system.",
   "generalDragLockTooltip": "Yn atal aildrefnu tasgau drwy lusgo a gollwng ar ddamwain pan gaiff ei alluogi.",
-  "generalTrayTooltip": "Yn caniatáu i Agendamea aros yn barod yn hambwrdd y system ar gyfer atgoffwyr pan fyddwch yn cau'r ffenestr.",
+  "generalTrayTooltip": "Yn caniatáu i Vellium Tasks aros yn barod yn hambwrdd y system ar gyfer atgoffwyr pan fyddwch yn cau'r ffenestr.",
   "notifQuietHoursTooltip": "Yn tewi hysbysiadau bwrdd gwaith yn ystod eich oriau dewisol heb golli atgoffwyr wedi'u hamserlennu.",
   "notifChannelsTooltip": "Dewiswch a yw pob digwyddiad yn hysbysu y tu mewn i'r ap, ar eich bwrdd gwaith, neu'r ddau.",
   "shortcutsGlobalTooltip": "Yn sbarduno mewnbynnu tasg yn gyflym neu arddweud llais hyd yn oed wrth weithio mewn apiau eraill.",
@@ -908,14 +908,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Matrics Blaenoriaeth Eisenhower",
   "matrixGuideTooltip": "Grwpir tasgau yn 4 cwadrant yn ôl pwysigrwydd a dyddiad cau; llusgwch gardiau neu cliciwch â'r botwm de ar unrhyw gwadrant i drefnu'n gyflym.",
   "langRestartModalTitle": "Angen ailgychwyn i newid iaith",
-  "langRestartModalDesc": "Er mwyn cychwyn yn gyflym, dim ond un iaith weithredol fesul sesiwn y mae Agendamea yn ei llwytho. Bydd yr iaith a ddewiswyd yn dod i rym ar ôl ailgychwyn.",
+  "langRestartModalDesc": "Er mwyn cychwyn yn gyflym, dim ond un iaith weithredol fesul sesiwn y mae Vellium Tasks yn ei llwytho. Bydd yr iaith a ddewiswyd yn dod i rym ar ôl ailgychwyn.",
   "langRestartNowButton": "Ailgychwyn nawr",
   "langRestartLaterButton": "Yn nes ymlaen",
   "langRestartPendingBanner": "Iaith newydd wedi ei chadw. Bydd yr ap yn agor yn yr iaith a ddewiswyd y tro nesaf y bydd yn ailgychwyn.",
   "langRestartCurrentLabel": "Iaith bresennol",
   "langRestartTargetLabel": "Iaith newydd",
   "appLockTitle": "Clo Ap (PIN / Cyfrinair)",
-  "appLockDesc": "Diogelwch Agendamea yn ddewisol gyda PIN 4, 6 neu 8 digid neu gyfrinair personol.",
+  "appLockDesc": "Diogelwch Vellium Tasks yn ddewisol gyda PIN 4, 6 neu 8 digid neu gyfrinair personol.",
   "appLockInfoTooltip": "Wedi'i storio'n lleol fel hash scrypt wedi'i halltu; mae eich tasgau'n aros wedi'u cloi wrth gychwyn ac ar ôl anweithgarwch.",
   "appLockEnableButton": "Galluogi Clo Ap",
   "appLockLockNowButton": "Cloi Nawr",
@@ -936,7 +936,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 awr",
   "appLockOnMinimizeTitle": "Cloi wrth Leiafu neu Guddio",
   "appLockOnMinimizeDesc": "Yn cloi ar unwaith pan fyddwch yn lleihau'r ffenestr neu'n ei chuddio i'r hambwrdd.",
-  "appLockScreenTitle": "Mae Agendamea wedi'i Chloi",
+  "appLockScreenTitle": "Mae Vellium Tasks wedi'i Chloi",
   "appLockScreenSubtitle": "Rhowch eich PIN neu gyfrinair i ddatgloi eich gofod gwaith.",
   "appLockEnterPinPlaceholder": "Rhowch eich PIN",
   "appLockEnterPasswordPlaceholder": "Rhowch eich cyfrinair",
@@ -997,7 +997,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "Adfer holl osodiadau'r adran hon i'w gwerthoedd diofyn?",
   "confirmClearLogsDesc": "Dileu pob cofnod dosbarthu sydd wedi'i gadw yn barhaol?",
   "confirmClearNotificationsDesc": "Clirio pob hysbysiad o'ch blwch derbyn?",
-  "confirmUninstallClientDesc": "Tynnu Agendamea o'r ffurfweddiad cleient hwn?",
+  "confirmUninstallClientDesc": "Tynnu Vellium Tasks o'r ffurfweddiad cleient hwn?",
   "confirmDeleteModelDesc": "Dileu ffeiliau model sydd wedi'u llwytho i lawr oddi ar y ddisg? Gallwch eu llwytho i lawr eto unrhyw bryd.",
   "confirmMoveCompletedDesc": "Symud pob tasg gyflawnedig i'r Sbwriel? Gallwch eu hadfer unrhyw bryd.",
   "bulkSelectedCount": "{n} wedi'u dewis",
@@ -1035,13 +1035,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "Yn ôl",
   "topBarForwardLabel": "Ymlaen",
   "githubModalTitle": "Ystorfa GitHub a Chod Agored",
-  "githubModalDesc": "Archwiliwch yn dryloyw god ffynhonnell, nodiadau rhyddhau a phensaernïaeth diogelwch lleol Agendamea ar yr ystorfa swyddogol GitHub.",
+  "githubModalDesc": "Archwiliwch yn dryloyw god ffynhonnell, nodiadau rhyddhau a phensaernïaeth diogelwch lleol Vellium Tasks ar yr ystorfa swyddogol GitHub.",
   "githubModalItem1": "Adolygwch y cod ffynhonnell, yr haen storio lleol SQLite a'r bensaernïaeth preifatrwydd yn uniongyrchol.",
   "githubModalItem2": "Rhowch wybod am broblemau, awgrymwch welliannau i'r gweithle neu gofynnwch am welliannau bwrdd gwaith Windows.",
   "githubModalItem3": "Dilynwch hanes rhyddhadau, cofnodion newidiadau a chyfraniadau'r gymuned cod agored.",
   "githubModalOpenButton": "Agor Tudalen GitHub",
   "sponsorModalTitle": "Noddi'r Prosiect",
-  "sponsorModalDesc": "Datblygir Agendamea yn gwbl rhad ac am ddim, heb hysbysebion a heb delemetreg. Mae noddi yn gwbl ddewisol ac yn cefnogi cynnal a chadw annibynnol hirdymor.",
+  "sponsorModalDesc": "Datblygir Vellium Tasks yn gwbl rhad ac am ddim, heb hysbysebion a heb delemetreg. Mae noddi yn gwbl ddewisol ac yn cefnogi cynnal a chadw annibynnol hirdymor.",
   "sponsorModalItem1": "Mae'n helpu i gadw'r ap yn rhad ac am ddim am byth, heb hysbysebion a heb gyfrifon.",
   "sponsorModalItem2": "Mae'n talu am dystysgrifau llofnodi cod Windows a phecynnu Microsoft Store.",
   "sponsorModalItem3": "Mae'n cefnogi diweddariadau parhaus Windows 11, lleoleiddio i 73 iaith a gofal parhaus.",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Pensaernïaeth Data Lleol-Gyntaf (Offline-First)",
         "paragraphs": [
-          "Mae Agendamea wedi'i adeiladu gan Vellium Teknoloji Anonim Şirketi (vellium.dev) gyda phensaernïaeth preifatrwydd lleol-gyntaf llym. Mae pob tasg, dyddiadau dechrau a therfyn dewisol, is-dasgau, nodiadau, categorïau a gosodiadau thema yn cael eu storio ar eich dyfais eich hun yn unig (%APPDATA%\\Agendamea).",
+          "Mae Vellium Tasks wedi'i adeiladu gan Vellium Teknoloji Anonim Şirketi (vellium.dev) gyda phensaernïaeth preifatrwydd lleol-gyntaf llym. Mae pob tasg, dyddiadau dechrau a therfyn dewisol, is-dasgau, nodiadau, categorïau a gosodiadau thema yn cael eu storio ar eich dyfais eich hun yn unig (%APPDATA%\\vellium-tasks).",
           "Ni chaiff dim o'ch data tasgau byth ei anfon i weinyddion Vellium, ei werthu i drydydd partïon na'i ddefnyddio ar gyfer hysbysebu na phroffilio.",
-          "Wrth ddefnyddio AI Lleol ac Arddywediad Llais dewisol (v1.1.0), mae sain o'ch meicroffon yn mynd trwy hidlydd sŵn lleol a chanfod llais addasol (VAD) ac yn cael ei thrawsgrifio yn RAM y ddyfais yn unig gyda Whisper.cpp lleol; ni chaiff unrhyw sain ei hysgrifennu i ddisg na'i huwchlwytho. Mae peiriannau allanol (Ollama / LM Studio) yn cysylltu trwy loopback lleol (127.0.0.1) yn unig. Mae modelau Apache 2.0 / MIT yn aros yn y ffolder leol a gellir eu dileu mewn un clic.",
           "Mae nodiadau atgoffa tasgau, hysbysiadau bwrdd gwaith Windows, proffiliau Modd Ffocws a llwybrau byr bysellfwrdd yn gweithio 100% yn lleol heb unrhyw weinydd gwthio."
         ]
       },
       {
         "heading": "2. Dim Telemetreg, Olrhain na Dadansoddeg",
         "paragraphs": [
-          "Nid yw Agendamea yn cynnwys unrhyw olrheinwyr dadansoddeg, dynodwyr hysbysebu na thelemetreg ymddygiad. Mae'r rhaglen yn gweithredu gyda gallu llawn yn gyfan gwbl all-lein."
+          "Nid yw Vellium Tasks yn cynnwys unrhyw olrheinwyr dadansoddeg, dynodwyr hysbysebu na thelemetreg ymddygiad. Mae'r rhaglen yn gweithredu gyda gallu llawn yn gyfan gwbl all-lein."
         ]
       },
       {
         "heading": "3. Polisi Diweddaru, Ffolderi Cwmwl Dewisol a Chludadwyedd Data",
         "paragraphs": [
           "Ar gyfer gosodiadau Microsoft Store, mae diweddariadau yn cael eu rheoli gan Microsoft Store yn unig ac nid yw'r ap yn cysylltu â gweinyddion diweddaru allanol (Microsoft Store Policy 10.2.7). Mae fersiynau uniongyrchol GitHub yn gwneud gwiriadau HTTPS darllen-yn-unig ar GitHub Releases gyda dilysiad SHA-512.",
-          "Pan fydd Cysoni Ffolder Cwmwl dewisol (OneDrive, Google Drive, iCloud Drive, Dropbox) wedi'i alluogi, nid yw Agendamea byth yn cyrchu cyfrineiriau cwmwl na thocynnau OAuth - dim ond copïau wrth gefn JSON lleol y mae'n eu hysgrifennu i'r ffolder a ddewisoch. Gallwch allforio, adfer neu ddileu'r holl ddata lleol yn barhaol unrhyw bryd.",
+          "Pan fydd Cysoni Ffolder Cwmwl dewisol (OneDrive, Google Drive, iCloud Drive, Dropbox) wedi'i alluogi, nid yw Vellium Tasks byth yn cyrchu cyfrineiriau cwmwl na thocynnau OAuth - dim ond copïau wrth gefn JSON lleol y mae'n eu hysgrifennu i'r ffolder a ddewisoch. Gallwch allforio, adfer neu ddileu'r holl ddata lleol yn barhaol unrhyw bryd.",
           "Polisi Preifatrwydd Swyddogol: https://vellium.dev/en/legal/privacy · Ymholiadau Preifatrwydd: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Rhoi Trwydded a Defnydd a Ganiateir",
         "paragraphs": [
-          "Darperir Agendamea gan Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) o dan Drwydded MIT a Thelerau Trwydded Rhaglen Safonol Microsoft Store ar gyfer rheoli tasgau personol a masnachol."
+          "Darperir Vellium Tasks gan Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) o dan Drwydded MIT a Thelerau Trwydded Rhaglen Safonol Microsoft Store ar gyfer rheoli tasgau personol a masnachol."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. Ymwadiad Gwarantau ac Eiddo Deallusol",
         "paragraphs": [
-          "Darperir y feddalwedd \"FEL Y MAE\" heb unrhyw warant o unrhyw fath. Mae enw Agendamea, yr arwyddlun a hunaniaeth brand Vellium yn eiddo i Vellium Teknoloji Anonim Şirketi (vellium.dev).",
+          "Darperir y feddalwedd \"FEL Y MAE\" heb unrhyw warant o unrhyw fath. Mae enw Vellium Tasks, yr arwyddlun a hunaniaeth brand Vellium yn eiddo i Vellium Teknoloji Anonim Şirketi (vellium.dev).",
           "Telerau Gwasanaeth: https://vellium.dev/en/legal/terms · Gwybodaeth Cwmni: https://vellium.dev/en/legal/company-information · Cyswllt Cyfreithiol: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "Diweddarwyd ddiwethaf: 24 Tachwedd 2026 · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Trwydded Agendamea (MIT) ac Archwiliad Diogel i Ddefnydd Masnachol",
+        "heading": "1. Trwydded Vellium Tasks (MIT) ac Archwiliad Diogel i Ddefnydd Masnachol",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). Rhyddhawyd o dan Drwydded MIT. Mae pob dibyniaeth amser rhedeg wedi'i harchwilio am drwyddedau caniatadol diogel i ddefnydd masnachol (MIT, Apache 2.0, BSD, ISC, Parth Cyhoeddus; dim dibyniaethau amser rhedeg GPL/LGPL)."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. Priodoliadau Cod Agored Trydydd Parti",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Parth Cyhoeddus) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Amgylcheddau rhedeg a modelau AI Lleol dewisol: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 & Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Parth Cyhoeddus) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Hygyrchedd Bysellfwrdd, Chwyddo a Darllenydd Sgrin",
         "paragraphs": [
-          "Mae Agendamea wedi'i beiriannu ar gyfer cydymffurfiaeth cyferbyniad WCAG 2.1 AA, Modd Cyferbyniad Uchel, Mudiant Llai, Chwyddo 80%-150% (Ctrl + / - / 0), dewislenni clic-dde a llwybrau byr bysellfwrdd cwbl addasadwy yn Gosodiadau > Cyffredinol."
+          "Mae Vellium Tasks wedi'i beiriannu ar gyfer cydymffurfiaeth cyferbyniad WCAG 2.1 AA, Modd Cyferbyniad Uchel, Mudiant Llai, Chwyddo 80%-150% (Ctrl + / - / 0), dewislenni clic-dde a llwybrau byr bysellfwrdd cwbl addasadwy yn Gosodiadau > Cyffredinol."
         ]
       },
       {

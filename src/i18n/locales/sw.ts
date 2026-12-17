@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "Toleo la Sasa",
   "checkForUpdatesButton": "Angalia Masasisho",
   "checkingUpdatesLabel": "Inatafuta masasisho...",
-  "upToDateLabel": "Agendamea iko kwenye toleo jipya zaidi.",
+  "upToDateLabel": "Vellium Tasks iko kwenye toleo jipya zaidi.",
   "updateAvailableLabel": "Toleo jipya linapatikana",
   "downloadAndInstallButton": "Pakua na Usasishe",
   "downloadingUpdateLabel": "Inapakua sasisho...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "Usawazishaji wa wingu umekamilika.",
   "onedriveOpenFolderButton": "Fungua Folda",
   "onedriveBackupDetectedTitle": "Nakala Rudufu ya Wingu Imegunduliwa",
-  "onedriveBackupDetectedDesc": "Nakala rudufu ya Agendamea imepatikana kwenye folda yako ya wingu. Je, ungependa kurejesha kazi zako za awali au kuanza upya?",
+  "onedriveBackupDetectedDesc": "Nakala rudufu ya Vellium Tasks imepatikana kwenye folda yako ya wingu. Je, ungependa kurejesha kazi zako za awali au kuanza upya?",
   "onedriveStartFreshButton": "Anza Upya",
   "welcomeReplayButton": "Msaidizi wa Usanidi",
   "welcomeSkipButton": "Ruka",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "Inayofuata",
   "welcomeStartButton": "Anza Kupanga",
   "welcomeOpenSettingsButton": "Mipangilio ya Wingu",
-  "welcomeStep1Title": "Karibu Agendamea",
+  "welcomeStep1Title": "Karibu Vellium Tasks",
   "welcomeStep1Desc": "Mpangaji wako wa kila siku wa haraka unaofanya kazi nje ya mtandao na kuhifadhi kila badiliko papo hapo kwenye kifaa chako. Tazama vipengele vikuu hapa chini.",
   "welcomeStep2Title": "Panga Siku Yako katika Mionekano 4",
   "welcomeStep2Desc": "Badilisha kirahisi kati ya Orodha, Bodi ya Kanban, Kalenda na Jedwali la Eisenhower kwa kuburuta na kudondosha.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "Uliza Kila Mara",
   "closeBehaviorTray": "Trei ya Mfumo",
   "closeBehaviorQuit": "Toka Kabisa",
-  "closeModalTitle": "Funga Agendamea?",
+  "closeModalTitle": "Funga Vellium Tasks?",
   "closeModalDesc": "Chagua kitakachotokea unapofunga dirisha.",
   "closeActionTrayTitle": "Punguza hadi Trei ya Mfumo",
   "closeActionTrayDesc": "Hubaki kimya nyuma; bofya aikoni ya trei kufungua.",
   "closeActionQuitTitle": "Toka Kabisa",
   "closeActionQuitDesc": "Hufunga dirisha na mchakato wa nyuma kabisa.",
   "closeRememberChoiceLabel": "Kumbuka chaguo langu (kinaweza kubadilishwa kwenye Mipangilio)",
-  "trayOpenApp": "Fungua Agendamea",
+  "trayOpenApp": "Fungua Vellium Tasks",
   "launchAtStartupTitle": "Anzisha na Windows (Anza kwenye Trei)",
-  "launchAtStartupDesc": "Huanzisha Agendamea kimya kwenye trei ya mfumo unapoingia Windows.",
+  "launchAtStartupDesc": "Huanzisha Vellium Tasks kimya kwenye trei ya mfumo unapoingia Windows.",
   "globalQuickAddTitle": "Njia ya Mkato ya Kimataifa ya Kazi Haraka (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "Bonyeza Ctrl+Alt+N kutoka programu yoyote kuleta Agendamea mbele na kulenga kisanduku cha kazi mpya.",
+  "globalQuickAddDesc": "Bonyeza Ctrl+Alt+N kutoka programu yoyote kuleta Vellium Tasks mbele na kulenga kisanduku cha kazi mpya.",
   "cloudPickFolderButton": "Chagua Folda",
   "cloudCustomFolderHint": "Chagua OneDrive, Google Drive, Dropbox au folda yoyote ya ndani kwa nakala rudufu otomatiki.",
   "copyDiagnosticsButton": "Nakili Maelezo ya Mfumo",
@@ -290,7 +290,7 @@ export const dict: UiDictionary = {
   "settingsTabSecurityDesc": "Ulinzi wa kufuli la programu na uthibitisho wa kufuta.",
   "settingsTabSystemDesc": "Tabia ya dirisha, kuanza na mfumo na masasisho ya programu.",
   "shortcutsSubtitle": "Binafsisha njia zote za mkato za kimataifa na za ndani ya programu mahali pamoja.",
-  "welcomeLanguageDesc": "Chagua lugha ungependa kutumia katika Agendamea.",
+  "welcomeLanguageDesc": "Chagua lugha ungependa kutumia katika Vellium Tasks.",
   "welcomeBenefitOffline": "Inafanya kazi nje ya mtandao",
   "welcomeBenefitInstant": "Uhifadhi otomatiki wa papo hapo",
   "welcomeBenefitPrivate": "Faragha bila akaunti",
@@ -410,7 +410,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "Muundo Hai wa Seva",
   "aiExternalModelAutoOption": "Otomatiki (Muundo wa kwanza uliogunduliwa)",
   "aiExternalModelCustomPlaceholder": "Jina maalum la muundo (mf. qwen3:8b)...",
-  "aiExternalOfflineHint": "Ollama (11434) au LM Studio (1234) inaonekana nje ya mtandao. Agendamea itagundua muundo otomatiki utakapoanzisha seva.",
+  "aiExternalOfflineHint": "Ollama (11434) au LM Studio (1234) inaonekana nje ya mtandao. Vellium Tasks itagundua muundo otomatiki utakapoanzisha seva.",
   "overlayNoSpeechHint": "Hakuna usemi uliogunduliwa. Kagua chaguo la maikrofoni au kichujio cha kelele kisha ujaribu tena.",
   "shortcutRecordPrompt": "Bonyeza vitufe...",
   "shortcutResetDefaults": "Rejesha Chaguomsingi",
@@ -456,7 +456,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "Masasisho ya Programu",
   "notificationsEventUpdatesDesc": "Arifu toleo jipya linapopatikana au kuwa tayari kusakinishwa.",
   "notificationsTestButton": "Tuma Arifa ya Jaribio",
-  "notificationsTestTitle": "Jaribio la Arifa la Agendamea",
+  "notificationsTestTitle": "Jaribio la Arifa la Vellium Tasks",
   "notificationsTestBody": "Njia zako za arifa zinafanya kazi ipasavyo.",
   "notificationTaskUpcomingTitle": "Kazi inaanza hivi karibuni",
   "notificationTaskDueTitle": "Muda wa kazi umefika sasa",
@@ -487,7 +487,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "Wazi na Polepole",
   "aiVoiceTtsPreviewButton": "Sikiliza Sauti",
   "aiVoiceTtsStopPreviewButton": "Simamisha",
-  "aiVoiceTtsPreviewSample": "Habari, mimi ni msaidizi wako wa sauti wa Agendamea. Kazi zako za leo ziko tayari.",
+  "aiVoiceTtsPreviewSample": "Habari, mimi ni msaidizi wako wa sauti wa Vellium Tasks. Kazi zako za leo ziko tayari.",
   "aiVoicePiperSectionTitle": "Sauti za Neva za Ndani (Mwanamke / Mwanaume - Piper ONNX)",
   "aiVoicePiperSectionDesc": "Pakua vifurushi vya hiari vya sauti asilia nje ya mtandao kwa bofya moja (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "Mwanamke",
@@ -565,12 +565,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "Rejesha au agiza nakala rudufu ya JSON iliyothibitishwa kwa ukamilifu",
   "docsApiMcpDesc": "Kituo cha MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0",
   "docsApiRagDesc": "Endesha utafutaji mseto wa maana SQLite FTS5 + Vector RRF",
-  "docsApiSectionDesc": "Agendamea hutoa REST API ya ndani ya loopback na mkondo wa matukio wa SSE kwa hati na muunganisho.",
+  "docsApiSectionDesc": "Vellium Tasks hutoa REST API ya ndani ya loopback na mkondo wa matukio wa SSE kwa hati na muunganisho.",
   "docsApiSectionTitle": "REST API ya Ndani na Matukio ya Moja kwa Moja (SSE)",
   "docsApiSseDesc": "Jiunge na matukio ya SSE moja kwa moja kwa mabadiliko ya kazi na maendeleo ya AI",
   "docsApiSystemInfoDesc": "Soma mlango wa ndani, toleo la SQLite, ukubwa wa hifadhidata, na hesabu",
   "docsApiUpdateTodoDesc": "Sasisha uga wowote wa jukumu lililopo kwa ID",
-  "docsDesktopOnlyNotice": "Usakinishaji wa CLI PATH, uzinduzi wa terminal, na ugunduzi wa wateja wa MCP huhitaji Agendamea Desktop.",
+  "docsDesktopOnlyNotice": "Usakinishaji wa CLI PATH, uzinduzi wa terminal, na ugunduzi wa wateja wa MCP huhitaji Vellium Tasks Desktop.",
   "docsPlaygroundDesc": "Andika sintaksia asilia ya jukumu hapa chini au bofya mfano kuona uchanganuzi wa tarehe, muda, kipaumbele, lebo, na kategoria.",
   "docsPlaygroundEmptyTitle": "(Andika kichwa cha jukumu...)",
   "docsPlaygroundTitle": "Uwanja wa Majaribio wa Sintaksia ya Haraka",
@@ -703,7 +703,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "Hali ya Umakini na Saa za Ukimya",
   "welcomeFocusQuietDesc": "Nyamazisha arifa wakati wa kazi ya kina au mapumziko kwa kubofya mara moja.",
   "welcomeFocusComfortTitle": "Usomaji Rahisi na Trei ya Mfumo",
-  "welcomeFocusComfortDesc": "Rekebisha ukuzaji, fonti na msongamano wa orodha, na uweke Agendamea tayari kimya kwenye trei.",
+  "welcomeFocusComfortDesc": "Rekebisha ukuzaji, fonti na msongamano wa orodha, na uweke Vellium Tasks tayari kimya kwenye trei.",
   "welcomeAiTitle": "Kuamuru kwa Sauti na AI ya Kifaa",
   "welcomeAiDesc": "Zungumza kawaida ili kuongeza au kutafuta kazi na kusikiliza madokezo. Hufanya kazi kwenye kompyuta yako ukiiwasha tu.",
   "welcomeAiVoiceTitle": "Kuamuru kwa Sauti Bila Mikono",
@@ -713,7 +713,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "Hakuna Upakuaji wa Lazima",
   "welcomeAiZeroDownloadDesc": "Miundo ya ndani ya hiari haisakinishwi hadi uichague, au unganisha Ollama / LM Studio yako iliyopo.",
   "welcomePowerTitle": "Otomatiki ya Hiari na Zana Zenye Nguvu",
-  "welcomePowerDesc": "Weka Agendamea rahisi, au fungua njia za ziada za kuunganisha zana unazopenda wakati wowote unapohitaji.",
+  "welcomePowerDesc": "Weka Vellium Tasks rahisi, au fungua njia za ziada za kuunganisha zana unazopenda wakati wowote unapohitaji.",
   "welcomePowerAssistantsTitle": "Unganisha Wasaidizi Wako wa AI",
   "welcomePowerAssistantsDesc": "Unganisha Claude, Cursor au VS Code kwa kubofya mara moja ili msaidizi apange kazi pamoja nawe.",
   "welcomePowerAutomationTitle": "Arifa za Mtiririko na Amri za Kituo",
@@ -777,7 +777,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "mf. Nina kazi gani leo?",
   "aiLiveTestAskButton": "Uliza",
   "settingsTabUserGuide": "Mwongozo wa Mtumiaji",
-  "guideHeroTitle": "Jinsi ya Kutumia Agendamea",
+  "guideHeroTitle": "Jinsi ya Kutumia Vellium Tasks",
   "guideHeroDesc": "Jifunze kila kipengele hatua kwa hatua kwa lugha rahisi na wazi bila istilahi ngumu za kiufundi. Tafuta mada yoyote hapa chini.",
   "guideSearchPlaceholder": "Tafuta mada za mwongozo (mf. sauti, njia za mkato, nakala rudufu)...",
   "guideSecQuickStartTitle": "Kuongeza na Kupanga Kazi",
@@ -808,7 +808,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "Tembelea Data na Nakala Rudufu ili kuhamisha kazi zako, kulinda nakala rudufu kwa nenosiri, au kusawazisha kiotomatiki na folda yako ya OneDrive, Google Drive, iCloud, au Dropbox.",
   "guideSecPrivacyOpenButton": "Fungua Data na Nakala Rudufu",
   "guideFaqTitle": "Maswali Yanayoulizwa Mara kwa Mara",
-  "guideFaqQ1": "Je, Agendamea hufanya kazi bila muunganisho wa intaneti?",
+  "guideFaqQ1": "Je, Vellium Tasks hufanya kazi bila muunganisho wa intaneti?",
   "guideFaqA1": "Ndiyo. Kudhibiti kazi, kupanga kalenda, vikumbusho, pamoja na AI yako ya ndani iliyosakinishwa na uandishi wa sauti vyote hufanya kazi kabisa nje ya mtandao.",
   "guideFaqQ2": "Uandishi wa sauti unaauni lugha zipi?",
   "guideFaqA2": "Chaguo msingi la \"Tambua kiotomatiki\" huelewa Kiingereza, Kituruki, na lugha 70+ kiotomatiki. Unaweza pia kufunga lugha moja katika Mipangilio > AI na Uandishi wa Sauti.",
@@ -838,7 +838,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "Usambazaji",
   "aboutSpecCore": "Msingi",
   "aboutLocalPrivacyBanner": "Kazi zako zote, kategoria, kufuli ya programu na nakala rudufu hubaki kikamilifu kwenye kifaa chako pekee.",
-  "aboutWelcomePrompt": "Fungua tena muhtasari wa vipengele vya Agendamea na mwongozo wa usanidi wa haraka.",
+  "aboutWelcomePrompt": "Fungua tena muhtasari wa vipengele vya Vellium Tasks na mwongozo wa usanidi wa haraka.",
   "aboutOpenWelcomeButton": "Fungua Ziara",
   "aboutDeviceWorkspaceTitle": "NAFASI YA KAZI KWENYE KIFAA HIKI",
   "aboutDeviceActiveTasks": "KAZI ZINAZOENDELEA",
@@ -867,7 +867,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "Fonti ya Rafiki kwa Dyslexia hutumia nafasi pana ya herufi kupunguza uchovu wa kusoma madokezo marefu.",
   "appearanceAppIconTooltip": "Hubinafsisha rangi ya aikoni ya programu kwenye upau wa kichwa, upau wa kazi na trei ya mfumo.",
   "generalDragLockTooltip": "Inapowashwa, huzuia mabadiliko ya bahati mbaya ya mpangilio wa kazi kwa kuburuta na kudondosha.",
-  "generalTrayTooltip": "Huruhusu Agendamea kubaki tayari kwenye trei ya mfumo kwa vikumbusho unapofunga dirisha.",
+  "generalTrayTooltip": "Huruhusu Vellium Tasks kubaki tayari kwenye trei ya mfumo kwa vikumbusho unapofunga dirisha.",
   "notifQuietHoursTooltip": "Hunyamazisha arifa za kompyuta wakati wa saa ulizochagua bila kupoteza vikumbusho vilivyoratibiwa.",
   "notifChannelsTooltip": "Chagua kama kila tukio litoe arifa ndani ya programu, kwenye skrini ya kompyuta, au zote mbili.",
   "shortcutsGlobalTooltip": "Hufungua uongezaji wa haraka wa kazi mara moja hata unapofanya kazi kwenye programu nyingine.",
@@ -920,14 +920,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Matriki ya Vipaumbele ya Eisenhower",
   "matrixGuideTooltip": "Kazi hupangwa katika sehemu 4 kulingana na umuhimu na tarehe ya mwisho; buruta kadi au bofya kulia sehemu yoyote ili kupanga haraka.",
   "langRestartModalTitle": "Kuanzisha upya kunahitajika kubadili lugha",
-  "langRestartModalDesc": "Kwa ufunguzi wa haraka, Agendamea hupakia lugha moja tu inayotumika kwa kila kipindi. Lugha uliyochagua itatumika baada ya kuanzisha upya programu.",
+  "langRestartModalDesc": "Kwa ufunguzi wa haraka, Vellium Tasks hupakia lugha moja tu inayotumika kwa kila kipindi. Lugha uliyochagua itatumika baada ya kuanzisha upya programu.",
   "langRestartNowButton": "Anzisha upya sasa",
   "langRestartLaterButton": "Baadaye",
   "langRestartPendingBanner": "Lugha mpya imehifadhiwa. Programu itafunguka kwa lugha uliyochagua itakapoanzishwa upya.",
   "langRestartCurrentLabel": "Lugha ya Sasa",
   "langRestartTargetLabel": "Lugha Mpya",
   "appLockTitle": "Kufuli ya Programu (PIN / Nenosiri)",
-  "appLockDesc": "Linda Agendamea kwa hiari ukitumia PIN ya tarakimu 4, 6 au 8 au nenosiri maalum.",
+  "appLockDesc": "Linda Vellium Tasks kwa hiari ukitumia PIN ya tarakimu 4, 6 au 8 au nenosiri maalum.",
   "appLockInfoTooltip": "Huhifadhiwa ndani kama heshi ya scrypt yenye chumvi; kazi zako hubaki zimefungwa wakati wa kuanza na baada ya kutotumika.",
   "appLockEnableButton": "Washa Kufuli ya Programu",
   "appLockLockNowButton": "Funga Sasa",
@@ -948,7 +948,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "Saa 1",
   "appLockOnMinimizeTitle": "Funga Unapopunguza au Kuficha",
   "appLockOnMinimizeDesc": "Hufunga mara moja unapopunguza dirisha au kulificha kwenye trei ya mfumo.",
-  "appLockScreenTitle": "Agendamea Imefungwa",
+  "appLockScreenTitle": "Vellium Tasks Imefungwa",
   "appLockScreenSubtitle": "Weka PIN au nenosiri lako ili kufungua eneo lako la kazi.",
   "appLockEnterPinPlaceholder": "Weka PIN yako",
   "appLockEnterPasswordPlaceholder": "Weka nenosiri lako",
@@ -1000,13 +1000,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "Nyuma",
   "topBarForwardLabel": "Mbele",
   "githubModalTitle": "Hazina ya GitHub na Chanzo Huria",
-  "githubModalDesc": "Kagua msimbo chanzo, maelezo ya toleo na muundo wa usalama wa ndani wa Agendamea kwenye hazina rasmi ya GitHub.",
+  "githubModalDesc": "Kagua msimbo chanzo, maelezo ya toleo na muundo wa usalama wa ndani wa Vellium Tasks kwenye hazina rasmi ya GitHub.",
   "githubModalItem1": "Chunguza moja kwa moja msimbo chanzo, hifadhidata ya ndani ya SQLite WAL na muundo wa nje ya mtandao.",
   "githubModalItem2": "Ripoti hitilafu, pendekeza zana mpya au omba maboresho ya kompyuta ya Windows.",
   "githubModalItem3": "Fuatilia historia ya matoleo, kumbukumbu za mabadiliko na michango ya jamii kwa uwazi.",
   "githubModalOpenButton": "Fungua Ukurasa wa GitHub",
   "sponsorModalTitle": "Fadhili Mradi Huu",
-  "sponsorModalDesc": "Agendamea ni bure kabisa, bila matangazo na bila ufuatiliaji. Ufadhili ni wa hiari na husaidia maendeleo huru.",
+  "sponsorModalDesc": "Vellium Tasks ni bure kabisa, bila matangazo na bila ufuatiliaji. Ufadhili ni wa hiari na husaidia maendeleo huru.",
   "sponsorModalItem1": "Husaidia kuweka programu bure milele, bila matangazo na bila kuhitaji akaunti.",
   "sponsorModalItem2": "Hulipia vyeti vya kusaini msimbo wa Windows na gharama za ufungashaji wa Microsoft Store.",
   "sponsorModalItem3": "Inaauni masasisho yanayoendelea ya Windows 11, ujanibishaji wa lugha 73, na utunzaji endelevu.",
@@ -1023,7 +1023,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "Rejesha mipangilio yote katika sehemu hii kwa thamani zake chaguomsingi?",
   "confirmClearLogsDesc": "Ondoa kumbukumbu zote zilizohifadhiwa kabisa?",
   "confirmClearNotificationsDesc": "Futa arifa zote kutoka kwenye kikasha chako?",
-  "confirmUninstallClientDesc": "Ondoa Agendamea kutoka kwenye usanidi huu wa mteja?",
+  "confirmUninstallClientDesc": "Ondoa Vellium Tasks kutoka kwenye usanidi huu wa mteja?",
   "confirmDeleteModelDesc": "Futa faili za muundo zilizopakuliwa kutoka kwenye diski? Unaweza kuzipakua tena wakati wowote.",
   "confirmMoveCompletedDesc": "Hamisha kazi zote zilizokamilika kwenye Tupio? Unaweza kuzirejesha wakati wowote.",
   "bulkSelectedCount": "{n} zimechaguliwa",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Muundo wa Data wa Ndani Kwanza (Offline-First)",
         "paragraphs": [
-          "Agendamea imeundwa na Vellium Teknoloji Anonim Şirketi (vellium.dev) ikiwa na muundo mkali wa faragha wa ndani kwanza. Kazi zote, tarehe za kuanza na mwisho, kazi ndogo, maelezo, kategoria na mipangilio ya mandhari huhifadhiwa pekee kwenye kifaa chako (%APPDATA%\\Agendamea).",
+          "Vellium Tasks imeundwa na Vellium Teknoloji Anonim Şirketi (vellium.dev) ikiwa na muundo mkali wa faragha wa ndani kwanza. Kazi zote, tarehe za kuanza na mwisho, kazi ndogo, maelezo, kategoria na mipangilio ya mandhari huhifadhiwa pekee kwenye kifaa chako (%APPDATA%\\vellium-tasks).",
           "Hakuna data yoyote ya kazi zako inayotumwa kwa seva za Vellium, kuuzwa kwa wahusika wengine au kutumika kwa matangazo au uainishaji.",
-          "Unapotumia AI ya Ndani na Uandishi wa Sauti (v1.1.0), sauti kutoka kwa maikrofoni yako hupitia kichujio cha kelele cha ndani na VAD kisha hubadilishwa kuwa maandishi kwenye RAM ya kifaa pekee kwa kutumia Whisper.cpp ya ndani; hakuna sauti inayohifadhiwa kwenye diski au kupakiwa. Injini za nje (Ollama / LM Studio) huunganishwa tu kupitia loopback ya ndani (127.0.0.1). Miundo ya Apache 2.0 / MIT hukaa kwenye folda ya ndani na inaweza kufutwa kwa kubofya mara moja.",
           "Vikumbusho vya kazi, arifa za Windows, profaili za Hali ya Umakini na njia za mkato za kibodi hufanya kazi 100% ndani ya kifaa bila seva ya push."
         ]
       },
       {
         "heading": "2. Hakuna Telemetri, Ufuatiliaji au Takwimu",
         "paragraphs": [
-          "Agendamea haina vifuatiliaji vya takwimu, vitambulisho vya matangazo au telemetri ya tabia. Programu inafanya kazi kwa uwezo kamili bila mtandao kabisa."
+          "Vellium Tasks haina vifuatiliaji vya takwimu, vitambulisho vya matangazo au telemetri ya tabia. Programu inafanya kazi kwa uwezo kamili bila mtandao kabisa."
         ]
       },
       {
         "heading": "3. Sera ya Sasisho, Folda za Wingu na Uhamishaji Data",
         "paragraphs": [
           "Kwa usakinishaji wa Microsoft Store, masasisho husimamiwa pekee na Microsoft Store na programu haiwasiliani na seva za nje za sasisho (Microsoft Store Policy 10.2.7). Matoleo ya moja kwa moja ya GitHub hufanya ukaguzi wa HTTPS wa kusoma tu kwenye GitHub Releases kwa uthibitisho wa SHA-512.",
-          "Usawazishaji wa Folda ya Wingu (OneDrive, Google Drive, iCloud Drive, Dropbox) ukiwashwa, Agendamea kamwe haifikii manenosiri ya wingu au tokeni za OAuth - inaandika tu nakala rudufu za JSON za ndani kwenye folda uliyochagua. Unaweza kuhamisha, kurejesha au kufuta kabisa data zote za ndani wakati wowote.",
+          "Usawazishaji wa Folda ya Wingu (OneDrive, Google Drive, iCloud Drive, Dropbox) ukiwashwa, Vellium Tasks kamwe haifikii manenosiri ya wingu au tokeni za OAuth - inaandika tu nakala rudufu za JSON za ndani kwenye folda uliyochagua. Unaweza kuhamisha, kurejesha au kufuta kabisa data zote za ndani wakati wowote.",
           "Sera Rasmi ya Faragha: https://vellium.dev/en/legal/privacy · Maswali ya Faragha: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Utoaji wa Leseni na Matumizi Yanayoruhusiwa",
         "paragraphs": [
-          "Agendamea inatolewa na Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) chini ya Leseni ya MIT na Masharti ya Kawaida ya Leseni ya Programu ya Microsoft Store kwa usimamizi wa kazi za kibinafsi na za kibiashara."
+          "Vellium Tasks inatolewa na Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) chini ya Leseni ya MIT na Masharti ya Kawaida ya Leseni ya Programu ya Microsoft Store kwa usimamizi wa kazi za kibinafsi na za kibiashara."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. Kanusho la Dhamana na Miliki Bunifu",
         "paragraphs": [
-          "Programu inatolewa \"KAMA ILIVYO\" bila dhamana ya aina yoyote. Jina Agendamea, nembo na utambulisho wa chapa ya Vellium ni mali ya Vellium Teknoloji Anonim Şirketi (vellium.dev).",
+          "Programu inatolewa \"KAMA ILIVYO\" bila dhamana ya aina yoyote. Jina Vellium Tasks, nembo na utambulisho wa chapa ya Vellium ni mali ya Vellium Teknoloji Anonim Şirketi (vellium.dev).",
           "Masharti ya Huduma: https://vellium.dev/en/legal/terms · Taarifa za Kampuni: https://vellium.dev/en/legal/company-information · Mawasiliano ya Kisheria: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "Ilisasishwa mwisho: Novemba 24, 2026 · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Leseni ya Agendamea (MIT)",
+        "heading": "1. Leseni ya Vellium Tasks (MIT)",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). Imetolewa chini ya Leseni ya MIT."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. Shukrani za Chanzo Huria cha Wahusika Wengine",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Optional Local AI runtimes & models: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 & Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Ufikivu wa Kibodi, Kukuza na Kisoma Skrini",
         "paragraphs": [
-          "Agendamea imeundwa kwa uzingatiaji wa utofautishaji wa WCAG 2.1 AA, Hali ya Utofautishaji wa Juu, Mwendo Uliopunguzwa, Kukuza 80%-150% (Ctrl + / - / 0), menyu za kubofya kulia na njia za mkato zinazoweza kubinafsishwa kikamilifu katika Mipangilio > Jumla."
+          "Vellium Tasks imeundwa kwa uzingatiaji wa utofautishaji wa WCAG 2.1 AA, Hali ya Utofautishaji wa Juu, Mwendo Uliopunguzwa, Kukuza 80%-150% (Ctrl + / - / 0), menyu za kubofya kulia na njia za mkato zinazoweza kubinafsishwa kikamilifu katika Mipangilio > Jumla."
         ]
       },
       {

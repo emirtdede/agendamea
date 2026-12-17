@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "Aktuální verze",
   "checkForUpdatesButton": "Zkontrolovat aktualizace",
   "checkingUpdatesLabel": "Kontrola aktualizací...",
-  "upToDateLabel": "Agendamea je aktuální.",
+  "upToDateLabel": "Vellium Tasks je aktuální.",
   "updateAvailableLabel": "Nová verze k dispozici",
   "downloadAndInstallButton": "Stáhnout a aktualizovat",
   "downloadingUpdateLabel": "Stahování aktualizace...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "Synchronizace cloudu dokončena.",
   "onedriveOpenFolderButton": "Otevřít složku",
   "onedriveBackupDetectedTitle": "Zjištěna cloudová záloha",
-  "onedriveBackupDetectedDesc": "Ve složce cloudové synchronizace byla nalezena existující záloha Agendamea. Chcete obnovit předchozí úkoly, nebo začít znovu?",
+  "onedriveBackupDetectedDesc": "Ve složce cloudové synchronizace byla nalezena existující záloha Vellium Tasks. Chcete obnovit předchozí úkoly, nebo začít znovu?",
   "onedriveStartFreshButton": "Začít znovu",
   "welcomeReplayButton": "Průvodce nastavením",
   "welcomeSkipButton": "Přeskočit",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "Další",
   "welcomeStartButton": "Začít plánovat",
   "welcomeOpenSettingsButton": "Nastavení cloudu",
-  "welcomeStep1Title": "Vítejte v Agendamea",
+  "welcomeStep1Title": "Vítejte v Vellium Tasks",
   "welcomeStep1Desc": "Váš rychlý offline denní plánovač, který každou změnu okamžitě ukládá do zařízení. Níže si prohlédněte krátký přehled klíčových funkcí.",
   "welcomeStep2Title": "Plánujte svůj den ve 4 pohledech",
   "welcomeStep2Desc": "Plynule přepínejte mezi Seznamem, Nástěnkou Kanban, Kalendářem a Eisenhowerovou maticí s pohodlným přetahováním.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "Vždy se zeptat",
   "closeBehaviorTray": "Systémová lišta",
   "closeBehaviorQuit": "Zcela ukončit",
-  "closeModalTitle": "Zavřít Agendamea?",
+  "closeModalTitle": "Zavřít Vellium Tasks?",
   "closeModalDesc": "Zvolte, co se stane při zavření okna.",
   "closeActionTrayTitle": "Minimalizovat do systémové lišty",
   "closeActionTrayDesc": "Zůstane tiše na pozadí; kliknutím na ikonu v liště otevřete.",
   "closeActionQuitTitle": "Zcela ukončit",
   "closeActionQuitDesc": "Zcela ukončí okno i proces na pozadí.",
   "closeRememberChoiceLabel": "Zapamatovat mou volbu (lze změnit v Nastavení)",
-  "trayOpenApp": "Otevřít Agendamea",
+  "trayOpenApp": "Otevřít Vellium Tasks",
   "launchAtStartupTitle": "Spustit při startu Windows (v liště)",
-  "launchAtStartupDesc": "Po přihlášení do Windows tiše spustí Agendamea v systémové liště.",
+  "launchAtStartupDesc": "Po přihlášení do Windows tiše spustí Vellium Tasks v systémové liště.",
   "globalQuickAddTitle": "Globální zkratka rychlého úkolu (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "Stiskněte Ctrl+Alt+N v jakékoli aplikaci pro přenesení Agendamea do popředí a zaměření nového úkolu.",
+  "globalQuickAddDesc": "Stiskněte Ctrl+Alt+N v jakékoli aplikaci pro přenesení Vellium Tasks do popředí a zaměření nového úkolu.",
   "cloudPickFolderButton": "Vybrat složku",
   "cloudCustomFolderHint": "Vyberte OneDrive, Google Drive, Dropbox nebo jakoukoli místní složku pro automatické zálohy.",
   "copyDiagnosticsButton": "Kopírovat systémové informace",
@@ -282,7 +282,7 @@ export const dict: UiDictionary = {
   "settingsTabLegal": "Právní dokumenty",
   "settingsTabAbout": "Aktualizace a o aplikaci",
   "shortcutsSubtitle": "Přizpůsobte všechny globální i aplikační klávesové zkratky na jednom místě.",
-  "welcomeLanguageDesc": "Zvolte jazyk, který chcete v Agendamea používat.",
+  "welcomeLanguageDesc": "Zvolte jazyk, který chcete v Vellium Tasks používat.",
   "welcomeBenefitOffline": "Funguje offline",
   "welcomeBenefitInstant": "Okamžité automatické ukládání",
   "welcomeBenefitPrivate": "Soukromé a bez účtu",
@@ -402,7 +402,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "Aktivní model serveru",
   "aiExternalModelAutoOption": "Automaticky (První zjištěný model)",
   "aiExternalModelCustomPlaceholder": "Vlastní název modelu (např. qwen3:8b)...",
-  "aiExternalOfflineHint": "Ollama (11434) nebo LM Studio (1234) se zdá být offline. Agendamea model automaticky zjistí po spuštění serveru.",
+  "aiExternalOfflineHint": "Ollama (11434) nebo LM Studio (1234) se zdá být offline. Vellium Tasks model automaticky zjistí po spuštění serveru.",
   "overlayNoSpeechHint": "Nebyla zjištěna žádná řeč. Zkontrolujte výběr mikrofonu nebo filtr šumu a zkuste to znovu.",
   "shortcutRecordPrompt": "Stiskněte klávesy...",
   "shortcutResetDefaults": "Obnovit výchozí",
@@ -448,7 +448,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "Aktualizace aplikace",
   "notificationsEventUpdatesDesc": "Upozornit, když je k dispozici nová verze nebo je připravena k instalaci.",
   "notificationsTestButton": "Odeslat testovací oznámení",
-  "notificationsTestTitle": "Test oznámení Agendamea",
+  "notificationsTestTitle": "Test oznámení Vellium Tasks",
   "notificationsTestBody": "Vaše kanály oznámení fungují správně.",
   "notificationTaskUpcomingTitle": "Úkol brzy začíná",
   "notificationTaskDueTitle": "Úkol má nyní termín",
@@ -479,7 +479,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "Zřetelný a pomalý",
   "aiVoiceTtsPreviewButton": "Ukázka hlasu",
   "aiVoiceTtsStopPreviewButton": "Zastavit",
-  "aiVoiceTtsPreviewSample": "Ahoj, jsem váš hlasový asistent Agendamea. Vaše dnešní úkoly jsou připraveny.",
+  "aiVoiceTtsPreviewSample": "Ahoj, jsem váš hlasový asistent Vellium Tasks. Vaše dnešní úkoly jsou připraveny.",
   "aiVoicePiperSectionTitle": "Lokální neuronové hlasy (Ženský / Mužský - Piper ONNX)",
   "aiVoicePiperSectionDesc": "Stáhněte si jedním kliknutím volitelné přirozené offline hlasové balíčky (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "Ženský",
@@ -557,12 +557,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "Atomicky obnovit nebo importovat ověřenou JSON zálohu",
   "docsApiMcpDesc": "Streamovatelný koncový bod HTTP JSON-RPC 2.0 MCP 2025-11-25",
   "docsApiRagDesc": "Spustit hybridní sémantické vyhledávání SQLite FTS5 + vektorový RRF",
-  "docsApiSectionDesc": "Agendamea poskytuje lokální loopback REST API a živý proud událostí SSE pro skripty a integrace.",
+  "docsApiSectionDesc": "Vellium Tasks poskytuje lokální loopback REST API a živý proud událostí SSE pro skripty a integrace.",
   "docsApiSectionTitle": "Lokální REST API a živé události (SSE)",
   "docsApiSseDesc": "Přihlásit se k živým SSE událostem pro změny úkolů a postup AI",
   "docsApiSystemInfoDesc": "Načíst lokální port, verzi schématu SQLite, velikost databáze a počitadla",
   "docsApiUpdateTodoDesc": "Aktualizovat libovolné pole existujícího úkolu podle ID",
-  "docsDesktopOnlyNotice": "Instalace CLI PATH, spuštění terminálu a automatická detekce MCP klientů vyžadují desktopovou aplikaci Agendamea.",
+  "docsDesktopOnlyNotice": "Instalace CLI PATH, spuštění terminálu a automatická detekce MCP klientů vyžadují desktopovou aplikaci Vellium Tasks.",
   "docsPlaygroundDesc": "Napište níže přirozenou syntaxi úkolu nebo klikněte na příklad a prohlédněte si analýzu dat, času, priority, štítků a kategorií.",
   "docsPlaygroundEmptyTitle": "(Zadejte název úkolu...)",
   "docsPlaygroundTitle": "Interaktivní pískoviště rychlé syntaxe",
@@ -691,7 +691,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "Režim soustředění a tiché hodiny",
   "welcomeFocusQuietDesc": "Ztište oznámení během hluboké práce nebo odpočinku jediným kliknutím.",
   "welcomeFocusComfortTitle": "Pohodlné čtení a systémová lišta",
-  "welcomeFocusComfortDesc": "Upravte měřítko, písmo a hustotu seznamu a nechte Agendamea tiše připravenou v liště.",
+  "welcomeFocusComfortDesc": "Upravte měřítko, písmo a hustotu seznamu a nechte Vellium Tasks tiše připravenou v liště.",
   "welcomeAiTitle": "Hlasové diktování a lokální AI",
   "welcomeAiDesc": "Mluvte přirozeně pro zadávání či hledání úkolů a poslech poznámek. Běží lokálně jen tehdy, když to zapnete.",
   "welcomeAiVoiceTitle": "Hlasové diktování bez rukou",
@@ -701,7 +701,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "Žádné nucené stahování",
   "welcomeAiZeroDownloadDesc": "Volitelné lokální modely nezabírají místo, dokud si je nevyberete, nebo připojte svůj Ollama / LM Studio.",
   "welcomePowerTitle": "Volitelná automatizace a pokročilé nástroje",
-  "welcomePowerDesc": "Používejte Agendamea jednoduše, nebo kdykoli zapněte propojení se svými oblíbenými nástroji.",
+  "welcomePowerDesc": "Používejte Vellium Tasks jednoduše, nebo kdykoli zapněte propojení se svými oblíbenými nástroji.",
   "welcomePowerAssistantsTitle": "Připojte své AI asistenty",
   "welcomePowerAssistantsDesc": "Propojte Claude, Cursor nebo VS Code na jedno kliknutí, aby vám asistent pomohl plánovat úkoly.",
   "welcomePowerAutomationTitle": "Automatická upozornění a terminál",
@@ -765,7 +765,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "např. Jaké úkoly mám dnes?",
   "aiLiveTestAskButton": "Zeptat se",
   "settingsTabUserGuide": "Uživatelská příručka",
-  "guideHeroTitle": "Jak používat Agendamea",
+  "guideHeroTitle": "Jak používat Vellium Tasks",
   "guideHeroDesc": "Naučte se každou funkci krok za krokem v jednoduchém a srozumitelném jazyce bez technického žargonu. Vyhledejte jakékoli téma níže.",
   "guideSearchPlaceholder": "Hledat témata v příručce (např. diktování, zkratky, záloha)...",
   "guideSecQuickStartTitle": "Přidávání a organizace úkolů",
@@ -796,7 +796,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "Navštivte Data a zálohování, kde můžete úkoly exportovat, chránit zálohy heslem nebo je automaticky synchronizovat se složkou OneDrive, Google Drive, iCloud či Dropbox.",
   "guideSecPrivacyOpenButton": "Otevřít Data a zálohování",
   "guideFaqTitle": "Často kladené otázky",
-  "guideFaqQ1": "Funguje Agendamea bez připojení k internetu?",
+  "guideFaqQ1": "Funguje Vellium Tasks bez připojení k internetu?",
   "guideFaqA1": "Ano. Správa úkolů, plánování v kalendáři, připomínky i nainstalovaná lokální AI a hlasové diktování fungují zcela offline.",
   "guideFaqQ2": "Které jazyky podporuje hlasové diktování?",
   "guideFaqA2": "Výchozí volba \"Automatické rozpoznání\" automaticky rozumí angličtině, turečtině a více než 70 jazykům. Jediný jazyk můžete také uzamknout v Nastavení > AI a diktování.",
@@ -826,7 +826,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "Distribuce",
   "aboutSpecCore": "Jádro",
   "aboutLocalPrivacyBanner": "Všechny vaše úkoly, hlasové diktování i AI asistent běží výhradně na vašem zařízení; vaše data nikdy neopouštějí počítač.",
-  "aboutWelcomePrompt": "Znovu otevřete přehled funkcí Agendamea a průvodce rychlým nastavením.",
+  "aboutWelcomePrompt": "Znovu otevřete přehled funkcí Vellium Tasks a průvodce rychlým nastavením.",
   "aboutOpenWelcomeButton": "Otevřít prohlídku",
   "aboutDeviceWorkspaceTitle": "PRACOVNÍ PROSTOR NA TOMTO ZAŘÍZENÍ",
   "aboutDeviceActiveTasks": "AKTIVNÍ ÚKOLY",
@@ -855,7 +855,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "Písmo Pro dyslektiky využívá širší mezery mezi znaky pro snadnější čtení dlouhých poznámek.",
   "appearanceAppIconTooltip": "Přizpůsobuje barvu ikony aplikace v záhlaví okna, hlavním panelu a oznamovací oblasti.",
   "generalDragLockTooltip": "Po zapnutí brání nechtěnému přeuspořádání úkolů přetažením.",
-  "generalTrayTooltip": "Umožňuje aplikaci Agendamea zůstat po zavření okna v oznamovací oblasti kvůli připomenutím.",
+  "generalTrayTooltip": "Umožňuje aplikaci Vellium Tasks zůstat po zavření okna v oznamovací oblasti kvůli připomenutím.",
   "notifQuietHoursTooltip": "Ztlumí oznámení na ploše během zvolených hodin, aniž byste přišli o naplánovaná připomenutí.",
   "notifChannelsTooltip": "Zvolte, zda každá událost upozorní v aplikaci, na ploše nebo na obou místech.",
   "shortcutsGlobalTooltip": "Spustí rychlé přidání úkolu nebo hlasové diktování i při práci v jiných aplikacích.",
@@ -908,14 +908,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Matice priorit Eisenhower",
   "matrixGuideTooltip": "Úkoly jsou rozděleny do 4 kvadrantů podle důležitosti a termínu; rychlou organizaci zvládnete přetažením karet nebo kliknutím pravým tlačítkem na libovolný kvadrant.",
   "langRestartModalTitle": "Pro změnu jazyka je nutný restart",
-  "langRestartModalDesc": "Pro rychlé spuštění načítá Agendamea v každé relaci pouze jeden aktivní jazyk. Vybraný jazyk se projeví po restartu aplikace.",
+  "langRestartModalDesc": "Pro rychlé spuštění načítá Vellium Tasks v každé relaci pouze jeden aktivní jazyk. Vybraný jazyk se projeví po restartu aplikace.",
   "langRestartNowButton": "Restartovat nyní",
   "langRestartLaterButton": "Později",
   "langRestartPendingBanner": "Nový jazyk byl uložen. Aplikace se při příštím restartu otevře ve zvoleném jazyce.",
   "langRestartCurrentLabel": "Aktuální jazyk",
   "langRestartTargetLabel": "Nový jazyk",
   "appLockTitle": "Zámek aplikace (PIN / Heslo)",
-  "appLockDesc": "Volitelně chraňte Agendamea 4-, 6- nebo 8místným PINem či vlastním heslem.",
+  "appLockDesc": "Volitelně chraňte Vellium Tasks 4-, 6- nebo 8místným PINem či vlastním heslem.",
   "appLockInfoTooltip": "Ukládá se lokálně jako osolený scrypt hash; vaše úkoly zůstanou zamčené při spuštění i po nečinnosti.",
   "appLockEnableButton": "Zapnout zámek aplikace",
   "appLockLockNowButton": "Zamknout nyní",
@@ -936,7 +936,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 hodina",
   "appLockOnMinimizeTitle": "Zamknout při minimalizaci nebo skrytí",
   "appLockOnMinimizeDesc": "Okamžitě zamkne při minimalizaci okna nebo skrytí do oznamovací oblasti.",
-  "appLockScreenTitle": "Agendamea je uzamčena",
+  "appLockScreenTitle": "Vellium Tasks je uzamčena",
   "appLockScreenSubtitle": "Zadejte svůj PIN nebo heslo k odemčení pracovní plochy.",
   "appLockEnterPinPlaceholder": "Zadejte svůj PIN",
   "appLockEnterPasswordPlaceholder": "Zadejte své heslo",
@@ -997,7 +997,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "Obnovit všechna nastavení v této sekci na výchozí hodnoty?",
   "confirmClearLogsDesc": "Trvale odstranit všechny uložené protokoly doručení?",
   "confirmClearNotificationsDesc": "Vymazat všechna oznámení z doručené pošty?",
-  "confirmUninstallClientDesc": "Odebrat Agendamea z této klientské konfigurace?",
+  "confirmUninstallClientDesc": "Odebrat Vellium Tasks z této klientské konfigurace?",
   "confirmDeleteModelDesc": "Odstranit stažené soubory modelů z disku? Kdykoli je můžete stáhnout znovu.",
   "confirmMoveCompletedDesc": "Přesunout všechny dokončené úkoly do Koše? Kdykoli je můžete obnovit.",
   "bulkSelectedCount": "Vybráno: {n}",
@@ -1035,13 +1035,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "Zpět",
   "topBarForwardLabel": "Vpřed",
   "githubModalTitle": "Repozitář GitHub a otevřený zdrojový kód",
-  "githubModalDesc": "Prohlédněte si zdrojový kód, poznámky k vydáním a lokální bezpečnostní architekturu Agendamea v oficiálním repozitáři GitHub.",
+  "githubModalDesc": "Prohlédněte si zdrojový kód, poznámky k vydáním a lokální bezpečnostní architekturu Vellium Tasks v oficiálním repozitáři GitHub.",
   "githubModalItem1": "Zkontrolujte přímo zdrojový kód, lokální úložiště SQLite a architekturu ochrany soukromí.",
   "githubModalItem2": "Nahlaste chyby, navrhněte vylepšení pracovního prostoru nebo požádejte o funkce pro Windows.",
   "githubModalItem3": "Sledujte historii vydání, seznamy změn a příspěvky komunity otevřeného softwaru.",
   "githubModalOpenButton": "Otevřít stránku GitHub",
   "sponsorModalTitle": "Podpořit projekt",
-  "sponsorModalDesc": "Agendamea je vyvíjena zcela zdarma, bez reklam a bez telemetrie. Sponzorství je čistě dobrovolné a podporuje nezávislou dlouhodobou údržbu.",
+  "sponsorModalDesc": "Vellium Tasks je vyvíjena zcela zdarma, bez reklam a bez telemetrie. Sponzorství je čistě dobrovolné a podporuje nezávislou dlouhodobou údržbu.",
   "sponsorModalItem1": "Pomáhá udržet aplikaci navždy zdarma, bez reklam a bez uživatelských účtů.",
   "sponsorModalItem2": "Pokrývá náklady na certifikáty pro podepisování kódu Windows a balíčky pro Microsoft Store.",
   "sponsorModalItem3": "Podporuje průběžné aktualizace pro Windows 11, lokalizaci do 73 jazyků a stálou péči.",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Datová architektura Local-First (Offline-First)",
         "paragraphs": [
-          "Agendamea je vyvinuta společností Vellium Teknoloji Anonim Şirketi (vellium.dev) s přísnou architekturou soukromí local-first. Všechny úkoly, volitelná data zahájení a termíny, dílčí úkoly, poznámky, kategorie a nastavení motivu jsou uloženy výhradně ve vašem zařízení (%APPDATA%\\Agendamea).",
+          "Vellium Tasks je vyvinuta společností Vellium Teknoloji Anonim Şirketi (vellium.dev) s přísnou architekturou soukromí local-first. Všechny úkoly, volitelná data zahájení a termíny, dílčí úkoly, poznámky, kategorie a nastavení motivu jsou uloženy výhradně ve vašem zařízení (%APPDATA%\\vellium-tasks).",
           "Žádná data vašich úkolů nejsou nikdy odesílána na servery Vellium, prodávána třetím stranám ani používána pro reklamu nebo profilování.",
-          "Při použití volitelné lokální AI a hlasového diktování (v1.1.0) prochází zvuk z vybraného mikrofonu lokálním filtrem šumu a adaptivní detekcí řeči (VAD) a je přepisován výhradně v paměti RAM zařízení pomocí lokálního Whisper.cpp; žádný zvuk se neukládá na disk ani nenahrává online. Volitelné externí enginy (Ollama / LM Studio) se připojují pouze přes lokální loopback (127.0.0.1). Volitelné modely Apache 2.0 / MIT jsou uloženy pouze v lokální složce dat aplikace a lze je smazat jedním kliknutím.",
           "Připomínky úkolů, oznámení plochy Windows, profily Režimu soustředění a vlastní klávesové zkratky fungují 100% lokálně na vašem zařízení bez jakéhokoli push serveru."
         ]
       },
       {
         "heading": "2. Nulová telemetrie, sledování nebo analytika",
         "paragraphs": [
-          "Agendamea neobsahuje žádné analytické sledovače, reklamní identifikátory ani behaviorální telemetrii. Aplikace funguje s plnými možnostmi zcela offline."
+          "Vellium Tasks neobsahuje žádné analytické sledovače, reklamní identifikátory ani behaviorální telemetrii. Aplikace funguje s plnými možnostmi zcela offline."
         ]
       },
       {
         "heading": "3. Zásady aktualizací, volitelné cloudové složky a přenositelnost dat",
         "paragraphs": [
           "U instalací z Microsoft Store spravuje aktualizace výhradně Microsoft Store a aplikace nekontaktuje externí aktualizační servery (Microsoft Store Policy 10.2.7). Přímé desktopové sestavení z GitHub provádí kontrolu HTTPS jen pro čtení na GitHub Releases s ověřením integrity SHA-512.",
-          "Při zapnutí volitelné synchronizace cloudové složky (OneDrive, Google Drive, iCloud Drive, Dropbox) nemá Agendamea nikdy přístup ke cloudovým přihlašovacím údajům ani OAuth tokenům - zapisuje pouze lokální zálohy JSON do zvolené složky. Veškerá lokální data můžete kdykoli exportovat, obnovit nebo trvale smazat.",
+          "Při zapnutí volitelné synchronizace cloudové složky (OneDrive, Google Drive, iCloud Drive, Dropbox) nemá Vellium Tasks nikdy přístup ke cloudovým přihlašovacím údajům ani OAuth tokenům - zapisuje pouze lokální zálohy JSON do zvolené složky. Veškerá lokální data můžete kdykoli exportovat, obnovit nebo trvale smazat.",
           "Oficiální zásady ochrany soukromí: https://vellium.dev/en/legal/privacy · Dotazy k soukromí: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Udělení licence a povolené použití",
         "paragraphs": [
-          "Agendamea poskytuje společnost Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) pod licencí MIT a Standardními licenčními podmínkami aplikací Microsoft Store pro osobní i komerční správu úkolů."
+          "Vellium Tasks poskytuje společnost Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) pod licencí MIT a Standardními licenčními podmínkami aplikací Microsoft Store pro osobní i komerční správu úkolů."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. Vyloučení záruk a duševní vlastnictví",
         "paragraphs": [
-          "Software je poskytován \"TAK JAK JE\" bez jakékoli záruky. Název Agendamea, emblém a identita značky Vellium jsou majetkem Vellium Teknoloji Anonim Şirketi (vellium.dev).",
+          "Software je poskytován \"TAK JAK JE\" bez jakékoli záruky. Název Vellium Tasks, emblém a identita značky Vellium jsou majetkem Vellium Teknoloji Anonim Şirketi (vellium.dev).",
           "Podmínky služby: https://vellium.dev/en/legal/terms · Informace o společnosti: https://vellium.dev/en/legal/company-information · Právní kontakt: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "Poslední aktualizace: 24. listopadu 2026 · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Licence Agendamea (MIT) a audit komerční bezpečnosti",
+        "heading": "1. Licence Vellium Tasks (MIT) a audit komerční bezpečnosti",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). Vydáno pod licencí MIT. Všechny běhové závislosti jsou prověřeny z hlediska permisivních licencí bezpečných pro komerční využití (MIT, Apache 2.0, BSD, ISC, Public Domain; nulové běhové závislosti GPL/LGPL)."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. Prohlášení o open source komponentách třetích stran",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Volitelná lokální běhová prostředí a modely AI: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 & Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Přístupnost klávesnice, přiblížení a čtečky obrazovky",
         "paragraphs": [
-          "Agendamea je navržena pro soulad s kontrastem WCAG 2.1 AA, režim vysokého kontrastu, omezení pohybu, přiblížení 80%-150% (Ctrl + / - / 0), kontextové nabídky a plně přizpůsobitelné klávesové zkratky v Nastavení > Obecné."
+          "Vellium Tasks je navržena pro soulad s kontrastem WCAG 2.1 AA, režim vysokého kontrastu, omezení pohybu, přiblížení 80%-150% (Ctrl + / - / 0), kontextové nabídky a plně přizpůsobitelné klávesové zkratky v Nastavení > Obecné."
         ]
       },
       {

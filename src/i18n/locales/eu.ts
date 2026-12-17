@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "Uneko bertsioa",
   "checkForUpdatesButton": "Bilatu eguneratzeak",
   "checkingUpdatesLabel": "Eguneratzeak bilatzen...",
-  "upToDateLabel": "Agendamea eguneratuta dago.",
+  "upToDateLabel": "Vellium Tasks eguneratuta dago.",
   "updateAvailableLabel": "Bertsio berria eskuragarri",
   "downloadAndInstallButton": "Deskargatu eta eguneratu",
   "downloadingUpdateLabel": "Eguneratzea deskargatzen...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "Hodeiko sinkronizazioa osatu da.",
   "onedriveOpenFolderButton": "Ireki karpeta",
   "onedriveBackupDetectedTitle": "Hodeiko babeskopia antzeman da",
-  "onedriveBackupDetectedDesc": "Lehendik dagoen Agendamea babeskopia bat aurkitu da hodeiko sinkronizazio-karpetan. Aurreko zereginak leheneratu edo hutsetik hasi nahi duzu?",
+  "onedriveBackupDetectedDesc": "Lehendik dagoen Vellium Tasks babeskopia bat aurkitu da hodeiko sinkronizazio-karpetan. Aurreko zereginak leheneratu edo hutsetik hasi nahi duzu?",
   "onedriveStartFreshButton": "Hasi hutsetik",
   "welcomeReplayButton": "Konfigurazio morroia",
   "welcomeSkipButton": "Saltatu",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "Hurrengoa",
   "welcomeStartButton": "Hasi planifikatzen",
   "welcomeOpenSettingsButton": "Hodeiaren ezarpenak",
-  "welcomeStep1Title": "Ongi etorri Agendamea-ra",
+  "welcomeStep1Title": "Ongi etorri Vellium Tasks-ra",
   "welcomeStep1Desc": "Zure eguneroko planifikatzaile azkarra eta konexiorik gabekoa, aldaketa bakoitza berehala zure gailuan gordetzen duena. Ikusi funtzio nagusiak behean.",
   "welcomeStep2Title": "Planifikatu eguna 4 ikuspegitan",
   "welcomeStep2Desc": "Aldatu erraz Zerrenda, Kanban taula, Egutegia eta Eisenhower matrizearen artean arrastatze leunarekin.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "Galdetu beti",
   "closeBehaviorTray": "Sistema-erretilua",
   "closeBehaviorQuit": "Irten guztiz",
-  "closeModalTitle": "Itxi Agendamea?",
+  "closeModalTitle": "Itxi Vellium Tasks?",
   "closeModalDesc": "Hautatu zer gertatzen den leihoa ixtean.",
   "closeActionTrayTitle": "Minimizatu sistema-erretilura",
   "closeActionTrayDesc": "Isilean geratzen da atzeko planoan; egin klik erretiluko ikonoan irekitzeko.",
   "closeActionQuitTitle": "Irten guztiz",
   "closeActionQuitDesc": "Leihoa eta atzeko planoko prozesua guztiz ixten ditu.",
   "closeRememberChoiceLabel": "Gogoratu nire aukera (Ezarpenetan alda daiteke)",
-  "trayOpenApp": "Ireki Agendamea",
+  "trayOpenApp": "Ireki Vellium Tasks",
   "launchAtStartupTitle": "Abiarazi Windows-ekin (Erretiluan hasi)",
-  "launchAtStartupDesc": "Agendamea isilean abiarazten du sistema-erretiluan Windows-en saioa hastean.",
+  "launchAtStartupDesc": "Vellium Tasks isilean abiarazten du sistema-erretiluan Windows-en saioa hastean.",
   "globalQuickAddTitle": "Zeregin azkarrerako lasterbide globala (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "Sakatu Ctrl+Alt+N edozein aplikaziotatik Agendamea aurrera ekartzeko eta zeregin berriaren eremua enfokatzeko.",
+  "globalQuickAddDesc": "Sakatu Ctrl+Alt+N edozein aplikaziotatik Vellium Tasks aurrera ekartzeko eta zeregin berriaren eremua enfokatzeko.",
   "cloudPickFolderButton": "Hautatu karpeta",
   "cloudCustomFolderHint": "Hautatu OneDrive, Google Drive, Dropbox edo edozein karpeta lokal babeskopia automatikoetarako.",
   "copyDiagnosticsButton": "Kopiatu sistemaren informazioa",
@@ -282,7 +282,7 @@ export const dict: UiDictionary = {
   "settingsTabLegal": "Lege-dokumentuak",
   "settingsTabAbout": "Eguneratzeak eta Honi buruz",
   "shortcutsSubtitle": "Pertsonalizatu teklatuko lasterbide global eta barruko guztiak leku bakarrean.",
-  "welcomeLanguageDesc": "Hautatu Agendamea-n erabili nahi duzun hizkuntza.",
+  "welcomeLanguageDesc": "Hautatu Vellium Tasks-n erabili nahi duzun hizkuntza.",
   "welcomeBenefitOffline": "Konexiorik gabe dabil",
   "welcomeBenefitInstant": "Berehalako auto-gordetzea",
   "welcomeBenefitPrivate": "Pribatua eta konturik gabea",
@@ -402,7 +402,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "Zerbitzariaren eredu aktiboa",
   "aiExternalModelAutoOption": "Automatikoa (Antzemandako lehen eredua)",
   "aiExternalModelCustomPlaceholder": "Eredu-izen pertsonalizatua (adib. qwen3:8b)...",
-  "aiExternalOfflineHint": "Ollama (11434) edo LM Studio (1234) lineaz kanpo dagoela dirudi. Zerbitzaria abiaraztean Agendamea-k automatikoki antzemango du eredua.",
+  "aiExternalOfflineHint": "Ollama (11434) edo LM Studio (1234) lineaz kanpo dagoela dirudi. Zerbitzaria abiaraztean Vellium Tasks-k automatikoki antzemango du eredua.",
   "overlayNoSpeechHint": "Ez da ahotsik antzeman. Egiaztatu hautatutako mikrofonoa edo zarata-iragazkia eta saiatu berriro.",
   "shortcutRecordPrompt": "Sakatu teklak...",
   "shortcutResetDefaults": "Berrezarri lehenetsiak",
@@ -448,7 +448,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "Aplikazioaren eguneratzeak",
   "notificationsEventUpdatesDesc": "Jakinarazi bertsio berri bat erabilgarri edo instalatzeko prest dagoenean.",
   "notificationsTestButton": "Bidali proba-jakinarazpena",
-  "notificationsTestTitle": "Agendamea jakinarazpen-proba",
+  "notificationsTestTitle": "Vellium Tasks jakinarazpen-proba",
   "notificationsTestBody": "Zure jakinarazpen-kanalak behar bezala dabiltza.",
   "notificationTaskUpcomingTitle": "Zeregina laster hasiko da",
   "notificationTaskDueTitle": "Zereginaren mugaeguna da orain",
@@ -479,7 +479,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "Argi eta motela",
   "aiVoiceTtsPreviewButton": "Entzun ahotsa",
   "aiVoiceTtsStopPreviewButton": "Gelditu",
-  "aiVoiceTtsPreviewSample": "Kaixo, zure Agendamea ahots-laguntzailea naiz. Gaurko zure zereginak prest daude.",
+  "aiVoiceTtsPreviewSample": "Kaixo, zure Vellium Tasks ahots-laguntzailea naiz. Gaurko zure zereginak prest daude.",
   "aiVoicePiperSectionTitle": "Tokiko ahots neuronalak (Emakumea / Gizona - Piper ONNX)",
   "aiVoicePiperSectionDesc": "Deskargatu lineaz kanpoko ahots naturalen aukerako paketeak klik bakarrean (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "Emakumea",
@@ -557,12 +557,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "Berreskuratu edo inportatu baliozkotutako JSON babeskopia atomikoki",
   "docsApiMcpDesc": "MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0 amaiera-puntua",
   "docsApiRagDesc": "Exekutatu bilaketa semantiko hibridoa SQLite FTS5 + Vector RRF-rekin",
-  "docsApiSectionDesc": "Agendamea-k tokiko loopback REST APIa eta zuzeneko SSE gertaera-jarioa eskaintzen ditu script eta integrazioetarako.",
+  "docsApiSectionDesc": "Vellium Tasks-k tokiko loopback REST APIa eta zuzeneko SSE gertaera-jarioa eskaintzen ditu script eta integrazioetarako.",
   "docsApiSectionTitle": "REST API lokala eta zuzeneko gertaerak (SSE)",
   "docsApiSseDesc": "Harpidetu zuzeneko SSE gertaeretara zereginen aldaketa eta AA aurrerapenerako",
   "docsApiSystemInfoDesc": "Irakurri ataka lokala, SQLite eskema bertsioa, datu-basearen tamaina eta kontagailuak",
   "docsApiUpdateTodoDesc": "Eguneratu lehendik dagoen zeregin baten edozein eremu ID bidez",
-  "docsDesktopOnlyNotice": "CLI PATH instalazioak, terminala irekitzeak eta MCP bezeroen detekzio automatikoak Agendamea Desktop behar dute.",
+  "docsDesktopOnlyNotice": "CLI PATH instalazioak, terminala irekitzeak eta MCP bezeroen detekzio automatikoak Vellium Tasks Desktop behar dute.",
   "docsPlaygroundDesc": "Idatzi zereginen sintaxi naturala behean edo hautatu adibide bat datak, ordua, lehentasuna, etiketak eta kategoriak nola aztertzen diren ikusteko.",
   "docsPlaygroundEmptyTitle": "(Idatzi zereginaren izenburua...)",
   "docsPlaygroundTitle": "Sintaxi azkarraren proba-gune interaktiboa",
@@ -691,7 +691,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "Foku modua eta isiltasun-orduak",
   "welcomeFocusQuietDesc": "Isildu jakinarazpenak lan sakonean edo atseden-orduetan klik bakar batez.",
   "welcomeFocusComfortTitle": "Irakurketa erosoa eta sistema-erretilua",
-  "welcomeFocusComfortDesc": "Egokitu zooma, letra-tipoa eta zerrendaren dentsitatea, eta eduki Agendamea prest erretiluan.",
+  "welcomeFocusComfortDesc": "Egokitu zooma, letra-tipoa eta zerrendaren dentsitatea, eta eduki Vellium Tasks prest erretiluan.",
   "welcomeAiTitle": "Ahots bidezko diktaketa eta gailuko AA",
   "welcomeAiDesc": "Hitz egin naturalki zereginak sortu, bilatu edo oharrak entzuteko. Zure ordenagailuan soilik dabil aktibatzen baduzu.",
   "welcomeAiVoiceTitle": "Esku libreko ahots-diktaketa",
@@ -701,7 +701,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "Behartutako deskargarik ez",
   "welcomeAiZeroDownloadDesc": "Aukerako tokiko ereduak ez dira instalatzen zuk aukeratu arte, edo konektatu zure Ollama / LM Studio.",
   "welcomePowerTitle": "Aukerako automatizazioa eta tresna aurreratuak",
-  "welcomePowerDesc": "Mantendu Agendamea sinple edo aktibatu zure tresna gogokoenekin lotzeko aukera gehigarriak behar dituzunean.",
+  "welcomePowerDesc": "Mantendu Vellium Tasks sinple edo aktibatu zure tresna gogokoenekin lotzeko aukera gehigarriak behar dituzunean.",
   "welcomePowerAssistantsTitle": "Konektatu zure AA laguntzaileak",
   "welcomePowerAssistantsDesc": "Lotu Claude, Cursor edo VS Code klik batez zure laguntzaileak zereginak zurekin planifika ditzan.",
   "welcomePowerAutomationTitle": "Lan-fluxu abisuak eta terminala",
@@ -765,7 +765,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "adib. Zer zeregin ditut gaur?",
   "aiLiveTestAskButton": "Galdetu",
   "settingsTabUserGuide": "Erabiltzaile gida",
-  "guideHeroTitle": "Nola erabili Agendamea",
+  "guideHeroTitle": "Nola erabili Vellium Tasks",
   "guideHeroDesc": "Ikasi funtzio bakoitza urratsez urrats hizkuntza argi eta errazean, hitz tekniko barik. Bilatu edozein gai behean.",
   "guideSearchPlaceholder": "Bilatu gidako gaiak (adib. diktaketa, lasterbideak, babeskopia)...",
   "guideSecQuickStartTitle": "Zereginak gehitzea eta antolatzea",
@@ -796,7 +796,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "Joan Datuak eta babeskopia atalera zereginak esportatzeko, babeskopiak pasahitzarekin babesteko edo OneDrive, Google Drive, iCloud edo Dropbox karpetarekin automatikoki sinkronizatzeko.",
   "guideSecPrivacyOpenButton": "Ireki Datuak eta babeskopia",
   "guideFaqTitle": "Maiz egindako galderak",
-  "guideFaqQ1": "Agendamea internet konexiorik gabe dabil?",
+  "guideFaqQ1": "Vellium Tasks internet konexiorik gabe dabil?",
   "guideFaqA1": "Bai. Zereginen kudeaketa, egutegi plangintza, abisuak eta instalatutako tokiko IA eta ahots diktaketa konexiorik gabe dabiltza erabat.",
   "guideFaqQ2": "Zer hizkuntza onartzen ditu ahots diktaketak?",
   "guideFaqA2": "\"Detekzio automatikoa\" aukera lehenetsiak ingelesa, turkiera eta 70+ hizkuntza ulertzen ditu automatikoki. Hizkuntza bakarra ere blokea dezakezu Ezarpenak > IA eta diktaketa atalean.",
@@ -826,7 +826,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "Banaketa",
   "aboutSpecCore": "Nukleoa",
   "aboutLocalPrivacyBanner": "Zure zeregin guztiak, ahots-diktaketa eta AA laguntzailea zure gailuan bertan exekutatzen dira; zure datuak ez dira inoiz ordenagailutik ateratzen.",
-  "aboutWelcomePrompt": "Ireki berriro Agendamea-ren eginbideen ikuspegi orokorra eta konfigurazio azkarreko morroia.",
+  "aboutWelcomePrompt": "Ireki berriro Vellium Tasks-ren eginbideen ikuspegi orokorra eta konfigurazio azkarreko morroia.",
   "aboutOpenWelcomeButton": "Ireki bisita gidatua",
   "aboutDeviceWorkspaceTitle": "GAILU HONETAKO LAN-EREMUA",
   "aboutDeviceActiveTasks": "ZEREGIN AKTIBOAK",
@@ -855,7 +855,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "Dislexiarako letra-tipo egokituak letra-tarte zabalagoa erabiltzen du ohar luzeetan irakurketa-nekea arintzeko.",
   "appearanceAppIconTooltip": "Aplikazioaren ikonoaren kolorea pertsonalizatzen du izenburu-barran, ataza-barran eta sistema-erretiluan.",
   "generalDragLockTooltip": "Gaituta dagoenean, zereginak nahi gabe arrastatu eta ordenaz aldatzea eragozten du.",
-  "generalTrayTooltip": "Leihoa ixtean Agendamea sistema-erretiluan prest mantentzea ahalbidetzen du abisuetarako.",
+  "generalTrayTooltip": "Leihoa ixtean Vellium Tasks sistema-erretiluan prest mantentzea ahalbidetzen du abisuetarako.",
   "notifQuietHoursTooltip": "Mahaigaineko jakinarazpenak isilarazten ditu aukeratutako orduetan, programatutako abisuak galdu gabe.",
   "notifChannelsTooltip": "Aukeratu gertaera bakoitzak aplikazio barruan, mahaigainean edo bietan jakinaraziko duen.",
   "shortcutsGlobalTooltip": "Zereginak azkar gehitzea edo ahots-diktaketa abiarazten du beste aplikazio batzuetan lanean ari zarenean ere.",
@@ -908,14 +908,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Eisenhower lehentasun-matrizea",
   "matrixGuideTooltip": "Zereginak 4 koadrantetan taldekatzen dira garrantziaren eta epemugaren arabera; arrastatu txartelak edo egin eskuineko klik edozein koadrantetan azkar antolatzeko.",
   "langRestartModalTitle": "Berrabiarazi behar da hizkuntza aldatzeko",
-  "langRestartModalDesc": "Abiarazte azkarrerako, Agendameak saio bakoitzean hizkuntza aktibo bakarra kargatzen du. Hautatutako hizkuntza berrabiarazi ondoren aplikatuko da.",
+  "langRestartModalDesc": "Abiarazte azkarrerako, Vellium Tasksk saio bakoitzean hizkuntza aktibo bakarra kargatzen du. Hautatutako hizkuntza berrabiarazi ondoren aplikatuko da.",
   "langRestartNowButton": "Berrabiarazi orain",
   "langRestartLaterButton": "Geroago",
   "langRestartPendingBanner": "Hizkuntza berria gordeta. Aplikazioa hautatutako hizkuntzan irekiko da hurrengo berrabiaraztean.",
   "langRestartCurrentLabel": "Uneko hizkuntza",
   "langRestartTargetLabel": "Hizkuntza berria",
   "appLockTitle": "Aplikazioaren blokeoa (PIN / Pasahitza)",
-  "appLockDesc": "Babestu Agendamea aukeran 4, 6 edo 8 digituko PIN batekin edo pasahitz pertsonalizatu batekin.",
+  "appLockDesc": "Babestu Vellium Tasks aukeran 4, 6 edo 8 digituko PIN batekin edo pasahitz pertsonalizatu batekin.",
   "appLockInfoTooltip": "Lokalean gordetzen da gatzdun scrypt hash gisa; zure zereginak blokeatuta geratzen dira abioan eta jarduerarik gabe egon ondoren.",
   "appLockEnableButton": "Gaitu aplikazioaren blokeoa",
   "appLockLockNowButton": "Blokeatu orain",
@@ -936,7 +936,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 ordu",
   "appLockOnMinimizeTitle": "Blokeatu minimizatzean edo ezkutatzean",
   "appLockOnMinimizeDesc": "Berehala blokeatzen da leihoa minimizatzean edo sistemaren erretiluan ezkutatzean.",
-  "appLockScreenTitle": "Agendamea blokeatuta dago",
+  "appLockScreenTitle": "Vellium Tasks blokeatuta dago",
   "appLockScreenSubtitle": "Sartu zure PINa edo pasahitza lan-eremua desblokeatzeko.",
   "appLockEnterPinPlaceholder": "Sartu zure PINa",
   "appLockEnterPasswordPlaceholder": "Sartu zure pasahitza",
@@ -997,7 +997,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "Atal honetako ezarpen guztiak balio lehenetsietara berrezarri nahi dituzu?",
   "confirmClearLogsDesc": "Gordetako bidalketa-erregistro guztiak betiko ezabatu nahi dituzu?",
   "confirmClearNotificationsDesc": "Sarrera-ontziko jakinarazpen guztiak garbitu nahi dituzu?",
-  "confirmUninstallClientDesc": "Agendamea bezero-konfigurazio honetatik kendu nahi duzu?",
+  "confirmUninstallClientDesc": "Vellium Tasks bezero-konfigurazio honetatik kendu nahi duzu?",
   "confirmDeleteModelDesc": "Deskargatutako eredu-fitxategiak diskotik ezabatu nahi dituzu? Edozein unetan deskarga ditzakezu berriro.",
   "confirmMoveCompletedDesc": "Osatutako zeregin guztiak zakarrontzira eraman nahi dituzu? Edozein unetan lehenera ditzakezu.",
   "bulkSelectedCount": "{n} hautatuta",
@@ -1035,13 +1035,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "Atzera",
   "topBarForwardLabel": "Aurrera",
   "githubModalTitle": "GitHub biltegia eta kode irekia",
-  "githubModalDesc": "Ikuskatu gardentasunez Agendamea-ren iturburu-kodea, bertsio-oharrak eta tokiko segurtasun-arkitektura GitHub-eko biltegi ofizialean.",
+  "githubModalDesc": "Ikuskatu gardentasunez Vellium Tasks-ren iturburu-kodea, bertsio-oharrak eta tokiko segurtasun-arkitektura GitHub-eko biltegi ofizialean.",
   "githubModalItem1": "Berrikusi zuzenean iturburu-kodea, SQLite tokiko biltegiratze-geruza eta pribatutasun-arkitektura.",
   "githubModalItem2": "Eman arazoen berri, proposatu laneko eremuaren hobekuntzak edo eskatu Windows mahaigainerako funtzio berriak.",
   "githubModalItem3": "Jarraitu bertsioen historia, aldaketa-erregistroak eta kode irekiko komunitatearen ekarpenak.",
   "githubModalOpenButton": "Ireki GitHub orria",
   "sponsorModalTitle": "Babestu proiektua",
-  "sponsorModalDesc": "Agendamea guztiz doan, iragarkirik gabe eta telemetriarik gabe garatzen da. Babesa guztiz aukerakoa da eta epe luzeko mantentze independentearen alde egiten du.",
+  "sponsorModalDesc": "Vellium Tasks guztiz doan, iragarkirik gabe eta telemetriarik gabe garatzen da. Babesa guztiz aukerakoa da eta epe luzeko mantentze independentearen alde egiten du.",
   "sponsorModalItem1": "Aplikazioa betiko doakoa, iragarkirik gabea eta konturik gabea mantentzen laguntzen du.",
   "sponsorModalItem2": "Windows kode-sinadurako ziurtagiriak eta Microsoft Store paketetzea estaltzen ditu.",
   "sponsorModalItem3": "Etengabeko Windows 11 eguneratzeak, 73 hizkuntzatako lokalizazioa eta etengabeko arreta babesten ditu.",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Tokiko lehentasuneko (Offline-First) datu-arkitektura",
         "paragraphs": [
-          "Agendamea Vellium Teknoloji Anonim Şirketi-k (vellium.dev) eraikia da tokiko pribatutasun-arkitektura zorrotzarekin. Zeregin guztiak, hasiera- eta mugaegun-datak, azpizereginak, oharrak, kategoriak eta gai-ezarpenak zure gailuan soilik (%APPDATA%\\Agendamea) gordetzen dira.",
+          "Vellium Tasks Vellium Teknoloji Anonim Şirketi-k (vellium.dev) eraikia da tokiko pribatutasun-arkitektura zorrotzarekin. Zeregin guztiak, hasiera- eta mugaegun-datak, azpizereginak, oharrak, kategoriak eta gai-ezarpenak zure gailuan soilik (%APPDATA%\\vellium-tasks) gordetzen dira.",
           "Zure zereginen daturik ez da inoiz Vellium zerbitzarietara bidaltzen, hirugarrenei saltzen edo publizitaterako erabiltzen.",
-          "Tokiko IA eta ahots-diktaketa aukerakoak (v1.1.0) erabiltzean, mikrofonoaren audioa tokiko zarata-iragazkitik eta VADetik pasatzen da eta gailuko RAMean soilik transkribatzen da tokiko Whisper.cpp bidez; ez da audiorik diskoan idazten edo kargatzen. Kanpoko motorrak (Ollama / LM Studio) tokiko loopback (127.0.0.1) bidez bakarrik konektatzen dira. Apache 2.0 / MIT ereduak tokiko karpetan geratzen dira eta klik bakarrean ezaba daitezke.",
           "Zereginen abisuek, Windows jakinarazpenek, Foku moduaren profilek eta lasterbide pertsonalizatuek %100 lokalki funtzionatzen dute push zerbitzaririk gabe."
         ]
       },
       {
         "heading": "2. Zero telemetria, jarraipen edo analitika",
         "paragraphs": [
-          "Agendamea-k ez du analitika-jarraitzailerik, publizitate-identifikatzailerik edo portaera-telemetriarik. Aplikazioak gaitasun osoz funtzionatzen du erabat lineaz kanpo."
+          "Vellium Tasks-k ez du analitika-jarraitzailerik, publizitate-identifikatzailerik edo portaera-telemetriarik. Aplikazioak gaitasun osoz funtzionatzen du erabat lineaz kanpo."
         ]
       },
       {
         "heading": "3. Eguneratze-politika, hodeiko karpetak eta datuen eramangarritasuna",
         "paragraphs": [
           "Microsoft Store instalazioetan eguneratzeak Microsoft Store-k kudeatzen ditu soilik eta aplikazioak ez du kanpoko eguneratze-zerbitzaririk kontsultatzen (Microsoft Store Policy 10.2.7). GitHub bertsio zuzenek irakurtzeko soilik diren HTTPS egiaztapenak egiten dituzte GitHub Releases-en SHA-512 egiaztapenarekin.",
-          "Hodeiko karpetaren sinkronizazioa (OneDrive, Google Drive, iCloud Drive, Dropbox) gaitzean, Agendamea-k ez du inoiz hodeiko pasahitzik edo OAuth tokenik eskuratzen - hautatutako karpetan tokiko JSON babeskopiak soilik idazten ditu. Edozein unetan esportatu, leheneratu edo betiko ezaba ditzakezu tokiko datu guztiak.",
+          "Hodeiko karpetaren sinkronizazioa (OneDrive, Google Drive, iCloud Drive, Dropbox) gaitzean, Vellium Tasks-k ez du inoiz hodeiko pasahitzik edo OAuth tokenik eskuratzen - hautatutako karpetan tokiko JSON babeskopiak soilik idazten ditu. Edozein unetan esportatu, leheneratu edo betiko ezaba ditzakezu tokiko datu guztiak.",
           "Pribatutasun-politika ofiziala: https://vellium.dev/en/legal/privacy · Pribatutasun-kontsultak: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Lizentzia ematea eta baimendutako erabilera",
         "paragraphs": [
-          "Agendamea Vellium Teknoloji Anonim Şirketi-k (Microsoft Store ID: 9MT5X1NGZJXZ) eskaintzen du MIT lizentziapean eta Microsoft Store-ren aplikazio-lizentzia baldintza estandarren pean, zeregin pertsonal eta komertzialak kudeatzeko."
+          "Vellium Tasks Vellium Teknoloji Anonim Şirketi-k (Microsoft Store ID: 9MT5X1NGZJXZ) eskaintzen du MIT lizentziapean eta Microsoft Store-ren aplikazio-lizentzia baldintza estandarren pean, zeregin pertsonal eta komertzialak kudeatzeko."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. Bermeen uko egitea eta jabetza intelektuala",
         "paragraphs": [
-          "Softwarea \"DAGOEN BEZALA\" eskaintzen da inolako bermerik gabe. Agendamea izena, ikurra eta Vellium marka-identitatea Vellium Teknoloji Anonim Şirketi-ren (vellium.dev) jabetzakoak dira.",
+          "Softwarea \"DAGOEN BEZALA\" eskaintzen da inolako bermerik gabe. Vellium Tasks izena, ikurra eta Vellium marka-identitatea Vellium Teknoloji Anonim Şirketi-ren (vellium.dev) jabetzakoak dira.",
           "Zerbitzu-baldintzak: https://vellium.dev/en/legal/terms · Enpresaren informazioa: https://vellium.dev/en/legal/company-information · Lege-kontaktua: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "Azken eguneratzea: 2026ko azaroaren 24a · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Agendamea lizentzia (MIT) eta erabilera komertzialerako ikuskapena",
+        "heading": "1. Vellium Tasks lizentzia (MIT) eta erabilera komertzialerako ikuskapena",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). MIT lizentziapean argitaratua. Exekuzio-mendekotasun guztiak ikuskatu dira erabilera komertzialerako egokiak diren lizentzia permisiboak bermatzeko (MIT, Apache 2.0, BSD, ISC, jabari publikoa; zero GPL/LGPL exekuzio-mendekotasun)."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. Hirugarrenen kode irekiko aitorpenak",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (jabari publikoa) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Tokiko IA aukerako exekuzio-ingurune eta ereduak: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 & Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (jabari publikoa) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Teklatu, zoom eta pantaila-irakurgailuaren irisgarritasuna",
         "paragraphs": [
-          "Agendamea WCAG 2.1 AA kontraste-betetzerako, Kontraste handiko modurako, Mugimendu murrizturako, %80-%150 zoomerako (Ctrl + / - / 0), testuinguru-menuetarako eta Ezarpenak > Orokorra atalean pertsonaliza daitezkeen lasterbideetarako diseinatua dago."
+          "Vellium Tasks WCAG 2.1 AA kontraste-betetzerako, Kontraste handiko modurako, Mugimendu murrizturako, %80-%150 zoomerako (Ctrl + / - / 0), testuinguru-menuetarako eta Ezarpenak > Orokorra atalean pertsonaliza daitezkeen lasterbideetarako diseinatua dago."
         ]
       },
       {

@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "Huidige Weergawe",
   "checkForUpdatesButton": "Kontroleer vir opdaterings",
   "checkingUpdatesLabel": "Kontroleer tans vir opdaterings...",
-  "upToDateLabel": "Agendamea is op datum.",
+  "upToDateLabel": "Vellium Tasks is op datum.",
   "updateAvailableLabel": "Nuwe weergawe beskikbaar",
   "downloadAndInstallButton": "Laai af & Dateer op",
   "downloadingUpdateLabel": "Laai tans opdatering af...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "Wolksinkronisering voltooi.",
   "onedriveOpenFolderButton": "Maak gids oop",
   "onedriveBackupDetectedTitle": "Wolkrugsteun opgespoor",
-  "onedriveBackupDetectedDesc": "'n Bestaande Agendamea-rugsteun is in jou wolksinkroniseringsgids gevind. Wil jy jou vorige take herstel of nuut begin?",
+  "onedriveBackupDetectedDesc": "'n Bestaande Vellium Tasks-rugsteun is in jou wolksinkroniseringsgids gevind. Wil jy jou vorige take herstel of nuut begin?",
   "onedriveStartFreshButton": "Begin nuut",
   "welcomeReplayButton": "Opstellingsassistent",
   "welcomeSkipButton": "Slaan oor",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "Volgende",
   "welcomeStartButton": "Begin beplan",
   "welcomeOpenSettingsButton": "Wolkinstellings",
-  "welcomeStep1Title": "Welkom by Agendamea",
+  "welcomeStep1Title": "Welkom by Vellium Tasks",
   "welcomeStep1Desc": "Jou vinnige, vanlyn-eerste dagbeplanner wat elke verandering onmiddellik op jou toestel stoor. Neem 'n vinnige toer deur die kernkenmerke hieronder.",
   "welcomeStep2Title": "Beplan jou dag oor 4 aansigte",
   "welcomeStep2Desc": "Skakel moeiteloos tussen Lys, Kanban-bord, Kalenderbeplanner en Eisenhower-matriks met gladde sleep-en-los organisering.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "Vra altyd",
   "closeBehaviorTray": "Stelselbalk",
   "closeBehaviorQuit": "Sluit heeltemal af",
-  "closeModalTitle": "Sluit Agendamea?",
+  "closeModalTitle": "Sluit Vellium Tasks?",
   "closeModalDesc": "Kies wat gebeur wanneer jy die venster sluit.",
   "closeActionTrayTitle": "Minimeer na stelselbalk",
   "closeActionTrayDesc": "Bly stil in die agtergrond; klik die balkikoon om oop te maak.",
   "closeActionQuitTitle": "Sluit heeltemal af",
   "closeActionQuitDesc": "Sluit die venster en agtergrondproses heeltemal af.",
   "closeRememberChoiceLabel": "Onthou my keuse (kan in Instellings verander word)",
-  "trayOpenApp": "Maak Agendamea oop",
+  "trayOpenApp": "Maak Vellium Tasks oop",
   "launchAtStartupTitle": "Begin by Windows-opstart (Begin in balk)",
-  "launchAtStartupDesc": "Begin Agendamea stil in die stelselbalk wanneer Windows aanmeld.",
+  "launchAtStartupDesc": "Begin Vellium Tasks stil in die stelselbalk wanneer Windows aanmeld.",
   "globalQuickAddTitle": "Globale vinnige taakkortpad (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "Druk Ctrl+Alt+N vanaf enige toepassing om Agendamea vorentoe te bring en op die nuwe taakinvoer te fokus.",
+  "globalQuickAddDesc": "Druk Ctrl+Alt+N vanaf enige toepassing om Vellium Tasks vorentoe te bring en op die nuwe taakinvoer te fokus.",
   "cloudPickFolderButton": "Kies gids",
   "cloudCustomFolderHint": "Kies OneDrive, Google Drive, Dropbox of enige plaaslike gids vir outomatiese rugsteune.",
   "copyDiagnosticsButton": "Kopieer stelselinligting",
@@ -290,7 +290,7 @@ export const dict: UiDictionary = {
   "settingsTabSecurityDesc": "Toepslotbeskerming en bevestiging voor verwydering.",
   "settingsTabSystemDesc": "Venstergedrag, opstartopsies en sagteware-opdaterings.",
   "shortcutsSubtitle": "Pas alle globale en in-toepassing sleutelbordkortpaaie op een plek aan.",
-  "welcomeLanguageDesc": "Kies die taal wat jy in Agendamea wil gebruik.",
+  "welcomeLanguageDesc": "Kies die taal wat jy in Vellium Tasks wil gebruik.",
   "welcomeBenefitOffline": "Werk vanlyn",
   "welcomeBenefitInstant": "Onmiddellike outo-stoor",
   "welcomeBenefitPrivate": "Privaat en geen rekening nodig nie",
@@ -410,7 +410,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "Aktiewe bedienermodel",
   "aiExternalModelAutoOption": "Outo (Eerste opgespoorde model)",
   "aiExternalModelCustomPlaceholder": "Pasgemaakte modelnaam (bv. qwen3:8b)...",
-  "aiExternalOfflineHint": "Ollama (11434) of LM Studio (1234) blyk vanlyn te wees. Agendamea sal die model outomaties opspoor sodra jy die bediener begin.",
+  "aiExternalOfflineHint": "Ollama (11434) of LM Studio (1234) blyk vanlyn te wees. Vellium Tasks sal die model outomaties opspoor sodra jy die bediener begin.",
   "overlayNoSpeechHint": "Geen spraak opgespoor nie. Kontroleer jou mikrofoonkeuse of geraasfilter en probeer weer.",
   "shortcutRecordPrompt": "Druk sleutels...",
   "shortcutResetDefaults": "Herstel verstekwaardes",
@@ -456,7 +456,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "Toepassingopdaterings",
   "notificationsEventUpdatesDesc": "Stel in kennis wanneer 'n nuwe weergawe beskikbaar of gereed is om te installeer.",
   "notificationsTestButton": "Stuur toetskennisgewing",
-  "notificationsTestTitle": "Agendamea-kennisgewingtoets",
+  "notificationsTestTitle": "Vellium Tasks-kennisgewingtoets",
   "notificationsTestBody": "Jou kennisgewingkanale werk behoorlik.",
   "notificationTaskUpcomingTitle": "Taak kom binnekort aan",
   "notificationTaskDueTitle": "Taak is nou betaalbaar",
@@ -487,7 +487,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "Duidelik en stadig",
   "aiVoiceTtsPreviewButton": "Voorbeeldstem",
   "aiVoiceTtsStopPreviewButton": "Stop",
-  "aiVoiceTtsPreviewSample": "Hallo, ek is jou Agendamea-stemassistent. Jou take vir vandag is gereed.",
+  "aiVoiceTtsPreviewSample": "Hallo, ek is jou Vellium Tasks-stemassistent. Jou take vir vandag is gereed.",
   "aiVoicePiperSectionTitle": "Plaaslike neurale stemme (Vroulik / Manlik - Piper ONNX)",
   "aiVoicePiperSectionDesc": "Laai opsionele vanlyn natuurlike vroulike en manlike stempakkette met een klik af (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "Vroulik",
@@ -565,12 +565,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "Herstel of voer 'n gevalideerde JSON-rugsteun atomies in",
   "docsApiMcpDesc": "MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0-eindpunt",
   "docsApiRagDesc": "Voer hibriede semantiese taaksoektog met SQLite FTS5 + Vector RRF uit",
-  "docsApiSectionDesc": "Agendamea bied 'n plaaslike loopback REST API en regstreekse SSE-gebeurtenisstroom vir skripte en integrasies.",
+  "docsApiSectionDesc": "Vellium Tasks bied 'n plaaslike loopback REST API en regstreekse SSE-gebeurtenisstroom vir skripte en integrasies.",
   "docsApiSectionTitle": "Plaaslike REST API en Regstreekse Gebeure (SSE)",
   "docsApiSseDesc": "Teken in op regstreekse SSE-gebeure vir taakveranderinge en KI-vordering",
   "docsApiSystemInfoDesc": "Lees plaaslike poort, SQLite-skemaweergawe, databasisgrootte en tellers",
   "docsApiUpdateTodoDesc": "Dateer enige veld van 'n bestaande taak op volgens ID",
-  "docsDesktopOnlyNotice": "CLI PATH-installasie, terminaalopening en outomatiese MCP-kliëntopsporing vereis Agendamea Desktop.",
+  "docsDesktopOnlyNotice": "CLI PATH-installasie, terminaalopening en outomatiese MCP-kliëntopsporing vereis Vellium Tasks Desktop.",
   "docsPlaygroundDesc": "Tik natuurlike taaksintaks hieronder of klik 'n voorbeeld om ontleding van datums, tyd, prioriteit, etikette en kategorieë te sien.",
   "docsPlaygroundEmptyTitle": "(Tik 'n taaktitel...)",
   "docsPlaygroundTitle": "Interaktiewe Kits-sintaks Speelgrond",
@@ -703,7 +703,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "Fokusmodus en Stil Ure",
   "welcomeFocusQuietDesc": "Maak waarskuwings stil tydens diep werk of rusure met een-klik kennisgewingprofiele.",
   "welcomeFocusComfortTitle": "Gemaklike Lees en Stelselbalk",
-  "welcomeFocusComfortDesc": "Pas zoem, lettertipes en lysdigtheid aan en hou Agendamea stilweg gereed in jou stelselbalk.",
+  "welcomeFocusComfortDesc": "Pas zoem, lettertipes en lysdigtheid aan en hou Vellium Tasks stilweg gereed in jou stelselbalk.",
   "welcomeAiTitle": "Stemdikteer en KI op die Toestel",
   "welcomeAiDesc": "Praat natuurlik om take te skep of te vind en luister na notas. Werk privaat op jou rekenaar net as jy dit aanskakel.",
   "welcomeAiVoiceTitle": "Handvrye Stemdikteer",
@@ -713,7 +713,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "Geen Gedwonge Aflaaie Nie",
   "welcomeAiZeroDownloadDesc": "Opsionele plaaslike modelle bly ongeïnstalleer totdat jy dit kies, of koppel jou bestaande Ollama / LM Studio.",
   "welcomePowerTitle": "Opsionele Outomatisering en Kraggereedskap",
-  "welcomePowerDesc": "Hou Agendamea eenvoudig, of ontsluit ekstra maniere om jou gunsteling gereedskap te koppel wanneer jy dit nodig het.",
+  "welcomePowerDesc": "Hou Vellium Tasks eenvoudig, of ontsluit ekstra maniere om jou gunsteling gereedskap te koppel wanneer jy dit nodig het.",
   "welcomePowerAssistantsTitle": "Koppel Jou KI-assistente",
   "welcomePowerAssistantsDesc": "Koppel Claude, Cursor of VS Code met een klik sodat jou assistent take saam met jou kan beplan.",
   "welcomePowerAutomationTitle": "Werkvloeiwaarskuwings en Terminaalopdragte",
@@ -777,7 +777,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "bv. Watter take het ek vandag?",
   "aiLiveTestAskButton": "Vra",
   "settingsTabUserGuide": "Gebruikersgids",
-  "guideHeroTitle": "Hoe om Agendamea te gebruik",
+  "guideHeroTitle": "Hoe om Vellium Tasks te gebruik",
   "guideHeroDesc": "Leer elke kenmerk stap vir stap in eenvoudige, duidelike taal sonder enige tegniese jargon. Soek enige onderwerp hieronder.",
   "guideSearchPlaceholder": "Soek gidsonderwerpe (bv. diktering, kortpaaie, rugsteun)...",
   "guideSecQuickStartTitle": "Take byvoeg en organiseer",
@@ -808,7 +808,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "Besoek Data en rugsteun om jou take uit te voer, rugsteune met 'n wagwoord te beskerm of outomaties met jou OneDrive-, Google Drive-, iCloud- of Dropbox-vouer te sinkroniseer.",
   "guideSecPrivacyOpenButton": "Maak Data en rugsteun oop",
   "guideFaqTitle": "Gereelde vrae",
-  "guideFaqQ1": "Werk Agendamea sonder 'n internetverbinding?",
+  "guideFaqQ1": "Werk Vellium Tasks sonder 'n internetverbinding?",
   "guideFaqA1": "Ja. Taakbestuur, kalenderbeplanning, herinneringe en jou geinstalleerde plaaslike KI en stemdiktering loop alles heeltemal vanlyn.",
   "guideFaqQ2": "Watter tale ondersteun stemdiktering?",
   "guideFaqA2": "Die verstek \"Outo-bespeur\"-opsie verstaan Engels, Turks en 70+ tale outomaties. Jy kan ook 'n enkele taal sluit in Instellings > KI en diktering.",
@@ -838,7 +838,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "Verspreiding",
   "aboutSpecCore": "Kern",
   "aboutLocalPrivacyBanner": "Al jou take, kategorieë, toepassingslot en rugsteune bly streng op jou eie toestel.",
-  "aboutWelcomePrompt": "Heropen die Agendamea-funksieoorsig en vinnige opstelassistent.",
+  "aboutWelcomePrompt": "Heropen die Vellium Tasks-funksieoorsig en vinnige opstelassistent.",
   "aboutOpenWelcomeButton": "Open toer",
   "aboutDeviceWorkspaceTitle": "WERKSPASIE OP HIERDIE TOESTEL",
   "aboutDeviceActiveTasks": "AKTIEWE TAKE",
@@ -867,7 +867,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "Disleksievriendelik gebruik wyer letterspasiëring om leesmoegheid by lang notas te verlig.",
   "appearanceAppIconTooltip": "Pas die programikoonkleur in die titelbalk, taakbalk en stelselbalk aan.",
   "generalDragLockTooltip": "Voorkom toevallige sleep-en-los-herrangskikking van take wanneer dit geaktiveer is.",
-  "generalTrayTooltip": "Laat Agendamea gereed bly in die stelselbalk vir herinneringe wanneer jy die venster sluit.",
+  "generalTrayTooltip": "Laat Vellium Tasks gereed bly in die stelselbalk vir herinneringe wanneer jy die venster sluit.",
   "notifQuietHoursTooltip": "Demp rekenaarkennisgewings tydens jou gekose ure sonder om geskeduleerde herinneringe te verloor.",
   "notifChannelsTooltip": "Kies of elke gebeurtenis binne die program, op jou werkskerm, of op albei kennis gee.",
   "shortcutsGlobalTooltip": "Maak vinnige taakinvoer onmiddellik oop selfs terwyl jy in ander toepassings werk.",
@@ -920,14 +920,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Eisenhower-prioriteitsmatriks",
   "matrixGuideTooltip": "Take word volgens belangrikheid en sperdatum in 4 kwadrante gegroepeer; sleep kaarte of regsklik op enige kwadrant om vinnig te organiseer.",
   "langRestartModalTitle": "Herbegin benodig om taal te verander",
-  "langRestartModalDesc": "Vir vinnige opstart laai Agendamea slegs een aktiewe taal per sessie. Die gekose taal tree in werking sodra die toepassing herbegin.",
+  "langRestartModalDesc": "Vir vinnige opstart laai Vellium Tasks slegs een aktiewe taal per sessie. Die gekose taal tree in werking sodra die toepassing herbegin.",
   "langRestartNowButton": "Herbegin nou",
   "langRestartLaterButton": "Later",
   "langRestartPendingBanner": "Nuwe taal gestoor. Die toepassing sal by die volgende herbegin in die gekose taal oopmaak.",
   "langRestartCurrentLabel": "Huidige taal",
   "langRestartTargetLabel": "Nuwe taal",
   "appLockTitle": "Toepassingslot (PIN / Wagwoord)",
-  "appLockDesc": "Beskerm Agendamea opsioneel met 'n 4-, 6- of 8-syfer-PIN of 'n pasgemaakte wagwoord.",
+  "appLockDesc": "Beskerm Vellium Tasks opsioneel met 'n 4-, 6- of 8-syfer-PIN of 'n pasgemaakte wagwoord.",
   "appLockInfoTooltip": "Plaaslik gestoor as 'n gesoute scrypt-huts; jou take bly gesluit by opstart en na onaktiwiteit.",
   "appLockEnableButton": "Aktiveer toepassingslot",
   "appLockLockNowButton": "Sluit nou",
@@ -948,7 +948,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 uur",
   "appLockOnMinimizeTitle": "Sluit wanneer geminimeer of versteek",
   "appLockOnMinimizeDesc": "Sluit onmiddellik wanneer jy die venster minimeer of in die skinkbord versteek.",
-  "appLockScreenTitle": "Agendamea is gesluit",
+  "appLockScreenTitle": "Vellium Tasks is gesluit",
   "appLockScreenSubtitle": "Voer jou PIN of wagwoord in om jou werkruimte te ontsluit.",
   "appLockEnterPinPlaceholder": "Voer jou PIN in",
   "appLockEnterPasswordPlaceholder": "Voer jou wagwoord in",
@@ -1000,13 +1000,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "Terug",
   "topBarForwardLabel": "Vorentoe",
   "githubModalTitle": "GitHub-bewaarplek en oopbron",
-  "githubModalDesc": "Bekyk die bronkode, vrystellingsnotas en plaaslike sekuriteitsargitektuur van Agendamea op die amptelike GitHub-bewaarplek.",
+  "githubModalDesc": "Bekyk die bronkode, vrystellingsnotas en plaaslike sekuriteitsargitektuur van Vellium Tasks op die amptelike GitHub-bewaarplek.",
   "githubModalItem1": "Inspekteer die bronkode, plaaslike SQLite WAL-databasis en vanlyn-eerste argitektuur direk.",
   "githubModalItem2": "Meld foute aan, stel nuwe werkruimte-instrumente voor of vra Windows-verbeterings aan.",
   "githubModalItem3": "Volg vrystellingsgeskiedenis, veranderingslogboeke en gemeenskapsbydraes deursigtig.",
   "githubModalOpenButton": "Maak GitHub-bladsy oop",
   "sponsorModalTitle": "Borg hierdie projek",
-  "sponsorModalDesc": "Agendamea is heeltemal gratis, advertensievry en sonder telemetrie. Borgskap is vrywillig en ondersteun onafhanklike ontwikkeling.",
+  "sponsorModalDesc": "Vellium Tasks is heeltemal gratis, advertensievry en sonder telemetrie. Borgskap is vrywillig en ondersteun onafhanklike ontwikkeling.",
   "sponsorModalItem1": "Help om die toepassing altyd gratis, advertensievry en sonder rekening te hou.",
   "sponsorModalItem2": "Dek Windows-kodeondertekeningsertifikate en Microsoft Store-verpakkingskoste.",
   "sponsorModalItem3": "Ondersteun deurlopende Windows 11-opdaterings, 73-taal lokalisering en deurlopende sorg.",
@@ -1023,7 +1023,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "Herstel alle instellings in hierdie afdeling na hul verstekwaardes?",
   "confirmClearLogsDesc": "Verwyder alle gestoorde afleweringslogboeke permanent?",
   "confirmClearNotificationsDesc": "Maak alle kennisgewings uit jou inkassie skoon?",
-  "confirmUninstallClientDesc": "Verwyder Agendamea uit hierdie kliëntopstelling?",
+  "confirmUninstallClientDesc": "Verwyder Vellium Tasks uit hierdie kliëntopstelling?",
   "confirmDeleteModelDesc": "Vee afgelaaide modelfile van die skyf uit? Jy kan hulle enige tyd weer aflaai.",
   "confirmMoveCompletedDesc": "Skuif alle voltooide take na die Asblik? Jy kan hulle enige tyd herstel.",
   "bulkSelectedCount": "{n} gekies",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Plaaslik-eerste (Vanlyn-eerste) data-argitektuur",
         "paragraphs": [
-          "Agendamea word gebou deur Vellium Teknoloji Anonim Şirketi (vellium.dev) met 'n streng plaaslik-eerste privaatheidsargitektuur. Alle take, opsionele begin- en sperdatums, subtake, notas, kategorieë en temainstellings word uitsluitlik op jou eie toestel (%APPDATA%\\Agendamea) gestoor.",
+          "Vellium Tasks word gebou deur Vellium Teknoloji Anonim Şirketi (vellium.dev) met 'n streng plaaslik-eerste privaatheidsargitektuur. Alle take, opsionele begin- en sperdatums, subtake, notas, kategorieë en temainstellings word uitsluitlik op jou eie toestel (%APPDATA%\\vellium-tasks) gestoor.",
           "Geen van jou taakdata word ooit na Vellium-bedieners gestuur, aan derde partye verkoop of vir advertensies of profilering gebruik nie.",
-          "Wanneer opsionele Plaaslike KI en stemdiktee (v1.1.0) gebruik word, gaan oudio vanaf jou gekose mikrofoon deur plaaslike geraasfiltrering en aanpasbare spraakopsporing (VAD) en word uitsluitlik in toestel-RAM getranskribeer via plaaslike Whisper.cpp; geen oudio word op skyf geskryf of opgelaai nie. Eksterne enjins (Ollama / LM Studio) koppel slegs oor plaaslike loopback (127.0.0.1). Apache 2.0 / MIT-modelle bly in jou plaaslike toepassingsgids en kan met een klik verwyder word.",
           "Taakherinneringe, Windows-werkskermkennisgewings, Fokusmodus-profiele en pasgemaakte sleutelbordkortpaaie werk 100% plaaslik sonder enige stootbediener."
         ]
       },
       {
         "heading": "2. Nul telemetrie, opsporing of analise",
         "paragraphs": [
-          "Agendamea bevat geen analise-opspoorders, advertensie-identifiseerders of gedragstelemetrie nie. Die toepassing werk met volle vermoë heeltemal vanlyn."
+          "Vellium Tasks bevat geen analise-opspoorders, advertensie-identifiseerders of gedragstelemetrie nie. Die toepassing werk met volle vermoë heeltemal vanlyn."
         ]
       },
       {
         "heading": "3. Opdateringsbeleid, opsionele wolkgidse en datadraagbaarheid",
         "paragraphs": [
           "Vir Microsoft Store-installasies word opdaterings uitsluitlik deur Microsoft Store bestuur en die toepassing skakel nie eksterne opdateringsbedieners nie (Microsoft Store Policy 10.2.7). Direkte GitHub-weergawes doen lees-alleen HTTPS-kontroles teen GitHub Releases met SHA-512-verifikasie.",
-          "Wanneer opsionele Wolkgids-sinkronisering (OneDrive, Google Drive, iCloud Drive, Dropbox) geaktiveer is, kry Agendamea nooit toegang tot wolk-aanmeldings of OAuth-tokens nie - dit skryf slegs plaaslike JSON-rugsteune na jou gekose gids. Jy kan enige tyd alle plaaslike data uitvoer, herstel of permanent uitvee.",
+          "Wanneer opsionele Wolkgids-sinkronisering (OneDrive, Google Drive, iCloud Drive, Dropbox) geaktiveer is, kry Vellium Tasks nooit toegang tot wolk-aanmeldings of OAuth-tokens nie - dit skryf slegs plaaslike JSON-rugsteune na jou gekose gids. Jy kan enige tyd alle plaaslike data uitvoer, herstel of permanent uitvee.",
           "Amptelike privaatheidsbeleid: https://vellium.dev/en/legal/privacy · Privaatheidsnavrae: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Lisensietoekenning en toegelate gebruik",
         "paragraphs": [
-          "Agendamea word verskaf deur Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) onder die MIT-lisensie en Microsoft Store se standaard toepassingslisensievoorwaardes vir persoonlike en kommersiële taakbestuur."
+          "Vellium Tasks word verskaf deur Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) onder die MIT-lisensie en Microsoft Store se standaard toepassingslisensievoorwaardes vir persoonlike en kommersiële taakbestuur."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. Vrywaring van waarborge en intellektuele eiendom",
         "paragraphs": [
-          "Die sagteware word \"SOOS DIT IS\" sonder enige waarborg verskaf. Die naam Agendamea, embleem en Vellium-handelsmerkidentiteit is die eiendom van Vellium Teknoloji Anonim Şirketi (vellium.dev).",
+          "Die sagteware word \"SOOS DIT IS\" sonder enige waarborg verskaf. Die naam Vellium Tasks, embleem en Vellium-handelsmerkidentiteit is die eiendom van Vellium Teknoloji Anonim Şirketi (vellium.dev).",
           "Diensvoorwaardes: https://vellium.dev/en/legal/terms · Maatskappy-inligting: https://vellium.dev/en/legal/company-information · Regskontak: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "Laas opgedateer: 24 November 2026 · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Agendamea-lisensie (MIT)",
+        "heading": "1. Vellium Tasks-lisensie (MIT)",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). Vrygestel onder die MIT-lisensie."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. Derdeparty oopbron-erkennings",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Optional Local AI runtimes & models: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 & Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Toeganklikheid vir sleutelbord, zoem en skermleser",
         "paragraphs": [
-          "Agendamea is ontwerp vir WCAG 2.1 AA-kontrasnakoming, Hoëkontrasmodus, Verminderde beweging, 80%-150% zoem (Ctrl + / - / 0), regsklik-kieslyste en ten volle aanpasbare kortpaaie in Instellings > Algemeen."
+          "Vellium Tasks is ontwerp vir WCAG 2.1 AA-kontrasnakoming, Hoëkontrasmodus, Verminderde beweging, 80%-150% zoem (Ctrl + / - / 0), regsklik-kieslyste en ten volle aanpasbare kortpaaie in Instellings > Algemeen."
         ]
       },
       {

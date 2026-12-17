@@ -6,7 +6,7 @@
 
 <br /><br />
 
-# <img src="assets/icons/spark.svg" width="20" height="20" align="absmiddle" alt="" /> Agendamea - Fast, Local-First Daily Task Manager for Windows
+# <img src="assets/icons/spark.svg" width="20" height="20" align="absmiddle" alt="" /> Vellium Tasks - Calm, Private Daily Task Manager for Windows
 
 </div>
 
@@ -24,26 +24,23 @@
 
 <div align="center">
 
-![Tauri](https://img.shields.io/badge/Tauri-2.13-000000?style=flat-square&logo=tauri&logoColor=white)
-![Rust](https://img.shields.io/badge/Rust-Native_Core-000000?style=flat-square&logo=rust&logoColor=white)
-![React](https://img.shields.io/badge/React-19.0-000000?style=flat-square&logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-7.0-000000?style=flat-square&logo=typescript&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-4.3-000000?style=flat-square&logo=tailwindcss&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-WAL_v6-000000?style=flat-square&logo=sqlite&logoColor=white)
+[![Microsoft Store](https://img.shields.io/badge/Microsoft_Store-Download-000000?style=flat-square&logo=microsoftstore&logoColor=white)](https://apps.microsoft.com/detail/9mt5x1ngzjxz)
+[![Windows](https://img.shields.io/badge/Windows-10_%2F_11-000000?style=flat-square&logo=windows11&logoColor=white)](#installation-en)
+![Offline](https://img.shields.io/badge/Privacy-100%25_Local-000000?style=flat-square&logo=letsencrypt&logoColor=white)
 ![Languages](https://img.shields.io/badge/Languages-73_Global-000000?style=flat-square&logo=googletranslate&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-000000?style=flat-square&logo=opensourceinitiative&logoColor=white)
 [![Sponsor](https://img.shields.io/badge/Sponsor-Vellium-000000?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/emirtdede)
 
 <p>
-  <a href="https://github.com/emirtdede/agendamea">github.com/emirtdede/agendamea</a>
+  <a href="https://apps.microsoft.com/detail/9mt5x1ngzjxz">Microsoft Store</a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://github.com/emirtdede/vellium-tasks/releases/latest">Latest Release</a>
   &nbsp;&middot;&nbsp;
   <a href="https://vellium.dev">vellium.dev</a>
   &nbsp;&middot;&nbsp;
-  <a href="https://github.com/emirtdede/agendamea/issues">Report Issue</a>
-  &nbsp;&middot;&nbsp;
   <a href="https://vellium.dev/en/legal/privacy">Privacy Policy</a>
   &nbsp;&middot;&nbsp;
-  <a href="https://vellium.dev/en/legal/terms">Terms of Service</a>
+  <a href="docs/architecture/ARCHITECTURE.md">Technical Architecture</a>
 </p>
 
 </div>
@@ -55,337 +52,161 @@
 # English Version
 
 <div align="center">
-  <img src="assets/agendamea-logo.svg" alt="Agendamea Logo" width="108" height="108" />
-  <h3>Agendamea - Fast, Local-First Daily Task Manager for Windows</h3>
-  <p><em>Tauri v2 + Rust Core + Optional Local AI (Universal AI Core v3.1.0) + List / Kanban / Calendar + 73 Languages + Windows Acrylic / Mica</em></p>
-  <p><strong>Windows Desktop &amp; Microsoft Store &bull; Engineered &amp; Published by <a href="https://vellium.dev">Vellium</a></strong></p>
+  <img src="assets/vellium-tasks-logo.svg" alt="Vellium Tasks Logo" width="108" height="108" />
+  <h3>Vellium Tasks - Fast, Offline-First Daily Planner for Windows</h3>
+  <p><em>List, Kanban &amp; Calendar · Instant Smart Date Capture · Offline Spell Check · Windows 11 Glass &amp; Mica · 73 Languages</em></p>
+  <p><strong>Free, Ad-Free &amp; Account-Free &bull; Published by <a href="https://vellium.dev">Vellium</a></strong></p>
 </div>
 
 <br>
 
-## <img src="assets/icons/overview.svg" width="20" height="20" align="absmiddle" alt="" /> Project Overview
+## <img src="assets/icons/overview.svg" width="20" height="20" align="absmiddle" alt="" /> Meet Vellium Tasks
 
-**Agendamea** is a fast, local-first daily task manager built for Windows desktop workflows. Powered by a native **Tauri v2 + Rust** backend with bundled SQLite WAL (`rusqlite`), direct typed IPC commands (no local HTTP server or open loopback port), and a frameless Windows WebView2 shell rendering React 19, it launches rapidly with low memory overhead while keeping every task, category, subtask, and preference strictly on your device.
+**Vellium Tasks** _(formerly Agendamea)_ is a clean, lightweight daily task manager made for Windows 10 and Windows 11. It opens instantly, stays out of your way whether maximized or snapped to half your screen, and keeps all of your tasks, notes, and schedules privately on your own computer.
 
-There are no mandatory accounts, no telemetry beacons, no ads, and no cloud lock-in. Optional JSON backup export/import and user-chosen backup folder sync with atomic writes and 15-day rolling snapshots keep data portable under your direct control.
-
-Every surface follows strict accessibility, localization, and security boundaries: 73 UI and installer locales spanning Europe, the Americas, Asia, Africa, and Oceania with automatic RTL layout switching (Arabic, Persian, Hebrew, Urdu), WCAG 2.2 AA contrast enforcement across 20 solid palettes and 24 multi-stop gradients, optional salted `scrypt` PIN/password app locking, and a dedicated native .NET 10 WPF 640x420 monochrome Setup and Uninstaller.
+There are **no accounts to create**, **no subscriptions**, **no ads**, and **no background tracking**. Everything works right out of the box even without an internet connection.
 
 ---
 
-## <img src="assets/icons/features.svg" width="20" height="20" align="absmiddle" alt="" /> Key Features
+## <img src="assets/icons/features.svg" width="20" height="20" align="absmiddle" alt="" /> What You Can Do
 
-### <img src="assets/icons/bolt.svg" width="18" height="18" align="absmiddle" alt="" /> Focused Workspace Views & Instant Capture
+### <img src="assets/icons/bolt.svg" width="18" height="18" align="absmiddle" alt="" /> Plan Naturally in Seconds
 
-- **Three Task Layouts:** Switch seamlessly between **List**, **Kanban** (grouped by priority or status), and **Calendar** planner views with drag-and-drop reordering and inline quick add.
-- **Smart Filters & Multi-Select:** Organize with All Tasks, Today, Important, Completed, custom color-coded categories, `#tags`, customizable High/Normal/Low priority colors, priority/status/date-range filters, bulk selection actions, and clipboard copy/cut/paste.
-- **Command Palette & Navigation History:** Jump across views, tasks, and settings via `Ctrl+K`, step back and forward through workspace history from the top bar, or use G-chord quick navigation (`G A`, `G T`, `G I`, `G S`).
+- **Instant Smart Capture:** Type naturally, such as `Next Monday 1:30pm client meeting p1 #work` or `Tomorrow very important call`, and Vellium Tasks instantly extracts the date, exact time, priority, tags, and suggests a matching category with 1-click removable chips.
+- **Three Clean Views:** Switch smoothly between **List**, **Kanban Board** (grouped by priority or status), and **Monthly Calendar** with quick Month and Year jumping.
+- **Spotlight Command Palette (`Ctrl+K`):** Find any task, jump to any view, toggle themes, or run proofreading actions without lifting your hands from the keyboard.
+- **Windows 11 Voice Typing (`Win + H`):** On languages supported by Windows 11 Voice Typing, click the microphone button to speak tasks straight into the input box using built-in Windows dictation, with a built-in guide you can reopen anytime.
 
-### <img src="assets/icons/palette.svg" width="18" height="18" align="absmiddle" alt="" /> Appearance, Multi-Stop Gradient Studio & Live App Icon
+### <img src="assets/icons/templates.svg" width="18" height="18" align="absmiddle" alt="" /> Stay Organized & Proofread Effortlessly
 
-- **20 Solid Palettes, 24 Curated Gradients & Windows 11 Acrylic / Mica:** Full Light, Dark, and System modes paired with native Windows 11 DWM Acrylic and Mica glass backdrops (`DWMWA_SYSTEMBACKDROP_TYPE` with automatic opaque fallback on Windows 10, disabled OS transparency, or High Contrast), Zero-Seam frosted glass surfaces, and WCAG 2.2 AA contrast enforcement.
-- **Multi-Stop Gradient Studio & 2D HSV Picker:** Build custom 2-to-6 stop gradients (`45° / 90° / 135° / 180°`) or pick exact HEX colors for both the workspace theme and the pure-Rust SDF live app icon (`match-theme`, preset, gradient, or custom HEX).
-- **Accessibility & Ergonomics:** Interface zoom (`80%` to `150%`), High Contrast mode, Strong Focus Ring, Reduced Motion, menu count badge toggle, and List Density controls.
+- **Smart Category Suggestions:** Learns privately from your own tasks on your device to suggest categories as you type, without ever overriding your manual choice.
+- **Offline Spell Check & Batch Proofreading:** Check spelling in a single note or scan all tasks and notes together using the built-in Windows dictionary. Every suggestion is previewed before applying and supports 1-click Undo.
+- **Focused Notifications:** Choose from preset notification profiles, set Quiet Hours and Daily Digest, and receive timely Windows reminders without notification spam.
+- **Safe Trash & Undo:** Accidentally deleted a task or category? Search, filter, and selectively restore items from Trash anytime.
 
-### <img src="assets/icons/templates.svg" width="18" height="18" align="absmiddle" alt="" /> Notifications, Keyboard Shortcuts & 73 Languages
+### <img src="assets/icons/palette.svg" width="18" height="18" align="absmiddle" alt="" /> Designed for Windows 11
 
-- **Notification Matrix:** Five preset profiles (Balanced, All, Focus, Silent In-App, Custom), side-by-side event and channel controls (Desktop, In-App, Both, Off), reminder lead time, Quiet Hours, Daily Digest, and an in-app Notification Center backed by native Windows WinRT Toast notifications.
-- **Interactive Shortcuts & Live Key Tester:** Rebind in-app shortcuts and Windows-wide Quick Add (`Ctrl+Alt+N` with conflict auto-resolution), inspect live key combinations in the built-in Key Tester, execute commands directly, or export bindings to JSON.
-- **73 Languages & 10-Step Welcome Wizard:** Complete native zero-leak localization across 73 world languages (Europe, the Americas, Asia, Africa, and Oceania, including 4 RTL scripts: Arabic, Persian, Hebrew, and Urdu) covering the desktop UI, Local AI, About & Legal, Keyboard Shortcuts, Legal Documents, and Windows Setup/Uninstaller, paired with a replayable 10-step first-run wizard.
+- **Windows 11 Glass (Acrylic), Mica & Opaque Surfaces:** Combine native Windows translucency with **20 solid colors**, **24 curated gradients**, a custom color picker, customizable **Button Text Colors**, custom **Priority Colors**, and matching live app icons.
+- **Full-Screen & Half-Screen Ready:** Crafted to look balanced both maximized and snapped cleanly to half of your display.
+- **73 Global Languages & Accessibility:** Native interface and installer across 73 world languages (including Arabic, Persian, Hebrew, and Urdu RTL layouts), interface zoom (`80%` to `150%`), High Contrast mode, Strong Focus Ring, and Reduced Motion.
 
-### <img src="assets/icons/ai.svg" width="18" height="18" align="absmiddle" alt="" /> Optional Local-First AI (Universal AI Core v3.1.0)
+### <img src="assets/icons/shield.svg" width="18" height="18" align="absmiddle" alt="" /> Private by Design & Always Yours
 
-- **4 Simple User Packages, 24 Internal Profiles:** Automatic Win32 DXGI/CPUID/RAM hardware profiling recommends **Light**, **Balanced**, **Powerful**, or **Maximum** without exposing VRAM or quantization jargon. Zero models are loaded at startup; lazy loading and idle unload keep idle RAM minimal.
-- **2026 Commercial-Safe Multilingual Models (All 73 Languages):** Uses Apache 2.0 / MIT local models (**Qwen3.5** `0.8B/2B/4B/9B` and **Gemma 4** `E2B/E4B/12B` via `llama.cpp`, **Whisper Large-v3-Turbo** via `whisper.cpp`, specialist **Meta Omnilingual ASR 300M INT8** via `sherpa-onnx` for low-resource and non-Whisper languages, and **Qwen3-Embedding 0.6B** for optional hybrid semantic search in `Ctrl+K`), plus Mode B **Ollama** loopback support.
-- **Zero Cloud Cost & Safe Previews:** Resumable SHA-256 verified downloads with atomic package rollback; natural-language task parsing, subtask suggestions, and offline daily focus briefs always preview before applying.
-
-### <img src="assets/icons/shield.svg" width="18" height="18" align="absmiddle" alt="" /> Local Privacy, App Lock & Safe Backups
-
-- **Optional App Lock:** Protect your workspace with a 4/6/8-digit PIN or password (`scrypt` with `N=16384, r=8, p=1` and constant-time verification), brute-force cooldown, auto-lock idle timeout, lock-on-minimize, zero-flash startup lock, and one-time recovery code.
-- **JSON Backup & User-Chosen Folder Sync:** Export/import atomic JSON backups, reset settings without deleting tasks, or link any local/cloud-synced folder (OneDrive, Google Drive, Dropbox, iCloud Drive) for atomic `.tmp` writes and 15-day snapshot history.
-- **Soft-Delete Trash & Scoped Restore:** Search, filter, and sort Trash items, restore categories or tasks independently or together, and configure auto-purge retention (`Never`, `7`, `30`, or `90` days).
+- **100% Local Storage:** Your tasks, subtasks, notes, and settings stay strictly on your own PC.
+- **Optional App Lock:** Protect private plans with a 4, 6, or 8-digit PIN or custom password, auto-lock when idle or minimized, and a one-time recovery code.
+- **Your Own Backups & Folder Sync:** Export or restore a JSON backup in one click, or point Vellium Tasks to your own OneDrive, Google Drive, iCloud Drive, or Dropbox folder for automatic 15-day daily backups.
 
 ---
 
-## <img src="assets/icons/layers.svg" width="20" height="20" align="absmiddle" alt="" /> Tech Stack
+<a id="installation-en"></a>
 
-<div align="center">
+## <img src="assets/icons/package.svg" width="20" height="20" align="absmiddle" alt="" /> Download & Install
 
-![Tauri](https://img.shields.io/badge/Tauri-2.13-000000?style=flat-square&logo=tauri&logoColor=white)
-![Rust](https://img.shields.io/badge/Rust-2024_Edition-000000?style=flat-square&logo=rust&logoColor=white)
-![SQLite](https://img.shields.io/badge/Rusqlite-SQLite_WAL_v6-000000?style=flat-square&logo=sqlite&logoColor=white)
-![React](https://img.shields.io/badge/React-19.0.1-000000?style=flat-square&logo=react&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-8.3.0-000000?style=flat-square&logo=vite&logoColor=white)
-![DotNet](https://img.shields.io/badge/.NET_WPF-10.0-000000?style=flat-square&logo=dotnet&logoColor=white)
-![Biome](https://img.shields.io/badge/Biome-2.6.8-000000?style=flat-square&logo=biome&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-5.1.1-000000?style=flat-square&logo=vitest&logoColor=white)
+| Channel                  | Best For                                                       | Link                                                                                  |
+| :----------------------- | :------------------------------------------------------------- | :------------------------------------------------------------------------------------ |
+| **Microsoft Store**      | Automatic Windows updates and 1-click install                  | [Get on Microsoft Store](https://apps.microsoft.com/detail/9mt5x1ngzjxz)              |
+| **Windows Setup (.exe)** | Direct install with the 640x420 monochrome Setup & Uninstaller | [Download Latest Release](https://github.com/emirtdede/vellium-tasks/releases/latest) |
 
-</div>
-
-### Desktop Core & Native Windows Shell
-
-- **Tauri v2 + Rust Core (`src-tauri/`):** Frameless WebView2 desktop shell, single-instance handoff, native system tray, Win32 COM Jump List, WinRT Toast notifications (`dev.vellium.agendamea`), global shortcut conflict resolver, pure-Rust SDF icon generator, and channel-aware SHA-512 updater (strictly disabled in Microsoft Store MSIX).
-- **React 19 + TypeScript 7 + Tailwind CSS v4 (`src/`):** Selector-based modular stores, code-split settings popup tabs, single-locale dynamic loading, and Zero-Seam CSS custom properties.
-
-### Local Persistence & Security
-
-- **SQLite WAL (`rusqlite` bundled):** Compatible with legacy `user_version = 5` and current `user_version = 6` (with FTS5 full-text index), transactional migrations, automatic corrupt-DB quarantine (`.corrupt-*.bak`), and soft-delete retention.
-- **Zero-Port Typed IPC & Scrypt App Lock:** All data mutations execute directly in Rust via Tauri v2 capability-scoped IPC commands with `APP_LOCKED` enforcement and strict external URL allowlists.
-
-### Installer & Quality Assurance
-
-- **Native .NET 10 WPF Setup (`installer/Agendamea.Setup`):** 640x420 monochrome dark frameless installer/uninstaller with parallel Brotli `AGM_SFX2` payload extraction and 73 embedded locales.
-- **Automated Verification:** `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`, TypeScript strict checks (`tsc --noEmit`), Biome lint/format, Vitest + Testing Library UI suites, and .NET Setup tests.
+> **Upgrading from Agendamea?** Your existing tasks, categories, notes, and preferences migrate automatically and safely on first launch with zero data loss.
 
 ---
 
-## <img src="assets/icons/folder.svg" width="20" height="20" align="absmiddle" alt="" /> Project Structure
+## <img src="assets/icons/layers.svg" width="20" height="20" align="absmiddle" alt="" /> For Developers
 
-```tree
-Agendamea/
-├── assets/                          # Canonical Vellium banner, 19 README icons, black logo, Store AppX PNGs
-├── docs/architecture/               # Architecture reference & ADR-001 (Tauri v2 + Rust migration)
-├── installer/
-│   ├── Agendamea.Setup/             # .NET 10 WPF 640x420 frameless Setup & Uninstaller (73 locales)
-│   └── Agendamea.Setup.Tests/       # .NET SFX, Zip-Slip, AUMID, and locale verification tests
-├── scripts/                         # Icon generators, WPF Setup builder, Store MSIX builder, budget checks
-├── src-tauri/                       # Native Rust + Tauri v2 desktop core
-│   ├── capabilities/                # Strict least-privilege Tauri v2 capability manifests
-│   ├── icons/                       # Desktop EXE/window icons
-│   └── src/
-│       ├── db/                      # SQLite WAL engine, settings codec, categories, todos, atomic backup
-│       ├── security/                # Salted scrypt App Lock, cooldown/recovery, strict URL & path allowlists
-│       ├── cloud_sync.rs            # Atomic .tmp local/cloud folder sync & 15-day rolling snapshots
-│       ├── commands.rs              # Typed Tauri v2 IPC command surface
-│       ├── diagnostics.rs           # Redacted crash reports & rotating NDJSON logs
-│       ├── icons.rs                 # Pure-Rust SDF anti-aliased RGBA/PNG/ICO dynamic icon renderer
-│       ├── lib.rs                   # Window lifecycle, tray, single-instance, zero-flash lock bootstrap
-│       ├── shell_win.rs             # Win32/WinRT Store detection, AUMID, StartupTask, Jump List, Toasts
-│       ├── shortcuts.rs             # Global Quick Add hotkey manager & conflict auto-resolver
-│       └── updater.rs               # Channel-aware GitHub release checker & SHA-512 installer verifier
-├── src/
-│   ├── api/                         # Tauri v2 IPC & event adapter with test/browser fallback
-│   ├── components/                  # TopBar, Sidebar, Boards (List/Kanban/Calendar), 12-tab Settings Popup
-│   │   ├── boards/                  # Kanban & Calendar board views
-│   │   ├── settings/                # 12 organized Settings tabs (Appearance, Accessibility, General, Security, ...)
-│   │   └── welcome/                 # 10-step Welcome Wizard slides
-│   ├── hooks/                       # Workspace data, live event sync, theme/icon application, hotkeys
-│   ├── i18n/                        # 73-language localization core & lazy per-language bundles
-│   ├── store/                       # External selector stores (preferences, shortcuts, notifications, UI)
-│   └── utils/                       # Theme/gradient/WCAG engine, shortcuts, notifications, todo logic
-└── tests/                           # Unit, i18n, and Vitest UI regression tests
-```
+Vellium Tasks is open-source under the MIT License and engineered with **Tauri v2**, **Rust**, **SQLite**, **React 19**, **TypeScript**, and **.NET 10 WPF**. For system architecture, security boundaries, build commands, and test suites, see:
 
----
-
-## <img src="assets/icons/lock.svg" width="20" height="20" align="absmiddle" alt="" /> Architecture & Security Boundaries
-
-```mermaid
-flowchart TD
-    UI["React 19 Renderer (WebView2, Strict CSP)"] -->|"Typed Tauri v2 IPC & Events"| CORE["Rust Core (src-tauri/src/commands.rs)"]
-    CORE --> GATE["App Lock Gate (Salted scrypt, Cooldown, Zero-Flash Boot)"]
-    CORE --> SHELL["Windows Native Shell (Tray, Jump List, WinRT Toasts, Hotkeys)"]
-    GATE --> DB[("Local SQLite WAL Database via rusqlite")]
-    GATE --> SYNC["Optional User-Chosen Backup Folder Sync (Atomic .tmp + 15-Day Snapshots)"]
-```
-
-**Security model.** The WebView2 renderer runs under a strict Tauri v2 Content-Security-Policy and least-privilege capabilities with zero local HTTP ports exposed. External links are validated in Rust against an explicit allowlist (`vellium.dev`, `github.com/emirtdede`, `mailto:*@vellium.dev`, `ms-settings:notifications`, and official Microsoft Store URI). App Lock credentials use per-install salted `scrypt` (`N=16384, r=8, p=1`, constant-time comparison) with exponential cooldown and one-time recovery codes. No user data leaves the local machine unless the user explicitly exports JSON or links a backup folder.
-
----
-
-## <img src="assets/icons/database.svg" width="20" height="20" align="absmiddle" alt="" /> Storage & Security Schema
-
-| Boundary / Domain         | Protection Mechanism                                                                        | Contents & Guarantees                                                  |
-| :------------------------ | :------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------- |
-| **SQLite Local Database** | Local OS profile isolation (`%APPDATA%\agendamea`), WAL journal mode, parameterized queries | Todos, subtasks, categories, soft-deleted trash items, app preferences |
-| **App Lock Credentials**  | Per-install random salt + `scrypt` (`N=16384`), constant-time verify, lockout backoff       | Optional 4/6/8-digit PIN or password hash; plaintext never stored      |
-| **Tauri v2 IPC Boundary** | Capability-scoped typed Rust commands, zero loopback HTTP port, strict URL allowlist        | Local CRUD mutations, live change events, diagnostics & backup actions |
-| **User Backup Folder**    | User-selected local path only, atomic `.tmp` rename, schema validation on restore           | Latest JSON snapshot + rolling 15-day history inside chosen directory  |
-
----
-
-## <img src="assets/icons/sliders.svg" width="20" height="20" align="absmiddle" alt="" /> Installation & Usage
-
-### Prerequisites
-
-- **Windows 10 / 11 (x64)** with Microsoft Edge WebView2 Runtime (built into Windows 11)
-- **Rust toolchain** (`rustup` / `cargo` stable)
-- **Node.js 22+** and **npm**
-- **.NET 10 SDK** _(optional; required for building/testing the native WPF Setup & Uninstaller)_
-- **Windows 10/11 SDK** _(optional; required for `makeappx.exe` Store MSIX packaging)_
-
-### Local Development Setup
-
-```powershell
-git clone https://github.com/emirtdede/agendamea.git
-cd agendamea
-npm install
-```
-
-Run the native Tauri v2 + Rust desktop app in development mode:
-
-```powershell
-npm run tauri:dev
-```
-
-### Verification, Tests & Production Build
-
-```powershell
-# Rust formatting, Clippy strict lint, and Rust unit tests
-cargo fmt --manifest-path src-tauri/Cargo.toml --check
-cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
-npm run test:rust
-
-# TypeScript strict checks & Biome lint/format gate
-npm run lint
-npm run check:biome
-
-# Unit, i18n (73 locales), and React UI tests (Vitest)
-npm test
-npm run test:ui
-
-# .NET 10 WPF Setup/Uninstaller tests (73 installer locales, SFX, Zip-Slip, AUMID)
-npm run test:setup
-
-# Production frontend & Tauri release binary build + bundle budget check
-npm run build
-npm run tauri:build
-npm run check:budget
-```
-
----
-
-## <img src="assets/icons/package.svg" width="20" height="20" align="absmiddle" alt="" /> Deployment & Distribution
-
-- **Windows Desktop Setup (`AGM_SFX2`):** Builds the release Tauri binary (`Agendamea.exe`), publishes the native .NET 10 WPF 640x420 Setup stub, packs the payload with parallel Brotli compression, and generates `release/latest.yml`:
-
-  ```powershell
-  npm run dist:win:setup
-  ```
-- **Microsoft Store (`MSIX`):** Stages `Agendamea.exe`, Store visual assets (`assets/store/appx/`), `AppxManifest.xml` (`Vellium.Agendamea`, `Publisher: CN=1DDB196A-421B-4090-8DC2-62C1AD43C8F0`), `resources.pri`, and packs an MSIX via Windows SDK `makeappx.exe`:
-
-  ```powershell
-  npm run dist:win:msix
-  ```
+- [Technical Architecture & Security Reference](docs/architecture/ARCHITECTURE.md)
+- [Contributing & Pre-PR Verification Guide](CONTRIBUTING.md)
+- [Changelog](CHANGELOG.md)
 
 ---
 
 ## <img src="assets/icons/scale.svg" width="20" height="20" align="absmiddle" alt="" /> License & Publisher
 
-Licensed under the **MIT License**. See [LICENSE](LICENSE) for details.
-
-**© 2026 Vellium Teknoloji Anonim Şirketi** - [https://vellium.dev](https://vellium.dev)
-
-- **Official Emails:** `contact@vellium.dev` · `support@vellium.dev` · `privacy@vellium.dev` · `legal@vellium.dev` · `security@vellium.dev` · `billing@vellium.dev`
-- **Live Legal Hub:** [Legal Center](https://vellium.dev/en/legal) · [Company Information](https://vellium.dev/en/legal/company-information) · [Privacy Policy](https://vellium.dev/en/legal/privacy) · [Terms of Service](https://vellium.dev/en/legal/terms) · [Support Policy](https://vellium.dev/en/legal/support) · [Security Disclosure](https://vellium.dev/en/legal/security-disclosure)
-- **Community & Social:** [GitHub](https://github.com/VelliumHQ) · [LinkedIn](https://www.linkedin.com/company/vellium/) · [X (Twitter)](https://x.com/VelliumDev) · [Product Hunt](https://www.producthunt.com/@vellium) · [Instagram](https://www.instagram.com/velliumdev/) · [Threads](https://www.threads.com/@velliumdev) · [Reddit](https://www.reddit.com/user/VelliumDev/) · [Discord](https://discord.gg/ur9KBZBEdj)
-
----
-
-<br>
+- **License:** [MIT License](LICENSE)
+- **Publisher:** **Vellium Teknoloji Anonim Şirketi** ([vellium.dev](https://vellium.dev))
+- **Support & Contact:** `support@vellium.dev` · `contact@vellium.dev` · `privacy@vellium.dev` · `security@vellium.dev`
+- **Legal:** [Privacy Policy](https://vellium.dev/en/legal/privacy) · [Terms of Service](https://vellium.dev/en/legal/terms) · [Company Information](https://vellium.dev/en/legal/company-information)
 
 ---
 
 <a id="turkish-version"></a>
 
-# Türkçe Versiyon
+# Türkçe Sürüm
 
 <div align="center">
-  <img src="assets/agendamea-logo.svg" alt="Agendamea Logo" width="108" height="108" />
-  <h3>Agendamea - Windows İçin Hızlı, Yerel Öncelikli Günlük Görev Yöneticisi</h3>
-  <p><em>Tauri v2 + Rust Çekirdek + İsteğe Bağlı Yerel Yapay Zekâ (Universal AI Core v3.1.0) + Liste / Kanban / Takvim + 73 Dil + Windows Cam / Mica</em></p>
-  <p><strong>Windows Masaüstü &amp; Microsoft Store &bull; Geliştiren ve Yayınlayan: <a href="https://vellium.dev">Vellium</a></strong></p>
+  <img src="assets/vellium-tasks-logo.svg" alt="Vellium Tasks Logosu" width="108" height="108" />
+  <h3>Vellium Tasks - Windows için Hızlı ve Gizlilik Odaklı Günlük Görev Yöneticisi</h3>
+  <p><em>Liste, Kanban ve Takvim · Anlık Akıllı Tarih Yakalama · Çevrimdışı Yazım Denetimi · Windows 11 Cam ve Mica · 73 Dil</em></p>
+  <p><strong>Ücretsiz, Reklamsız ve Hesapsız &bull; Yayıncı: <a href="https://vellium.dev">Vellium</a></strong></p>
 </div>
 
 <br>
 
-## <img src="assets/icons/overview.svg" width="20" height="20" align="absmiddle" alt="" /> Proje Genel Bakışı
+## <img src="assets/icons/overview.svg" width="20" height="20" align="absmiddle" alt="" /> Vellium Tasks ile Tanışın
 
-**Agendamea**, Windows masaüstü iş akışları için geliştirilmiş hızlı ve yerel öncelikli bir günlük görev yöneticisidir. Gömülü SQLite WAL veritabanı (`rusqlite`), yerel HTTP sunucusu veya açık port olmadan doğrudan tipli IPC ile çalışan **Tauri v2 + Rust** çekirdeği ve React 19 arayüzünü sunan çerçevesiz WebView2 kabuğu sayesinde düşük RAM kullanımıyla hızla açılır; tüm görev, kategori, alt görev ve tercihleriniz yalnızca cihazınızda tutulur.
+**Vellium Tasks** _(eski adıyla Agendamea)_, Windows 10 ve Windows 11 için tasarlanmış sade, hızlı ve hafif bir günlük görev yöneticisidir. Anında açılır, ister tam ekranda ister ekranın yarısına yaslı olarak sorunsuz çalışır ve tüm görevlerinizi, notlarınızı ve planlarınızı yalnızca kendi bilgisayarınızda saklar.
 
-Zorunlu hesap, telemetri, reklam veya zorla bulut bağımlılığı bulunmaz. İsteğe bağlı JSON yedekleme/geri yükleme ve kullanıcının kendi seçtiği klasöre 15 günlük anlık görüntü (snapshot) geçmişiyle atomik eşitleme sayesinde verileriniz her zaman tam kontrolünüzde kalır.
-
-Uygulama genelinde Avrupa, Amerika, Asya, Afrika ve Okyanusya kıtalarını kapsayan 73 dil desteği (Arapça, Farsça, İbranice ve Urduca için otomatik RTL yönü dahil), 20 sabit renk ve 24 çok duraklı gradyan için WCAG 2.2 AA kontrast koruması, isteğe bağlı tuzlu `scrypt` PIN/parola kilidi ve yerel .NET 10 WPF 640x420 monokrom kurulum/kaldırma aracı yer alır.
+**Zorunlu hesap yok**, **abonelik yok**, **reklam yok** ve **izleme/telemetri yok**. İnternet bağlantınız olmadan da tüm temel özellikleriyle eksiksiz çalışır.
 
 ---
 
-## <img src="assets/icons/features.svg" width="20" height="20" align="absmiddle" alt="" /> Öne Çıkan Özellikler
+## <img src="assets/icons/features.svg" width="20" height="20" align="absmiddle" alt="" /> Neler Yapabilirsiniz?
 
-### <img src="assets/icons/bolt.svg" width="18" height="18" align="absmiddle" alt="" /> Odaklı Çalışma Alanı ve Hızlı Görev Yönetimi
+### <img src="assets/icons/bolt.svg" width="18" height="18" align="absmiddle" alt="" /> Saniyeler İçinde Doğal Planlama
 
-- **Üç Görev Görünümü:** **Liste**, **Kanban** (önceliğe veya duruma göre gruplama) ve **Takvim** görünümleri arasında anında geçiş yapın; sürükle-bırak sıralama ve hızlı görev ekleme ile planınızı düzenleyin.
-- **Akıllı Filtreler ve Özelleştirilebilir Öncelik Renkleri:** Tüm Görevler, Bugün, Önemli, Tamamlananlar, renkli kategoriler, `#etiketler`, özelleştirilebilir Yüksek/Normal/Düşük öncelik renkleri, tarih aralığı filtreleri, çoklu seçim ve pano kopyala/kes/yapıştır desteği.
-- **Komut Paleti ve Gezinti Geçmişi:** `Ctrl+K` ile her şeye anında ulaşın; üst çubuktaki Geri/İleri düğmeleriyle görünümler arasında gezinin veya G-akoru kısayollarını (`G A`, `G T`, `G I`, `G S`) kullanın.
+- **Anlık Akıllı Yakalama:** `"Gelecek Pazartesi 1.30'da toplantım"` veya `"Yarın çok önemli bir görüşmem var #iş"` gibi doğal cümleler yazın; Vellium Tasks tarih, saat, öncelik ve etiketleri anında çevrimdışı olarak yakalasın ve tek tıkla kaldırılabilir akıllı etiketler sunsun.
+- **Üç Sade Görünüm:** **Liste**, **Kanban Panosu** (öncelik veya duruma göre) ve hızlı ay/yıl geçişli **Aylık Takvim** görünümleri arasında zahmetsizce geçin.
+- **Komut Paleti (`Ctrl+K`):** Ellerinizi klavyeden kaldırmadan görev arayın, görünümler arasında atlayın, temayı değiştirin veya yazım denetimini başlatın.
+- **Windows 11 Sesle Yazma (`Win + H`):** Windows 11 Sesle Yazma'nın desteklediği dillerde (Türkçe dahil) mikrofon simgesine basarak görev kutusuna doğrudan konuşarak yazın; gerektiğinde istediğiniz zaman yeniden açılabilen yerleşik rehbere ulaşın.
 
-### <img src="assets/icons/palette.svg" width="18" height="18" align="absmiddle" alt="" /> Görünüm, Çok Duraklı Gradyan Stüdyosu ve Canlı Uygulama İkonu
+### <img src="assets/icons/templates.svg" width="18" height="18" align="absmiddle" alt="" /> Zahmetsiz Düzen ve Yazım Denetimi
 
-- **20 Sabit Renk, 24 Hazır Gradyan & Windows 11 Cam (Acrylic / Mica):** Aydınlık, Karanlık ve Sistem modlarında yerel Windows 11 DWM Acrylic ve Mica şeffaflık temaları (Windows 10, kapalı şeffaflık efekti veya Yüksek Kontrast modunda otomatik opak geri dönüş), sıfır sızıntı (Zero-Seam) cam yüzeyler ve WCAG 2.2 AA kontrast garantisi.
-- **Gradyan Stüdyosu & 2D HSV Renk Seçici:** 2 ila 6 duraklı özel gradyanlar (`45° / 90° / 135° / 180°`) oluşturun veya hem tema hem saf Rust SDF canlı uygulama ikonu için özel HEX renk belirleyin.
-- **Erişilebilirlik:** `%80` - `%150` arayüz ölçeği, Yüksek Kontrast, Güçlü Odak Halkası, Azaltılmış Hareket, menü sayaçlarını açıp kapatma ve Liste Yoğunluğu seçenekleri.
+- **Akıllı Kategori Önerileri:** Kendi görev geçmişinizden tamamen cihaz içinde öğrenerek yazdığınız göreve uygun kategoriyi önerir; manuel seçiminizi asla bozmaz.
+- **Çevrimdışı Tekli ve Toplu Yazım Denetimi:** Yerleşik Windows sözlüğüyle tek bir notu ya da tüm görev ve notlarınızı topluca tarayın. Siz onaylamadan hiçbir kayıt değişmez ve yapılan düzeltmeler tek tıkla geri alınabilir.
+- **Spam Korumalı Bildirimler:** Odak Modu, Sessiz Saatler ve Günlük Özet profilleriyle yalnızca önemli hatırlatmaları zamanında alın.
+- **Güvenli Çöp Kutusu ve Geri Alma:** Yanlışlıkla silinen görev veya kategorileri arama ve filtreleme ile dilediğiniz zaman geri yükleyin.
 
-### <img src="assets/icons/templates.svg" width="18" height="18" align="absmiddle" alt="" /> Bildirim Matrisi, Klavye Kısayolları ve 73 Dil
+### <img src="assets/icons/palette.svg" width="18" height="18" align="absmiddle" alt="" /> Windows 11 İçin Özenle Tasarlandı
 
-- **Esnek Bildirim Matrisi:** 5 hazır profil, yan yana Bildirim Türleri ve Kanallar kontrolü (Masaüstü, Uygulama İçi, Her İkisi, Kapalı), ön hatırlatma süresi, Sessiz Saatler, Günlük Özet ve yerel Windows WinRT Toast bildirimleri.
-- **Etkileşimli Kısayollar & Canlı Tuş Testi:** Uygulama içi ve Windows geneli hızlı ekleme (`Ctrl+Alt+N`, otomatik çakışma çözücülü) kısayollarını özelleştirin, Canlı Tuş Test Alanı ile tuşları anında doğrulayın veya JSON olarak dışa aktarın.
-- **73 Dil ve 10 Adımlı Hoş Geldiniz Sihirbazı:** Tüm yerleşik kıtaları kapsayan 73 dilde (4 RTL dil dahil: Arapça, Farsça, İbranice, Urduca) masaüstü arayüzü, Yerel Yapay Zekâ, Hakkında & Yasal, Klavye Kısayolları ve Windows kurulum sihirbazı için sıfır dil sızıntılı tam yerelleştirme.
+- **Windows 11 Cam (Acrylic), Mica ve Opak Yüzeyler:** Doğal Windows saydamlığını **20 düz renk**, **24 özenli gradyan**, özel renk seçici, **Buton Yazı Rengi**, özel **Öncelik Renkleri** ve temayla uyumlu uygulama ikonuyla birleştirin.
+- **Tam Ekran ve Yarım Ekran Uyumu:** Pencereyi Windows'ta ekranın sağ veya sol yarısına yapıştırdığınızda da düzenli ve okunaklı kalır.
+- **73 Dünya Dili ve Erişilebilirlik:** Arapça, Farsça, İbranice ve Urduca sağdan sola (RTL) dahil 73 dilde doğal arayüz, `%80` ile `%150` arası yakınlaştırma, Yüksek Kontrast modu, Güçlü Odak Halkası ve Azaltılmış Hareket desteği.
 
-### <img src="assets/icons/ai.svg" width="18" height="18" align="absmiddle" alt="" /> İsteğe Bağlı Yerel Yapay Zekâ (Universal AI Core v3.1.0)
+### <img src="assets/icons/shield.svg" width="18" height="18" align="absmiddle" alt="" /> Varsayılan Olarak Gizli ve Tamamen Sizin
 
-- **4 Sade Ana Paket, 24 Dahili Referans Profili:** Yerel Win32 DXGI/CPUID/RAM donanım tespiti cihazınız için **Hafif**, **Dengeli**, **Güçlü** veya **Maksimum** paketlerinden en uygununu otomatik önerir. Açılışta hiçbir model belleğe yüklenmez; isteğe bağlı yükleme ve boşta boşaltma ile RAM tüketimi minimumda kalır.
-- **73 Dil İçin 2026 Güncel Modeller (Apache 2.0 / MIT):** **Qwen3.5** (`0.8B/2B/4B/9B`) ve **Gemma 4** (`E2B/E4B/12B`) görev planlama, **Whisper Large-v3-Turbo** sesli dikte, düşük kaynaklı diller için uzman **Meta Omnilingual ASR 300M INT8** (`sherpa-onnx`), `Ctrl+K` anlamsal arama için **Qwen3-Embedding 0.6B** ve Mod B yerel **Ollama** desteği.
-- **Sıfır Bulut Ücreti ve Güvenli Önizleme:** Kesintiye dayanıklı SHA-256 doğrulamalı kurulum, atomik geri alma ve tüm AI görev/alt görev önerilerinde kaydetmeden önce kullanıcı önizlemesi.
-
-### <img src="assets/icons/shield.svg" width="18" height="18" align="absmiddle" alt="" /> Yerel Gizlilik, Uygulama Kilidi ve Güvenli Yedekleme
-
-- **Uygulama Kilidi:** 4/6/8 haneli PIN veya parola (`scrypt`, sabit zamanlı doğrulama), kaba kuvvet bekleme süresi, otomatik kilit zaman aşımı, simge durumuna küçültünce kilitleme, ilk karede sıfır parıltı kilit ve kurtarma kodu.
-- **JSON Yedekleme, Ayar Sıfırlama ve Klasör Eşitleme:** Verileri silmeden ayarları varsayılana döndürün, tek tıkla JSON yedek indirin veya seçtiğiniz yerel/senkronize klasörle (OneDrive, Google Drive, Dropbox vb.) atomik `.tmp` eşitleme ve 15 günlük anlık görüntü geçmişini kullanın.
-- **Çöp Kutusu Arama, Sıralama ve Ayrı Geri Yükleme:** Çöp kutusunda arama/sıralama/filtreleme yapın, yalnızca kategorileri veya yalnızca görevleri topluca geri yükleyin ve otomatik temizleme süresini (`Asla`, `7`, `30`, `90` gün) belirleyin.
+- **%100 Yerel Saklama:** Tüm görevleriniz, alt görevleriniz, notlarınız ve ayarlarınız yalnızca kendi bilgisayarınızda kalır.
+- **İsteğe Bağlı Uygulama Kilidi:** Planlarınızı 4, 6 veya 8 haneli PIN ya da özel şifre, boşta/küçültmede otomatik kilitleme ve tek kullanımlık kurtarma koduyla koruyun.
+- **Kendi Yedekleriniz ve Klasör Eşitleme:** Tek tıkla JSON yedeği alın veya OneDrive, Google Drive, iCloud Drive ya da Dropbox klasörünüzü bağlayarak 15 günlük otomatik yedekleme tutun.
 
 ---
 
-## <img src="assets/icons/sliders.svg" width="20" height="20" align="absmiddle" alt="" /> Kurulum ve Kullanım
+<a id="installation-tr"></a>
 
-### Gereksinimler
+## <img src="assets/icons/package.svg" width="20" height="20" align="absmiddle" alt="" /> İndirme ve Kurulum
 
-- **Windows 10 / 11 (x64)** ve Microsoft Edge WebView2 Runtime
-- **Rust araç zinciri** (`rustup` / `cargo` kararlı sürüm)
-- **Node.js 22+** ve **npm**
-- **.NET 10 SDK** _(opsiyonel; yerel WPF 640x420 kurulum/kaldırma projesini derlemek ve test etmek için)_
+| Kanal                      | Kimler İçin İdeal?                                     | Bağlantı                                                                       |
+| :------------------------- | :----------------------------------------------------- | :----------------------------------------------------------------------------- |
+| **Microsoft Store**        | Otomatik Windows güncellemeleri ve tek tıkla kurulum   | [Microsoft Store'dan İndir](https://apps.microsoft.com/detail/9mt5x1ngzjxz)    |
+| **Windows Kurulum (.exe)** | 640x420 sade kurulum ve kaldırıcı ile doğrudan kurulum | [Son Sürümü İndir](https://github.com/emirtdede/vellium-tasks/releases/latest) |
 
-### Yerel Geliştirme ve Doğrulama
+> **Agendamea'dan mı güncelliyorsunuz?** Mevcut tüm görevleriniz, kategorileriniz, notlarınız ve ayarlarınız ilk açılışta sıfır veri kaybıyla otomatik olarak aktarılır.
 
-```powershell
-git clone https://github.com/emirtdede/agendamea.git
-cd agendamea
-npm install
+---
 
-# Yerel Tauri v2 + Rust masaüstü uygulamasını geliştirme modunda başlat
-npm run tauri:dev
+## <img src="assets/icons/layers.svg" width="20" height="20" align="absmiddle" alt="" /> Geliştiriciler İçin
 
-# Rust biçimlendirme, Clippy ve birim testleri
-cargo fmt --manifest-path src-tauri/Cargo.toml --check
-cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
-npm run test:rust
+Vellium Tasks, MIT Lisansı altında açık kaynak olarak **Tauri v2**, **Rust**, **SQLite**, **React 19**, **TypeScript** ve **.NET 10 WPF** ile geliştirilmiştir. Mimari ayrıntılar, güvenlik sınırları, derleme ve test komutları için teknik belgelere göz atabilirsiniz:
 
-# TypeScript, Biome, UI ve WPF kurulum testleri + üretim derlemesi
-npm run lint
-npm run check:biome
-npm test
-npm run test:ui
-npm run test:setup
-npm run build
-npm run tauri:build
-npm run check:budget
-```
+- [Teknik Mimari ve Güvenlik Referansı](docs/architecture/ARCHITECTURE.md)
+- [Katkı ve Doğrulama Rehberi](CONTRIBUTING.md)
+- [Değişiklik Kaydı (Changelog)](CHANGELOG.md)
 
 ---
 
 ## <img src="assets/icons/scale.svg" width="20" height="20" align="absmiddle" alt="" /> Lisans ve Yayıncı
 
-**MIT Lisansı** ile lisanslanmıştır. Ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.
-
-**© 2026 Vellium Teknoloji Anonim Şirketi** - [https://vellium.dev](https://vellium.dev)
-
-- **Resmi E-posta Adresleri:** `contact@vellium.dev` · `support@vellium.dev` · `privacy@vellium.dev` · `legal@vellium.dev` · `security@vellium.dev` · `billing@vellium.dev`
-- **Canlı Yasal Belgeler:** [Yasal Merkez](https://vellium.dev/tr/yasal) · [Şirket Bilgileri](https://vellium.dev/tr/yasal/sirket-bilgileri) · [Gizlilik Politikası](https://vellium.dev/tr/yasal/gizlilik-politikasi) · [Hizmet Koşulları](https://vellium.dev/tr/yasal/hizmet-kosullari) · [Destek Politikası](https://vellium.dev/tr/yasal/destek-politikasi) · [KVKK Aydınlatma Metni](https://vellium.dev/tr/yasal/kvkk-aydinlatma-metni)
-- **Sosyal Medya ve Topluluk:** [GitHub](https://github.com/VelliumHQ) · [LinkedIn](https://www.linkedin.com/company/vellium/) · [X (Twitter)](https://x.com/VelliumDev) · [Product Hunt](https://www.producthunt.com/@vellium) · [Instagram](https://www.instagram.com/velliumdev/) · [Threads](https://www.threads.com/@velliumdev) · [Reddit](https://www.reddit.com/user/VelliumDev/) · [Discord](https://discord.gg/ur9KBZBEdj)
+- **Lisans:** [MIT Lisansı](LICENSE)
+- **Yayıncı:** **Vellium Teknoloji Anonim Şirketi** ([vellium.dev](https://vellium.dev))
+- **Destek ve İletişim:** `support@vellium.dev` · `contact@vellium.dev` · `privacy@vellium.dev` · `security@vellium.dev`
+- **Yasal Belgeler:** [Gizlilik Politikası](https://vellium.dev/tr/yasal/gizlilik-politikasi) · [Hizmet Koşulları](https://vellium.dev/tr/yasal/hizmet-kosullari) · [Şirket Bilgileri](https://vellium.dev/tr/yasal/sirket-bilgileri)

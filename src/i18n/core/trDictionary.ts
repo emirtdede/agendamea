@@ -131,7 +131,7 @@ export const TR_DICTIONARY: UiDictionary = {
   currentVersionLabel: 'Mevcut Sürüm',
   checkForUpdatesButton: 'Güncellemeleri Kontrol Et',
   checkingUpdatesLabel: 'Yeni sürüm kontrol ediliyor...',
-  upToDateLabel: 'Agendamea güncel. En son sürümü kullanıyorsunuz.',
+  upToDateLabel: 'Vellium Tasks güncel. En son sürümü kullanıyorsunuz.',
   updateAvailableLabel: 'Yeni sürüm mevcut',
   downloadAndInstallButton: 'İndir ve Güncelle',
   downloadingUpdateLabel: 'Güncelleme indiriliyor...',
@@ -192,7 +192,7 @@ export const TR_DICTIONARY: UiDictionary = {
   colorWhite: 'Beyaz',
 
   importSizeExceededError: 'Seçilen yedek dosyası 5 MB sınırını aşıyor.',
-  importInvalidBackupError: 'Seçilen dosya geçerli bir Agendamea yedeği değil.',
+  importInvalidBackupError: 'Seçilen dosya geçerli bir Vellium Tasks yedeği değil.',
   importRestoreFailedError: 'Yedek geri yüklenemedi.',
   operationFailedToast: 'İşlem tamamlanamadı. Lütfen tekrar deneyin.',
   loadFailedError: 'Veriler yüklenemedi.',
@@ -225,7 +225,7 @@ export const TR_DICTIONARY: UiDictionary = {
   onedriveOpenFolderButton: 'Klasörü Aç',
   onedriveBackupDetectedTitle: 'Bulut Yedeği Tespit Edildi',
   onedriveBackupDetectedDesc:
-    'Bulut eşitleme klasörünüzde daha önceden kaydedilmiş bir Agendamea yedeği bulundu. Verilerinizi geri yüklemek mi, yoksa yeni bir başlangıç yapmak mı istersiniz?',
+    'Bulut eşitleme klasörünüzde daha önceden kaydedilmiş bir Vellium Tasks yedeği bulundu. Verilerinizi geri yüklemek mi, yoksa yeni bir başlangıç yapmak mı istersiniz?',
   onedriveStartFreshButton: 'Yeni Başlangıç Yap',
   welcomeReplayButton: 'Başlangıç Sihirbazı',
   welcomeSkipButton: 'Atla',
@@ -233,7 +233,7 @@ export const TR_DICTIONARY: UiDictionary = {
   welcomeNextButton: 'İleri',
   welcomeStartButton: 'Planlamaya Başla',
   welcomeOpenSettingsButton: 'Bulut Ayarları',
-  welcomeStep1Title: "Agendamea'ya Hoş Geldiniz",
+  welcomeStep1Title: "Vellium Tasks'a Hoş Geldiniz",
   welcomeStep1Desc:
     'İnternetsiz çalışan, her değişikliği anında cihazınıza kaydeden sade ve hızlı günlük planlayıcınız. Şimdi kısa bir turla temel özellikleri keşfedelim.',
   welcomeStep2Title: 'Gününüzü 4 Farklı Görünümde Planlayın',
@@ -286,20 +286,20 @@ export const TR_DICTIONARY: UiDictionary = {
   closeBehaviorAsk: 'Her Zaman Sor',
   closeBehaviorTray: 'Sistem Tepsisi',
   closeBehaviorQuit: 'Tamamen Kapat',
-  closeModalTitle: 'Agendamea Kapatılsın mı?',
+  closeModalTitle: 'Vellium Tasks Kapatılsın mı?',
   closeModalDesc: 'Pencereyi kapattığınızda nasıl devam etmek istersiniz?',
   closeActionTrayTitle: 'Sistem Tepsisine Küçült',
   closeActionTrayDesc: 'Arka planda sessizce çalışır; tepsiden tek tıkla açılır.',
   closeActionQuitTitle: 'Tamamen Kapat',
   closeActionQuitDesc: 'Pencereyi ve arka plan sürecini tamamen sonlandırır.',
   closeRememberChoiceLabel: 'Tercihimi hatırla (Ayarlardan değiştirilebilir)',
-  trayOpenApp: "Agendamea'yı Aç",
+  trayOpenApp: "Vellium Tasks'ı Aç",
   launchAtStartupTitle: 'Windows ile Başlat (Tepside Sessiz Açılış)',
   launchAtStartupDesc:
-    'Bilgisayar açıldığında Agendamea arka planda sistem tepsisinde hazır başlar.',
+    'Bilgisayar açıldığında Vellium Tasks arka planda sistem tepsisinde hazır başlar.',
   globalQuickAddTitle: 'Global Hızlı Görev Kısayolu (Ctrl+Alt+N)',
   globalQuickAddDesc:
-    'Başka bir uygulamadayken Ctrl+Alt+N ile Agendamea penceresini açıp yeni görev girişine odaklanır.',
+    'Başka bir uygulamadayken Ctrl+Alt+N ile Vellium Tasks penceresini açıp yeni görev girişine odaklanır.',
   cloudPickFolderButton: 'Klasör Seç',
   cloudCustomFolderHint:
     'OneDrive, Google Drive, Dropbox veya istediğiniz bir yerel yedek klasörünü seçebilirsiniz.',
@@ -460,7 +460,7 @@ export const TR_DICTIONARY: UiDictionary = {
   aiExternalModelAutoOption: 'Otomatik (İlk algılanan model)',
   aiExternalModelCustomPlaceholder: 'Özel model adı (ör. qwen3:8b)...',
   aiExternalOfflineHint:
-    'Ollama (11434) veya LM Studio (1234) şu an kapalı görünüyor. Sunucuyu başlattığınızda Agendamea modeli otomatik algılar.',
+    'Ollama (11434) veya LM Studio (1234) şu an kapalı görünüyor. Sunucuyu başlattığınızda Vellium Tasks modeli otomatik algılar.',
   overlayNoSpeechHint:
     'Ses algılanmadı. Mikrofon seçiminizi veya gürültü filtresini kontrol edip tekrar deneyin.',
   shortcutRecordPrompt: 'Tuşlara basın...',
@@ -513,7 +513,7 @@ export const TR_DICTIONARY: UiDictionary = {
   notificationsEventUpdates: 'Uygulama Güncellemeleri',
   notificationsEventUpdatesDesc: 'Yeni sürüm bulunduğunda veya kuruluma hazır olduğunda bildir.',
   notificationsTestButton: 'Test Bildirimi Gönder',
-  notificationsTestTitle: 'Agendamea Bildirim Testi',
+  notificationsTestTitle: 'Vellium Tasks Bildirim Testi',
   notificationsTestBody: 'Bildirim kanallarınız başarıyla çalışıyor.',
   notificationTaskUpcomingTitle: 'Görevin vakti yaklaşıyor',
   notificationTaskDueTitle: 'Görevin vakti doldu',
@@ -544,7 +544,8 @@ export const TR_DICTIONARY: UiDictionary = {
   aiVoiceTtsStyleStudio: 'Net ve Yavaş',
   aiVoiceTtsPreviewButton: 'Sesi Dinle',
   aiVoiceTtsStopPreviewButton: 'Durdur',
-  aiVoiceTtsPreviewSample: 'Merhaba, ben Agendamea sesli asistanınız. Bugünkü görevleriniz hazır.',
+  aiVoiceTtsPreviewSample:
+    'Merhaba, ben Vellium Tasks sesli asistanınız. Bugünkü görevleriniz hazır.',
   aiVoicePiperSectionTitle: 'Yerel Neural Sesler (Kadın / Erkek - Piper ONNX)',
   aiVoicePiperSectionDesc:
     'İnternetsiz çalışan doğal kadın ve erkek ses paketlerini tek tıkla indirip kullanın (~60 MB, MIT / CC0).',
@@ -631,14 +632,14 @@ export const TR_DICTIONARY: UiDictionary = {
   docsApiMcpDesc: 'MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0 uç noktası',
   docsApiRagDesc: 'SQLite FTS5 + vektör RRF hibrit anlamsal görev araması çalıştırır',
   docsApiSectionDesc:
-    'Agendamea, yerel betikler ve otomasyonlar için yalnızca 127.0.0.1 üzerinde çalışan REST API ve SSE akışı sunar.',
+    'Vellium Tasks, yerel betikler ve otomasyonlar için yalnızca 127.0.0.1 üzerinde çalışan REST API ve SSE akışı sunar.',
   docsApiSectionTitle: 'Yerel REST API ve Canlı Olaylar (SSE)',
   docsApiSseDesc:
     'Görev değişiklikleri ve yapay zeka indirme ilerlemesi için canlı SSE akışına bağlanır',
   docsApiSystemInfoDesc: 'Yerel port, SQLite şema sürümü, veri tabanı boyutu ve sayaçları okur',
   docsApiUpdateTodoDesc: 'Mevcut bir görevin herhangi bir alanını ID ile günceller',
   docsDesktopOnlyNotice:
-    'CLI PATH kurulumu, terminal başlatma ve otomatik MCP istemci algılama için Agendamea Masaüstü uygulaması gerekir.',
+    'CLI PATH kurulumu, terminal başlatma ve otomatik MCP istemci algılama için Vellium Tasks Masaüstü uygulaması gerekir.',
   docsPlaygroundDesc:
     'Aşağıya doğal görev sözdizimi yazın veya bir örneğe tıklayın; tarih, saat, öncelik, etiket ve kategorilerin nasıl ayrıştırıldığını anında görün.',
   docsPlaygroundEmptyTitle: '(Görev başlığı yazın...)',
@@ -822,7 +823,7 @@ export const TR_DICTIONARY: UiDictionary = {
     'Yerel modeller siz seçmedikçe yer kaplamaz; isterseniz mevcut Ollama veya LM Studio kurulumunuzu bağlayın.',
   welcomePowerTitle: 'İsteğe Bağlı Otomasyon ve Güçlü Araçlar',
   welcomePowerDesc:
-    'Agendamea uygulamasını sade kullanın ya da dilediğinizde sevdiğiniz araçlarla bağlantıları açın.',
+    'Vellium Tasks uygulamasını sade kullanın ya da dilediğinizde sevdiğiniz araçlarla bağlantıları açın.',
   welcomePowerAssistantsTitle: 'AI Asistanlarınızla Bağlayın',
   welcomePowerAssistantsDesc:
     'Claude, Cursor veya VS Code gibi asistanları tek tıkla bağlayıp görevlerinizi birlikte planlayın.',
@@ -892,7 +893,7 @@ export const TR_DICTIONARY: UiDictionary = {
   aiLiveTestAskPlaceholder: 'Örn: Bugün hangi görevlerim var?',
   aiLiveTestAskButton: 'Sor',
   settingsTabUserGuide: 'Kullanım Kılavuzu',
-  guideHeroTitle: 'Agendamea Nasıl Kullanılır?',
+  guideHeroTitle: 'Vellium Tasks Nasıl Kullanılır?',
   guideHeroDesc:
     'Tüm özellikleri teknik terimlere boğulmadan, adım adım ve net bir dille öğrenin. Aradığınız konuyu aşağıdan hemen bulabilirsiniz.',
   guideSearchPlaceholder: 'Kılavuzda konu ara (ör. dikte, kısayol, yedekleme)...',
@@ -943,7 +944,7 @@ export const TR_DICTIONARY: UiDictionary = {
     'Veri ve Yedekleme sekmesinden tek dosyaya yedek alabilir, yedeklerinizi parola ile şifreleyebilir veya OneDrive / Google Drive klasörünüze otomatik eşitleyebilirsiniz.',
   guideSecPrivacyOpenButton: 'Yedekleme Ayarlarına Git',
   guideFaqTitle: 'Sık Sorulan Sorular',
-  guideFaqQ1: 'Agendamea internet olmadan çalışır mı?',
+  guideFaqQ1: 'Vellium Tasks internet olmadan çalışır mı?',
   guideFaqA1:
     'Evet. Görev ekleme, arama, takvim, hatırlatmalar ve kurulumunu yaptığınız yerel yapay zeka ile sesli dikte tamamen internetsiz çalışır.',
   guideFaqQ2: 'Sesli dikte hangi dilleri anlar?',
@@ -979,7 +980,7 @@ export const TR_DICTIONARY: UiDictionary = {
   aboutSpecCore: 'Çekirdek',
   aboutLocalPrivacyBanner:
     'Tüm görevleriniz, kategorileriniz, uygulama kilidiniz ve yedekleriniz tamamen cihazınızda çalışır; verileriniz bilgisayarınızdan asla çıkmaz.',
-  aboutWelcomePrompt: "Agendamea'nın temel özelliklerini ve kurulum sihirbazını yeniden açın.",
+  aboutWelcomePrompt: "Vellium Tasks'ın temel özelliklerini ve kurulum sihirbazını yeniden açın.",
   aboutOpenWelcomeButton: 'Tanıtımı Aç',
   aboutDeviceWorkspaceTitle: 'BU CİHAZDAKİ ÇALIŞMA ALANINIZ',
   aboutDeviceActiveTasks: 'AKTİF GÖREV',
@@ -1093,7 +1094,7 @@ export const TR_DICTIONARY: UiDictionary = {
     'Görevler önem ve tarihe göre 4 bölgeye ayrılır; kartları sürükleyerek veya bölgeye sağ tıklayarak hızla düzenleyebilirsiniz.',
   langRestartModalTitle: 'Dil Değişikliği İçin Yeniden Başlatma Gerekli',
   langRestartModalDesc:
-    'Agendamea hızlı açılması için her oturumda yalnızca aktif dili yükler. Seçtiğiniz dil uygulama yeniden başladığında uygulanacaktır.',
+    'Vellium Tasks hızlı açılması için her oturumda yalnızca aktif dili yükler. Seçtiğiniz dil uygulama yeniden başladığında uygulanacaktır.',
   langRestartNowButton: 'Şimdi Yeniden Başlat',
   langRestartLaterButton: 'Daha Sonra',
   langRestartPendingBanner:
@@ -1102,7 +1103,7 @@ export const TR_DICTIONARY: UiDictionary = {
   langRestartTargetLabel: 'Yeni Dil',
   appLockTitle: 'Uygulama Kilidi (PIN / Şifre)',
   appLockDesc:
-    'İsteğe bağlı olarak Agendamea uygulamasını 4, 6 veya 8 haneli PIN ya da özel şifre ile koruyun.',
+    'İsteğe bağlı olarak Vellium Tasks uygulamasını 4, 6 veya 8 haneli PIN ya da özel şifre ile koruyun.',
   appLockInfoTooltip:
     'Yerel cihazda tuzlanmış scrypt özeti olarak saklanır; açılışta ve boşta kaldığında görevlerinizi korur.',
   appLockEnableButton: 'Kilidi Etkinleştir',
@@ -1125,7 +1126,7 @@ export const TR_DICTIONARY: UiDictionary = {
   appLockAutoLock60m: '1 saat',
   appLockOnMinimizeTitle: 'Simge Durumunda veya Tepside Kilitle',
   appLockOnMinimizeDesc: 'Pencereyi küçülttüğünüzde veya tepsiye gizlediğinizde anında kilitler.',
-  appLockScreenTitle: 'Agendamea Kilitli',
+  appLockScreenTitle: 'Vellium Tasks Kilitli',
   appLockScreenSubtitle: 'Çalışma alanınızı açmak için PIN veya şifrenizi girin.',
   appLockEnterPinPlaceholder: 'PIN kodunuzu girin',
   appLockEnterPasswordPlaceholder: 'Şifrenizi girin',
@@ -1165,7 +1166,7 @@ export const TR_DICTIONARY: UiDictionary = {
   confirmResetSettingsDesc: 'Bu bölümdeki tüm ayarlar varsayılan değerlerine sıfırlansın mı?',
   confirmClearLogsDesc: 'Kaydedilen tüm teslimat günlükleri kalıcı olarak temizlensin mi?',
   confirmClearNotificationsDesc: 'Gelen kutusundaki tüm bildirimler temizlensin mi?',
-  confirmUninstallClientDesc: 'Agendamea bu istemci yapılandırmasından kaldırılsın mı?',
+  confirmUninstallClientDesc: 'Vellium Tasks bu istemci yapılandırmasından kaldırılsın mı?',
   confirmDeleteModelDesc:
     'İndirilen model dosyaları diskten silinsin mi? İstediğiniz zaman tekrar indirebilirsiniz.',
   confirmMoveCompletedDesc:
@@ -1210,7 +1211,7 @@ export const TR_DICTIONARY: UiDictionary = {
   topBarForwardLabel: 'İleri',
   githubModalTitle: 'GitHub Deposu ve Açık Kaynak',
   githubModalDesc:
-    "Agendamea'nın kaynak kodunu, sürüm notlarını ve yerel öncelikli güvenlik mimarisini resmi GitHub deposunda şeffaf biçimde inceleyebilirsiniz.",
+    "Vellium Tasks'ın kaynak kodunu, sürüm notlarını ve yerel öncelikli güvenlik mimarisini resmi GitHub deposunda şeffaf biçimde inceleyebilirsiniz.",
   githubModalItem1:
     'Kaynak kodunu, yerel SQLite veritabanı yapısını ve gizlilik mimarisini doğrudan inceleyin.',
   githubModalItem2:
@@ -1219,7 +1220,7 @@ export const TR_DICTIONARY: UiDictionary = {
   githubModalOpenButton: 'GitHub Sayfasını Aç',
   sponsorModalTitle: 'Projeye Sponsor Ol',
   sponsorModalDesc:
-    'Agendamea tamamen ücretsiz, reklamsız ve telemetrisiz olarak geliştirilmektedir. Sponsorluk tamamen isteğe bağlıdır ve projenin bağımsız sürdürülebilirliğini destekler.',
+    'Vellium Tasks tamamen ücretsiz, reklamsız ve telemetrisiz olarak geliştirilmektedir. Sponsorluk tamamen isteğe bağlıdır ve projenin bağımsız sürdürülebilirliğini destekler.',
   sponsorModalItem1: 'Uygulamanın her zaman ücretsiz, reklamsız ve hesapsız kalmasına destek olur.',
   sponsorModalItem2:
     'Windows kod imzalama sertifikalarını ve Microsoft Store paketleme giderlerini karşılar.',

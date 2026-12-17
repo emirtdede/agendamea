@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "当前版本",
   "checkForUpdatesButton": "检查更新",
   "checkingUpdatesLabel": "正在检查更新...",
-  "upToDateLabel": "Agendamea 已是最新版本。",
+  "upToDateLabel": "Vellium Tasks 已是最新版本。",
   "updateAvailableLabel": "发现新版本",
   "downloadAndInstallButton": "下载并更新",
   "downloadingUpdateLabel": "正在下载更新...",
@@ -170,7 +170,7 @@ export const dict: UiDictionary = {
   "colorLime": "青柠绿",
   "colorWhite": "纯白色",
   "importSizeExceededError": "所选备份文件超过了 5 MB 大小限制。",
-  "importInvalidBackupError": "所选文件不是有效的 Agendamea 备份文件。",
+  "importInvalidBackupError": "所选文件不是有效的 Vellium Tasks 备份文件。",
   "importRestoreFailedError": "备份恢复失败。",
   "operationFailedToast": "操作未能完成，请重试。",
   "loadFailedError": "数据加载失败。",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "云端同步已完成。",
   "onedriveOpenFolderButton": "打开文件夹",
   "onedriveBackupDetectedTitle": "检测到云端备份",
-  "onedriveBackupDetectedDesc": "在您的云端同步文件夹中发现了一个现有的 Agendamea 备份。您希望恢复先前的任务，还是全新开始？",
+  "onedriveBackupDetectedDesc": "在您的云端同步文件夹中发现了一个现有的 Vellium Tasks 备份。您希望恢复先前的任务，还是全新开始？",
   "onedriveStartFreshButton": "全新开始",
   "welcomeReplayButton": "设置向导",
   "welcomeSkipButton": "跳过",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "下一步",
   "welcomeStartButton": "开始规划",
   "welcomeOpenSettingsButton": "云端同步设置",
-  "welcomeStep1Title": "欢迎使用 Agendamea",
+  "welcomeStep1Title": "欢迎使用 Vellium Tasks",
   "welcomeStep1Desc": "您的高速、离线优先日常规划助手，每一项更改都会即时保存在您的设备上。通过下方引导快速了解核心功能。",
   "welcomeStep2Title": "在 4 种视图中规划您的日程",
   "welcomeStep2Desc": "在列表、看板、日历视图与艾森豪威尔矩阵之间自由切换，并享受流畅的拖拽整理体验。",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "每次询问",
   "closeBehaviorTray": "最小化到系统托盘",
   "closeBehaviorQuit": "彻底退出",
-  "closeModalTitle": "关闭 Agendamea？",
+  "closeModalTitle": "关闭 Vellium Tasks？",
   "closeModalDesc": "请选择关闭窗口时要执行的操作。",
   "closeActionTrayTitle": "最小化到系统托盘",
   "closeActionTrayDesc": "在后台静默运行，点击托盘图标即可随时打开。",
   "closeActionQuitTitle": "彻底退出",
   "closeActionQuitDesc": "完全关闭窗口并终止后台进程。",
   "closeRememberChoiceLabel": "记住我的选择（可在设置中修改）",
-  "trayOpenApp": "打开 Agendamea",
+  "trayOpenApp": "打开 Vellium Tasks",
   "launchAtStartupTitle": "开机自启动（启动至托盘）",
-  "launchAtStartupDesc": "在 Windows 登录时自动于系统托盘中静默启动 Agendamea。",
+  "launchAtStartupDesc": "在 Windows 登录时自动于系统托盘中静默启动 Vellium Tasks。",
   "globalQuickAddTitle": "全局快速新建任务快捷键 (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "在任意应用中按下 Ctrl+Alt+N，即可将 Agendamea 置顶并聚焦到新建任务输入框。",
+  "globalQuickAddDesc": "在任意应用中按下 Ctrl+Alt+N，即可将 Vellium Tasks 置顶并聚焦到新建任务输入框。",
   "cloudPickFolderButton": "选择文件夹",
   "cloudCustomFolderHint": "选择 OneDrive、Google Drive、Dropbox 或任意本地文件夹用于自动备份。",
   "copyDiagnosticsButton": "复制系统信息",
@@ -290,7 +290,7 @@ export const dict: UiDictionary = {
   "settingsTabSecurityDesc": "应用锁定保护与删除确认设置。",
   "settingsTabSystemDesc": "窗口行为、开机启动与软件更新。",
   "shortcutsSubtitle": "在此统一自定义所有全局及应用内键盘快捷键。",
-  "welcomeLanguageDesc": "选择您希望在 Agendamea 中使用的语言。",
+  "welcomeLanguageDesc": "选择您希望在 Vellium Tasks 中使用的语言。",
   "welcomeBenefitOffline": "支持离线使用",
   "welcomeBenefitInstant": "即时自动保存",
   "welcomeBenefitPrivate": "私密安全，无需注册账号",
@@ -410,7 +410,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "当前服务模型",
   "aiExternalModelAutoOption": "自动（首个检测到的模型）",
   "aiExternalModelCustomPlaceholder": "自定义模型名称（例如 qwen3:8b）...",
-  "aiExternalOfflineHint": "Ollama (11434) 或 LM Studio (1234) 当前似乎未运行。启动服务后，Agendamea 将自动检测模型。",
+  "aiExternalOfflineHint": "Ollama (11434) 或 LM Studio (1234) 当前似乎未运行。启动服务后，Vellium Tasks 将自动检测模型。",
   "overlayNoSpeechHint": "未检测到语音。请检查麦克风选择或降噪设置后重试。",
   "shortcutRecordPrompt": "请按下快捷键...",
   "shortcutResetDefaults": "恢复默认",
@@ -456,7 +456,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "应用更新",
   "notificationsEventUpdatesDesc": "有新版本可用或已准备好安装时发送通知。",
   "notificationsTestButton": "发送测试通知",
-  "notificationsTestTitle": "Agendamea 通知测试",
+  "notificationsTestTitle": "Vellium Tasks 通知测试",
   "notificationsTestBody": "您的通知渠道运行正常。",
   "notificationTaskUpcomingTitle": "任务即将开始",
   "notificationTaskDueTitle": "任务已到期",
@@ -487,7 +487,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "清晰舒缓",
   "aiVoiceTtsPreviewButton": "试听语音",
   "aiVoiceTtsStopPreviewButton": "停止",
-  "aiVoiceTtsPreviewSample": "你好，我是你的 Agendamea 语音助手。你今天的任务已经准备好了。",
+  "aiVoiceTtsPreviewSample": "你好，我是你的 Vellium Tasks 语音助手。你今天的任务已经准备好了。",
   "aiVoicePiperSectionTitle": "本地神经网络语音（女声 / 男声 - Piper ONNX）",
   "aiVoicePiperSectionDesc": "一键下载可选的离线自然女声与男声语音包（约 60 MB，MIT / CC0）。",
   "aiVoiceGenderFemale": "女声",
@@ -565,12 +565,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "原子化恢复或导入已校验的 JSON 备份数据",
   "docsApiMcpDesc": "MCP 2025-11-25 可流式传输 HTTP JSON-RPC 2.0 端点",
   "docsApiRagDesc": "执行 SQLite FTS5 + 向量 RRF 混合语义任务搜索",
-  "docsApiSectionDesc": "Agendamea 为脚本和集成提供仅限本地回环的 REST API 与服务器推送事件流。",
+  "docsApiSectionDesc": "Vellium Tasks 为脚本和集成提供仅限本地回环的 REST API 与服务器推送事件流。",
   "docsApiSectionTitle": "本地 REST API 与实时事件 (SSE)",
   "docsApiSseDesc": "订阅任务变更与 AI 进度的实时 SSE 事件",
   "docsApiSystemInfoDesc": "读取本地运行端口、SQLite 架构版本、数据库大小及统计数",
   "docsApiUpdateTodoDesc": "按 ID 更新现有任务的任意字段",
-  "docsDesktopOnlyNotice": "CLI PATH 安装、终端启动及自动 MCP 客户端检测需要 Agendamea 桌面端应用。",
+  "docsDesktopOnlyNotice": "CLI PATH 安装、终端启动及自动 MCP 客户端检测需要 Vellium Tasks 桌面端应用。",
   "docsPlaygroundDesc": "在下方输入自然任务语法或点击示例，即时预览日期、时间、优先级、标签与分类解析效果。",
   "docsPlaygroundEmptyTitle": "(输入任务标题...)",
   "docsPlaygroundTitle": "交互式快捷语法演练场",
@@ -703,7 +703,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "专注模式与免打扰时段",
   "welcomeFocusQuietDesc": "在深度工作或休息时段，一键静音所有通知。",
   "welcomeFocusComfortTitle": "舒适阅读与系统托盘",
-  "welcomeFocusComfortDesc": "自由调整缩放比例、字体和列表密度，让 Agendamea 安静常驻系统托盘随时待命。",
+  "welcomeFocusComfortDesc": "自由调整缩放比例、字体和列表密度，让 Vellium Tasks 安静常驻系统托盘随时待命。",
   "welcomeAiTitle": "语音听写与本地 AI",
   "welcomeAiDesc": "自然说话即可添加或查找任务、朗读笔记。仅在您主动开启时于本机私密运行。",
   "welcomeAiVoiceTitle": "免提语音听写",
@@ -777,7 +777,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "例如：我今天有哪些任务？",
   "aiLiveTestAskButton": "提问",
   "settingsTabUserGuide": "用户指南",
-  "guideHeroTitle": "如何使用 Agendamea",
+  "guideHeroTitle": "如何使用 Vellium Tasks",
   "guideHeroDesc": "用通俗清晰的语言一步步了解每项功能，没有任何晦涩的技术术语。请在下方搜索任意主题。",
   "guideSearchPlaceholder": "搜索指南主题（例如：听写、快捷键、备份）...",
   "guideSecQuickStartTitle": "添加与整理任务",
@@ -808,7 +808,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "前往 数据与备份 以导出任务、使用密码保护备份，或自动同步到您的 OneDrive、Google Drive、iCloud 或 Dropbox 文件夹。",
   "guideSecPrivacyOpenButton": "打开数据与备份",
   "guideFaqTitle": "常见问题",
-  "guideFaqQ1": "Agendamea 在没有网络连接的情况下能工作吗？",
+  "guideFaqQ1": "Vellium Tasks 在没有网络连接的情况下能工作吗？",
   "guideFaqA1": "可以。任务管理、日历规划、提醒以及已安装的本地 AI 和语音听写均完全支持离线运行。",
   "guideFaqQ2": "语音听写支持哪些语言？",
   "guideFaqA2": "默认的“自动检测”选项可自动识别英语、土耳其语及 70 多种语言。您也可以在 设置 > AI 与听写 中锁定单一语言。",
@@ -838,7 +838,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "分发渠道",
   "aboutSpecCore": "核心",
   "aboutLocalPrivacyBanner": "您的所有任务、语音听写与 AI 助手均完全在本地设备运行；您的数据绝不会离开您的电脑。",
-  "aboutWelcomePrompt": "重新打开 Agendamea 功能概览与快速设置向导。",
+  "aboutWelcomePrompt": "重新打开 Vellium Tasks 功能概览与快速设置向导。",
   "aboutOpenWelcomeButton": "打开引导",
   "aboutDeviceWorkspaceTitle": "此设备上的工作区",
   "aboutDeviceActiveTasks": "进行中任务",
@@ -867,7 +867,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "阅读障碍友好字体采用更宽的字距，减轻阅读长篇笔记时的疲劳感。",
   "appearanceAppIconTooltip": "自定义标题栏、任务栏和系统托盘中的应用图标颜色。",
   "generalDragLockTooltip": "开启后可防止意外拖拽导致任务顺序被打乱。",
-  "generalTrayTooltip": "关闭窗口后允许 Agendamea 驻留系统托盘，确保提醒准时触发。",
+  "generalTrayTooltip": "关闭窗口后允许 Vellium Tasks 驻留系统托盘，确保提醒准时触发。",
   "notifQuietHoursTooltip": "在选定时段内静音桌面通知，同时不会丢失已安排的提醒。",
   "notifChannelsTooltip": "为每类事件选择在应用内通知、桌面通知，或两者同时通知。",
   "shortcutsGlobalTooltip": "即使正在使用其他应用程序，也能快速触发任务录入或语音听写。",
@@ -920,14 +920,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Eisenhower 优先级矩阵",
   "matrixGuideTooltip": "任务按重要程度与截止日期分为 4 个象限；拖拽卡片或在任意象限右键点击即可快速整理。",
   "langRestartModalTitle": "更改语言需要重启应用",
-  "langRestartModalDesc": "为了加快启动速度，Agendamea 每次会话仅加载当前使用的语言。所选语言将在重启后生效。",
+  "langRestartModalDesc": "为了加快启动速度，Vellium Tasks 每次会话仅加载当前使用的语言。所选语言将在重启后生效。",
   "langRestartNowButton": "立即重启",
   "langRestartLaterButton": "稍后",
   "langRestartPendingBanner": "新语言已保存。下次重启应用时将以所选语言打开。",
   "langRestartCurrentLabel": "当前语言",
   "langRestartTargetLabel": "新语言",
   "appLockTitle": "应用锁 (PIN / 密码)",
-  "appLockDesc": "可选使用 4、6 或 8 位 PIN 码或自定义密码保护 Agendamea。",
+  "appLockDesc": "可选使用 4、6 或 8 位 PIN 码或自定义密码保护 Vellium Tasks。",
   "appLockInfoTooltip": "以加盐 scrypt 哈希本地存储，您的任务在启动时及闲置后保持锁定。",
   "appLockEnableButton": "启用应用锁",
   "appLockLockNowButton": "立即锁定",
@@ -948,7 +948,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 小时",
   "appLockOnMinimizeTitle": "最小化或隐藏时锁定",
   "appLockOnMinimizeDesc": "最小化窗口或隐藏到系统托盘时立即锁定。",
-  "appLockScreenTitle": "Agendamea 已锁定",
+  "appLockScreenTitle": "Vellium Tasks 已锁定",
   "appLockScreenSubtitle": "请输入您的 PIN 码或密码以解锁工作区。",
   "appLockEnterPinPlaceholder": "输入您的 PIN 码",
   "appLockEnterPasswordPlaceholder": "输入您的密码",
@@ -986,7 +986,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "确定要将此部分的所有设置恢复为默认值吗？",
   "confirmClearLogsDesc": "确定要永久删除所有已保存的投递日志吗？",
   "confirmClearNotificationsDesc": "确定要清空收件箱中的所有通知吗？",
-  "confirmUninstallClientDesc": "确定要从此客户端配置中移除 Agendamea 吗？",
+  "confirmUninstallClientDesc": "确定要从此客户端配置中移除 Vellium Tasks 吗？",
   "confirmDeleteModelDesc": "确定要从磁盘删除已下载的模型文件吗？您随时可以重新下载。",
   "confirmMoveCompletedDesc": "确定要将所有已完成任务移至回收站吗？您随时可以恢复。",
   "bulkSelectedCount": "已选择 {n} 项",
@@ -1024,13 +1024,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "后退",
   "topBarForwardLabel": "前进",
   "githubModalTitle": "GitHub 仓库与开源代码",
-  "githubModalDesc": "在官方 GitHub 仓库中透明查看 Agendamea 的源代码、发布说明与本地优先安全架构。",
+  "githubModalDesc": "在官方 GitHub 仓库中透明查看 Vellium Tasks 的源代码、发布说明与本地优先安全架构。",
   "githubModalItem1": "直接审查源代码、本地 SQLite 存储结构与隐私保护架构。",
   "githubModalItem2": "提交问题、建议工作区改进或请求 Windows 桌面体验增强。",
   "githubModalItem3": "跟踪发布历史、更新日志与开源社区贡献。",
   "githubModalOpenButton": "打开 GitHub 页面",
   "sponsorModalTitle": "赞助此项目",
-  "sponsorModalDesc": "Agendamea 完全免费、无广告且无遥测。赞助完全自愿，用于支持项目的长期独立维护。",
+  "sponsorModalDesc": "Vellium Tasks 完全免费、无广告且无遥测。赞助完全自愿，用于支持项目的长期独立维护。",
   "sponsorModalItem1": "助力应用始终保持免费、无广告、免账号。",
   "sponsorModalItem2": "用于 Windows 代码签名证书及 Microsoft Store 打包维护。",
   "sponsorModalItem3": "支持持续的 Windows 11 更新、73 种语言本地化和持续维护。",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. 本地优先（离线优先）的数据架构",
         "paragraphs": [
-          "Agendamea 由 Vellium Teknoloji Anonim Şirketi (vellium.dev) 构建，采用严格的本地优先隐私架构。您创建的所有任务、可选的开始与截止日期、子任务、备注、分类及主题设置均仅存储在您自己的设备上 (%APPDATA%\\Agendamea)。",
+          "Vellium Tasks 由 Vellium Teknoloji Anonim Şirketi (vellium.dev) 构建，采用严格的本地优先隐私架构。您创建的所有任务、可选的开始与截止日期、子任务、备注、分类及主题设置均仅存储在您自己的设备上 (%APPDATA%\\vellium-tasks)。",
           "您的任何任务数据都不会被传输至 Vellium 服务器、出售给第三方，或用于广告投放与用户画像分析。",
-          "使用可选的“本地 AI 与语音听写”(v1.1.0) 功能时，来自您所选麦克风的音频会经过本地降噪过滤和自适应语音活动检测 (VAD)，并严格在设备内存中通过本地 Whisper.cpp 完成转录；绝不会将任何音频写入磁盘或上传至云端。可选的外部引擎 (Ollama / LM Studio) 仅通过本地环回地址 (127.0.0.1) 进行连接。可选的 Apache 2.0 / MIT 模型权重文件仅保存在您的本地应用数据文件夹中，且可一键删除。",
           "任务提醒、Windows 桌面通知、专注模式配置以及自定义键盘快捷键 100% 在您的设备本地运行，无需任何推送通知中继服务器。"
         ]
       },
       {
         "heading": "2. 零遥测、零追踪与零分析",
         "paragraphs": [
-          "Agendamea 不包含任何分析追踪器、广告标识符或行为遥测代码。本应用可在完全离线状态下以完整功能运行。"
+          "Vellium Tasks 不包含任何分析追踪器、广告标识符或行为遥测代码。本应用可在完全离线状态下以完整功能运行。"
         ]
       },
       {
         "heading": "3. 更新策略、可选云盘文件夹与数据可携性",
         "paragraphs": [
           "对于通过 Microsoft Store 安装的版本，应用更新完全由 Microsoft Store 管理，应用本身不会查询外部更新端点（符合 Microsoft Store 政策 10.2.7）。直接从 GitHub 获取的桌面构建版本会对 GitHub Releases 执行只读 HTTPS 检查，并进行 SHA-512 完整性校验。",
-          "启用可选的“云端文件夹同步”（OneDrive、Google Drive、iCloud Drive、Dropbox）时，Agendamea 绝不会访问您的云盘凭据或 OAuth 令牌 - 它仅向您指定的文件夹写入本地 JSON 备份文件。您可以随时导出、恢复或永久删除所有本地数据。",
+          "启用可选的“云端文件夹同步”（OneDrive、Google Drive、iCloud Drive、Dropbox）时，Vellium Tasks 绝不会访问您的云盘凭据或 OAuth 令牌 - 它仅向您指定的文件夹写入本地 JSON 备份文件。您可以随时导出、恢复或永久删除所有本地数据。",
           "官方隐私政策：https://vellium.dev/en/legal/privacy · 隐私咨询联系邮箱：privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. 许可授予与允许的用途",
         "paragraphs": [
-          "Agendamea 由 Vellium Teknoloji Anonim Şirketi（Microsoft Store ID：9MT5X1NGZJXZ）依据 MIT 许可协议及 Microsoft Store 标准应用程序许可条款提供，适用于个人及商业任务管理用途。"
+          "Vellium Tasks 由 Vellium Teknoloji Anonim Şirketi（Microsoft Store ID：9MT5X1NGZJXZ）依据 MIT 许可协议及 Microsoft Store 标准应用程序许可条款提供，适用于个人及商业任务管理用途。"
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. 免责声明与知识产权",
         "paragraphs": [
-          "本软件按“原样”提供，不附带任何形式的明示或暗示保证。Agendamea 名称、徽标及 Vellium 品牌标识均归 Vellium Teknoloji Anonim Şirketi (vellium.dev) 所有。",
+          "本软件按“原样”提供，不附带任何形式的明示或暗示保证。Vellium Tasks 名称、徽标及 Vellium 品牌标识均归 Vellium Teknoloji Anonim Şirketi (vellium.dev) 所有。",
           "服务条款：https://vellium.dev/en/legal/terms · 公司信息：https://vellium.dev/en/legal/company-information · 法律联系邮箱：legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "最后更新：2026 年 11 月 24 日 · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Agendamea 许可协议 (MIT)",
+        "heading": "1. Vellium Tasks 许可协议 (MIT)",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev)。依据 MIT 许可协议发布。"
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. 第三方开源组件致谢",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Optional Local AI runtimes & models: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 & Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. 键盘操作、缩放与屏幕阅读器无障碍支持",
         "paragraphs": [
-          "Agendamea 专为符合 WCAG 2.1 AA 对比度标准而设计，提供高对比度模式、减少动态效果、80%-150% 界面缩放 (Ctrl + / - / 0)、右键上下文菜单，以及可在“设置 > 常规”中完全自定义的全局及应用内键盘快捷键（新建任务、搜索、视图切换、调整排序、设置与语音听写）。"
+          "Vellium Tasks 专为符合 WCAG 2.1 AA 对比度标准而设计，提供高对比度模式、减少动态效果、80%-150% 界面缩放 (Ctrl + / - / 0)、右键上下文菜单，以及可在“设置 > 常规”中完全自定义的全局及应用内键盘快捷键（新建任务、搜索、视图切换、调整排序、设置与语音听写）。"
         ]
       },
       {

@@ -10,15 +10,15 @@ export const TR_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
       {
         heading: '1. Yerel Öncelikli (Offline-First) Veri Mimarisi',
         paragraphs: [
-          'Agendamea, Vellium Teknoloji Anonim Şirketi (vellium.dev) tarafından gizlilik öncelikli olarak geliştirilmiştir. Oluşturduğunuz tüm görevler, tarihler, alt görevler, notlar, kategoriler ve tercihler yalnızca cihazınızda (%APPDATA%\\Agendamea\\agendamea.db SQLite WAL veritabanı) saklanır.',
-          'Hiçbir görev verisi Vellium sunucularına aktarılmaz, üçüncü taraflarla paylaşılmaz veya reklam/profilleme amacıyla işlenmez. Yerel tanılama günlükleri (%APPDATA%\\Agendamea\\logs) gizli anahtar ve kimlik bilgilerini maskeler.',
-          'Hatırlatmalar, Windows masaüstü bildirimleri, Odak Modu profilleri, Uygulama Kilidi PIN koruması ve özelleştirilebilir klavye kısayolları harici sunucular olmadan %100 cihaz içinde çalışır.',
+          'Vellium Tasks, Vellium Teknoloji Anonim Şirketi (vellium.dev) tarafından gizlilik öncelikli olarak geliştirilmiştir. Oluşturduğunuz tüm görevler, tarihler, alt görevler, notlar, kategoriler ve tercihler yalnızca cihazınızda (%APPDATA%\\vellium-tasks\\vellium-tasks.db SQLite WAL veritabanı) saklanır.',
+          'Hiçbir görev verisi Vellium sunucularına aktarılmaz, üçüncü taraflarla paylaşılmaz veya reklam/profilleme amacıyla işlenmez. Yerel tanılama günlükleri (%APPDATA%\\vellium-tasks\\logs) gizli anahtar ve kimlik bilgilerini maskeler.',
+          'Hatırlatmalar, akıllı doğal dil görev çözümleme, uyarlanabilir kategori önerileri, çevrimdışı Windows sözlüğüyle yazım denetimi, Windows masaüstü bildirimleri, Odak Modu profilleri, Uygulama Kilidi PIN koruması ve özelleştirilebilir klavye kısayolları harici sunucular olmadan %100 cihaz içinde çalışır. İsteğe bağlı Windows 11 Sesle Yazma (Win + H) yalnızca siz başlattığınızda açılır ve Windows Konuşma gizliliği ayarlarınıza tabidir.',
         ],
       },
       {
         heading: '2. Telemetri, İzleme ve Analitik Yokluğu',
         paragraphs: [
-          'Agendamea içinde hiçbir kullanıcı izleme kodu, analitik izleyicisi, reklam kimliği veya davranışsal telemetri bulunmaz; uygulama internet bağlantısı olmadan tam kapasiteyle çalışır.',
+          'Vellium Tasks içinde hiçbir kullanıcı izleme kodu, analitik izleyicisi, reklam kimliği veya davranışsal telemetri bulunmaz; uygulama internet bağlantısı olmadan tam kapasiteyle çalışır.',
         ],
       },
       {
@@ -39,7 +39,7 @@ export const TR_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
       {
         heading: '1. Lisans Kapsamı ve Kullanım Hakkı',
         paragraphs: [
-          'Agendamea, Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) tarafından MIT Açık Kaynak Lisansı ve Microsoft Store Standart Uygulama Lisans Koşulları kapsamında kişisel ve ticari kullanım için ücretsiz sunulmaktadır.',
+          'Vellium Tasks, Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) tarafından MIT Açık Kaynak Lisansı ve Microsoft Store Standart Uygulama Lisans Koşulları kapsamında kişisel ve ticari kullanım için ücretsiz sunulmaktadır.',
         ],
       },
       {
@@ -51,7 +51,7 @@ export const TR_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
       {
         heading: '3. Garanti Reddi ve Fikri Mülkiyet',
         paragraphs: [
-          'Yazılım, yasaların izin verdiği azami ölçüde herhangi bir garanti olmaksızın "olduğu gibi" (AS-IS) sunulur. Agendamea adı, amblemi ve Vellium markası Vellium Teknoloji Anonim Şirketi (vellium.dev) mülkiyetindedir.',
+          'Yazılım, yasaların izin verdiği azami ölçüde herhangi bir garanti olmaksızın "olduğu gibi" (AS-IS) sunulur. Vellium Tasks adı, amblemi ve Vellium markası Vellium Teknoloji Anonim Şirketi (vellium.dev) mülkiyetindedir.',
           'Hizmet Koşulları: https://vellium.dev/tr/yasal/hizmet-kosullari · Şirket Bilgileri: https://vellium.dev/tr/yasal/sirket-bilgileri · Hukuki İletişim: legal@vellium.dev',
         ],
       },
@@ -89,7 +89,7 @@ export const TR_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
     subtitle: TR_DICTIONARY.legalLastUpdated,
     sections: [
       {
-        heading: '1. Agendamea Lisansı (MIT) ve Ticari Uyumluluk',
+        heading: '1. Vellium Tasks Lisansı (MIT) ve Ticari Uyumluluk',
         paragraphs: [
           '© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). Bu yazılım MIT Lisansı ile lisanslanmıştır. Tüm çalışma zamanı bağımlılıkları yalnızca izinli açık kaynak lisanslarından (MIT, Apache 2.0, BSD, ISC, Kamu Malı; sıfır GPL/LGPL çalışma zamanı bağımlılığı) seçilmiştir.',
         ],
@@ -97,7 +97,7 @@ export const TR_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
       {
         heading: '2. Üçüncü Taraf Açık Kaynak Bileşenleri',
         paragraphs: [
-          'Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Kamu Malı) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · İsteğe bağlı Yerel Yapay Zekâ motorları ve modelleri: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 & Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0).',
+          'Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Kamu Malı) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT).',
         ],
       },
     ],
@@ -110,7 +110,7 @@ export const TR_LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocumentContent> = {
       {
         heading: '1. Klavye, Yakınlaştırma ve Ekran Okuyucu Erişilebilirliği',
         paragraphs: [
-          'Agendamea, WCAG 2.2 AA kontrast hedefleri, Yüksek Kontrast Modu, Azaltılmış Hareket, Güçlü Odak Halkası, %80-%150 Yakınlaştırma (Ctrl + / - / 0), ARIA semantik kontrolleri, özelleştirilebilir global ve uygulama içi klavye kısayolları ile G-akoru hızlı gezinti desteğiyle tasarlanmıştır.',
+          'Vellium Tasks, WCAG 2.2 AA kontrast hedefleri, Yüksek Kontrast Modu, Azaltılmış Hareket, Güçlü Odak Halkası, %80-%150 Yakınlaştırma (Ctrl + / - / 0), ARIA semantik kontrolleri, özelleştirilebilir global ve uygulama içi klavye kısayolları ile G-akoru hızlı gezinti desteğiyle tasarlanmıştır.',
         ],
       },
       {

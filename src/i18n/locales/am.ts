@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "የአሁኑ ስሪት",
   "checkForUpdatesButton": "ዝማኔዎችን ያረጋግጡ",
   "checkingUpdatesLabel": "ዝማኔዎችን በመፈተሽ ላይ...",
-  "upToDateLabel": "Agendamea ወቅታዊ ነው።",
+  "upToDateLabel": "Vellium Tasks ወቅታዊ ነው።",
   "updateAvailableLabel": "አዲስ ስሪት አለ",
   "downloadAndInstallButton": "አውርድ እና አዘምን",
   "downloadingUpdateLabel": "ዝማኔን በማውረድ ላይ...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "የክላውድ ማመሳሰል ተጠናቋል።",
   "onedriveOpenFolderButton": "አቃፊ ክፈት",
   "onedriveBackupDetectedTitle": "የክላውድ ምትኬ ተገኝቷል",
-  "onedriveBackupDetectedDesc": "በክላውድ ማመሳሰል አቃፊዎ ውስጥ ነባር የ Agendamea ምትኬ ተገኝቷል። ቀዳሚ ተግባራትን መመለስ ወይስ አዲስ መጀመር ይፈልጋሉ?",
+  "onedriveBackupDetectedDesc": "በክላውድ ማመሳሰል አቃፊዎ ውስጥ ነባር የ Vellium Tasks ምትኬ ተገኝቷል። ቀዳሚ ተግባራትን መመለስ ወይስ አዲስ መጀመር ይፈልጋሉ?",
   "onedriveStartFreshButton": "አዲስ ጀምር",
   "welcomeReplayButton": "የማዋቀር አዋቂ",
   "welcomeSkipButton": "ዝለል",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "ቀጣይ",
   "welcomeStartButton": "ማቀድ ጀምር",
   "welcomeOpenSettingsButton": "የክላውድ ቅንብሮች",
-  "welcomeStep1Title": "ወደ Agendamea እንኳን በደህና መጡ",
+  "welcomeStep1Title": "ወደ Vellium Tasks እንኳን በደህና መጡ",
   "welcomeStep1Desc": "እያንዳንዱን ለውጥ ወዲያውኑ በመሳሪያዎ ላይ የሚያስቀምጥ ፈጣን ከመስመር ውጭ ዕለታዊ እቅድ አውጪ። ዋና ባህሪያትን ከታች ይመልከቱ።",
   "welcomeStep2Title": "ቀንዎን በ 4 እይታዎች ያቅዱ",
   "welcomeStep2Desc": "በዝርዝር፣ ካንባን ሰሌዳ፣ የቀን መቁጠሪያ እና አይዘንሃወር ማትሪክስ መካከል በቀላሉ በመጎተት ይቀያይሩ።",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "ሁልጊዜ ጠይቅ",
   "closeBehaviorTray": "የስርዓት ትሪ",
   "closeBehaviorQuit": "ሙሉ በሙሉ ውጣ",
-  "closeModalTitle": "Agendamea ይዘጋ?",
+  "closeModalTitle": "Vellium Tasks ይዘጋ?",
   "closeModalDesc": "መስኮቱን ሲዘጉ ምን እንደሚሆን ይምረጡ።",
   "closeActionTrayTitle": "ወደ ስርዓት ትሪ አሳንስ",
   "closeActionTrayDesc": "ከበስተጀርባ በጸጥታ ይቆያል; ለመክፈት የትሪ አዶውን ጠቅ ያድርጉ።",
   "closeActionQuitTitle": "ሙሉ በሙሉ ውጣ",
   "closeActionQuitDesc": "መስኮቱን እና የጀርባ ሂደቱን ሙሉ በሙሉ ይዘጋል።",
   "closeRememberChoiceLabel": "ምርጫዬን አስታውስ (በቅንብሮች ውስጥ ይቀየራል)",
-  "trayOpenApp": "Agendamea ክፈት",
+  "trayOpenApp": "Vellium Tasks ክፈት",
   "launchAtStartupTitle": "Windows ሲጀምር አስነሳ (በትሪ ውስጥ ጀምር)",
-  "launchAtStartupDesc": "ወደ Windows ሲገቡ Agendamea በስርዓት ትሪ ውስጥ በጸጥታ ይጀምራል።",
+  "launchAtStartupDesc": "ወደ Windows ሲገቡ Vellium Tasks በስርዓት ትሪ ውስጥ በጸጥታ ይጀምራል።",
   "globalQuickAddTitle": "ዓለም አቀፍ ፈጣን ተግባር አቋራጭ (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "Agendamea ን ወደ ፊት ለማምጣት እና አዲስ ተግባር ለማስገባት ከማንኛውም መተግበሪያ Ctrl+Alt+N ይጫኑ።",
+  "globalQuickAddDesc": "Vellium Tasks ን ወደ ፊት ለማምጣት እና አዲስ ተግባር ለማስገባት ከማንኛውም መተግበሪያ Ctrl+Alt+N ይጫኑ።",
   "cloudPickFolderButton": "አቃፊ ምረጥ",
   "cloudCustomFolderHint": "ለራስ-ሰር ምትኬዎች OneDrive, Google Drive, Dropbox ወይም ማንኛውንም አካባቢያዊ አቃፊ ይምረጡ።",
   "copyDiagnosticsButton": "የስርዓት መረጃ ቅዳ",
@@ -290,7 +290,7 @@ export const dict: UiDictionary = {
   "settingsTabSecurityDesc": "የመተግበሪያ መቆለፊያ ጥበቃ እና የመሰረዝ ማረጋገጫ።",
   "settingsTabSystemDesc": "የመስኮት ባህሪ፣ የጅምር አማራጮች እና የሶፍትዌር ዝማኔዎች።",
   "shortcutsSubtitle": "ሁሉንም ዓለም አቀፍ እና የመተግበሪያ ቁልፍ አቋራጮችን በአንድ ቦታ ያብጁ።",
-  "welcomeLanguageDesc": "በ Agendamea ውስጥ መጠቀም የሚፈልጉትን ቋንቋ ይምረጡ።",
+  "welcomeLanguageDesc": "በ Vellium Tasks ውስጥ መጠቀም የሚፈልጉትን ቋንቋ ይምረጡ።",
   "welcomeBenefitOffline": "ከመስመር ውጭ ይሰራል",
   "welcomeBenefitInstant": "ፈጣን ራስ-ሰር ማስቀመጥ",
   "welcomeBenefitPrivate": "የግል እና መለያ አያስፈልግም",
@@ -410,7 +410,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "ንቁ የአገልጋይ ሞዴል",
   "aiExternalModelAutoOption": "ራስ-ሰር (የመጀመሪያ የተገኘ ሞዴል)",
   "aiExternalModelCustomPlaceholder": "ብጁ የሞዴል ስም (ለምሳሌ qwen3:8b)...",
-  "aiExternalOfflineHint": "Ollama (11434) ወይም LM Studio (1234) ከመስመር ውጭ ይመስላል። አገልጋዩን ሲያስነሱ Agendamea ሞዴሉን በራስ-ሰር ያገኛል።",
+  "aiExternalOfflineHint": "Ollama (11434) ወይም LM Studio (1234) ከመስመር ውጭ ይመስላል። አገልጋዩን ሲያስነሱ Vellium Tasks ሞዴሉን በራስ-ሰር ያገኛል።",
   "overlayNoSpeechHint": "ምንም ንግግር አልተገኘም። የማይክሮፎን ምርጫዎን ወይም የጫጫታ ማጣሪያውን ያረጋግጡና እንደገና ይሞክሩ።",
   "shortcutRecordPrompt": "ቁልፎችን ይጫኑ...",
   "shortcutResetDefaults": "ነባሪዎችን መልስ",
@@ -456,7 +456,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "የመተግበሪያ ዝማኔዎች",
   "notificationsEventUpdatesDesc": "አዲስ ስሪት ሲገኝ ወይም ለመጫን ዝግጁ ሲሆን አሳውቅ።",
   "notificationsTestButton": "የሙከራ ማሳወቂያ ላክ",
-  "notificationsTestTitle": "የ Agendamea ማሳወቂያ ሙከራ",
+  "notificationsTestTitle": "የ Vellium Tasks ማሳወቂያ ሙከራ",
   "notificationsTestBody": "የማሳወቂያ ቻናሎችዎ በትክክል እየሰሩ ናቸው።",
   "notificationTaskUpcomingTitle": "ተግባር በቅርቡ ይጀምራል",
   "notificationTaskDueTitle": "የተግባሩ ጊዜ አሁን ደርሷል",
@@ -487,7 +487,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "ግልጽ እና ቀርፋፋ",
   "aiVoiceTtsPreviewButton": "ድምጽ አዳምጥ",
   "aiVoiceTtsStopPreviewButton": "አቁም",
-  "aiVoiceTtsPreviewSample": "ሰላም፣ እኔ የእርስዎ Agendamea የድምጽ ረዳት ነኝ። የዛሬ ተግባራትዎ ዝግጁ ናቸው።",
+  "aiVoiceTtsPreviewSample": "ሰላም፣ እኔ የእርስዎ Vellium Tasks የድምጽ ረዳት ነኝ። የዛሬ ተግባራትዎ ዝግጁ ናቸው።",
   "aiVoicePiperSectionTitle": "አካባቢያዊ ኒውራል ድምጾች (ሴት / ወንድ - Piper ONNX)",
   "aiVoicePiperSectionDesc": "በአንድ ጠቅታ አማራጭ ከመስመር ውጭ ተፈጥሯዊ የሴት እና የወንድ ድምጽ ጥቅሎችን ያውርዱ (~60 MB, MIT / CC0)።",
   "aiVoiceGenderFemale": "ሴት",
@@ -565,12 +565,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "የተረጋገጠ JSON ምትኬን በሙሉነት መልስ ወይም አስገባ",
   "docsApiMcpDesc": "MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0 መጨረሻ ነጥብ",
   "docsApiRagDesc": "በSQLite FTS5 + Vector RRF ድብልቅ ትርጉም ፍለጋ አሂድ",
-  "docsApiSectionDesc": "Agendamea ለስክሪፕቶች እና ውህደቶች የአካባቢ loopback REST API እና ቀጥታ SSE ዥረት ይሰጣል።",
+  "docsApiSectionDesc": "Vellium Tasks ለስክሪፕቶች እና ውህደቶች የአካባቢ loopback REST API እና ቀጥታ SSE ዥረት ይሰጣል።",
   "docsApiSectionTitle": "የአካባቢ REST API እና ቀጥታ ክስተቶች (SSE)",
   "docsApiSseDesc": "ለተግባር ለውጦች እና የAI እድገት ቀጥታ SSE ክስተቶችን ተመዝገብ",
   "docsApiSystemInfoDesc": "የአካባቢ ወደብ፣ የSQLite ንድፍ ስሪት፣ የዳታቤዝ መጠን እና ቆጣሪዎችን አንብብ",
   "docsApiUpdateTodoDesc": "የነባር ተግባር ማንኛውንም መስክ በID አዘምን",
-  "docsDesktopOnlyNotice": "የCLI PATH ጭነት፣ ተርሚናል መክፈት እና ራስ-ሰር የMCP ደንበኛ ማወቅ Agendamea Desktop ይፈልጋሉ።",
+  "docsDesktopOnlyNotice": "የCLI PATH ጭነት፣ ተርሚናል መክፈት እና ራስ-ሰር የMCP ደንበኛ ማወቅ Vellium Tasks Desktop ይፈልጋሉ።",
   "docsPlaygroundDesc": "ቀኖች፣ ሰዓት፣ ቅድሚያ፣ መለያዎች እና ምድቦች እንዴት እንደሚተነተኑ ለማየት ከታች ይጻፉ ወይም ምሳሌ ይምረጡ።",
   "docsPlaygroundEmptyTitle": "(የተግባር ርዕስ ይጻፉ...)",
   "docsPlaygroundTitle": "በይነተገናኝ ፈጣን አገባብ መሞከሪያ",
@@ -703,7 +703,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "የትኩረት ሁነታ እና ጸጥታ ሰዓታት",
   "welcomeFocusQuietDesc": "በጥልቅ ሥራ ወይም በእረፍት ሰዓታት ማንቂያዎችን በአንድ ጠቅታ ጸጥ ያድርጉ።",
   "welcomeFocusComfortTitle": "ምቹ ንባብ እና የስርዓት ትሪ",
-  "welcomeFocusComfortDesc": "ማጉላትን፣ ቅርጸ-ቁምፊዎችን እና የዝርዝር ጥግግትን ያስተካክሉ፤ Agendamea በስርዓት ትሪ ውስጥ ዝግጁ ይሁን።",
+  "welcomeFocusComfortDesc": "ማጉላትን፣ ቅርጸ-ቁምፊዎችን እና የዝርዝር ጥግግትን ያስተካክሉ፤ Vellium Tasks በስርዓት ትሪ ውስጥ ዝግጁ ይሁን።",
   "welcomeAiTitle": "የድምጽ ቃላት መጻፍ እና በመሣሪያ ላይ AI",
   "welcomeAiDesc": "ተግባራትን ለመጨመር ወይም ለመፈለግ በተፈጥሮ ይናገሩ እና ማስታወሻዎችን ያዳምጡ። ሲያበሩት ብቻ በኮምፒውተርዎ ላይ ይሰራል።",
   "welcomeAiVoiceTitle": "ያለ እጅ የድምጽ ቃላት መጻፍ",
@@ -713,7 +713,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "የግዴታ ማውረድ የለም",
   "welcomeAiZeroDownloadDesc": "አማራጭ የአካባቢ ሞዴሎች ሳይመርጡ አይጫኑም፣ ወይም ያለዎትን Ollama / LM Studio ያገናኙ።",
   "welcomePowerTitle": "አማራጭ አውቶሜሽን እና ኃይለኛ መሳሪያዎች",
-  "welcomePowerDesc": "Agendamea ቀላል ይሁን ወይም ሲፈልጉ ተወዳጅ መሳሪያዎችዎን የሚያገናኙ ተጨማሪ ባህሪያትን ይክፈቱ።",
+  "welcomePowerDesc": "Vellium Tasks ቀላል ይሁን ወይም ሲፈልጉ ተወዳጅ መሳሪያዎችዎን የሚያገናኙ ተጨማሪ ባህሪያትን ይክፈቱ።",
   "welcomePowerAssistantsTitle": "የAI ረዳቶችዎን ያገናኙ",
   "welcomePowerAssistantsDesc": "ረዳትዎ ተግባራትን ከእርስዎ ጋር እንዲያቅድ Claude፣ Cursor ወይም VS Code በአንድ ጠቅታ ያገናኙ።",
   "welcomePowerAutomationTitle": "የስራ ፍሰት ማንቂያዎች እና ተርሚናል",
@@ -777,7 +777,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "ለምሳሌ፡ ዛሬ ምን ተግባራት አሉኝ?",
   "aiLiveTestAskButton": "ጠይቅ",
   "settingsTabUserGuide": "የተጠቃሚ መመሪያ",
-  "guideHeroTitle": "Agendamea እንዴት መጠቀም እንደሚቻል",
+  "guideHeroTitle": "Vellium Tasks እንዴት መጠቀም እንደሚቻል",
   "guideHeroDesc": "ያለ ምንም ቴክኒካዊ ቃላት እያንዳንዱን ባህሪ ደረጃ በደረጃ በቀላል እና ግልጽ ቋንቋ ይማሩ። ማንኛውንም ርዕስ ከዚህ በታች ይፈልጉ።",
   "guideSearchPlaceholder": "የመመሪያ ርዕሶችን ይፈልጉ (ለምሳሌ ቃል መጻፍ፣ አቋራጮች፣ ምትኬ)...",
   "guideSecQuickStartTitle": "ተግባራትን ማከል እና ማደራጀት",
@@ -808,7 +808,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "ተግባራትዎን ወደ ውጭ ለመላክ፣ ምትኬዎችን በይለፍ ቃል ለመጠበቅ ወይም ከOneDrive፣ Google Drive፣ iCloud ወይም Dropbox አቃፊዎ ጋር በራስ-ሰር ለማመሳሰል ውሂብ እና ምትኬን ይጎብኙ።",
   "guideSecPrivacyOpenButton": "ውሂብ እና ምትኬን ክፈት",
   "guideFaqTitle": "በተደጋጋሚ የሚጠየቁ ጥያቄዎች",
-  "guideFaqQ1": "Agendamea ያለ በይነመረብ ግንኙነት ይሰራል?",
+  "guideFaqQ1": "Vellium Tasks ያለ በይነመረብ ግንኙነት ይሰራል?",
   "guideFaqA1": "አዎ። ተግባራትን ማስተዳደር፣ የቀን መቁጠሪያ እቅድ ማውጣት፣ አስታዋሾች እና የተጫነው የአካባቢ AI እና የድምጽ ቃል መጻፍ ሁሉም ሙሉ በሙሉ ያለ በይነመረብ ይሰራሉ።",
   "guideFaqQ2": "የድምጽ ቃል መጻፍ የትኞቹን ቋንቋዎች ይደግፋል?",
   "guideFaqA2": "ነባሪው \"በራስ-ሰር አግኝ\" አማራጭ እንግሊዝኛን፣ ቱርክኛን እና ከ70 በላይ ቋንቋዎችን በራስ-ሰር ይረዳል። በቅንብሮች > AI እና ቃል መጻፍ ውስጥ አንድ ቋንቋ መቆለፍም ይችላሉ።",
@@ -838,7 +838,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "ስርጭት",
   "aboutSpecCore": "ዋና ሞተር",
   "aboutLocalPrivacyBanner": "ሁሉም ተግባሮችዎ፣ ምድቦችዎ፣ የመተግበሪያ ቁልፍዎ እና ምትኬዎችዎ ሙሉ በሙሉ በመሳሪያዎ ላይ ብቻ ይቀመጣሉ።",
-  "aboutWelcomePrompt": "የAgendamea ባህሪያት መግለጫን እና ፈጣን የማዋቀሪያ አዋቂን እንደገና ይክፈቱ።",
+  "aboutWelcomePrompt": "የVellium Tasks ባህሪያት መግለጫን እና ፈጣን የማዋቀሪያ አዋቂን እንደገና ይክፈቱ።",
   "aboutOpenWelcomeButton": "መግለጫ ክፈት",
   "aboutDeviceWorkspaceTitle": "በዚህ መሣሪያ ላይ ያለ የሥራ ቦታ",
   "aboutDeviceActiveTasks": "ንቁ ተግባሮች",
@@ -867,7 +867,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "ለማንበብ ችግር ምቹ ፊደል በረጅም ማስታወሻዎች ላይ የንባብ ድካምን ለመቀነስ ሰፊ የፊደል ክፍተት ይጠቀማል።",
   "appearanceAppIconTooltip": "በርዕስ አሞሌ፣ በተግባር አሞሌ እና በስርዓት ትሪ ውስጥ ያለውን የመተግበሪያ አዶ ቀለም ያብጃል።",
   "generalDragLockTooltip": "ሲነቃ ተግባሮች በአጋጣሚ ተጎትተው ቅደም ተከተላቸው እንዳይዛባ ይከላከላል።",
-  "generalTrayTooltip": "መስኮቱን ሲዘጉ Agendamea ለአስታዋሾች በስርዓት ትሪ ውስጥ ዝግጁ ሆኖ እንዲቆይ ያስችላል።",
+  "generalTrayTooltip": "መስኮቱን ሲዘጉ Vellium Tasks ለአስታዋሾች በስርዓት ትሪ ውስጥ ዝግጁ ሆኖ እንዲቆይ ያስችላል።",
   "notifQuietHoursTooltip": "የተያዙ አስታዋሾችን ሳያጡ በመረጡት ሰዓት የዴስክቶፕ ማሳወቂያዎችን ድምጽ ያጠፋል።",
   "notifChannelsTooltip": "እያንዳንዱ ክስተት በመተግበሪያው ውስጥ፣ በዴስክቶፕ ላይ ወይም በሁለቱም እንዲያሳውቅ ይምረጡ።",
   "shortcutsGlobalTooltip": "በሌሎች መተግበሪያዎች ውስጥ ሲሰሩም እንኳ ፈጣን የተግባር መጨመሪያን ወዲያውኑ ይከፍታል።",
@@ -920,14 +920,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "የEisenhower ቅድሚያ ማትሪክስ",
   "matrixGuideTooltip": "ተግባሮች በአስፈላጊነት እና በማብቂያ ቀን በ4 ክፍሎች ይመደባሉ፤ በፍጥነት ለማደራጀት ካርዶችን ይጎትቱ ወይም በማንኛውም ክፍል ላይ በቀኝ ጠቅ ያድርጉ።",
   "langRestartModalTitle": "ቋንቋ ለመቀየር ዳግም ማስጀመር ያስፈልጋል",
-  "langRestartModalDesc": "ለፈጣን አጀማመር Agendamea በእያንዳንዱ ክፍለ ጊዜ አንድ ንቁ ቋንቋ ብቻ ይጭናል። የመረጡት ቋንቋ መተግበሪያው ዳግም ሲጀምር ተግባራዊ ይሆናል።",
+  "langRestartModalDesc": "ለፈጣን አጀማመር Vellium Tasks በእያንዳንዱ ክፍለ ጊዜ አንድ ንቁ ቋንቋ ብቻ ይጭናል። የመረጡት ቋንቋ መተግበሪያው ዳግም ሲጀምር ተግባራዊ ይሆናል።",
   "langRestartNowButton": "አሁን ዳግም አስጀምር",
   "langRestartLaterButton": "በኋላ",
   "langRestartPendingBanner": "አዲስ ቋንቋ ተቀምጧል። መተግበሪያው በሚቀጥለው ዳግም አጀማመር በመረጡት ቋንቋ ይከፈታል።",
   "langRestartCurrentLabel": "የአሁኑ ቋንቋ",
   "langRestartTargetLabel": "አዲስ ቋንቋ",
   "appLockTitle": "የመተግበሪያ ቁልፍ (PIN / የይለፍ ቃል)",
-  "appLockDesc": "እንደ አማራጭ Agendameaን በ4፣ 6 ወይም 8 አሃዝ PIN ወይም በብጁ የይለፍ ቃል ይጠብቁ።",
+  "appLockDesc": "እንደ አማራጭ Vellium Tasksን በ4፣ 6 ወይም 8 አሃዝ PIN ወይም በብጁ የይለፍ ቃል ይጠብቁ።",
   "appLockInfoTooltip": "በመሳሪያዎ ላይ እንደ ጨዋማ scrypt ሃሽ ይቀመጣል፤ ስራዎችዎ በጅምር እና ከእንቅስቃሴ-አልባ ጊዜ በኋላ ተቆልፈው ይቆያሉ።",
   "appLockEnableButton": "የመተግበሪያ ቁልፍን አንቃ",
   "appLockLockNowButton": "አሁን ቆልፍ",
@@ -948,7 +948,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 ሰዓት",
   "appLockOnMinimizeTitle": "ሲቀንስ ወይም ሲደበቅ ቆልፍ",
   "appLockOnMinimizeDesc": "መስኮቱን ሲቀንሱ ወይም ወደ ትሪ ሲደብቁ ወዲያውኑ ይቆልፋል።",
-  "appLockScreenTitle": "Agendamea ተቆልፏል",
+  "appLockScreenTitle": "Vellium Tasks ተቆልፏል",
   "appLockScreenSubtitle": "የስራ ቦታዎን ለመክፈት PIN ወይም የይለፍ ቃልዎን ያስገቡ።",
   "appLockEnterPinPlaceholder": "PINዎን ያስገቡ",
   "appLockEnterPasswordPlaceholder": "የይለፍ ቃልዎን ያስገቡ",
@@ -1000,13 +1000,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "ተመለስ",
   "topBarForwardLabel": "ወደፊት",
   "githubModalTitle": "የGitHub ማከማቻ እና ክፍት ምንጭ",
-  "githubModalDesc": "የAgendamea ምንጭ ኮድን፣ የልቀት ማስታወሻዎችን እና የአካባቢ ደህንነት መዋቅርን በይፋዊው GitHub ማከማቻ በግልጽ ይመልከቱ።",
+  "githubModalDesc": "የVellium Tasks ምንጭ ኮድን፣ የልቀት ማስታወሻዎችን እና የአካባቢ ደህንነት መዋቅርን በይፋዊው GitHub ማከማቻ በግልጽ ይመልከቱ።",
   "githubModalItem1": "ምንጭ ኮድን፣ የአካባቢ SQLite WAL ዳታቤዝን እና ከመስመር ውጭ ቅድሚያ መዋቅርን በቀጥታ ይመርምሩ።",
   "githubModalItem2": "ችግሮችን ያሳውቁ፣ አዳዲስ መሳሪያዎችን ይጠቁሙ ወይም የWindows ማሻሻያዎችን ይጠይቁ።",
   "githubModalItem3": "የልቀት ታሪክን፣ የለውጥ መዝገቦችን እና የማህበረሰብ አስተዋጽኦዎችን ይከታተሉ።",
   "githubModalOpenButton": "የGitHub ገጽን ክፈት",
   "sponsorModalTitle": "ፕሮጀክቱን ይደግፉ",
-  "sponsorModalDesc": "Agendamea ሙሉ በሙሉ ነጻ፣ ከማስታወቂያ ነጻ እና ከቴሌሜትሪ ነጻ ነው። ድጋፍ በፈቃደኝነት ሲሆን ነጻ ልማትን ያግዛል።",
+  "sponsorModalDesc": "Vellium Tasks ሙሉ በሙሉ ነጻ፣ ከማስታወቂያ ነጻ እና ከቴሌሜትሪ ነጻ ነው። ድጋፍ በፈቃደኝነት ሲሆን ነጻ ልማትን ያግዛል።",
   "sponsorModalItem1": "መተግበሪያው ሁልጊዜ ነጻ፣ ከማስታወቂያ እና ከመለያ ነጻ ሆኖ እንዲቀጥል ይረዳል።",
   "sponsorModalItem2": "የWindows ኮድ ፊርማ ሰርተፊኬቶችን እና የMicrosoft Store ማሸጊያ ወጪዎችን ይሸፍናል።",
   "sponsorModalItem3": "ቀጣይነት ያለው የWindows 11 ዝማኔዎችን፣ 73 ቋንቋዎችን መተርጎም እና ቀጣይነት ያለው እንክብካቤን ይደግፋል።",
@@ -1023,7 +1023,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "በዚህ ክፍል ውስጥ ያሉትን ሁሉንም ቅንብሮች ወደ ነባሪ እሴቶቻቸው ይመልሱ?",
   "confirmClearLogsDesc": "ሁሉንም የተቀመጡ መዝገቦች በቋሚነት ያስወግዱ?",
   "confirmClearNotificationsDesc": "ሁሉንም ማሳወቂያዎች ከገቢ መልዕክት ሳጥንዎ ያጽዱ?",
-  "confirmUninstallClientDesc": "Agendameaን ከዚህ ደንበኛ ውቅር ያስወግዱ?",
+  "confirmUninstallClientDesc": "Vellium Tasksን ከዚህ ደንበኛ ውቅር ያስወግዱ?",
   "confirmDeleteModelDesc": "የወረዱ የሞዴል ፋይሎችን ከዲስክ ይሰርዙ? በማንኛውም ጊዜ እንደገና ማውረድ ይችላሉ።",
   "confirmMoveCompletedDesc": "ሁሉንም የተጠናቀቁ ተግባሮች ወደ ቆሻሻ ይውሰዱ? በማንኛውም ጊዜ መመለስ ይችላሉ።",
   "bulkSelectedCount": "{n} ተመርጠዋል",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. የአካባቢ-ቅድሚያ (Offline-First) የውሂብ አርክቴክቸር",
         "paragraphs": [
-          "Agendamea በVellium Teknoloji Anonim Şirketi (vellium.dev) በጠንካራ የአካባቢ-ቅድሚያ ግላዊነት አርክቴክቸር የተገነባ ነው። ሁሉም ተግባሮች፣ የመጀመሪያና የመጨረሻ ቀናት፣ ንዑስ ተግባሮች፣ ማስታወሻዎች፣ ምድቦች እና የገጽታ ቅንብሮች በራስዎ መሣሪያ (%APPDATA%\\Agendamea) ላይ ብቻ ይቀመጣሉ።",
+          "Vellium Tasks በVellium Teknoloji Anonim Şirketi (vellium.dev) በጠንካራ የአካባቢ-ቅድሚያ ግላዊነት አርክቴክቸር የተገነባ ነው። ሁሉም ተግባሮች፣ የመጀመሪያና የመጨረሻ ቀናት፣ ንዑስ ተግባሮች፣ ማስታወሻዎች፣ ምድቦች እና የገጽታ ቅንብሮች በራስዎ መሣሪያ (%APPDATA%\\vellium-tasks) ላይ ብቻ ይቀመጣሉ።",
           "ማንኛውም የተግባር ውሂብዎ ወደ Vellium አገልጋዮች አይላክም፣ ለሶስተኛ ወገን አይሸጥም እንዲሁም ለማስታወቂያ አይውልም።",
-          "አማራጭ የአካባቢ AI እና የድምጽ ጽሑፍ (v1.1.0) ሲጠቀሙ የማይክሮፎን ድምጽ በአካባቢ የድምጽ ማጣሪያ እና VAD አልፎ በመሣሪያው RAM ውስጥ ብቻ በWhisper.cpp ወደ ጽሑፍ ይቀየራል; ምንም ድምጽ በዲስክ አይጻፍም ወይም አይሰቀልም። ውጫዊ ሞተሮች (Ollama / LM Studio) በአካባቢ loopback (127.0.0.1) ብቻ ይገናኛሉ። የApache 2.0 / MIT ሞዴሎች በአካባቢ አቃፊ ውስጥ ይቀመጣሉ እና በአንድ ጠቅታ ይሰረዛሉ።",
           "የተግባር አስታዋሾች፣ የWindows ማሳወቂያዎች፣ የትኩረት ሁነታ እና የቁልፍ ሰሌዳ አቋራጮች ያለ push አገልጋይ 100% በአካባቢ ይሰራሉ።"
         ]
       },
       {
         "heading": "2. ዜሮ ቴሌሜትሪ፣ ክትትል ወይም ትንታኔ",
         "paragraphs": [
-          "Agendamea ምንም የትንታኔ መከታተያ፣ የማስታወቂያ መለያ ወይም የባህሪ ቴሌሜትሪ የለውም። መተግበሪያው ሙሉ በሙሉ ከመስመር ውጭ በሙሉ አቅም ይሰራል።"
+          "Vellium Tasks ምንም የትንታኔ መከታተያ፣ የማስታወቂያ መለያ ወይም የባህሪ ቴሌሜትሪ የለውም። መተግበሪያው ሙሉ በሙሉ ከመስመር ውጭ በሙሉ አቅም ይሰራል።"
         ]
       },
       {
         "heading": "3. የዝማኔ ፖሊሲ፣ የደመና አቃፊዎች እና የውሂብ ተንቀሳቃሽነት",
         "paragraphs": [
           "ለMicrosoft Store ጭነቶች ዝማኔዎች በMicrosoft Store ብቻ ይተዳደራሉ እና መተግበሪያው ውጫዊ የዝማኔ አገልጋዮችን አይጠይቅም (Microsoft Store Policy 10.2.7)። ቀጥታ የGitHub ስሪቶች በSHA-512 ማረጋገጫ በGitHub Releases ላይ የንባብ-ብቻ HTTPS ፍተሻ ያደርጋሉ።",
-          "አማራጭ የደመና አቃፊ ማመሳሰል (OneDrive, Google Drive, iCloud Drive, Dropbox) ሲነቃ Agendamea የደመና የይለፍ ቃላትን ወይም OAuth ቶከኖችን አያገኝም - በመረጡት አቃፊ ውስጥ የአካባቢ JSON ምትኬዎችን ብቻ ይጽፋል። በማንኛውም ጊዜ ሁሉንም ውሂብ መላክ፣ መመለስ ወይም በቋሚነት መሰረዝ ይችላሉ።",
+          "አማራጭ የደመና አቃፊ ማመሳሰል (OneDrive, Google Drive, iCloud Drive, Dropbox) ሲነቃ Vellium Tasks የደመና የይለፍ ቃላትን ወይም OAuth ቶከኖችን አያገኝም - በመረጡት አቃፊ ውስጥ የአካባቢ JSON ምትኬዎችን ብቻ ይጽፋል። በማንኛውም ጊዜ ሁሉንም ውሂብ መላክ፣ መመለስ ወይም በቋሚነት መሰረዝ ይችላሉ።",
           "ኦፊሴላዊ የግላዊነት ፖሊሲ: https://vellium.dev/en/legal/privacy · የግላዊነት ጥያቄዎች: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. የፈቃድ አሰጣጥ እና የተፈቀደ አጠቃቀም",
         "paragraphs": [
-          "Agendamea በVellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) በMIT ፈቃድ እና በMicrosoft Store መደበኛ የመተግበሪያ ፈቃድ ውሎች ለግል እና ለንግድ ተግባር አስተዳደር ይቀርባል።"
+          "Vellium Tasks በVellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) በMIT ፈቃድ እና በMicrosoft Store መደበኛ የመተግበሪያ ፈቃድ ውሎች ለግል እና ለንግድ ተግባር አስተዳደር ይቀርባል።"
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. የዋስትና ማስተባበያ እና የአእምሮ ንብረት",
         "paragraphs": [
-          "ሶፍትዌሩ ያለምንም ዋስትና \"እንዳለ\" ይቀርባል። የAgendamea ስም፣ አርማ እና የVellium ብራንድ መለያ የVellium Teknoloji Anonim Şirketi (vellium.dev) ንብረት ናቸው።",
+          "ሶፍትዌሩ ያለምንም ዋስትና \"እንዳለ\" ይቀርባል። የVellium Tasks ስም፣ አርማ እና የVellium ብራንድ መለያ የVellium Teknoloji Anonim Şirketi (vellium.dev) ንብረት ናቸው።",
           "የአገልግሎት ውሎች: https://vellium.dev/en/legal/terms · የኩባንያ መረጃ: https://vellium.dev/en/legal/company-information · የህግ ግንኙነት: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "መጨረሻ የተዘመነው: ህዳር 24, 2026 · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. የAgendamea ፈቃድ (MIT)",
+        "heading": "1. የVellium Tasks ፈቃድ (MIT)",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev)። በMIT ፈቃድ የተለቀቀ።"
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. የሶስተኛ ወገን ክፍት ምንጭ እውቅናዎች",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Optional Local AI runtimes & models: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 & Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. የቁልፍ ሰሌዳ፣ ማጉላት እና የማያ ገጽ አንባቢ ተደራሽነት",
         "paragraphs": [
-          "Agendamea ለWCAG 2.1 AA ንፅፅር ተገዢነት፣ ከፍተኛ ንፅፅር ሁነታ፣ የቀነሰ እንቅስቃሴ፣ 80%-150% ማጉላት (Ctrl + / - / 0)፣ የቀኝ ጠቅታ ምናሌዎች እና በቅንብሮች > አጠቃላይ ውስጥ ሙሉ ለሙሉ ሊበጁ የሚችሉ አቋራጮች የተነደፈ ነው።"
+          "Vellium Tasks ለWCAG 2.1 AA ንፅፅር ተገዢነት፣ ከፍተኛ ንፅፅር ሁነታ፣ የቀነሰ እንቅስቃሴ፣ 80%-150% ማጉላት (Ctrl + / - / 0)፣ የቀኝ ጠቅታ ምናሌዎች እና በቅንብሮች > አጠቃላይ ውስጥ ሙሉ ለሙሉ ሊበጁ የሚችሉ አቋራጮች የተነደፈ ነው።"
         ]
       },
       {

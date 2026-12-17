@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "Dabartinė versija",
   "checkForUpdatesButton": "Tikrinti atnaujinimus",
   "checkingUpdatesLabel": "Tikrinami atnaujinimai...",
-  "upToDateLabel": "Agendamea yra atnaujinta.",
+  "upToDateLabel": "Vellium Tasks yra atnaujinta.",
   "updateAvailableLabel": "Yra nauja versija",
   "downloadAndInstallButton": "Atsisiųsti ir atnaujinti",
   "downloadingUpdateLabel": "Atsisiunčiamas atnaujinimas...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "Debesies sinchronizacija baigta.",
   "onedriveOpenFolderButton": "Atidaryti aplanką",
   "onedriveBackupDetectedTitle": "Aptikta debesies atsarginė kopija",
-  "onedriveBackupDetectedDesc": "Jūsų sinchronizacijos aplanke rasta esama Agendamea atsarginė kopija. Ar norite atkurti ankstesnes užduotis, ar pradėti iš naujo?",
+  "onedriveBackupDetectedDesc": "Jūsų sinchronizacijos aplanke rasta esama Vellium Tasks atsarginė kopija. Ar norite atkurti ankstesnes užduotis, ar pradėti iš naujo?",
   "onedriveStartFreshButton": "Pradėti iš naujo",
   "welcomeReplayButton": "Sąrankos vedlys",
   "welcomeSkipButton": "Praleisti",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "Toliau",
   "welcomeStartButton": "Pradėti planavimą",
   "welcomeOpenSettingsButton": "Debesies nustatymai",
-  "welcomeStep1Title": "Sveiki atvykę į Agendamea",
+  "welcomeStep1Title": "Sveiki atvykę į Vellium Tasks",
   "welcomeStep1Desc": "Jūsų greitas neprisijungus veikiantis dienos planuoklis, akimirksniu išsaugantis kiekvieną pakeitimą įrenginyje. Žemiau trumpa pagrindinių funkcijų apžvalga.",
   "welcomeStep2Title": "Planuokite dieną 4 rodiniuose",
   "welcomeStep2Desc": "Lengvai perjunkite Sąrašą, Kanban lentą, Kalendorių ir Eizenhauerio matricą sklandžiai vilkdami užduotis.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "Visada klausti",
   "closeBehaviorTray": "Sistemos dėklas",
   "closeBehaviorQuit": "Visiškai išeiti",
-  "closeModalTitle": "Uždaryti Agendamea?",
+  "closeModalTitle": "Uždaryti Vellium Tasks?",
   "closeModalDesc": "Pasirinkite, kas vyksta uždarant langą.",
   "closeActionTrayTitle": "Sumažinti į sistemos dėklą",
   "closeActionTrayDesc": "Tyliai veikia fone; spustelėkite piktogramą dėkle, kad atidarytumėte.",
   "closeActionQuitTitle": "Visiškai išeiti",
   "closeActionQuitDesc": "Visiškai uždaro langą ir foninį procesą.",
   "closeRememberChoiceLabel": "Įsiminti mano pasirinkimą (galima keisti Nustatymuose)",
-  "trayOpenApp": "Atidaryti Agendamea",
+  "trayOpenApp": "Atidaryti Vellium Tasks",
   "launchAtStartupTitle": "Paleisti su Windows (sistemos dėkle)",
-  "launchAtStartupDesc": "Tyliai paleidžia Agendamea sistemos dėkle prisijungus prie Windows.",
+  "launchAtStartupDesc": "Tyliai paleidžia Vellium Tasks sistemos dėkle prisijungus prie Windows.",
   "globalQuickAddTitle": "Globalus greitos užduoties klavišas (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "Paspauskite Ctrl+Alt+N bet kurioje programoje, kad iškeltumėte Agendamea ir sufokusuotumėte naujos užduoties lauką.",
+  "globalQuickAddDesc": "Paspauskite Ctrl+Alt+N bet kurioje programoje, kad iškeltumėte Vellium Tasks ir sufokusuotumėte naujos užduoties lauką.",
   "cloudPickFolderButton": "Pasirinkti aplanką",
   "cloudCustomFolderHint": "Pasirinkite OneDrive, Google Drive, Dropbox ar vietinį aplanką automatinėms atsarginėms kopijoms.",
   "copyDiagnosticsButton": "Kopijuoti sistemos informaciją",
@@ -282,7 +282,7 @@ export const dict: UiDictionary = {
   "settingsTabLegal": "Teisiniai dokumentai",
   "settingsTabAbout": "Atnaujinimai ir apie",
   "shortcutsSubtitle": "Tvarkykite visus globalius ir programos sparčiuosius klavišus vienoje vietoje.",
-  "welcomeLanguageDesc": "Pasirinkite kalbą, kurią norite naudoti Agendamea.",
+  "welcomeLanguageDesc": "Pasirinkite kalbą, kurią norite naudoti Vellium Tasks.",
   "welcomeBenefitOffline": "Veikia neprisijungus",
   "welcomeBenefitInstant": "Akimirksniu išsaugoma",
   "welcomeBenefitPrivate": "Privatu ir be paskyros",
@@ -402,7 +402,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "Aktyvus serverio modelis",
   "aiExternalModelAutoOption": "Automatinis (Pirmas aptiktas modelis)",
   "aiExternalModelCustomPlaceholder": "Pasirinktinis modelio pavadinimas (pvz. qwen3:8b)...",
-  "aiExternalOfflineHint": "Ollama (11434) arba LM Studio (1234) atrodo neprisijungęs. Paleidus serverį Agendamea automatiškai aptiks modelį.",
+  "aiExternalOfflineHint": "Ollama (11434) arba LM Studio (1234) atrodo neprisijungęs. Paleidus serverį Vellium Tasks automatiškai aptiks modelį.",
   "overlayNoSpeechHint": "Kalba neaptikta. Patikrinkite mikrofono pasirinkimą ar triukšmo filtrą ir bandykite dar kartą.",
   "shortcutRecordPrompt": "Paspauskite klavišus...",
   "shortcutResetDefaults": "Atstatyti numatytuosius",
@@ -448,7 +448,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "Programos atnaujinimai",
   "notificationsEventUpdatesDesc": "Pranešti, kai prieinama nauja versija arba ji paruošta diegti.",
   "notificationsTestButton": "Siųsti bandomąjį pranešimą",
-  "notificationsTestTitle": "Agendamea pranešimų testas",
+  "notificationsTestTitle": "Vellium Tasks pranešimų testas",
   "notificationsTestBody": "Jūsų pranešimų kanalai veikia tinkamai.",
   "notificationTaskUpcomingTitle": "Užduotis netrukus prasidės",
   "notificationTaskDueTitle": "Užduoties terminas dabar",
@@ -479,7 +479,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "Aiškus ir lėtas",
   "aiVoiceTtsPreviewButton": "Išklausyti balsą",
   "aiVoiceTtsStopPreviewButton": "Sustabdyti",
-  "aiVoiceTtsPreviewSample": "Sveiki, esu jūsų Agendamea balso asistentas. Jūsų šiandienos užduotys paruoštos.",
+  "aiVoiceTtsPreviewSample": "Sveiki, esu jūsų Vellium Tasks balso asistentas. Jūsų šiandienos užduotys paruoštos.",
   "aiVoicePiperSectionTitle": "Vietiniai neuroniniai balsai (Moteriškas / Vyriškas - Piper ONNX)",
   "aiVoicePiperSectionDesc": "Vienu spustelėjimu atsisiųskite neprivalomus natūralius neprisijungus veikiančius balso paketus (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "Moteriškas",
@@ -557,12 +557,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "Atomiškai atkurti arba importuoti patvirtintą JSON atsarginę kopiją",
   "docsApiMcpDesc": "MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0 galinis taškas",
   "docsApiRagDesc": "Vykdyti hibridinę semantinę paiešką su SQLite FTS5 + Vector RRF",
-  "docsApiSectionDesc": "Agendamea teikia vietinę loopback REST API ir tiesioginį SSE įvykių srautą scenarijams bei integracijoms.",
+  "docsApiSectionDesc": "Vellium Tasks teikia vietinę loopback REST API ir tiesioginį SSE įvykių srautą scenarijams bei integracijoms.",
   "docsApiSectionTitle": "Vietinė REST API ir tiesioginiai įvykiai (SSE)",
   "docsApiSseDesc": "Prenumeruoti tiesioginius SSE įvykius apie užduočių pakeitimus ir DI eigą",
   "docsApiSystemInfoDesc": "Skaityti vietinį prievadą, SQLite schemos versiją, duomenų bazės dydį ir skaitiklius",
   "docsApiUpdateTodoDesc": "Atnaujinti bet kurį esamos užduoties lauką pagal ID",
-  "docsDesktopOnlyNotice": "CLI PATH diegimui, terminalo paleidimui ir automatiniam MCP klientų aptikimui būtina Agendamea Desktop programa.",
+  "docsDesktopOnlyNotice": "CLI PATH diegimui, terminalo paleidimui ir automatiniam MCP klientų aptikimui būtina Vellium Tasks Desktop programa.",
   "docsPlaygroundDesc": "Žemiau įveskite natūralią užduočių sintaksę arba spustelėkite pavyzdį, kad pamatytumėte datų, laiko, prioriteto, žymų ir kategorijų atpažinimą.",
   "docsPlaygroundEmptyTitle": "(Įveskite užduoties pavadinimą...)",
   "docsPlaygroundTitle": "Interaktyvi greitos sintaksės bandymų aikštelė",
@@ -691,7 +691,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "Susikaupimo režimas ir tylos valandos",
   "welcomeFocusQuietDesc": "Nutildykite pranešimus gilaus darbo ar poilsio metu vienu spustelėjimu.",
   "welcomeFocusComfortTitle": "Patogus skaitymas ir sistemos dėklas",
-  "welcomeFocusComfortDesc": "Reguliuokite mastelį, šriftą ir sąrašo tankį bei laikykite Agendamea paruoštą sistemos dėkle.",
+  "welcomeFocusComfortDesc": "Reguliuokite mastelį, šriftą ir sąrašo tankį bei laikykite Vellium Tasks paruoštą sistemos dėkle.",
   "welcomeAiTitle": "Diktavimas balsu ir vietinis DI",
   "welcomeAiDesc": "Kalbėkite natūraliai kurdami ar ieškodami užduočių ir klausydamiesi užrašų. Veikia kompiuteryje tik tada, kai įjungiate.",
   "welcomeAiVoiceTitle": "Diktavimas balsu be rankų",
@@ -701,7 +701,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "Jokių priverstinių atsisiuntimų",
   "welcomeAiZeroDownloadDesc": "Pasirinktiniai vietiniai modeliai neužima vietos kol jų nepasirenkate, arba prijunkite turimą Ollama / LM Studio.",
   "welcomePowerTitle": "Pasirinktinis automatizavimas ir įrankiai",
-  "welcomePowerDesc": "Naudokite Agendamea paprastai arba prireikus įjunkite papildomas jungtis su mėgstamais įrankiais.",
+  "welcomePowerDesc": "Naudokite Vellium Tasks paprastai arba prireikus įjunkite papildomas jungtis su mėgstamais įrankiais.",
   "welcomePowerAssistantsTitle": "Prijunkite savo DI asistentus",
   "welcomePowerAssistantsDesc": "Susiekite Claude, Cursor ar VS Code vienu spustelėjimu, kad asistentas padėtų planuoti užduotis.",
   "welcomePowerAutomationTitle": "Darbo eigos įspėjimai ir terminalas",
@@ -765,7 +765,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "Pvz.: Kokių užduočių turiu šiandien?",
   "aiLiveTestAskButton": "Klausti",
   "settingsTabUserGuide": "Naudotojo vadovas",
-  "guideHeroTitle": "Kaip naudoti Agendamea",
+  "guideHeroTitle": "Kaip naudoti Vellium Tasks",
   "guideHeroDesc": "Išmokite kiekvieną funkciją žingsnis po žingsnio aiškia, suprantama kalba be jokio techninio žargono. Ieškokite bet kurios temos žemiau.",
   "guideSearchPlaceholder": "Ieškoti vadovo temų (pvz., diktavimas, spartieji klavišai, atsarginė kopija)...",
   "guideSecQuickStartTitle": "Užduočių pridėjimas ir tvarkymas",
@@ -796,7 +796,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "Apsilankykite skiltyje Duomenys ir atsarginė kopija, kad eksportuotumėte užduotis, apsaugotumėte kopijas slaptažodžiu arba automatiškai sinchronizuotumėte su OneDrive, Google Drive, iCloud ar Dropbox aplanku.",
   "guideSecPrivacyOpenButton": "Atidaryti duomenis ir atsargines kopijas",
   "guideFaqTitle": "Dažniausiai užduodami klausimai",
-  "guideFaqQ1": "Ar Agendamea veikia be interneto ryšio?",
+  "guideFaqQ1": "Ar Vellium Tasks veikia be interneto ryšio?",
   "guideFaqA1": "Taip. Užduočių valdymas, kalendoriaus planavimas, priminimai ir įdiegtas vietinis DI bei diktavimas balsu veikia visiškai be interneto.",
   "guideFaqQ2": "Kokias kalbas palaiko diktavimas balsu?",
   "guideFaqA2": "Numatytoji parinktis \"Aptikti automatiškai\" savaime supranta anglų, turkų ir daugiau nei 70 kalbų. Taip pat galite užrakinti vieną kalbą skiltyje Nustatymai > DI ir diktavimas.",
@@ -826,7 +826,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "Platinimas",
   "aboutSpecCore": "Branduolys",
   "aboutLocalPrivacyBanner": "Visos jūsų užduotys, diktavimas balsu ir DI asistentas veikia tik jūsų įrenginyje; duomenys niekada nepalieka jūsų kompiuterio.",
-  "aboutWelcomePrompt": "Iš naujo atidarykite Agendamea funkcijų apžvalgą ir greitos sąrankos vedlį.",
+  "aboutWelcomePrompt": "Iš naujo atidarykite Vellium Tasks funkcijų apžvalgą ir greitos sąrankos vedlį.",
   "aboutOpenWelcomeButton": "Atidaryti apžvalgą",
   "aboutDeviceWorkspaceTitle": "DARBO ERDVĖ ŠIAME ĮRENGINYJE",
   "aboutDeviceActiveTasks": "AKTYVIOS UŽDUOTYS",
@@ -855,7 +855,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "Disleksijai pritaikytas šriftas naudoja platesnius raidžių tarpus, kad sumažintų nuovargį skaitant ilgas pastabas.",
   "appearanceAppIconTooltip": "Pritaiko programos piktogramos spalvą pavadinimo juostoje, užduočių juostoje ir sistemos dėkle.",
   "generalDragLockTooltip": "Įjungus neleidžia netyčia pakeisti užduočių tvarkos velkant ir numetant.",
-  "generalTrayTooltip": "Leidžia Agendamea likti parengtyje sistemos dėkle dėl priminimų uždarius langą.",
+  "generalTrayTooltip": "Leidžia Vellium Tasks likti parengtyje sistemos dėkle dėl priminimų uždarius langą.",
   "notifQuietHoursTooltip": "Nutildo darbalaukio pranešimus pasirinktomis valandomis neprarandant suplanuotų priminimų.",
   "notifChannelsTooltip": "Pasirinkite, ar kiekvienas įvykis pranešamas programoje, darbalaukyje, ar abiejose vietose.",
   "shortcutsGlobalTooltip": "Aktyvina greitą užduoties įvedimą arba diktavimą balsu net dirbant kitose programose.",
@@ -908,14 +908,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Eisenhower prioritetų matrica",
   "matrixGuideTooltip": "Užduotys suskirstomos į 4 kvadrantus pagal svarbą ir terminą; greitam tvarkymui vilkite korteles arba spustelėkite dešiniuoju pelės klavišu bet kurį kvadrantą.",
   "langRestartModalTitle": "Norint pakeisti kalbą reikia paleisti iš naujo",
-  "langRestartModalDesc": "Kad veiktų greitai, Agendamea vienoje sesijoje įkelia tik vieną aktyvią kalbą. Pasirinkta kalba įsigalios po paleidimo iš naujo.",
+  "langRestartModalDesc": "Kad veiktų greitai, Vellium Tasks vienoje sesijoje įkelia tik vieną aktyvią kalbą. Pasirinkta kalba įsigalios po paleidimo iš naujo.",
   "langRestartNowButton": "Paleisti iš naujo dabar",
   "langRestartLaterButton": "Vėliau",
   "langRestartPendingBanner": "Nauja kalba išsaugota. Kitą kartą paleidus iš naujo programa atsidarys pasirinkta kalba.",
   "langRestartCurrentLabel": "Dabartinė kalba",
   "langRestartTargetLabel": "Nauja kalba",
   "appLockTitle": "Programos užraktas (PIN / Slaptažodis)",
-  "appLockDesc": "Pasirinktinai apsaugokite Agendamea 4, 6 arba 8 skaitmenų PIN kodu arba pasirinktiniu slaptažodžiu.",
+  "appLockDesc": "Pasirinktinai apsaugokite Vellium Tasks 4, 6 arba 8 skaitmenų PIN kodu arba pasirinktiniu slaptažodžiu.",
   "appLockInfoTooltip": "Saugoma lokaliai kaip pasūdytas scrypt maišos kodas; užduotys lieka užrakintos paleidus ir po neveiklumo.",
   "appLockEnableButton": "Įjungti programos užraktą",
   "appLockLockNowButton": "Užrakinti dabar",
@@ -936,7 +936,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 valanda",
   "appLockOnMinimizeTitle": "Užrakinti sumažinus arba paslėpus",
   "appLockOnMinimizeDesc": "Užrakina iš karto, kai sumažinate langą arba paslepiate jį sistemos dėkle.",
-  "appLockScreenTitle": "Agendamea užrakinta",
+  "appLockScreenTitle": "Vellium Tasks užrakinta",
   "appLockScreenSubtitle": "Įveskite savo PIN kodą arba slaptažodį darbo erdvei atrakinti.",
   "appLockEnterPinPlaceholder": "Įveskite PIN kodą",
   "appLockEnterPasswordPlaceholder": "Įveskite slaptažodį",
@@ -997,7 +997,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "Atkurti visus šios skilties nustatymus į numatytąsias reikšmes?",
   "confirmClearLogsDesc": "Visam laikui pašalinti visus išsaugotus pristatymo žurnalus?",
   "confirmClearNotificationsDesc": "Išvalyti visus pranešimus iš gautųjų?",
-  "confirmUninstallClientDesc": "Pašalinti Agendamea iš šios kliento konfigūracijos?",
+  "confirmUninstallClientDesc": "Pašalinti Vellium Tasks iš šios kliento konfigūracijos?",
   "confirmDeleteModelDesc": "Ištrinti atsisiųstus modelių failus iš disko? Galėsite juos atsisiųsti iš naujo bet kuriuo metu.",
   "confirmMoveCompletedDesc": "Perkelti visas užbaigtas užduotis į šiukšlinę? Galėsite jas atkurti bet kuriuo metu.",
   "bulkSelectedCount": "Pasirinkta: {n}",
@@ -1035,13 +1035,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "Atgal",
   "topBarForwardLabel": "Pirmyn",
   "githubModalTitle": "GitHub saugykla ir atvirasis kodas",
-  "githubModalDesc": "Skaidriai peržiūrėkite Agendamea pradinį kodą, laidų pastabas ir vietinio pirmumo saugos architektūrą oficialioje GitHub saugykloje.",
+  "githubModalDesc": "Skaidriai peržiūrėkite Vellium Tasks pradinį kodą, laidų pastabas ir vietinio pirmumo saugos architektūrą oficialioje GitHub saugykloje.",
   "githubModalItem1": "Tiesiogiai peržiūrėkite pradinį kodą, vietinį SQLite saugojimo sluoksnį ir privatumo architektūrą.",
   "githubModalItem2": "Praneškite apie klaidas, siūlykite darbo srities patobulinimus arba prašykite Windows darbalaukio funkcijų.",
   "githubModalItem3": "Sekite leidimų istoriją, pakeitimų žurnalus ir atvirojo kodo bendruomenės indėlį.",
   "githubModalOpenButton": "Atidaryti GitHub puslapį",
   "sponsorModalTitle": "Paremti projektą",
-  "sponsorModalDesc": "Agendamea kuriama visiškai nemokamai, be reklamų ir be telemetrijos. Parama yra visiškai savanoriška ir padeda užtikrinti nepriklausomą ilgalaikę priežiūrą.",
+  "sponsorModalDesc": "Vellium Tasks kuriama visiškai nemokamai, be reklamų ir be telemetrijos. Parama yra visiškai savanoriška ir padeda užtikrinti nepriklausomą ilgalaikę priežiūrą.",
   "sponsorModalItem1": "Padeda išlaikyti programą amžinai nemokamą, be reklamų ir be paskyrų.",
   "sponsorModalItem2": "Padengia Windows kodo pasirašymo sertifikatus ir Microsoft Store paketų ruošimą.",
   "sponsorModalItem3": "Palaiko nuolatinius Windows 11 atnaujinimus, 73 kalbų lokalizavimą ir nuolatinę priežiūrą.",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Vietinė (Offline-First) duomenų architektūra",
         "paragraphs": [
-          "Agendamea sukūrė Vellium Teknoloji Anonim Şirketi (vellium.dev) taikydama griežtą vietinę privatumo architektūrą. Visos užduotys, pasirenkamos pradžios ir pabaigos datos, subužduotys, pastabos, kategorijos ir temos nustatymai saugomi tik jūsų įrenginyje (%APPDATA%\\Agendamea).",
+          "Vellium Tasks sukūrė Vellium Teknoloji Anonim Şirketi (vellium.dev) taikydama griežtą vietinę privatumo architektūrą. Visos užduotys, pasirenkamos pradžios ir pabaigos datos, subužduotys, pastabos, kategorijos ir temos nustatymai saugomi tik jūsų įrenginyje (%APPDATA%\\vellium-tasks).",
           "Jokie jūsų užduočių duomenys niekada nesiunčiami į Vellium serverius, neparduodami trečiosioms šalims ir nenaudojami reklamai ar profiliavimui.",
-          "Naudojant pasirenkamą vietinį AI ir balso diktavimą (v1.1.0), garsas iš pasirinkto mikrofono praeina vietinį triukšmo filtrą ir prisitaikantį kalbos aptikimą (VAD) ir transkribuojamas tik įrenginio RAM atmintyje vietiniu Whisper.cpp; joks garsas neįrašomas į diską ir neįkeliamas. Išoriniai varikliai (Ollama / LM Studio) jungiasi tik per vietinį loopback (127.0.0.1). Apache 2.0 / MIT modeliai lieka vietiniame aplanke ir ištrinami vienu spustelėjimu.",
           "Užduočių priminimai, Windows darbalaukio pranešimai, Susikaupimo režimo profiliai ir spartieji klavišai veikia 100% lokaliai be push serverio."
         ]
       },
       {
         "heading": "2. Nulis telemetrijos, sekimo ar analitikos",
         "paragraphs": [
-          "Agendamea neturi jokių analitikos sekiklių, reklamos identifikatorių ar elgsenos telemetrijos. Programa veikia su visomis funkcijomis visiškai neprisijungus."
+          "Vellium Tasks neturi jokių analitikos sekiklių, reklamos identifikatorių ar elgsenos telemetrijos. Programa veikia su visomis funkcijomis visiškai neprisijungus."
         ]
       },
       {
         "heading": "3. Atnaujinimų politika, debesies aplankai ir duomenų perkeliamumas",
         "paragraphs": [
           "Microsoft Store diegimams atnaujinimus tvarko tik Microsoft Store, o programa nesikreipia į išorinius atnaujinimų serverius (Microsoft Store Policy 10.2.7). Tiesioginės GitHub darbalaukio versijos atlieka tik skaitymo HTTPS patikras GitHub Releases su SHA-512 patvirtinimu.",
-          "Įjungus pasirenkamą debesies aplanko sinchronizavimą (OneDrive, Google Drive, iCloud Drive, Dropbox), Agendamea niekada nepasiekia debesies slaptažodžių ar OAuth raktų - ji tik įrašo vietines JSON atsargines kopijas į pasirinktą aplanką. Bet kada galite eksportuoti, atkurti arba visam laikui ištrinti visus vietinius duomenis.",
+          "Įjungus pasirenkamą debesies aplanko sinchronizavimą (OneDrive, Google Drive, iCloud Drive, Dropbox), Vellium Tasks niekada nepasiekia debesies slaptažodžių ar OAuth raktų - ji tik įrašo vietines JSON atsargines kopijas į pasirinktą aplanką. Bet kada galite eksportuoti, atkurti arba visam laikui ištrinti visus vietinius duomenis.",
           "Oficiali privatumo politika: https://vellium.dev/en/legal/privacy · Privatumo klausimai: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Licencijos suteikimas ir leidžiamas naudojimas",
         "paragraphs": [
-          "Agendamea teikia Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) pagal MIT licenciją ir Microsoft Store standartines programų licencijos sąlygas asmeniniam ir komerciniam užduočių valdymui."
+          "Vellium Tasks teikia Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) pagal MIT licenciją ir Microsoft Store standartines programų licencijos sąlygas asmeniniam ir komerciniam užduočių valdymui."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. Garantijų atsisakymas ir intelektinė nuosavybė",
         "paragraphs": [
-          "Programinė įranga teikiama \"TOKIA, KOKIA YRA\" be jokių garantijų. Agendamea pavadinimas, emblema ir Vellium prekės ženklo tapatybė priklauso Vellium Teknoloji Anonim Şirketi (vellium.dev).",
+          "Programinė įranga teikiama \"TOKIA, KOKIA YRA\" be jokių garantijų. Vellium Tasks pavadinimas, emblema ir Vellium prekės ženklo tapatybė priklauso Vellium Teknoloji Anonim Şirketi (vellium.dev).",
           "Paslaugų sąlygos: https://vellium.dev/en/legal/terms · Įmonės informacija: https://vellium.dev/en/legal/company-information · Teisinis kontaktas: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "Paskutinį kartą atnaujinta: 2026 m. lapkričio 24 d. · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Agendamea licencija (MIT) ir komercinio saugumo auditas",
+        "heading": "1. Vellium Tasks licencija (MIT) ir komercinio saugumo auditas",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). Išleista pagal MIT licenciją. Visos vykdymo priklausomybės yra patikrintos dėl leidžiamųjų komerciškai saugių licencijų (MIT, Apache 2.0, BSD, ISC, Public Domain; jokių GPL/LGPL vykdymo priklausomybių)."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. Trečiųjų šalių atvirojo kodo nuorodos",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust ir Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React ir React DOM 19 (MIT) · Tailwind CSS ir @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 ir @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Pasirenkamos vietinio dirbtinio intelekto vykdymo aplinkos ir modeliai: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 ir Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust ir Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React ir React DOM 19 (MIT) · Tailwind CSS ir @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 ir @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Klaviatūros, mastelio ir ekrano skaitytuvo pritaikymas",
         "paragraphs": [
-          "Agendamea sukurta laikantis WCAG 2.1 AA kontrasto, Didelio kontrasto režimo, Sumažinto judėjimo, 80%-150% mastelio (Ctrl + / - / 0), kontekstinių meniu ir visiškai pritaikomų sparčiųjų klavišų skiltyje Nustatymai > Bendra."
+          "Vellium Tasks sukurta laikantis WCAG 2.1 AA kontrasto, Didelio kontrasto režimo, Sumažinto judėjimo, 80%-150% mastelio (Ctrl + / - / 0), kontekstinių meniu ir visiškai pritaikomų sparčiųjų klavišų skiltyje Nustatymai > Bendra."
         ]
       },
       {

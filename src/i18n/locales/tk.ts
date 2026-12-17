@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "Häzirki wersiýa",
   "checkForUpdatesButton": "Täzelenmeleri barla",
   "checkingUpdatesLabel": "Täzelenmeler barlanýar...",
-  "upToDateLabel": "Agendamea iň soňky wersiýada.",
+  "upToDateLabel": "Vellium Tasks iň soňky wersiýada.",
   "updateAvailableLabel": "Täze wersiýa elýeterli",
   "downloadAndInstallButton": "Göçürip al we täzele",
   "downloadingUpdateLabel": "Täzelenme göçürilýär...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "Bulut sinhronizasiýasy tamamlandy.",
   "onedriveOpenFolderButton": "Bukjany aç",
   "onedriveBackupDetectedTitle": "Bulut ätiýaçlygy tapyldy",
-  "onedriveBackupDetectedDesc": "Bulut sinhronizasiýa bukjaňyzda öňki Agendamea ätiýaçlygy tapyldy. Öňki işleriňizi dikeltmek isleýärsiňizmi ýa-da täzeden başlamak?",
+  "onedriveBackupDetectedDesc": "Bulut sinhronizasiýa bukjaňyzda öňki Vellium Tasks ätiýaçlygy tapyldy. Öňki işleriňizi dikeltmek isleýärsiňizmi ýa-da täzeden başlamak?",
   "onedriveStartFreshButton": "Täzeden başla",
   "welcomeReplayButton": "Gurnama ussasy",
   "welcomeSkipButton": "Geç",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "Indiki",
   "welcomeStartButton": "Meýilleşdirmäge başla",
   "welcomeOpenSettingsButton": "Bulut sazlamalary",
-  "welcomeStep1Title": "Agendamea hoş geldiňiz",
+  "welcomeStep1Title": "Vellium Tasks hoş geldiňiz",
   "welcomeStep1Desc": "Her üýtgeşmäni enjamyňyzda dessine ýatda saklaýan çalt oflaýn gündelik meýilleşdirijiňiz. Aşakda esasy mümkinçilikler bilen tanyşyň.",
   "welcomeStep2Title": "Günüňizi 4 görnüşde meýilleşdiriň",
   "welcomeStep2Desc": "Aňsat süýre-goý arkaly Sanaw, Kanban tagtasy, Senenama we Eýzenhauer matrisasynyň arasynda çalt geçiň.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "Hemişe sora",
   "closeBehaviorTray": "Ulgam treýi",
   "closeBehaviorQuit": "Doly çyk",
-  "closeModalTitle": "Agendamea ýapylsynmy?",
+  "closeModalTitle": "Vellium Tasks ýapylsynmy?",
   "closeModalDesc": "Penjire ýapylanda näme boljakdygyny saýlaň.",
   "closeActionTrayTitle": "Ulgam treýine kiçelt",
   "closeActionTrayDesc": "Arka planda sessiz işleýär; açmak üçin treý nyşanyna basyň.",
   "closeActionQuitTitle": "Doly çyk",
   "closeActionQuitDesc": "Penjireni we arka plan prosesini doly ýapýar.",
   "closeRememberChoiceLabel": "Saýlawymy ýatda sakla (Sazlamalarda üýtgedip bolýar)",
-  "trayOpenApp": "Agendamea aç",
+  "trayOpenApp": "Vellium Tasks aç",
   "launchAtStartupTitle": "Windows açylanda başlat (Treýde)",
-  "launchAtStartupDesc": "Windows-a gireniňizde Agendamea-ny ulgam treýinde sessiz başladýar.",
+  "launchAtStartupDesc": "Windows-a gireniňizde Vellium Tasks-y ulgam treýinde sessiz başladýar.",
   "globalQuickAddTitle": "Global çalt iş gysgaltmasy (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "Agendamea-ny öňe çykarmak we täze iş meýdanyna geçmek üçin islendik programmadan Ctrl+Alt+N basyň.",
+  "globalQuickAddDesc": "Vellium Tasks-y öňe çykarmak we täze iş meýdanyna geçmek üçin islendik programmadan Ctrl+Alt+N basyň.",
   "cloudPickFolderButton": "Bukja saýla",
   "cloudCustomFolderHint": "Awtomatik ätiýaçlyklar üçin OneDrive, Google Drive, Dropbox ýa-da ýerli bukjany saýlaň.",
   "copyDiagnosticsButton": "Ulgam maglumatyny göçür",
@@ -282,7 +282,7 @@ export const dict: UiDictionary = {
   "settingsTabLegal": "Hukuk resminamalary",
   "settingsTabAbout": "Täzelenmeler we barada",
   "shortcutsSubtitle": "Ähli global we programma içi klawiatura gysgaltmalaryny bir ýerde sazlaň.",
-  "welcomeLanguageDesc": "Agendamea-da ulanmak isleýän diliňizi saýlaň.",
+  "welcomeLanguageDesc": "Vellium Tasks-da ulanmak isleýän diliňizi saýlaň.",
   "welcomeBenefitOffline": "Oflaýn işleýär",
   "welcomeBenefitInstant": "Dessine awtosaklama",
   "welcomeBenefitPrivate": "Gizlin we hasapsyz",
@@ -402,7 +402,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "Işjeň serwer modeli",
   "aiExternalModelAutoOption": "Awto (Ilkinji tapylan model)",
   "aiExternalModelCustomPlaceholder": "Ýörite model ady (mes. qwen3:8b)...",
-  "aiExternalOfflineHint": "Ollama (11434) ýa-da LM Studio (1234) oflaýn görünýär. Serweri başlanan badyna Agendamea modeli awtomatik tapar.",
+  "aiExternalOfflineHint": "Ollama (11434) ýa-da LM Studio (1234) oflaýn görünýär. Serweri başlanan badyna Vellium Tasks modeli awtomatik tapar.",
   "overlayNoSpeechHint": "Gepleşik tapylmady. Mikrofon saýlawyny ýa-da goh süzgüjini barlap täzeden synanyşyň.",
   "shortcutRecordPrompt": "Düwmeleri basyň...",
   "shortcutResetDefaults": "Standartlary dikelt",
@@ -448,7 +448,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "Programma täzelenmeleri",
   "notificationsEventUpdatesDesc": "Täze wersiýa çykanda ýa-da gurnamaga taýýar bolanda habar ber.",
   "notificationsTestButton": "Test habarnamasyny iber",
-  "notificationsTestTitle": "Agendamea habarnama testi",
+  "notificationsTestTitle": "Vellium Tasks habarnama testi",
   "notificationsTestBody": "Habarnama kanallaryňyz dogry işleýär.",
   "notificationTaskUpcomingTitle": "Iş ýakynda başlaýar",
   "notificationTaskDueTitle": "Işiň wagty ýetdi",
@@ -479,7 +479,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "Düşnükli we haýal",
   "aiVoiceTtsPreviewButton": "Sesi diňle",
   "aiVoiceTtsStopPreviewButton": "Duruz",
-  "aiVoiceTtsPreviewSample": "Salam, men siziň Agendamea sesli kömekçiňiz. Şu günki işleriňiz taýýar.",
+  "aiVoiceTtsPreviewSample": "Salam, men siziň Vellium Tasks sesli kömekçiňiz. Şu günki işleriňiz taýýar.",
   "aiVoicePiperSectionTitle": "Ýerli neýron sesleri (Zenan / Erkek - Piper ONNX)",
   "aiVoicePiperSectionDesc": "Bir basyşda islege görä oflaýn tebigy zenan we erkek ses paketlerini ýükläň (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "Zenan",
@@ -557,12 +557,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "Tassyklanan JSON ätiýaçlyk nusgasyny atomik dikelt ýa-da import et",
   "docsApiMcpDesc": "MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0 soňky nokady",
   "docsApiRagDesc": "SQLite FTS5 + Vector RRF bilen gibrid semantik gözlegi işlet",
-  "docsApiSectionDesc": "Agendamea skriptler we integrasiýalar üçin ýerli loopback REST API we göni SSE akymyny berýär.",
+  "docsApiSectionDesc": "Vellium Tasks skriptler we integrasiýalar üçin ýerli loopback REST API we göni SSE akymyny berýär.",
   "docsApiSectionTitle": "Ýerli REST API we göni wakalar (SSE)",
   "docsApiSseDesc": "Ýumuş üýtgeşmeleri we EA gidişi üçin göni SSE wakalaryna ýazyl",
   "docsApiSystemInfoDesc": "Ýerli porty, SQLite shema görnüşini, baza ölçegini we sanaýjylary oka",
   "docsApiUpdateTodoDesc": "Bar bolan ýumşuň islendik meýdanyny ID boýunça täzele",
-  "docsDesktopOnlyNotice": "CLI PATH gurnamasy, terminal açmak we MCP müşderilerini awto tapmak üçin Agendamea Desktop gerek.",
+  "docsDesktopOnlyNotice": "CLI PATH gurnamasy, terminal açmak we MCP müşderilerini awto tapmak üçin Vellium Tasks Desktop gerek.",
   "docsPlaygroundDesc": "Sene, wagt, möhümlik, belgiler we kategoriýalaryň seljerilişini görmek üçin aşakda tebigy sintaksis ýazyň ýa-da mysal saýlaň.",
   "docsPlaygroundEmptyTitle": "(Ýumuş adyny ýazyň...)",
   "docsPlaygroundTitle": "Çalt sintaksis interaktiw synag meýdançasy",
@@ -691,7 +691,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "Fokus tertibi we ümsüm sagatlar",
   "welcomeFocusQuietDesc": "Çuň iş ýa-da dynç wagtynda bildirişleri bir basyşda sesini öçüriň.",
   "welcomeFocusComfortTitle": "Rahat okamak we ulgam tepsisi",
-  "welcomeFocusComfortDesc": "Ulaltmany, şrifti we sanaw dykyzlygyny sazlaň hem-de Agendamea-ny ulgam tepsisinde taýýar saklaň.",
+  "welcomeFocusComfortDesc": "Ulaltmany, şrifti we sanaw dykyzlygyny sazlaň hem-de Vellium Tasks-y ulgam tepsisinde taýýar saklaň.",
   "welcomeAiTitle": "Sesli diktowka we enjamdaky AI",
   "welcomeAiDesc": "Iş goşmak, gözlemek we bellikleri diňlemek üçin tebigy gepläň. Diňe özüňiz açsaňyz kompýuteriňizde işleýär.",
   "welcomeAiVoiceTitle": "Elsiz sesli diktowka",
@@ -701,7 +701,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "Mejbury ýükleme ýok",
   "welcomeAiZeroDownloadDesc": "Islege görä ýerli modeller siz saýlaýançaňyz ýer tutmaýar ýa-da bar bolan Ollama / LM Studio-ny birikdiriň.",
   "welcomePowerTitle": "Islege görä awtomatlaşdyrma we gurallar",
-  "welcomePowerDesc": "Agendamea-ny ýönekeý saklaň ýa-da gerek wagty halaýan gurallaryňyz bilen goşmaça baglanyşyklary açyň.",
+  "welcomePowerDesc": "Vellium Tasks-y ýönekeý saklaň ýa-da gerek wagty halaýan gurallaryňyz bilen goşmaça baglanyşyklary açyň.",
   "welcomePowerAssistantsTitle": "AI kömekçileriňizi birikdiriň",
   "welcomePowerAssistantsDesc": "Işleri bile meýilleşdirmek üçin bir basyşda Claude, Cursor ýa-da VS Code-y birikdiriň.",
   "welcomePowerAutomationTitle": "Awtomatik duýduryşlar we terminal",
@@ -765,7 +765,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "Mysal: Şu gün nähili ýumuşlarym bar?",
   "aiLiveTestAskButton": "Sora",
   "settingsTabUserGuide": "Ulanyjy gollanmasy",
-  "guideHeroTitle": "Agendamea nähili ulanylýar",
+  "guideHeroTitle": "Vellium Tasks nähili ulanylýar",
   "guideHeroDesc": "Ähli mümkinçilikleri tehniki adalgalarsyz, ýönekeý we düşnükli dilde ädimme-ädim öwreniň. Aşakdan islendik temany gözläň.",
   "guideSearchPlaceholder": "Gollanma temalaryny gözle (mys. diktow, gysga ýollar, ätiýaçlyk)...",
   "guideSecQuickStartTitle": "Ýumuşlary goşmak we tertiplemek",
@@ -796,7 +796,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "Ýumuşlaryňyzy eksport etmek, ätiýaçlyk nusgalary parol bilen goramak ýa-da OneDrive, Google Drive, iCloud ýa-da Dropbox bukjaňyz bilen awtomatik sinhronlamak üçin Maglumat we ätiýaçlyk bölümine giriň.",
   "guideSecPrivacyOpenButton": "Maglumat we ätiýaçlygy aç",
   "guideFaqTitle": "Ýygy-ýygydan soralýan soraglar",
-  "guideFaqQ1": "Agendamea internet birikmesi bolmazdan işleýärmi?",
+  "guideFaqQ1": "Vellium Tasks internet birikmesi bolmazdan işleýärmi?",
   "guideFaqA1": "Hawa. Ýumuşlary dolandyrmak, senenama meýilnamasy, ýatlatmalar we gurnalan ýerli AI hem-de sesli diktow dolulygyna internetsiz işleýär.",
   "guideFaqQ2": "Sesli diktow haýsy dilleri goldaýar?",
   "guideFaqA2": "Bellenen \"Awtomatik kesgitle\" görnüşi iňlis, türk we 70+ dile awtomatik düşünýär. Sazlamalar > AI we diktow bölüminde ýeke bir dili hem berkidip bilersiňiz.",
@@ -826,7 +826,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "Ýaýradylyş",
   "aboutSpecCore": "Ýadro",
   "aboutLocalPrivacyBanner": "Ähli ýumuşlaryňyz, sesli ýazgy we emeli aň kömekçisi diňe enjamyňyzda işleýär; maglumatlaryňyz kompýuteriňizden asla çykmaýar.",
-  "aboutWelcomePrompt": "Agendamea aýratynlyklarynyň synyny we çalt gurnama ussadyny gaýtadan açyň.",
+  "aboutWelcomePrompt": "Vellium Tasks aýratynlyklarynyň synyny we çalt gurnama ussadyny gaýtadan açyň.",
   "aboutOpenWelcomeButton": "Syny aç",
   "aboutDeviceWorkspaceTitle": "BU ENJAMDAKY IŞ GIŇIŞLIGI",
   "aboutDeviceActiveTasks": "IŞJEŇ ÝUMUŞLAR",
@@ -855,7 +855,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "Disleksiýa üçin amatly şrift uzyn belliklerde okamak ýadawlygyny azaltmak üçin has giň harp aralygyny ulanýar.",
   "appearanceAppIconTooltip": "Sözbaşy zolagynda, mesele panelinde we ulgam gutusynda programma nyşanynyň reňkini sazlaýar.",
   "generalDragLockTooltip": "Işjeňleşdirilende ýumuşlaryň tötänleýin süýrelip tertibiniň bozulmagynyň öňüni alýar.",
-  "generalTrayTooltip": "Penjiräni ýapanyňyzda ýatlatmalar üçin Agendamea programmasynyň ulgam gutusynda taýýar galmagyna rugsat berýär.",
+  "generalTrayTooltip": "Penjiräni ýapanyňyzda ýatlatmalar üçin Vellium Tasks programmasynyň ulgam gutusynda taýýar galmagyna rugsat berýär.",
   "notifQuietHoursTooltip": "Meýilleşdirilen ýatlatmalary ýitirmän, saýlanan sagatlaryňyzda iş stoly bildirişlerini sessiz edýär.",
   "notifChannelsTooltip": "Her hadysanyň programma içinde, iş stolunda ýa-da ikisinde-de bildirilmelidigini saýlaň.",
   "shortcutsGlobalTooltip": "Başga programmalarda işleýärkäňiz hem çalt ýumuş goşmagy ýa-da sesli ýazgyny açýar.",
@@ -908,14 +908,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Eisenhower möhümlik matrisasy",
   "matrixGuideTooltip": "Ýumuşlar wajyplygyna we senesine görä 4 bölüme bölünýär; çalt tertiplemek üçin kartlary süýräň ýa-da islendik bölüme sag basyň.",
   "langRestartModalTitle": "Dili üýtgetmek üçin täzeden açmak gerek",
-  "langRestartModalDesc": "Çalt açylmak üçin Agendamea her gezekde diňe bir işjeň dili ýükleýär. Saýlan diliňiz programma täzeden açylanda güýje girer.",
+  "langRestartModalDesc": "Çalt açylmak üçin Vellium Tasks her gezekde diňe bir işjeň dili ýükleýär. Saýlan diliňiz programma täzeden açylanda güýje girer.",
   "langRestartNowButton": "Häzir täzeden aç",
   "langRestartLaterButton": "Soňrak",
   "langRestartPendingBanner": "Täze dil ýatda saklandy. Programma indiki gezek täzeden açylanda saýlan diliňizde açylar.",
   "langRestartCurrentLabel": "Häzirki dil",
   "langRestartTargetLabel": "Täze dil",
   "appLockTitle": "Programma gulpy (PIN / Parol)",
-  "appLockDesc": "Isleseňiz Agendamea programmasyny 4, 6 ýa-da 8 sanly PIN ýa-da ýörite parol bilen goraň.",
+  "appLockDesc": "Isleseňiz Vellium Tasks programmasyny 4, 6 ýa-da 8 sanly PIN ýa-da ýörite parol bilen goraň.",
   "appLockInfoTooltip": "Ýerli enjamda duzlanan scrypt heş görnüşinde saklanýar; işleriňiz açylanda we hereketsizlikden soň gulply galýar.",
   "appLockEnableButton": "Programma gulpuny aç",
   "appLockLockNowButton": "Häzir gulpla",
@@ -936,7 +936,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 sagat",
   "appLockOnMinimizeTitle": "Kiçeldilende ýa-da gizlenende gulpla",
   "appLockOnMinimizeDesc": "Penjiräni kiçeldeniňizde ýa-da ulgam zolagynda gizläniňizde derrew gulplaýar.",
-  "appLockScreenTitle": "Agendamea gulplandy",
+  "appLockScreenTitle": "Vellium Tasks gulplandy",
   "appLockScreenSubtitle": "Iş meýdanyňyzy açmak üçin PIN ýa-da parolyňyzy giriziň.",
   "appLockEnterPinPlaceholder": "PIN koduňyzy giriziň",
   "appLockEnterPasswordPlaceholder": "Parolyňyzy giriziň",
@@ -997,7 +997,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "Bu bölümdäki ähli sazlamalar gaýybana bahalaryna gaýtarylsynmy?",
   "confirmClearLogsDesc": "Ýatda saklanan ähli gowşuryş žurnallary hemişelik pozulsynmy?",
   "confirmClearNotificationsDesc": "Gelen gutusyndaky ähli duýduryşlar arassalansynmy?",
-  "confirmUninstallClientDesc": "Bu müşderi sazlamasyndan Agendamea aýrylsynmy?",
+  "confirmUninstallClientDesc": "Bu müşderi sazlamasyndan Vellium Tasks aýrylsynmy?",
   "confirmDeleteModelDesc": "Göçürilip alnan model faýllary diskden pozulsynmy? Olary islendik wagt gaýtadan göçürip alyp bilersiňiz.",
   "confirmMoveCompletedDesc": "Tamamlanan ähli ýumuşlar Zibil gutusyna geçirilisinmi? Olary islendik wagt dikeldip bilersiňiz.",
   "bulkSelectedCount": "{n} saýlandy",
@@ -1035,13 +1035,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "Yza",
   "topBarForwardLabel": "Öňe",
   "githubModalTitle": "GitHub ammary we açyk çeşme",
-  "githubModalDesc": "Resmi GitHub ammarynda Agendamea çeşme koduny, goýberiliş belliklerini we ýerli ileri tutulýan howpsuzlyk binagärligini açyk barlaň.",
+  "githubModalDesc": "Resmi GitHub ammarynda Vellium Tasks çeşme koduny, goýberiliş belliklerini we ýerli ileri tutulýan howpsuzlyk binagärligini açyk barlaň.",
   "githubModalItem1": "Çeşme koduny, ýerli SQLite saklaýyş gatlagyny we gizlinlik binagärligini göni gözden geçiriň.",
   "githubModalItem2": "Näsazlyklar barada habar beriň, iş giňişligini gowulandyrmagy teklip ediň ýa-da Windows iş stoly üçin goşmaça mümkinçilikleri soraň.",
   "githubModalItem3": "Goýberiliş taryhyny, üýtgeşmeler žurnalyny we açyk çeşme jemgyýetiniň goşantlaryny yzarlaň.",
   "githubModalOpenButton": "GitHub sahypasyny açmak",
   "sponsorModalTitle": "Taslama hemaýatkärlik etmek",
-  "sponsorModalDesc": "Agendamea doly mugt, mahabatsyz we telemetriýasyz işlenip düzülýär. Hemaýatkärlik doly meýletin bolup, garaşsyz uzak möhletli goldawa ýardam berýär.",
+  "sponsorModalDesc": "Vellium Tasks doly mugt, mahabatsyz we telemetriýasyz işlenip düzülýär. Hemaýatkärlik doly meýletin bolup, garaşsyz uzak möhletli goldawa ýardam berýär.",
   "sponsorModalItem1": "Programmany hemişe mugt, mahabatsyz we hasapsyz saklamaga kömek edýär.",
   "sponsorModalItem2": "Windows kodyna gol çekmek şahadatnamalaryny we Microsoft Store gaplamasynyň çykdajylaryny ödeýär.",
   "sponsorModalItem3": "Yzygiderli Windows 11 täzelenmelerini, 73 dilde ýerlileşdirilmegini we üznüksiz idegi goldaýar.",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Ýerli-ilkinji (Offline-First) maglumat binagärligi",
         "paragraphs": [
-          "Agendamea programmasy Vellium Teknoloji Anonim Şirketi (vellium.dev) tarapyndan berk ýerli-ilkinji gizlinlik binagärligi bilen döredildi. Ähli meseleler, başlangyç we soňky seneler, kiçi meseleler, bellikler, kategoriýalar we tema sazlamalary diňe siziň enjamyňyzda (%APPDATA%\\Agendamea) saklanýar.",
+          "Vellium Tasks programmasy Vellium Teknoloji Anonim Şirketi (vellium.dev) tarapyndan berk ýerli-ilkinji gizlinlik binagärligi bilen döredildi. Ähli meseleler, başlangyç we soňky seneler, kiçi meseleler, bellikler, kategoriýalar we tema sazlamalary diňe siziň enjamyňyzda (%APPDATA%\\vellium-tasks) saklanýar.",
           "Mesele maglumatlaryňyzyň hiç biri hiç haçan Vellium serwerlerine iberilmeýär, üçünji taraplara satylmaýar we mahabat ýa-da profil düzmek üçin ulanylmaýar.",
-          "Meýletin Ýerli AI we sesli diktant (v1.1.0) ulanylanda saýlanan mikrofon sesi ýerli ses-galmagal süzgüjinden we uýgunlaşýan ses kesgitlemesinden (VAD) geçip, ýerli Whisper.cpp arkaly diňe enjamyň RAM ýadynda ýazga geçirilýär; hiç hili ses diske ýazylmaýar ýa-da ýüklenmeýär. Daşarky hereketlendirijiler (Ollama / LM Studio) diňe ýerli loopback (127.0.0.1) arkaly birikýär. Apache 2.0 / MIT modelleri ýerli bukjada galýar we bir basyşda pozulýar.",
           "Mesele ýatlatmalary, Windows iş stoly habarnamalary, Fokus tertibi profilleri we klawiatura gysga ýollary push serwersiz 100% ýerli işleýär."
         ]
       },
       {
         "heading": "2. Nol telemetriýa, yzarlama ýa-da analitika",
         "paragraphs": [
-          "Agendamea hiç hili analitika yzarlaýjylaryny, mahabat belgilerini ýa-da hereket telemetriýasyny öz içine almaýar. Programma doly mümkinçilikleri bilen tutuşlygyna oflaýn işleýär."
+          "Vellium Tasks hiç hili analitika yzarlaýjylaryny, mahabat belgilerini ýa-da hereket telemetriýasyny öz içine almaýar. Programma doly mümkinçilikleri bilen tutuşlygyna oflaýn işleýär."
         ]
       },
       {
         "heading": "3. Täzelenme syýasaty, bulut bukjalary we maglumat göçürilişi",
         "paragraphs": [
           "Microsoft Store gurnamalary üçin täzelenmeler diňe Microsoft Store tarapyndan dolandyrylýar we programma daşarky täzelenme serwerlerine ýüz tutmaýar (Microsoft Store Policy 10.2.7). Göni GitHub wersiýalary SHA-512 barlagy bilen GitHub Releases-de diňe okamak üçin HTTPS barlagyny geçirýär.",
-          "Meýletin bulut bukjasyny sinhronlamak (OneDrive, Google Drive, iCloud Drive, Dropbox) açylanda, Agendamea hiç haçan bulut parollaryna ýa-da OAuth tokenlerine girmeýär - diňe saýlan bukjaňyza ýerli JSON ätiýaçlyk nusgalaryny ýazýar. Islendik wagt ähli ýerli maglumatlary eksport edip, dikeldip ýa-da hemişelik pozup bilersiňiz.",
+          "Meýletin bulut bukjasyny sinhronlamak (OneDrive, Google Drive, iCloud Drive, Dropbox) açylanda, Vellium Tasks hiç haçan bulut parollaryna ýa-da OAuth tokenlerine girmeýär - diňe saýlan bukjaňyza ýerli JSON ätiýaçlyk nusgalaryny ýazýar. Islendik wagt ähli ýerli maglumatlary eksport edip, dikeldip ýa-da hemişelik pozup bilersiňiz.",
           "Resmi gizlinlik syýasaty: https://vellium.dev/en/legal/privacy · Gizlinlik soraglary: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Lisenziýa bermek we rugsat berlen ulanyş",
         "paragraphs": [
-          "Agendamea Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) tarapyndan şahsy we täjirçilik meselelerini dolandyrmak üçin MIT lisenziýasy we Microsoft Store standart programma lisenziýa şertleri esasynda hödürlenýär."
+          "Vellium Tasks Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) tarapyndan şahsy we täjirçilik meselelerini dolandyrmak üçin MIT lisenziýasy we Microsoft Store standart programma lisenziýa şertleri esasynda hödürlenýär."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. Kepilliklerden ýüz öwürmek we intellektual eýeçilik",
         "paragraphs": [
-          "Programma üpjünçiligi hiç hili kepilliksiz \"BOLŞY ÝALY\" hödürlenýär. Agendamea ady, nyşany we Vellium brend şahsyýeti Vellium Teknoloji Anonim Şirketi (vellium.dev) eýeçiligidir.",
+          "Programma üpjünçiligi hiç hili kepilliksiz \"BOLŞY ÝALY\" hödürlenýär. Vellium Tasks ady, nyşany we Vellium brend şahsyýeti Vellium Teknoloji Anonim Şirketi (vellium.dev) eýeçiligidir.",
           "Hyzmat şertleri: https://vellium.dev/en/legal/terms · Kompaniýa maglumatlary: https://vellium.dev/en/legal/company-information · Hukuk aragatnaşygy: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "Soňky täzelenme: 2026-njy ýylyň 24-nji noýabry · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Agendamea ygtyýarnamasy (MIT) we täjirçilik howpsuzlygy auditi",
+        "heading": "1. Vellium Tasks ygtyýarnamasy (MIT) we täjirçilik howpsuzlygy auditi",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). MIT ygtyýarnamasy boýunça goýberildi. Ähli iş gurşawy baglylyklary täjirçilik taýdan howpsuz rugsat berýän ygtyýarnamalara laýyklygy üçin barlandy (MIT, Apache 2.0, BSD, ISC, Public Domain; nol GPL/LGPL iş baglylyklary)."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. Üçünji tarap açyk çeşme salgylanmalary",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Meýletin ýerli AI iş gurşawlary we modelleri: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 & Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Klawiatura, ulaltmak we ekran okaýjy elýeterliligi",
         "paragraphs": [
-          "Agendamea WCAG 2.1 AA kontrast laýyklygy, Ýokary kontrast tertibi, Peseldilen hereket, 80%-150% ulaltmak (Ctrl + / - / 0), kontekst menýulary we Sazlamalar > Umumy bölüminde doly sazlanýan klawiatura gysga ýollary üçin döredildi."
+          "Vellium Tasks WCAG 2.1 AA kontrast laýyklygy, Ýokary kontrast tertibi, Peseldilen hereket, 80%-150% ulaltmak (Ctrl + / - / 0), kontekst menýulary we Sazlamalar > Umumy bölüminde doly sazlanýan klawiatura gysga ýollary üçin döredildi."
         ]
       },
       {

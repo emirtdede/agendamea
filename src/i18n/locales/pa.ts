@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "ਮੌਜੂਦਾ ਵਰਜ਼ਨ",
   "checkForUpdatesButton": "ਅੱਪਡੇਟ ਚੈੱਕ ਕਰੋ",
   "checkingUpdatesLabel": "ਅੱਪਡੇਟ ਚੈੱਕ ਕੀਤੇ ਜਾ ਰਹੇ ਹਨ...",
-  "upToDateLabel": "Agendamea ਨਵੀਨਤਮ ਵਰਜ਼ਨ ਤੇ ਹੈ।",
+  "upToDateLabel": "Vellium Tasks ਨਵੀਨਤਮ ਵਰਜ਼ਨ ਤੇ ਹੈ।",
   "updateAvailableLabel": "ਨਵਾਂ ਵਰਜ਼ਨ ਉਪਲਬਧ ਹੈ",
   "downloadAndInstallButton": "ਡਾਊਨਲੋਡ ਅਤੇ ਅੱਪਡੇਟ",
   "downloadingUpdateLabel": "ਅੱਪਡੇਟ ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "ਕਲਾਊਡ ਸਿੰਕ ਪੂਰਾ ਹੋਇਆ।",
   "onedriveOpenFolderButton": "ਫੋਲਡਰ ਖੋਲ੍ਹੋ",
   "onedriveBackupDetectedTitle": "ਕਲਾਊਡ ਬੈਕਅੱਪ ਮਿਲਿਆ",
-  "onedriveBackupDetectedDesc": "ਤੁਹਾਡੇ ਕਲਾਊਡ ਸਿੰਕ ਫੋਲਡਰ ਵਿੱਚ ਇੱਕ ਮੌਜੂਦਾ Agendamea ਬੈਕਅੱਪ ਮਿਲਿਆ ਹੈ। ਕੀ ਤੁਸੀਂ ਆਪਣੇ ਪਿਛਲੇ ਕੰਮ ਬਹਾਲ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ ਜਾਂ ਨਵੀਂ ਸ਼ੁਰੂਆਤ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?",
+  "onedriveBackupDetectedDesc": "ਤੁਹਾਡੇ ਕਲਾਊਡ ਸਿੰਕ ਫੋਲਡਰ ਵਿੱਚ ਇੱਕ ਮੌਜੂਦਾ Vellium Tasks ਬੈਕਅੱਪ ਮਿਲਿਆ ਹੈ। ਕੀ ਤੁਸੀਂ ਆਪਣੇ ਪਿਛਲੇ ਕੰਮ ਬਹਾਲ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ ਜਾਂ ਨਵੀਂ ਸ਼ੁਰੂਆਤ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?",
   "onedriveStartFreshButton": "ਨਵੀਂ ਸ਼ੁਰੂਆਤ ਕਰੋ",
   "welcomeReplayButton": "ਸੈੱਟਅੱਪ ਵਿਜ਼ਾਰਡ",
   "welcomeSkipButton": "ਛੱਡੋ",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "ਅੱਗੇ",
   "welcomeStartButton": "ਯੋਜਨਾ ਸ਼ੁਰੂ ਕਰੋ",
   "welcomeOpenSettingsButton": "ਕਲਾਊਡ ਸੈਟਿੰਗਾਂ",
-  "welcomeStep1Title": "Agendamea ਵਿੱਚ ਜੀ ਆਇਆਂ ਨੂੰ",
+  "welcomeStep1Title": "Vellium Tasks ਵਿੱਚ ਜੀ ਆਇਆਂ ਨੂੰ",
   "welcomeStep1Desc": "ਤੁਹਾਡਾ ਤੇਜ਼, ਆਫਲਾਈਨ-ਪਹਿਲਾ ਰੋਜ਼ਾਨਾ ਪਲੈਨਰ ਜੋ ਹਰ ਬਦਲਾਅ ਤੁਰੰਤ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਤੇ ਸੁਰੱਖਿਅਤ ਕਰਦਾ ਹੈ। ਹੇਠਾਂ ਮੁੱਖ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਦਾ ਸੰਖੇਪ ਦੌਰਾ ਵੇਖੋ।",
   "welcomeStep2Title": "4 ਦ੍ਰਿਸ਼ਾਂ ਵਿੱਚ ਆਪਣੇ ਦਿਨ ਦੀ ਯੋਜਨਾ ਬਣਾਓ",
   "welcomeStep2Desc": "ਆਸਾਨ ਡ੍ਰੈਗ-ਐਂਡ-ਡ੍ਰੌਪ ਪ੍ਰਬੰਧਨ ਨਾਲ ਸੂਚੀ, ਕਾਨਬਨ ਬੋਰਡ, ਕੈਲੰਡਰ ਪਲੈਨਰ ਅਤੇ ਆਈਜ਼ਨਹਾਵਰ ਮੈਟ੍ਰਿਕਸ ਵਿਚਕਾਰ ਆਸਾਨੀ ਨਾਲ ਬਦਲੋ।",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "ਹਮੇਸ਼ਾ ਪੁੱਛੋ",
   "closeBehaviorTray": "ਸਿਸਟਮ ਟ੍ਰੇ",
   "closeBehaviorQuit": "ਪੂਰੀ ਤਰ੍ਹਾਂ ਬਾਹਰ ਨਿਕਲੋ",
-  "closeModalTitle": "Agendamea ਬੰਦ ਕਰਨਾ ਹੈ?",
+  "closeModalTitle": "Vellium Tasks ਬੰਦ ਕਰਨਾ ਹੈ?",
   "closeModalDesc": "ਚੁਣੋ ਕਿ ਵਿੰਡੋ ਬੰਦ ਕਰਨ ਤੇ ਕੀ ਹੋਵੇਗਾ।",
   "closeActionTrayTitle": "ਸਿਸਟਮ ਟ੍ਰੇ ਵਿੱਚ ਮਿਨੀਮਾਈਜ਼ ਕਰੋ",
   "closeActionTrayDesc": "ਬੈਕਗ੍ਰਾਊਂਡ ਵਿੱਚ ਚੁੱਪ-ਚਾਪ ਚਲਦਾ ਰਹਿੰਦਾ ਹੈ; ਖੋਲ੍ਹਣ ਲਈ ਟ੍ਰੇ ਆਈਕਨ ਤੇ ਕਲਿੱਕ ਕਰੋ।",
   "closeActionQuitTitle": "ਪੂਰੀ ਤਰ੍ਹਾਂ ਬਾਹਰ ਨਿਕਲੋ",
   "closeActionQuitDesc": "ਵਿੰਡੋ ਅਤੇ ਬੈਕਗ੍ਰਾਊਂਡ ਪ੍ਰਕਿਰਿਆ ਨੂੰ ਪੂਰੀ ਤਰ੍ਹਾਂ ਬੰਦ ਕਰਦਾ ਹੈ।",
   "closeRememberChoiceLabel": "ਮੇਰੀ ਚੋਣ ਯਾਦ ਰੱਖੋ (ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਬਦਲੀ ਜਾ ਸਕਦੀ ਹੈ)",
-  "trayOpenApp": "Agendamea ਖੋਲ੍ਹੋ",
+  "trayOpenApp": "Vellium Tasks ਖੋਲ੍ਹੋ",
   "launchAtStartupTitle": "Windows ਸਟਾਰਟਅੱਪ ਤੇ ਚਲਾਓ (ਟ੍ਰੇ ਵਿੱਚ ਸ਼ੁਰੂ)",
-  "launchAtStartupDesc": "Windows ਸਾਈਨ-ਇਨ ਹੋਣ ਤੇ Agendamea ਨੂੰ ਚੁੱਪ-ਚਾਪ ਸਿਸਟਮ ਟ੍ਰੇ ਵਿੱਚ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ।",
+  "launchAtStartupDesc": "Windows ਸਾਈਨ-ਇਨ ਹੋਣ ਤੇ Vellium Tasks ਨੂੰ ਚੁੱਪ-ਚਾਪ ਸਿਸਟਮ ਟ੍ਰੇ ਵਿੱਚ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ।",
   "globalQuickAddTitle": "ਗਲੋਬਲ ਤੇਜ਼ ਕੰਮ ਸ਼ਾਰਟਕੱਟ (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "Agendamea ਨੂੰ ਅੱਗੇ ਲਿਆਉਣ ਅਤੇ ਨਵੇਂ ਕੰਮ ਇਨਪੁੱਟ ਤੇ ਫੋਕਸ ਕਰਨ ਲਈ ਕਿਸੇ ਵੀ ਐਪ ਤੋਂ Ctrl+Alt+N ਦਬਾਓ।",
+  "globalQuickAddDesc": "Vellium Tasks ਨੂੰ ਅੱਗੇ ਲਿਆਉਣ ਅਤੇ ਨਵੇਂ ਕੰਮ ਇਨਪੁੱਟ ਤੇ ਫੋਕਸ ਕਰਨ ਲਈ ਕਿਸੇ ਵੀ ਐਪ ਤੋਂ Ctrl+Alt+N ਦਬਾਓ।",
   "cloudPickFolderButton": "ਫੋਲਡਰ ਚੁਣੋ",
   "cloudCustomFolderHint": "ਆਟੋਮੈਟਿਕ ਬੈਕਅੱਪ ਲਈ OneDrive, Google Drive, Dropbox ਜਾਂ ਕੋਈ ਸਥਾਨਕ ਫੋਲਡਰ ਚੁਣੋ।",
   "copyDiagnosticsButton": "ਸਿਸਟਮ ਜਾਣਕਾਰੀ ਕਾਪੀ ਕਰੋ",
@@ -282,7 +282,7 @@ export const dict: UiDictionary = {
   "settingsTabLegal": "ਕਾਨੂੰਨੀ ਦਸਤਾਵੇਜ਼",
   "settingsTabAbout": "ਅੱਪਡੇਟ ਅਤੇ ਜਾਣਕਾਰੀ",
   "shortcutsSubtitle": "ਸਾਰੇ ਗਲੋਬਲ ਅਤੇ ਇਨ-ਐਪ ਕੀਬੋਰਡ ਸ਼ਾਰਟਕੱਟ ਇੱਕ ਥਾਂ ਤੇ ਅਨੁਕੂਲਿਤ ਕਰੋ।",
-  "welcomeLanguageDesc": "ਉਹ ਭਾਸ਼ਾ ਚੁਣੋ ਜੋ ਤੁਸੀਂ Agendamea ਵਿੱਚ ਵਰਤਣਾ ਚਾਹੁੰਦੇ ਹੋ।",
+  "welcomeLanguageDesc": "ਉਹ ਭਾਸ਼ਾ ਚੁਣੋ ਜੋ ਤੁਸੀਂ Vellium Tasks ਵਿੱਚ ਵਰਤਣਾ ਚਾਹੁੰਦੇ ਹੋ।",
   "welcomeBenefitOffline": "ਆਫਲਾਈਨ ਕੰਮ ਕਰਦਾ ਹੈ",
   "welcomeBenefitInstant": "ਤੁਰੰਤ ਆਟੋ-ਸੇਵ",
   "welcomeBenefitPrivate": "ਨਿੱਜੀ ਅਤੇ ਖਾਤੇ ਦੀ ਲੋੜ ਨਹੀਂ",
@@ -402,7 +402,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "ਸਰਗਰਮ ਸਰਵਰ ਮਾਡਲ",
   "aiExternalModelAutoOption": "ਆਟੋ (ਪਹਿਲਾ ਪਛਾਣਿਆ ਮਾਡਲ)",
   "aiExternalModelCustomPlaceholder": "ਕਸਟਮ ਮਾਡਲ ਨਾਮ (ਜਿਵੇਂ qwen3:8b)...",
-  "aiExternalOfflineHint": "Ollama (11434) ਜਾਂ LM Studio (1234) ਆਫਲਾਈਨ ਲੱਗਦਾ ਹੈ। ਸਰਵਰ ਸ਼ੁਰੂ ਕਰਦੇ ਹੀ Agendamea ਮਾਡਲ ਆਪਣੇ ਆਪ ਪਛਾਣ ਲਵੇਗਾ।",
+  "aiExternalOfflineHint": "Ollama (11434) ਜਾਂ LM Studio (1234) ਆਫਲਾਈਨ ਲੱਗਦਾ ਹੈ। ਸਰਵਰ ਸ਼ੁਰੂ ਕਰਦੇ ਹੀ Vellium Tasks ਮਾਡਲ ਆਪਣੇ ਆਪ ਪਛਾਣ ਲਵੇਗਾ।",
   "overlayNoSpeechHint": "ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ ਮਿਲੀ। ਆਪਣੀ ਮਾਈਕ੍ਰੋਫੋਨ ਚੋਣ ਜਾਂ ਸ਼ੋਰ ਫਿਲਟਰ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   "shortcutRecordPrompt": "ਕੁੰਜੀਆਂ ਦਬਾਓ...",
   "shortcutResetDefaults": "ਡਿਫੌਲਟ ਰੀਸੈੱਟ ਕਰੋ",
@@ -448,7 +448,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "ਐਪ ਅੱਪਡੇਟ",
   "notificationsEventUpdatesDesc": "ਨਵਾਂ ਸੰਸਕਰਣ ਉਪਲਬਧ ਜਾਂ ਇੰਸਟਾਲ ਲਈ ਤਿਆਰ ਹੋਣ ਤੇ ਸੂਚਿਤ ਕਰੋ।",
   "notificationsTestButton": "ਟੈਸਟ ਸੂਚਨਾ ਭੇਜੋ",
-  "notificationsTestTitle": "Agendamea ਸੂਚਨਾ ਟੈਸਟ",
+  "notificationsTestTitle": "Vellium Tasks ਸੂਚਨਾ ਟੈਸਟ",
   "notificationsTestBody": "ਤੁਹਾਡੇ ਸੂਚਨਾ ਚੈਨਲ ਸਹੀ ਢੰਗ ਨਾਲ ਕੰਮ ਕਰ ਰਹੇ ਹਨ।",
   "notificationTaskUpcomingTitle": "ਕੰਮ ਜਲਦੀ ਆ ਰਿਹਾ ਹੈ",
   "notificationTaskDueTitle": "ਕੰਮ ਹੁਣ ਨਿਰਧਾਰਤ ਹੈ",
@@ -479,7 +479,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "ਸਪਸ਼ਟ ਅਤੇ ਹੌਲੀ",
   "aiVoiceTtsPreviewButton": "ਆਵਾਜ਼ ਸੁਣੋ",
   "aiVoiceTtsStopPreviewButton": "ਰੋਕੋ",
-  "aiVoiceTtsPreviewSample": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਂ ਤੁਹਾਡਾ Agendamea ਵੌਇਸ ਸਹਾਇਕ ਹਾਂ। ਅੱਜ ਲਈ ਤੁਹਾਡੇ ਕੰਮ ਤਿਆਰ ਹਨ।",
+  "aiVoiceTtsPreviewSample": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਂ ਤੁਹਾਡਾ Vellium Tasks ਵੌਇਸ ਸਹਾਇਕ ਹਾਂ। ਅੱਜ ਲਈ ਤੁਹਾਡੇ ਕੰਮ ਤਿਆਰ ਹਨ।",
   "aiVoicePiperSectionTitle": "ਸਥਾਨਕ ਨਿਊਰਲ ਆਵਾਜ਼ਾਂ (ਔਰਤ / ਮਰਦ - Piper ONNX)",
   "aiVoicePiperSectionDesc": "ਇੱਕ ਕਲਿੱਕ ਵਿੱਚ ਵਿਕਲਪਿਕ ਆਫਲਾਈਨ ਕੁਦਰਤੀ ਔਰਤ ਅਤੇ ਮਰਦ ਆਵਾਜ਼ ਪੈਕ ਡਾਊਨਲੋਡ ਕਰੋ (~60 MB, MIT / CC0)।",
   "aiVoiceGenderFemale": "ਔਰਤ",
@@ -557,12 +557,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "ਪ੍ਰਮਾਣਿਤ JSON ਬੈਕਅੱਪ ਨੂੰ ਸੁਰੱਖਿਅਤ ਢੰਗ ਨਾਲ ਰੀਸਟੋਰ ਜਾਂ ਇੰਪੋਰਟ ਕਰੋ",
   "docsApiMcpDesc": "MCP 2025-11-25 ਸਟ੍ਰੀਮੇਬਲ HTTP JSON-RPC 2.0 ਐਂਡਪੁਆਇੰਟ",
   "docsApiRagDesc": "ਹਾਈਬ੍ਰਿਡ SQLite FTS5 + ਵੈਕਟਰ RRF ਅਰਥ-ਆਧਾਰਿਤ ਖੋਜ ਚਲਾਓ",
-  "docsApiSectionDesc": "Agendamea ਸਕ੍ਰਿਪਟਾਂ ਅਤੇ ਏਕੀਕਰਣ ਲਈ ਸਿਰਫ਼ ਲੋਕਲ ਲੂਪਬੈਕ REST API ਅਤੇ ਲਾਈਵ SSE ਸਟ੍ਰੀਮ ਪ੍ਰਦਾਨ ਕਰਦਾ ਹੈ।",
+  "docsApiSectionDesc": "Vellium Tasks ਸਕ੍ਰਿਪਟਾਂ ਅਤੇ ਏਕੀਕਰਣ ਲਈ ਸਿਰਫ਼ ਲੋਕਲ ਲੂਪਬੈਕ REST API ਅਤੇ ਲਾਈਵ SSE ਸਟ੍ਰੀਮ ਪ੍ਰਦਾਨ ਕਰਦਾ ਹੈ।",
   "docsApiSectionTitle": "ਲੋਕਲ REST API ਅਤੇ ਲਾਈਵ ਇਵੈਂਟਸ (SSE)",
   "docsApiSseDesc": "ਕੰਮ ਦੀਆਂ ਤਬਦੀਲੀਆਂ ਅਤੇ AI ਪ੍ਰਗਤੀ ਲਈ ਲਾਈਵ SSE ਇਵੈਂਟਸ ਦੀ ਗਾਹਕੀ ਲਓ",
   "docsApiSystemInfoDesc": "ਲੋਕਲ ਪੋਰਟ, SQLite ਸਕੀਮਾ ਵਰਜ਼ਨ, ਡੇਟਾਬੇਸ ਆਕਾਰ ਅਤੇ ਗਿਣਤੀ ਪੜ੍ਹੋ",
   "docsApiUpdateTodoDesc": "ID ਰਾਹੀਂ ਮੌਜੂਦਾ ਕੰਮ ਦਾ ਕੋਈ ਵੀ ਖੇਤਰ ਅੱਪਡੇਟ ਕਰੋ",
-  "docsDesktopOnlyNotice": "CLI PATH ਇੰਸਟਾਲੇਸ਼ਨ, ਟਰਮੀਨਲ ਲਾਂਚ ਅਤੇ ਆਟੋਮੈਟਿਕ MCP ਕਲਾਇੰਟ ਖੋਜ ਲਈ Agendamea ਡੈਸਕਟਾਪ ਐਪ ਲੋੜੀਂਦੀ ਹੈ।",
+  "docsDesktopOnlyNotice": "CLI PATH ਇੰਸਟਾਲੇਸ਼ਨ, ਟਰਮੀਨਲ ਲਾਂਚ ਅਤੇ ਆਟੋਮੈਟਿਕ MCP ਕਲਾਇੰਟ ਖੋਜ ਲਈ Vellium Tasks ਡੈਸਕਟਾਪ ਐਪ ਲੋੜੀਂਦੀ ਹੈ।",
   "docsPlaygroundDesc": "ਹੇਠਾਂ ਕੁਦਰਤੀ ਕੰਮ ਸਿੰਟੈਕਸ ਲਿਖੋ ਜਾਂ ਉਦਾਹਰਨ ਤੇ ਕਲਿੱਕ ਕਰਕੇ ਮਿਤੀ, ਸਮਾਂ, ਤਰਜੀਹ, ਟੈਗ ਅਤੇ ਸ਼੍ਰੇਣੀ ਵਿਸ਼ਲੇਸ਼ਣ ਵੇਖੋ।",
   "docsPlaygroundEmptyTitle": "(ਕੰਮ ਦਾ ਸਿਰਲੇਖ ਲਿਖੋ...)",
   "docsPlaygroundTitle": "ਇੰਟਰਐਕਟਿਵ ਤੇਜ਼ ਸਿੰਟੈਕਸ ਪਲੇਗ੍ਰਾਊਂਡ",
@@ -691,7 +691,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "ਫੋਕਸ ਮੋਡ ਅਤੇ ਸ਼ਾਂਤ ਘੰਟੇ",
   "welcomeFocusQuietDesc": "ਡੂੰਘੇ ਕੰਮ ਜਾਂ ਆਰਾਮ ਦੇ ਸਮੇਂ ਇੱਕ ਕਲਿੱਕ ਨਾਲ ਸਾਰੀਆਂ ਸੂਚਨਾਵਾਂ ਸ਼ਾਂਤ ਰੱਖੋ।",
   "welcomeFocusComfortTitle": "ਆਰਾਮਦਾਇਕ ਪੜ੍ਹਨਾ ਅਤੇ ਸਿਸਟਮ ਟ੍ਰੇ",
-  "welcomeFocusComfortDesc": "ਜ਼ੂਮ, ਫੌਂਟ ਅਤੇ ਸੂਚੀ ਦੀ ਘਣਤਾ ਸੈੱਟ ਕਰੋ ਅਤੇ Agendamea ਨੂੰ ਸਿਸਟਮ ਟ੍ਰੇ ਵਿੱਚ ਤਿਆਰ ਰੱਖੋ।",
+  "welcomeFocusComfortDesc": "ਜ਼ੂਮ, ਫੌਂਟ ਅਤੇ ਸੂਚੀ ਦੀ ਘਣਤਾ ਸੈੱਟ ਕਰੋ ਅਤੇ Vellium Tasks ਨੂੰ ਸਿਸਟਮ ਟ੍ਰੇ ਵਿੱਚ ਤਿਆਰ ਰੱਖੋ।",
   "welcomeAiTitle": "ਆਵਾਜ਼ ਡਿਕਟੇਸ਼ਨ ਅਤੇ ਡਿਵਾਈਸ ਉੱਤੇ AI",
   "welcomeAiDesc": "ਕੰਮ ਜੋੜਨ, ਲੱਭਣ ਅਤੇ ਨੋਟਸ ਸੁਣਨ ਲਈ ਕੁਦਰਤੀ ਤੌਰ ਤੇ ਬੋਲੋ। ਤੁਹਾਡੇ ਚਾਲੂ ਕਰਨ ਉੱਤੇ ਹੀ ਪੀਸੀ ਵਿੱਚ ਨਿੱਜੀ ਤੌਰ ਤੇ ਚੱਲਦਾ ਹੈ।",
   "welcomeAiVoiceTitle": "ਹੈਂਡਸ-ਫ੍ਰੀ ਆਵਾਜ਼ ਡਿਕਟੇਸ਼ਨ",
@@ -701,7 +701,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "ਕੋਈ ਲਾਜ਼ਮੀ ਡਾਊਨਲੋਡ ਨਹੀਂ",
   "welcomeAiZeroDownloadDesc": "ਵਿਕਲਪਿਕ ਲੋਕਲ ਮਾਡਲ ਤੁਹਾਡੀ ਚੋਣ ਤੋਂ ਬਿਨਾਂ ਇੰਸਟਾਲ ਨਹੀਂ ਹੁੰਦੇ, ਜਾਂ ਆਪਣਾ Ollama / LM Studio ਜੋੜੋ।",
   "welcomePowerTitle": "ਵਿਕਲਪਿਕ ਆਟੋਮੇਸ਼ਨ ਅਤੇ ਪਾਵਰ ਟੂਲ",
-  "welcomePowerDesc": "Agendamea ਨੂੰ ਸਧਾਰਨ ਰੱਖੋ, ਜਾਂ ਲੋੜ ਪੈਣ ਉੱਤੇ ਆਪਣੇ ਮਨਪਸੰਦ ਟੂਲਾਂ ਨਾਲ ਵਾਧੂ ਕਨੈਕਸ਼ਨ ਖੋਲ੍ਹੋ।",
+  "welcomePowerDesc": "Vellium Tasks ਨੂੰ ਸਧਾਰਨ ਰੱਖੋ, ਜਾਂ ਲੋੜ ਪੈਣ ਉੱਤੇ ਆਪਣੇ ਮਨਪਸੰਦ ਟੂਲਾਂ ਨਾਲ ਵਾਧੂ ਕਨੈਕਸ਼ਨ ਖੋਲ੍ਹੋ।",
   "welcomePowerAssistantsTitle": "ਆਪਣੇ AI ਸਹਾਇਕਾਂ ਨੂੰ ਜੋੜੋ",
   "welcomePowerAssistantsDesc": "ਇੱਕ ਕਲਿੱਕ ਵਿੱਚ Claude, Cursor ਜਾਂ VS Code ਜੋੜੋ ਤਾਂ ਜੋ ਸਹਾਇਕ ਤੁਹਾਡੇ ਨਾਲ ਕੰਮ ਯੋਜਨਾ ਬਣਾ ਸਕੇ।",
   "welcomePowerAutomationTitle": "ਵਰਕਫਲੋ ਅਲਰਟ ਅਤੇ ਟਰਮੀਨਲ ਕਮਾਂਡਾਂ",
@@ -765,7 +765,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "ਜਿਵੇਂ: ਅੱਜ ਮੇਰੇ ਕਿਹੜੇ ਕੰਮ ਹਨ?",
   "aiLiveTestAskButton": "ਪੁੱਛੋ",
   "settingsTabUserGuide": "ਵਰਤੋਂਕਾਰ ਗਾਈਡ",
-  "guideHeroTitle": "Agendamea ਦੀ ਵਰਤੋਂ ਕਿਵੇਂ ਕਰੀਏ",
+  "guideHeroTitle": "Vellium Tasks ਦੀ ਵਰਤੋਂ ਕਿਵੇਂ ਕਰੀਏ",
   "guideHeroDesc": "ਬਿਨਾਂ ਕਿਸੇ ਤਕਨੀਕੀ ਸ਼ਬਦਾਵਲੀ ਦੇ ਸਧਾਰਨ ਅਤੇ ਸਪਸ਼ਟ ਭਾਸ਼ਾ ਵਿੱਚ ਹਰ ਵਿਸ਼ੇਸ਼ਤਾ ਨੂੰ ਕਦਮ-ਦਰ-ਕਦਮ ਸਿੱਖੋ। ਹੇਠਾਂ ਕੋਈ ਵੀ ਵਿਸ਼ਾ ਖੋਜੋ।",
   "guideSearchPlaceholder": "ਗਾਈਡ ਵਿਸ਼ੇ ਖੋਜੋ (ਜਿਵੇਂ: ਡਿਕਟੇਸ਼ਨ, ਸ਼ਾਰਟਕੱਟ, ਬੈਕਅੱਪ)...",
   "guideSecQuickStartTitle": "ਕੰਮ ਸ਼ਾਮਲ ਕਰਨਾ ਅਤੇ ਵਿਵਸਥਿਤ ਕਰਨਾ",
@@ -796,7 +796,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "ਆਪਣੇ ਕੰਮ ਨਿਰਯਾਤ ਕਰਨ, ਬੈਕਅੱਪ ਨੂੰ ਪਾਸਵਰਡ ਨਾਲ ਸੁਰੱਖਿਅਤ ਕਰਨ, ਜਾਂ ਆਪਣੇ OneDrive, Google Drive, iCloud ਜਾਂ Dropbox ਫੋਲਡਰ ਨਾਲ ਆਪਣੇ ਆਪ ਸਿੰਕ ਕਰਨ ਲਈ ਡੇਟਾ ਅਤੇ ਬੈਕਅੱਪ ਤੇ ਜਾਓ।",
   "guideSecPrivacyOpenButton": "ਡੇਟਾ ਅਤੇ ਬੈਕਅੱਪ ਖੋਲ੍ਹੋ",
   "guideFaqTitle": "ਅਕਸਰ ਪੁੱਛੇ ਜਾਣ ਵਾਲੇ ਸਵਾਲ",
-  "guideFaqQ1": "ਕੀ Agendamea ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਤੋਂ ਬਿਨਾਂ ਕੰਮ ਕਰਦਾ ਹੈ?",
+  "guideFaqQ1": "ਕੀ Vellium Tasks ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਤੋਂ ਬਿਨਾਂ ਕੰਮ ਕਰਦਾ ਹੈ?",
   "guideFaqA1": "ਹਾਂ। ਕੰਮ ਪ੍ਰਬੰਧਨ, ਕੈਲੰਡਰ ਯੋਜਨਾਬੰਦੀ, ਰੀਮਾਈਂਡਰ ਅਤੇ ਤੁਹਾਡਾ ਇੰਸਟਾਲ ਕੀਤਾ ਸਥਾਨਕ AI ਅਤੇ ਆਵਾਜ਼ ਡਿਕਟੇਸ਼ਨ ਸਭ ਪੂਰੀ ਤਰ੍ਹਾਂ ਆਫਲਾਈਨ ਚੱਲਦੇ ਹਨ।",
   "guideFaqQ2": "ਆਵਾਜ਼ ਡਿਕਟੇਸ਼ਨ ਕਿਹੜੀਆਂ ਭਾਸ਼ਾਵਾਂ ਦਾ ਸਮਰਥਨ ਕਰਦਾ ਹੈ?",
   "guideFaqA2": "ਮੂਲ \"ਆਪਣੇ ਆਪ ਖੋਜੋ\" ਵਿਕਲਪ ਅੰਗਰੇਜ਼ੀ, ਤੁਰਕੀ ਅਤੇ 70+ ਭਾਸ਼ਾਵਾਂ ਨੂੰ ਆਪਣੇ ਆਪ ਸਮਝਦਾ ਹੈ। ਤੁਸੀਂ ਸੈਟਿੰਗਾਂ > AI ਅਤੇ ਡਿਕਟੇਸ਼ਨ ਵਿੱਚ ਇੱਕ ਭਾਸ਼ਾ ਲਾਕ ਵੀ ਕਰ ਸਕਦੇ ਹੋ।",
@@ -826,7 +826,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "ਵੰਡ",
   "aboutSpecCore": "ਮੂਲ",
   "aboutLocalPrivacyBanner": "ਤੁਹਾਡੇ ਸਾਰੇ ਕੰਮ, ਆਵਾਜ਼ ਡਿਕਟੇਸ਼ਨ ਅਤੇ AI ਸਹਾਇਕ ਪੂਰੀ ਤਰ੍ਹਾਂ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਤੇ ਚਲਦੇ ਹਨ; ਤੁਹਾਡਾ ਡੇਟਾ ਕਦੇ ਵੀ ਕੰਪਿਊਟਰ ਤੋਂ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦਾ।",
-  "aboutWelcomePrompt": "Agendamea ਦੀਆਂ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਦੀ ਝਲਕ ਅਤੇ ਤੇਜ਼ ਸੈੱਟਅੱਪ ਸਹਾਇਕ ਨੂੰ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ।",
+  "aboutWelcomePrompt": "Vellium Tasks ਦੀਆਂ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਦੀ ਝਲਕ ਅਤੇ ਤੇਜ਼ ਸੈੱਟਅੱਪ ਸਹਾਇਕ ਨੂੰ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ।",
   "aboutOpenWelcomeButton": "ਜਾਣ-ਪਛਾਣ ਖੋਲ੍ਹੋ",
   "aboutDeviceWorkspaceTitle": "ਇਸ ਡਿਵਾਈਸ ਤੇ ਕਾਰਜ-ਖੇਤਰ",
   "aboutDeviceActiveTasks": "ਸਰਗਰਮ ਕੰਮ",
@@ -855,7 +855,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "ਡਿਸਲੈਕਸੀਆ-ਅਨੁਕੂਲ ਫ਼ੌਂਟ ਲੰਬੇ ਨੋਟਸ ਪੜ੍ਹਦੇ ਸਮੇਂ ਥਕਾਵਟ ਘਟਾਉਣ ਲਈ ਚੌੜੀ ਅੱਖਰ ਦੂਰੀ ਵਰਤਦਾ ਹੈ।",
   "appearanceAppIconTooltip": "ਟਾਈਟਲ ਬਾਰ, ਟਾਸਕਬਾਰ ਅਤੇ ਸਿਸਟਮ ਟ੍ਰੇ ਵਿੱਚ ਐਪ ਆਈਕਨ ਦਾ ਰੰਗ ਅਨੁਕੂਲਿਤ ਕਰਦਾ ਹੈ।",
   "generalDragLockTooltip": "ਸਮਰੱਥ ਹੋਣ ਤੇ ਗਲਤੀ ਨਾਲ ਡ੍ਰੈਗ-ਐਂਡ-ਡ੍ਰੌਪ ਰਾਹੀਂ ਕੰਮਾਂ ਦਾ ਕ੍ਰਮ ਬਦਲਣ ਤੋਂ ਰੋਕਦਾ ਹੈ।",
-  "generalTrayTooltip": "ਵਿੰਡੋ ਬੰਦ ਕਰਨ ਤੇ ਵੀ ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ Agendamea ਨੂੰ ਸਿਸਟਮ ਟ੍ਰੇ ਵਿੱਚ ਤਿਆਰ ਰਹਿਣ ਦਿੰਦਾ ਹੈ।",
+  "generalTrayTooltip": "ਵਿੰਡੋ ਬੰਦ ਕਰਨ ਤੇ ਵੀ ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ Vellium Tasks ਨੂੰ ਸਿਸਟਮ ਟ੍ਰੇ ਵਿੱਚ ਤਿਆਰ ਰਹਿਣ ਦਿੰਦਾ ਹੈ।",
   "notifQuietHoursTooltip": "ਨਿਰਧਾਰਤ ਯਾਦ-ਦਹਾਨੀਆਂ ਗੁਆਏ ਬਿਨਾਂ ਤੁਹਾਡੇ ਚੁਣੇ ਹੋਏ ਸਮੇਂ ਦੌਰਾਨ ਡੈਸਕਟਾਪ ਸੂਚਨਾਵਾਂ ਨੂੰ ਚੁੱਪ ਰੱਖਦਾ ਹੈ।",
   "notifChannelsTooltip": "ਚੁਣੋ ਕਿ ਹਰੇਕ ਘਟਨਾ ਦੀ ਸੂਚਨਾ ਐਪ ਅੰਦਰ, ਡੈਸਕਟਾਪ ਤੇ ਜਾਂ ਦੋਵਾਂ ਥਾਵਾਂ ਤੇ ਮਿਲੇ।",
   "shortcutsGlobalTooltip": "ਹੋਰ ਐਪਾਂ ਵਿੱਚ ਕੰਮ ਕਰਦੇ ਸਮੇਂ ਵੀ ਤੇਜ਼ ਕੰਮ ਦਰਜ ਕਰਨਾ ਜਾਂ ਆਵਾਜ਼ ਡਿਕਟੇਸ਼ਨ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ।",
@@ -908,14 +908,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Eisenhower ਤਰਜੀਹ ਮੈਟ੍ਰਿਕਸ",
   "matrixGuideTooltip": "ਕੰਮਾਂ ਨੂੰ ਮਹੱਤਤਾ ਅਤੇ ਆਖਰੀ ਤਾਰੀਖ ਅਨੁਸਾਰ 4 ਭਾਗਾਂ ਵਿੱਚ ਵੰਡਿਆ ਗਿਆ ਹੈ; ਤੇਜ਼ੀ ਨਾਲ ਪ੍ਰਬੰਧ ਕਰਨ ਲਈ ਕਾਰਡ ਖਿੱਚੋ ਜਾਂ ਕਿਸੇ ਵੀ ਭਾਗ ਤੇ ਰਾਈਟ-ਕਲਿੱਕ ਕਰੋ।",
   "langRestartModalTitle": "ਭਾਸ਼ਾ ਬਦਲਣ ਲਈ ਮੁੜ ਚਾਲੂ ਕਰਨਾ ਜ਼ਰੂਰੀ ਹੈ",
-  "langRestartModalDesc": "ਤੇਜ਼ ਸ਼ੁਰੂਆਤ ਲਈ Agendamea ਹਰ ਸੈਸ਼ਨ ਵਿੱਚ ਸਿਰਫ਼ ਇੱਕ ਸਰਗਰਮ ਭਾਸ਼ਾ ਲੋਡ ਕਰਦਾ ਹੈ। ਚੁਣੀ ਗਈ ਭਾਸ਼ਾ ਐਪ ਮੁੜ ਚਾਲੂ ਹੋਣ ਤੇ ਲਾਗੂ ਹੋਵੇਗੀ।",
+  "langRestartModalDesc": "ਤੇਜ਼ ਸ਼ੁਰੂਆਤ ਲਈ Vellium Tasks ਹਰ ਸੈਸ਼ਨ ਵਿੱਚ ਸਿਰਫ਼ ਇੱਕ ਸਰਗਰਮ ਭਾਸ਼ਾ ਲੋਡ ਕਰਦਾ ਹੈ। ਚੁਣੀ ਗਈ ਭਾਸ਼ਾ ਐਪ ਮੁੜ ਚਾਲੂ ਹੋਣ ਤੇ ਲਾਗੂ ਹੋਵੇਗੀ।",
   "langRestartNowButton": "ਹੁਣੇ ਮੁੜ ਚਾਲੂ ਕਰੋ",
   "langRestartLaterButton": "ਬਾਅਦ ਵਿੱਚ",
   "langRestartPendingBanner": "ਨਵੀਂ ਭਾਸ਼ਾ ਸੁਰੱਖਿਅਤ ਹੋ ਗਈ ਹੈ। ਅਗਲੀ ਵਾਰ ਮੁੜ ਚਾਲੂ ਹੋਣ ਤੇ ਐਪ ਚੁਣੀ ਭਾਸ਼ਾ ਵਿੱਚ ਖੁੱਲ੍ਹੇਗੀ।",
   "langRestartCurrentLabel": "ਮੌਜੂਦਾ ਭਾਸ਼ਾ",
   "langRestartTargetLabel": "ਨਵੀਂ ਭਾਸ਼ਾ",
   "appLockTitle": "ਐਪ ਲੌਕ (PIN / ਪਾਸਵਰਡ)",
-  "appLockDesc": "ਵਿਕਲਪਿਕ ਤੌਰ ਤੇ 4, 6 ਜਾਂ 8 ਅੰਕਾਂ ਦੇ PIN ਜਾਂ ਕਸਟਮ ਪਾਸਵਰਡ ਨਾਲ Agendamea ਨੂੰ ਸੁਰੱਖਿਅਤ ਕਰੋ।",
+  "appLockDesc": "ਵਿਕਲਪਿਕ ਤੌਰ ਤੇ 4, 6 ਜਾਂ 8 ਅੰਕਾਂ ਦੇ PIN ਜਾਂ ਕਸਟਮ ਪਾਸਵਰਡ ਨਾਲ Vellium Tasks ਨੂੰ ਸੁਰੱਖਿਅਤ ਕਰੋ।",
   "appLockInfoTooltip": "ਸਾਲਟਡ scrypt ਹੈਸ਼ ਵਜੋਂ ਸਥਾਨਕ ਤੌਰ ਤੇ ਸੁਰੱਖਿਅਤ; ਸ਼ੁਰੂਆਤ ਅਤੇ ਨਿਸ਼ਕ੍ਰਿਅਤਾ ਤੋਂ ਬਾਅਦ ਤੁਹਾਡੇ ਕੰਮ ਲੌਕ ਰਹਿੰਦੇ ਹਨ।",
   "appLockEnableButton": "ਐਪ ਲੌਕ ਚਾਲੂ ਕਰੋ",
   "appLockLockNowButton": "ਹੁਣੇ ਲੌਕ ਕਰੋ",
@@ -936,7 +936,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 ਘੰਟਾ",
   "appLockOnMinimizeTitle": "ਮਿਨੀਮਾਈਜ਼ ਜਾਂ ਲੁਕਾਉਣ ਤੇ ਲੌਕ ਕਰੋ",
   "appLockOnMinimizeDesc": "ਵਿੰਡੋ ਨੂੰ ਮਿਨੀਮਾਈਜ਼ ਕਰਨ ਜਾਂ ਸਿਸਟਮ ਟਰੇ ਵਿੱਚ ਲੁਕਾਉਣ ਤੇ ਤੁਰੰਤ ਲੌਕ ਕਰ ਦਿੰਦਾ ਹੈ।",
-  "appLockScreenTitle": "Agendamea ਲੌਕ ਹੈ",
+  "appLockScreenTitle": "Vellium Tasks ਲੌਕ ਹੈ",
   "appLockScreenSubtitle": "ਆਪਣੇ ਵਰਕਸਪੇਸ ਨੂੰ ਅਨਲੌਕ ਕਰਨ ਲਈ PIN ਜਾਂ ਪਾਸਵਰਡ ਦਰਜ ਕਰੋ।",
   "appLockEnterPinPlaceholder": "ਆਪਣਾ PIN ਦਰਜ ਕਰੋ",
   "appLockEnterPasswordPlaceholder": "ਆਪਣਾ ਪਾਸਵਰਡ ਦਰਜ ਕਰੋ",
@@ -997,7 +997,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "ਇਸ ਭਾਗ ਦੀਆਂ ਸਾਰੀਆਂ ਸੈਟਿੰਗਾਂ ਨੂੰ ਉਹਨਾਂ ਦੇ ਡਿਫਾਲਟ ਮੁੱਲਾਂ 'ਤੇ ਬਹਾਲ ਕਰਨਾ ਹੈ?",
   "confirmClearLogsDesc": "ਸੰਭਾਲੇ ਗਏ ਸਾਰੇ ਡਿਲੀਵਰੀ ਲੌਗ ਸਥਾਈ ਤੌਰ 'ਤੇ ਹਟਾਉਣੇ ਹਨ?",
   "confirmClearNotificationsDesc": "ਆਪਣੇ ਇਨਬਾਕਸ ਵਿੱਚੋਂ ਸਾਰੀਆਂ ਸੂਚਨਾਵਾਂ ਸਾਫ਼ ਕਰਨੀਆਂ ਹਨ?",
-  "confirmUninstallClientDesc": "ਇਸ ਕਲਾਇੰਟ ਸੰਰਚਨਾ ਵਿੱਚੋਂ Agendamea ਨੂੰ ਹਟਾਉਣਾ ਹੈ?",
+  "confirmUninstallClientDesc": "ਇਸ ਕਲਾਇੰਟ ਸੰਰਚਨਾ ਵਿੱਚੋਂ Vellium Tasks ਨੂੰ ਹਟਾਉਣਾ ਹੈ?",
   "confirmDeleteModelDesc": "ਡਿਸਕ ਤੋਂ ਡਾਊਨਲੋਡ ਕੀਤੀਆਂ ਮਾਡਲ ਫਾਈਲਾਂ ਮਿਟਾਉਣੀਆਂ ਹਨ? ਤੁਸੀਂ ਉਹਨਾਂ ਨੂੰ ਕਿਸੇ ਵੀ ਸਮੇਂ ਦੁਬਾਰਾ ਡਾਊਨਲੋਡ ਕਰ ਸਕਦੇ ਹੋ।",
   "confirmMoveCompletedDesc": "ਸਾਰੇ ਮੁਕੰਮਲ ਕੰਮ ਰੱਦੀ ਵਿੱਚ ਭੇਜਣੇ ਹਨ? ਤੁਸੀਂ ਉਹਨਾਂ ਨੂੰ ਕਿਸੇ ਵੀ ਸਮੇਂ ਬਹਾਲ ਕਰ ਸਕਦੇ ਹੋ।",
   "bulkSelectedCount": "{n} ਚੁਣੇ ਗਏ",
@@ -1035,13 +1035,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "ਪਿੱਛੇ",
   "topBarForwardLabel": "ਅੱਗੇ",
   "githubModalTitle": "GitHub ਰਿਪੋਜ਼ਟਰੀ ਅਤੇ ਓਪਨ ਸੋਰਸ",
-  "githubModalDesc": "ਅਧਿਕਾਰਤ GitHub ਰਿਪੋਜ਼ਟਰੀ 'ਤੇ Agendamea ਦੇ ਸੋਰਸ ਕੋਡ, ਰੀਲੀਜ਼ ਨੋਟਸ ਅਤੇ ਸਥਾਨਕ-ਪਹਿਲੀ ਸੁਰੱਖਿਆ ਬਣਤਰ ਦੀ ਪਾਰਦਰਸ਼ੀ ਤੌਰ 'ਤੇ ਜਾਂਚ ਕਰੋ।",
+  "githubModalDesc": "ਅਧਿਕਾਰਤ GitHub ਰਿਪੋਜ਼ਟਰੀ 'ਤੇ Vellium Tasks ਦੇ ਸੋਰਸ ਕੋਡ, ਰੀਲੀਜ਼ ਨੋਟਸ ਅਤੇ ਸਥਾਨਕ-ਪਹਿਲੀ ਸੁਰੱਖਿਆ ਬਣਤਰ ਦੀ ਪਾਰਦਰਸ਼ੀ ਤੌਰ 'ਤੇ ਜਾਂਚ ਕਰੋ।",
   "githubModalItem1": "ਸੋਰਸ ਕੋਡ, ਸਥਾਨਕ SQLite ਸਟੋਰੇਜ ਪਰਤ ਅਤੇ ਗੋਪਨੀਯਤਾ ਬਣਤਰ ਦੀ ਸਿੱਧੀ ਸਮੀਖਿਆ ਕਰੋ।",
   "githubModalItem2": "ਸਮੱਸਿਆਵਾਂ ਦੀ ਰਿਪੋਰਟ ਕਰੋ, ਵਰਕਸਪੇਸ ਸੁਧਾਰ ਸੁਝਾਓ ਜਾਂ Windows ਡੈਸਕਟਾਪ ਸੁਧਾਰਾਂ ਦੀ ਬੇਨਤੀ ਕਰੋ।",
   "githubModalItem3": "ਰੀਲੀਜ਼ ਇਤਿਹਾਸ, ਤਬਦੀਲੀ ਸੂਚੀ ਅਤੇ ਓਪਨ-ਸੋਰਸ ਭਾਈਚਾਰੇ ਦੇ ਯੋਗਦਾਨ ਦੀ ਪਾਲਣਾ ਕਰੋ।",
   "githubModalOpenButton": "GitHub ਪੰਨਾ ਖੋਲ੍ਹੋ",
   "sponsorModalTitle": "ਪ੍ਰੋਜੈਕਟ ਨੂੰ ਸਪਾਂਸਰ ਕਰੋ",
-  "sponsorModalDesc": "Agendamea ਪੂਰੀ ਤਰ੍ਹਾਂ ਮੁਫ਼ਤ, ਵਿਗਿਆਪਨ-ਰਹਿਤ ਅਤੇ ਟੈਲੀਮੈਟਰੀ-ਰਹਿਤ ਬਣਾਇਆ ਗਿਆ ਹੈ। ਸਪਾਂਸਰਸ਼ਿਪ ਪੂਰੀ ਤਰ੍ਹਾਂ ਵਿਕਲਪਿਕ ਹੈ ਅਤੇ ਸੁਤੰਤਰ ਲੰਬੇ ਸਮੇਂ ਦੇ ਰੱਖ-ਰਖਾਅ ਦਾ ਸਮਰਥਨ ਕਰਦੀ ਹੈ।",
+  "sponsorModalDesc": "Vellium Tasks ਪੂਰੀ ਤਰ੍ਹਾਂ ਮੁਫ਼ਤ, ਵਿਗਿਆਪਨ-ਰਹਿਤ ਅਤੇ ਟੈਲੀਮੈਟਰੀ-ਰਹਿਤ ਬਣਾਇਆ ਗਿਆ ਹੈ। ਸਪਾਂਸਰਸ਼ਿਪ ਪੂਰੀ ਤਰ੍ਹਾਂ ਵਿਕਲਪਿਕ ਹੈ ਅਤੇ ਸੁਤੰਤਰ ਲੰਬੇ ਸਮੇਂ ਦੇ ਰੱਖ-ਰਖਾਅ ਦਾ ਸਮਰਥਨ ਕਰਦੀ ਹੈ।",
   "sponsorModalItem1": "ਐਪ ਨੂੰ ਹਮੇਸ਼ਾ ਮੁਫ਼ਤ, ਵਿਗਿਆਪਨ-ਰਹਿਤ ਅਤੇ ਖਾਤਾ-ਰਹਿਤ ਰੱਖਣ ਵਿੱਚ ਮਦਦ ਕਰਦੀ ਹੈ।",
   "sponsorModalItem2": "Windows ਕੋਡ ਸਾਈਨਿੰਗ ਸਰਟੀਫਿਕੇਟ ਅਤੇ Microsoft Store ਪੈਕੇਜਿੰਗ ਦੇ ਖਰਚਿਆਂ ਨੂੰ ਪੂਰਾ ਕਰਦੀ ਹੈ।",
   "sponsorModalItem3": "ਨਿਰੰਤਰ Windows 11 ਅੱਪਡੇਟ, 73-ਭਾਸ਼ਾ ਸਥਾਨੀਕਰਨ ਅਤੇ ਲਗਾਤਾਰ ਦੇਖਭਾਲ ਦਾ ਸਮਰਥਨ ਕਰਦੀ ਹੈ।",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. ਲੋਕਲ-ਫਸਟ (ਔਫਲਾਈਨ-ਫਸਟ) ਡਾਟਾ ਆਰਕੀਟੈਕਚਰ",
         "paragraphs": [
-          "Agendamea ਨੂੰ Vellium Teknoloji Anonim Şirketi (vellium.dev) ਵੱਲੋਂ ਸਖ਼ਤ ਲੋਕਲ-ਫਸਟ ਗੋਪਨੀਯਤਾ ਢਾਂਚੇ ਨਾਲ ਬਣਾਇਆ ਗਿਆ ਹੈ। ਤੁਹਾਡੇ ਸਾਰੇ ਕੰਮ, ਵਿਕਲਪਿਕ ਸ਼ੁਰੂ ਅਤੇ ਅੰਤ ਤਾਰੀਖਾਂ, ਉਪ-ਕੰਮ, ਨੋਟਸ, ਸ਼੍ਰੇਣੀਆਂ ਅਤੇ ਥੀਮ ਸੈਟਿੰਗਾਂ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਡਿਵਾਈਸ (%APPDATA%\\Agendamea) ਉੱਤੇ ਸਟੋਰ ਹੁੰਦੀਆਂ ਹਨ।",
+          "Vellium Tasks ਨੂੰ Vellium Teknoloji Anonim Şirketi (vellium.dev) ਵੱਲੋਂ ਸਖ਼ਤ ਲੋਕਲ-ਫਸਟ ਗੋਪਨੀਯਤਾ ਢਾਂਚੇ ਨਾਲ ਬਣਾਇਆ ਗਿਆ ਹੈ। ਤੁਹਾਡੇ ਸਾਰੇ ਕੰਮ, ਵਿਕਲਪਿਕ ਸ਼ੁਰੂ ਅਤੇ ਅੰਤ ਤਾਰੀਖਾਂ, ਉਪ-ਕੰਮ, ਨੋਟਸ, ਸ਼੍ਰੇਣੀਆਂ ਅਤੇ ਥੀਮ ਸੈਟਿੰਗਾਂ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਡਿਵਾਈਸ (%APPDATA%\\vellium-tasks) ਉੱਤੇ ਸਟੋਰ ਹੁੰਦੀਆਂ ਹਨ।",
           "ਤੁਹਾਡਾ ਕੋਈ ਵੀ ਕੰਮ ਡਾਟਾ ਕਦੇ ਵੀ Vellium ਸਰਵਰਾਂ ਉੱਤੇ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ, ਤੀਜੀ ਧਿਰ ਨੂੰ ਨਹੀਂ ਵੇਚਿਆ ਜਾਂਦਾ, ਜਾਂ ਇਸ਼ਤਿਹਾਰਬਾਜ਼ੀ ਲਈ ਨਹੀਂ ਵਰਤਿਆ ਜਾਂਦਾ।",
-          "ਜਦੋਂ ਵਿਕਲਪਿਕ ਲੋਕਲ AI ਅਤੇ ਵਾਇਸ ਡਿਕਟੇਸ਼ਨ (v1.1.0) ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ, ਤਾਂ ਤੁਹਾਡੇ ਚੁਣੇ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦਾ ਆਡੀਓ ਲੋਕਲ ਸ਼ੋਰ ਫਿਲਟਰ ਅਤੇ ਅਨੁਕੂਲ VAD ਰਾਹੀਂ ਲੰਘਦਾ ਹੈ ਅਤੇ ਔਨ-ਡਿਵਾਈਸ Whisper.cpp ਨਾਲ ਸਿਰਫ਼ ਡਿਵਾਈਸ RAM ਵਿੱਚ ਟ੍ਰਾਂਸਕ੍ਰਾਈਬ ਹੁੰਦਾ ਹੈ; ਕੋਈ ਵੀ ਆਡੀਓ ਡਿਸਕ ਉੱਤੇ ਨਹੀਂ ਲਿਖਿਆ ਜਾਂ ਅਪਲੋਡ ਨਹੀਂ ਕੀਤਾ ਜਾਂਦਾ। ਵਿਕਲਪਿਕ ਬਾਹਰੀ ਇੰਜਣ (Ollama / LM Studio) ਸਿਰਫ਼ ਲੋਕਲ ਲੂਪਬੈਕ (127.0.0.1) ਨਾਲ ਜੁੜਦੇ ਹਨ। Apache 2.0 / MIT ਮਾਡਲ ਤੁਹਾਡੇ ਲੋਕਲ ਐਪ ਡਾਟਾ ਫੋਲਡਰ ਵਿੱਚ ਰਹਿੰਦੇ ਹਨ ਅਤੇ ਇੱਕ ਕਲਿੱਕ ਵਿੱਚ ਮਿਟਾਏ ਜਾ ਸਕਦੇ ਹਨ।",
           "ਕੰਮ ਰੀਮਾਈਂਡਰ, Windows ਡੈਸਕਟਾਪ ਸੂਚਨਾਵਾਂ, ਫੋਕਸ ਮੋਡ ਪ੍ਰੋਫਾਈਲ ਅਤੇ ਕਸਟਮ ਕੀਬੋਰਡ ਸ਼ਾਰਟਕੱਟ ਬਿਨਾਂ ਕਿਸੇ ਪੁਸ਼ ਸਰਵਰ ਦੇ 100% ਲੋਕਲ ਤੌਰ ਉੱਤੇ ਕੰਮ ਕਰਦੇ ਹਨ।"
         ]
       },
       {
         "heading": "2. ਜ਼ੀਰੋ ਟੈਲੀਮੈਟਰੀ, ਟ੍ਰੈਕਿੰਗ ਜਾਂ ਐਨਾਲਿਟਿਕਸ",
         "paragraphs": [
-          "Agendamea ਵਿੱਚ ਕੋਈ ਐਨਾਲਿਟਿਕਸ ਟ੍ਰੈਕਰ, ਵਿਗਿਆਪਨ ਪਛਾਣਕਰਤਾ ਜਾਂ ਵਿਵਹਾਰਕ ਟੈਲੀਮੈਟਰੀ ਨਹੀਂ ਹੈ। ਐਪਲੀਕੇਸ਼ਨ ਪੂਰੀ ਤਰ੍ਹਾਂ ਔਫਲਾਈਨ ਪੂਰੀ ਸਮਰੱਥਾ ਨਾਲ ਕੰਮ ਕਰਦੀ ਹੈ।"
+          "Vellium Tasks ਵਿੱਚ ਕੋਈ ਐਨਾਲਿਟਿਕਸ ਟ੍ਰੈਕਰ, ਵਿਗਿਆਪਨ ਪਛਾਣਕਰਤਾ ਜਾਂ ਵਿਵਹਾਰਕ ਟੈਲੀਮੈਟਰੀ ਨਹੀਂ ਹੈ। ਐਪਲੀਕੇਸ਼ਨ ਪੂਰੀ ਤਰ੍ਹਾਂ ਔਫਲਾਈਨ ਪੂਰੀ ਸਮਰੱਥਾ ਨਾਲ ਕੰਮ ਕਰਦੀ ਹੈ।"
         ]
       },
       {
         "heading": "3. ਅੱਪਡੇਟ ਨੀਤੀ, ਵਿਕਲਪਿਕ ਕਲਾਊਡ ਫੋਲਡਰ ਅਤੇ ਡਾਟਾ ਪੋਰਟੇਬਿਲਟੀ",
         "paragraphs": [
           "Microsoft Store ਇੰਸਟਾਲੇਸ਼ਨ ਲਈ ਅੱਪਡੇਟ ਸਿਰਫ਼ Microsoft Store ਵੱਲੋਂ ਪ੍ਰਬੰਧਿਤ ਕੀਤੇ ਜਾਂਦੇ ਹਨ ਅਤੇ ਐਪ ਬਾਹਰੀ ਅੱਪਡੇਟ ਐਂਡਪੁਆਇੰਟਸ ਦੀ ਜਾਂਚ ਨਹੀਂ ਕਰਦੀ (Microsoft Store Policy 10.2.7)। ਸਿੱਧੇ GitHub ਡੈਸਕਟਾਪ ਬਿਲਡ SHA-512 ਪੁਸ਼ਟੀ ਨਾਲ GitHub Releases ਦੀ ਰੀਡ-ਓਨਲੀ HTTPS ਜਾਂਚ ਕਰਦੇ ਹਨ।",
-          "ਜਦੋਂ ਵਿਕਲਪਿਕ ਕਲਾਊਡ ਫੋਲਡਰ ਸਿੰਕ (OneDrive, Google Drive, iCloud Drive, Dropbox) ਚਾਲੂ ਹੁੰਦਾ ਹੈ, ਤਾਂ Agendamea ਕਦੇ ਵੀ ਕਲਾਊਡ ਕ੍ਰੈਡੈਂਸ਼ੀਅਲ ਜਾਂ OAuth ਟੋਕਨਾਂ ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਕਰਦੀ - ਇਹ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਚੁਣੇ ਫੋਲਡਰ ਵਿੱਚ ਲੋਕਲ JSON ਬੈਕਅੱਪ ਲਿਖਦੀ ਹੈ। ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਸਮੇਂ ਸਾਰਾ ਲੋਕਲ ਡਾਟਾ ਐਕਸਪੋਰਟ, ਰੀਸਟੋਰ ਜਾਂ ਪੱਕੇ ਤੌਰ ਉੱਤੇ ਮਿਟਾ ਸਕਦੇ ਹੋ।",
+          "ਜਦੋਂ ਵਿਕਲਪਿਕ ਕਲਾਊਡ ਫੋਲਡਰ ਸਿੰਕ (OneDrive, Google Drive, iCloud Drive, Dropbox) ਚਾਲੂ ਹੁੰਦਾ ਹੈ, ਤਾਂ Vellium Tasks ਕਦੇ ਵੀ ਕਲਾਊਡ ਕ੍ਰੈਡੈਂਸ਼ੀਅਲ ਜਾਂ OAuth ਟੋਕਨਾਂ ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਕਰਦੀ - ਇਹ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਚੁਣੇ ਫੋਲਡਰ ਵਿੱਚ ਲੋਕਲ JSON ਬੈਕਅੱਪ ਲਿਖਦੀ ਹੈ। ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਸਮੇਂ ਸਾਰਾ ਲੋਕਲ ਡਾਟਾ ਐਕਸਪੋਰਟ, ਰੀਸਟੋਰ ਜਾਂ ਪੱਕੇ ਤੌਰ ਉੱਤੇ ਮਿਟਾ ਸਕਦੇ ਹੋ।",
           "ਅਧਿਕਾਰਤ ਗੋਪਨੀਯਤਾ ਨੀਤੀ: https://vellium.dev/en/legal/privacy · ਗੋਪਨੀਯਤਾ ਸੰਪਰਕ: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. ਲਾਇਸੰਸ ਅਨੁਦਾਨ ਅਤੇ ਪ੍ਰਵਾਨਿਤ ਵਰਤੋਂ",
         "paragraphs": [
-          "Agendamea ਨੂੰ Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) ਵੱਲੋਂ ਨਿੱਜੀ ਅਤੇ ਵਪਾਰਕ ਕੰਮ ਪ੍ਰਬੰਧਨ ਲਈ MIT ਲਾਇਸੰਸ ਅਤੇ Microsoft Store ਸਟੈਂਡਰਡ ਐਪਲੀਕੇਸ਼ਨ ਲਾਇਸੰਸ ਸ਼ਰਤਾਂ ਅਧੀਨ ਪ੍ਰਦਾਨ ਕੀਤਾ ਜਾਂਦਾ ਹੈ।"
+          "Vellium Tasks ਨੂੰ Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) ਵੱਲੋਂ ਨਿੱਜੀ ਅਤੇ ਵਪਾਰਕ ਕੰਮ ਪ੍ਰਬੰਧਨ ਲਈ MIT ਲਾਇਸੰਸ ਅਤੇ Microsoft Store ਸਟੈਂਡਰਡ ਐਪਲੀਕੇਸ਼ਨ ਲਾਇਸੰਸ ਸ਼ਰਤਾਂ ਅਧੀਨ ਪ੍ਰਦਾਨ ਕੀਤਾ ਜਾਂਦਾ ਹੈ।"
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. ਵਾਰੰਟੀ ਅਸਵੀਕਾਰ ਅਤੇ ਬੌਧਿਕ ਸੰਪਤੀ",
         "paragraphs": [
-          "ਸਾਫਟਵੇਅਰ ਬਿਨਾਂ ਕਿਸੇ ਵਾਰੰਟੀ ਦੇ \"ਜਿਵੇਂ ਹੈ\" ਪ੍ਰਦਾਨ ਕੀਤਾ ਜਾਂਦਾ ਹੈ। Agendamea ਨਾਮ, ਚਿੰਨ੍ਹ ਅਤੇ Vellium ਬ੍ਰਾਂਡ ਪਛਾਣ Vellium Teknoloji Anonim Şirketi (vellium.dev) ਦੀ ਸੰਪਤੀ ਹਨ।",
+          "ਸਾਫਟਵੇਅਰ ਬਿਨਾਂ ਕਿਸੇ ਵਾਰੰਟੀ ਦੇ \"ਜਿਵੇਂ ਹੈ\" ਪ੍ਰਦਾਨ ਕੀਤਾ ਜਾਂਦਾ ਹੈ। Vellium Tasks ਨਾਮ, ਚਿੰਨ੍ਹ ਅਤੇ Vellium ਬ੍ਰਾਂਡ ਪਛਾਣ Vellium Teknoloji Anonim Şirketi (vellium.dev) ਦੀ ਸੰਪਤੀ ਹਨ।",
           "ਸੇਵਾ ਦੀਆਂ ਸ਼ਰਤਾਂ: https://vellium.dev/en/legal/terms · ਕੰਪਨੀ ਜਾਣਕਾਰੀ: https://vellium.dev/en/legal/company-information · ਕਾਨੂੰਨੀ ਸੰਪਰਕ: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "ਆਖਰੀ ਅੱਪਡੇਟ: 24 ਨਵੰਬਰ 2026 · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Agendamea ਲਾਇਸੈਂਸ (MIT) ਅਤੇ ਵਪਾਰਕ-ਸੁਰੱਖਿਅਤ ਆਡਿਟ",
+        "heading": "1. Vellium Tasks ਲਾਇਸੈਂਸ (MIT) ਅਤੇ ਵਪਾਰਕ-ਸੁਰੱਖਿਅਤ ਆਡਿਟ",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev)। MIT ਲਾਇਸੈਂਸ ਅਧੀਨ ਜਾਰੀ ਕੀਤਾ ਗਿਆ। ਸਾਰੀਆਂ ਰਨਟਾਈਮ ਨਿਰਭਰਤਾਵਾਂ ਦਾ ਆਗਿਆਯੋਗ ਵਪਾਰਕ-ਸੁਰੱਖਿਅਤ ਲਾਇਸੈਂਸਾਂ (MIT, Apache 2.0, BSD, ISC, Public Domain; ਜ਼ੀਰੋ GPL/LGPL ਰਨਟਾਈਮ ਨਿਰਭਰਤਾਵਾਂ) ਲਈ ਆਡਿਟ ਕੀਤਾ ਗਿਆ ਹੈ।"
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. ਤੀਜੀ-ਧਿਰ ਓਪਨ ਸੋਰਸ ਮਾਨਤਾਵਾਂ",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust ਅਤੇ Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React ਅਤੇ React DOM 19 (MIT) · Tailwind CSS ਅਤੇ @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 ਅਤੇ @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · ਵਿਕਲਪਿਕ ਸਥਾਨਕ AI ਰਨਟਾਈਮ ਅਤੇ ਮਾਡਲ: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 ਅਤੇ Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)।"
+          "Tauri 2 (MIT / Apache 2.0) · Rust ਅਤੇ Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React ਅਤੇ React DOM 19 (MIT) · Tailwind CSS ਅਤੇ @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 ਅਤੇ @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. ਕੀਬੋਰਡ, ਜ਼ੂਮ ਅਤੇ ਸਕ੍ਰੀਨ ਰੀਡਰ ਪਹੁੰਚਯੋਗਤਾ",
         "paragraphs": [
-          "Agendamea ਨੂੰ WCAG 2.1 AA ਕੰਟ੍ਰਾਸਟ ਪਾਲਣਾ, ਉੱਚ ਕੰਟ੍ਰਾਸਟ ਮੋਡ, ਘੱਟ ਗਤੀ, 80%-150% ਜ਼ੂਮ (Ctrl + / - / 0), ਰਾਈਟ-ਕਲਿੱਕ ਮੀਨੂ ਅਤੇ ਸੈਟਿੰਗਾਂ > ਆਮ ਵਿੱਚ ਪੂਰੀ ਤਰ੍ਹਾਂ ਕਸਟਮ ਕੀਬੋਰਡ ਸ਼ਾਰਟਕੱਟਾਂ ਲਈ ਤਿਆਰ ਕੀਤਾ ਗਿਆ ਹੈ।"
+          "Vellium Tasks ਨੂੰ WCAG 2.1 AA ਕੰਟ੍ਰਾਸਟ ਪਾਲਣਾ, ਉੱਚ ਕੰਟ੍ਰਾਸਟ ਮੋਡ, ਘੱਟ ਗਤੀ, 80%-150% ਜ਼ੂਮ (Ctrl + / - / 0), ਰਾਈਟ-ਕਲਿੱਕ ਮੀਨੂ ਅਤੇ ਸੈਟਿੰਗਾਂ > ਆਮ ਵਿੱਚ ਪੂਰੀ ਤਰ੍ਹਾਂ ਕਸਟਮ ਕੀਬੋਰਡ ਸ਼ਾਰਟਕੱਟਾਂ ਲਈ ਤਿਆਰ ਕੀਤਾ ਗਿਆ ਹੈ।"
         ]
       },
       {

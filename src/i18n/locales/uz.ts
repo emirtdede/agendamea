@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "Joriy talqin",
   "checkForUpdatesButton": "Yangilanishlarni tekshirish",
   "checkingUpdatesLabel": "Yangilanishlar tekshirilmoqda...",
-  "upToDateLabel": "Agendamea eng soʻnggi talqinda.",
+  "upToDateLabel": "Vellium Tasks eng soʻnggi talqinda.",
   "updateAvailableLabel": "Yangi talqin mavjud",
   "downloadAndInstallButton": "Yuklab olish va yangilash",
   "downloadingUpdateLabel": "Yangilanish yuklanmoqda...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "Bulut sinxronlash yakunlandi.",
   "onedriveOpenFolderButton": "Papkani ochish",
   "onedriveBackupDetectedTitle": "Bulut zaxirasi aniqlandi",
-  "onedriveBackupDetectedDesc": "Bulut sinxronlash papkangizda mavjud Agendamea zaxirasi topildi. Avvalgi vazifalarni tiklaysizmi yoki yangidan boshlaysizmi?",
+  "onedriveBackupDetectedDesc": "Bulut sinxronlash papkangizda mavjud Vellium Tasks zaxirasi topildi. Avvalgi vazifalarni tiklaysizmi yoki yangidan boshlaysizmi?",
   "onedriveStartFreshButton": "Yangidan boshlash",
   "welcomeReplayButton": "Sozlash ustasi",
   "welcomeSkipButton": "O'tkazib yuborish",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "Keyingi",
   "welcomeStartButton": "Rejalashtirishni boshlash",
   "welcomeOpenSettingsButton": "Bulut sozlamalari",
-  "welcomeStep1Title": "Agendamea-ga xush kelibsiz",
+  "welcomeStep1Title": "Vellium Tasks-ga xush kelibsiz",
   "welcomeStep1Desc": "Har bir o'zgarishni qurilmangizda darhol saqlaydigan tezkor oflayn kundalik rejalashtiruvchi. Quyida asosiy imkoniyatlar bilan tanishing.",
   "welcomeStep2Title": "Kuningizni 4 ko'rinishda rejalashtiring",
   "welcomeStep2Desc": "Qulay sudrab tashlash bilan Ro'yxat, Kanban taxtasi, Taqvim va Eyzenxauer matritsasi o'rtasida oson o'ting.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "Doim so'rash",
   "closeBehaviorTray": "Tizim treyi",
   "closeBehaviorQuit": "Butunlay chiqish",
-  "closeModalTitle": "Agendamea yopilsinmi?",
+  "closeModalTitle": "Vellium Tasks yopilsinmi?",
   "closeModalDesc": "Oynani yopganingizda nima bo'lishini tanlang.",
   "closeActionTrayTitle": "Tizim treyiga kichraytirish",
   "closeActionTrayDesc": "Orqa fonda jim ishlaydi; ochish uchun trey belgisiga bosing.",
   "closeActionQuitTitle": "Butunlay chiqish",
   "closeActionQuitDesc": "Oynani va orqa fon jarayonini butunlay yopadi.",
   "closeRememberChoiceLabel": "Tanlovimni eslab qolish (Sozlamalarda o'zgartiriladi)",
-  "trayOpenApp": "Agendamea-ni ochish",
+  "trayOpenApp": "Vellium Tasks-ni ochish",
   "launchAtStartupTitle": "Windows ishga tushganda boshlash (Treyda)",
-  "launchAtStartupDesc": "Windows-ga kirganda Agendamea-ni jim tizim treyida ishga tushiradi.",
+  "launchAtStartupDesc": "Windows-ga kirganda Vellium Tasks-ni jim tizim treyida ishga tushiradi.",
   "globalQuickAddTitle": "Global tezkor vazifa yorlig'i (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "Agendamea-ni oldinga chiqarish va yangi vazifa maydoniga o'tish uchun istalgan ilovadan Ctrl+Alt+N bosing.",
+  "globalQuickAddDesc": "Vellium Tasks-ni oldinga chiqarish va yangi vazifa maydoniga o'tish uchun istalgan ilovadan Ctrl+Alt+N bosing.",
   "cloudPickFolderButton": "Papka tanlash",
   "cloudCustomFolderHint": "Avtomatik zaxiralar uchun OneDrive, Google Drive, Dropbox yoki mahalliy papkani tanlang.",
   "copyDiagnosticsButton": "Tizim ma'lumotini nusxalash",
@@ -282,7 +282,7 @@ export const dict: UiDictionary = {
   "settingsTabLegal": "Huquqiy hujjatlar",
   "settingsTabAbout": "Yangilanishlar va haqida",
   "shortcutsSubtitle": "Barcha global va ilova ichidagi klaviatura yorliqlarini bir joyda sozlang.",
-  "welcomeLanguageDesc": "Agendamea-da ishlatmoqchi bo'lgan tilni tanlang.",
+  "welcomeLanguageDesc": "Vellium Tasks-da ishlatmoqchi bo'lgan tilni tanlang.",
   "welcomeBenefitOffline": "Oflayn ishlaydi",
   "welcomeBenefitInstant": "Darhol avtosaqlash",
   "welcomeBenefitPrivate": "Shaxsiy va hisobsiz",
@@ -402,7 +402,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "Faol server modeli",
   "aiExternalModelAutoOption": "Avto (Birinchi aniqlangan model)",
   "aiExternalModelCustomPlaceholder": "Maxsus model nomi (mas. qwen3:8b)...",
-  "aiExternalOfflineHint": "Ollama (11434) yoki LM Studio (1234) oflayn ko'rinadi. Serverni ishga tushirganingizda Agendamea modelni avtomatik aniqlaydi.",
+  "aiExternalOfflineHint": "Ollama (11434) yoki LM Studio (1234) oflayn ko'rinadi. Serverni ishga tushirganingizda Vellium Tasks modelni avtomatik aniqlaydi.",
   "overlayNoSpeechHint": "Nutq aniqlanmadi. Mikrofon tanlovi yoki shovqin filtrini tekshirib qayta urinib ko'ring.",
   "shortcutRecordPrompt": "Tugmalarni bosing...",
   "shortcutResetDefaults": "Standartlarni tiklash",
@@ -448,7 +448,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "Ilova yangilanishlari",
   "notificationsEventUpdatesDesc": "Yangi versiya chiqqanda yoki o'rnatishga tayyor bo'lganda xabar berish.",
   "notificationsTestButton": "Test bildirishnoma yuborish",
-  "notificationsTestTitle": "Agendamea bildirishnoma testi",
+  "notificationsTestTitle": "Vellium Tasks bildirishnoma testi",
   "notificationsTestBody": "Bildirishnoma kanallaringiz to'g'ri ishlamoqda.",
   "notificationTaskUpcomingTitle": "Vazifa tez orada boshlanadi",
   "notificationTaskDueTitle": "Vazifa vaqti keldi",
@@ -479,7 +479,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "Aniq va sekin",
   "aiVoiceTtsPreviewButton": "Ovozni tinglash",
   "aiVoiceTtsStopPreviewButton": "To'xtatish",
-  "aiVoiceTtsPreviewSample": "Salom, men sizning Agendamea ovozli yordamchingizman. Bugungi vazifalaringiz tayyor.",
+  "aiVoiceTtsPreviewSample": "Salom, men sizning Vellium Tasks ovozli yordamchingizman. Bugungi vazifalaringiz tayyor.",
   "aiVoicePiperSectionTitle": "Mahalliy neyron ovozlar (Ayol / Erkak - Piper ONNX)",
   "aiVoicePiperSectionDesc": "Bir bosishda ixtiyoriy oflayn tabiiy ayol va erkak ovoz paketlarini yuklab oling (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "Ayol",
@@ -557,12 +557,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "Tasdiqlangan JSON zaxira nusxasini atomik tarzda tiklash yoki import qilish",
   "docsApiMcpDesc": "MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0 soʻnggi nuqtasi",
   "docsApiRagDesc": "SQLite FTS5 + Vector RRF bilan gibrid semantik qidiruvni ishga tushirish",
-  "docsApiSectionDesc": "Agendamea skriptlar va integratsiyalar uchun mahalliy loopback REST API va jonli SSE oqimini taqdim etadi.",
+  "docsApiSectionDesc": "Vellium Tasks skriptlar va integratsiyalar uchun mahalliy loopback REST API va jonli SSE oqimini taqdim etadi.",
   "docsApiSectionTitle": "Mahalliy REST API va jonli hodisalar (SSE)",
   "docsApiSseDesc": "Vazifa oʻzgarishlari va AI jarayoni uchun jonli SSE hodisalariga obuna boʻlish",
   "docsApiSystemInfoDesc": "Mahalliy port, SQLite sxema versiyasi, baza hajmi va hisoblagichlarni oʻqish",
   "docsApiUpdateTodoDesc": "Mavjud vazifaning istalgan maydonini ID boʻyicha yangilash",
-  "docsDesktopOnlyNotice": "CLI PATH oʻrnatish, terminalni ochish va MCP mijozlarini avtomatik aniqlash uchun Agendamea Desktop kerak.",
+  "docsDesktopOnlyNotice": "CLI PATH oʻrnatish, terminalni ochish va MCP mijozlarini avtomatik aniqlash uchun Vellium Tasks Desktop kerak.",
   "docsPlaygroundDesc": "Sana, vaqt, ustuvorlik, teg va toifalar qanday ajratilishini koʻrish uchun quyida tabiiy sintaksis yozing yoki misol tanlang.",
   "docsPlaygroundEmptyTitle": "(Vazifa sarlavhasini yozing...)",
   "docsPlaygroundTitle": "Tezkor sintaksis interaktiv sinov maydoni",
@@ -691,7 +691,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "Fokus rejimi va jim soatlar",
   "welcomeFocusQuietDesc": "Chuqur ish yoki dam olish vaqtida bildirishnomalarni bir bosishda o'chirib qo'ying.",
   "welcomeFocusComfortTitle": "Qulay o'qish va tizim paneli",
-  "welcomeFocusComfortDesc": "Masshtab, shrift va ro'yxat zichligini sozlang va Agendamea-ni tizim panelida tayyor saqlang.",
+  "welcomeFocusComfortDesc": "Masshtab, shrift va ro'yxat zichligini sozlang va Vellium Tasks-ni tizim panelida tayyor saqlang.",
   "welcomeAiTitle": "Ovozli diktovka va qurilmadagi AI",
   "welcomeAiDesc": "Vazifa qo'shish, qidirish va qaydlarni tinglash uchun tabiiy gapiring. Faqat siz yoqsangiz kompyuteringizda ishlaydi.",
   "welcomeAiVoiceTitle": "Qo'lsiz ovozli diktovka",
@@ -701,7 +701,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "Majburiy yuklab olish yo'q",
   "welcomeAiZeroDownloadDesc": "Ixtiyoriy mahalliy modellar siz tanlamaguningizcha joy olmaydi, yoki mavjud Ollama / LM Studio-ni ulang.",
   "welcomePowerTitle": "Ixtiyoriy avtomatlashtirish va vositalar",
-  "welcomePowerDesc": "Agendamea-ni sodda saqlang yoki kerak bo'lganda sevimli vositalaringiz bilan qo'shimcha ulanishlarni oching.",
+  "welcomePowerDesc": "Vellium Tasks-ni sodda saqlang yoki kerak bo'lganda sevimli vositalaringiz bilan qo'shimcha ulanishlarni oching.",
   "welcomePowerAssistantsTitle": "AI yordamchilaringizni ulang",
   "welcomePowerAssistantsDesc": "Vazifalarni birga rejalashtirish uchun bir bosishda Claude, Cursor yoki VS Code-ni ulang.",
   "welcomePowerAutomationTitle": "Avtomatik xabarlar va terminal",
@@ -765,7 +765,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "masalan: Bugun qanday vazifalarim bor?",
   "aiLiveTestAskButton": "So'rash",
   "settingsTabUserGuide": "Foydalanuvchi qo'llanmasi",
-  "guideHeroTitle": "Agendamea'dan qanday foydalaniladi",
+  "guideHeroTitle": "Vellium Tasks'tan qanday foydalaniladi",
   "guideHeroDesc": "Barcha imkoniyatlarni texnik atamalarsiz, sodda va tushunarli tilda bosqichma-bosqich o'rganing. Quyidan istalgan mavzuni qidiring.",
   "guideSearchPlaceholder": "Qo'llanma mavzularini qidiring (mas. diktovka, yorliqlar, zaxira)...",
   "guideSecQuickStartTitle": "Vazifalarni qo'shish va tartiblash",
@@ -796,7 +796,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "Vazifalaringizni eksport qilish, zaxira nusxalarini parol bilan himoyalash yoki OneDrive, Google Drive, iCloud yoxud Dropbox jildingiz bilan avtomatik sinxronlash uchun Ma'lumot va zaxira bo'limiga kiring.",
   "guideSecPrivacyOpenButton": "Ma'lumot va zaxirani ochish",
   "guideFaqTitle": "Ko'p beriladigan savollar",
-  "guideFaqQ1": "Agendamea internet ulanishisiz ishlaydimi?",
+  "guideFaqQ1": "Vellium Tasks internet ulanishisiz ishlaydimi?",
   "guideFaqA1": "Ha. Vazifalarni boshqarish, taqvim rejalashtirish, eslatmalar hamda o'rnatilgan mahalliy AI va ovozli diktovka to'liq internetsiz ishlaydi.",
   "guideFaqQ2": "Ovozli diktovka qaysi tillarni qo'llab-quvvatlaydi?",
   "guideFaqA2": "Standart \"Avto-aniqlash\" varianti ingliz, turk va 70+ tilni avtomatik tushunadi. Shuningdek, Sozlamalar > AI va diktovka bo'limida bitta tilni qulflab qo'yishingiz mumkin.",
@@ -826,7 +826,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "Tarqatish",
   "aboutSpecCore": "Yadro",
   "aboutLocalPrivacyBanner": "Barcha vazifalaringiz, ovozli yozish va sunʼiy intellekt yordamchisi faqat qurilmangizda ishlaydi; maʼlumotlaringiz kompyuteringizdan hech qachon chiqmaydi.",
-  "aboutWelcomePrompt": "Agendamea imkoniyatlari sharhi va tezkor sozlash ustasini qayta oching.",
+  "aboutWelcomePrompt": "Vellium Tasks imkoniyatlari sharhi va tezkor sozlash ustasini qayta oching.",
   "aboutOpenWelcomeButton": "Sharhni ochish",
   "aboutDeviceWorkspaceTitle": "USHBU QURILMADAGI ISH MAYDONI",
   "aboutDeviceActiveTasks": "FAOL VAZIFALAR",
@@ -855,7 +855,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "Disleksiyaga qulay shrift uzun qaydlarni oʻqishda charchoqni kamaytirish uchun kengroq harf oraligʻidan foydalanadi.",
   "appearanceAppIconTooltip": "Sarlavha satri, vazifalar paneli va tizim treyidagi ilova belgisi rangini moslaydi.",
   "generalDragLockTooltip": "Yoqilganda vazifalarni tasodifan sudrab tartibini buzishning oldini oladi.",
-  "generalTrayTooltip": "Oynani yopganingizda eslatmalar uchun Agendamea tizim treyida tayyor turishiga ruxsat beradi.",
+  "generalTrayTooltip": "Oynani yopganingizda eslatmalar uchun Vellium Tasks tizim treyida tayyor turishiga ruxsat beradi.",
   "notifQuietHoursTooltip": "Rejalashtirilgan eslatmalarni yoʻqotmasdan tanlangan soatlarda ish stoli bildirishnomalarini ovozsiz qiladi.",
   "notifChannelsTooltip": "Har bir hodisa ilova ichida, ish stolida yoki ikkalasida ham bildirilishini tanlang.",
   "shortcutsGlobalTooltip": "Boshqa ilovalarda ishlayotganingizda ham tezkor vazifa kiritish yoki ovozli yozishni ishga tushiradi.",
@@ -908,14 +908,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Eisenhower muhimlik matritsasi",
   "matrixGuideTooltip": "Vazifalar muhimligi va muddatiga qarab 4 kvadrantga ajratiladi; tez tartiblash uchun kartalarni sudrang yoki istalgan kvadrantga oʻng tugmani bosing.",
   "langRestartModalTitle": "Tilni o'zgartirish uchun qayta ishga tushirish kerak",
-  "langRestartModalDesc": "Tez ochilishi uchun Agendamea har sessiyada faqat bitta faol tilni yuklaydi. Tanlangan til dastur qayta ishga tushganda qo'llanadi.",
+  "langRestartModalDesc": "Tez ochilishi uchun Vellium Tasks har sessiyada faqat bitta faol tilni yuklaydi. Tanlangan til dastur qayta ishga tushganda qo'llanadi.",
   "langRestartNowButton": "Hozir qayta ishga tushirish",
   "langRestartLaterButton": "Keyinroq",
   "langRestartPendingBanner": "Yangi til saqlandi. Ilova keyingi qayta ishga tushirishda tanlangan tilda ochiladi.",
   "langRestartCurrentLabel": "Joriy til",
   "langRestartTargetLabel": "Yangi til",
   "appLockTitle": "Ilova qulfi (PIN / Parol)",
-  "appLockDesc": "Ixtiyoriy ravishda Agendamea ilovasini 4, 6 yoki 8 raqamli PIN yoki maxsus parol bilan himoyalang.",
+  "appLockDesc": "Ixtiyoriy ravishda Vellium Tasks ilovasini 4, 6 yoki 8 raqamli PIN yoki maxsus parol bilan himoyalang.",
   "appLockInfoTooltip": "Qurilmada tuzlangan scrypt xesh sifatida saqlanadi; vazifalaringiz ishga tushganda va harakatsizlikdan keyin qulflangan qoladi.",
   "appLockEnableButton": "Ilova qulfini yoqish",
   "appLockLockNowButton": "Hozir qulflash",
@@ -936,7 +936,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 soat",
   "appLockOnMinimizeTitle": "Yig'ilganda yoki yashirilganda qulflash",
   "appLockOnMinimizeDesc": "Oynani kichraytirganingizda yoki tizim treyiga yashirganingizda darhol qulflaydi.",
-  "appLockScreenTitle": "Agendamea qulflangan",
+  "appLockScreenTitle": "Vellium Tasks qulflangan",
   "appLockScreenSubtitle": "Ish maydoningizni ochish uchun PIN yoki parolingizni kiriting.",
   "appLockEnterPinPlaceholder": "PIN kodingizni kiriting",
   "appLockEnterPasswordPlaceholder": "Parolingizni kiriting",
@@ -997,7 +997,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "Ushbu bo'limdagi barcha sozlamalar standart qiymatlariga qaytarilsinmi?",
   "confirmClearLogsDesc": "Saqlangan barcha yetkazib berish jurnallari butunlay o'chirilsinmi?",
   "confirmClearNotificationsDesc": "Kiruvchi xabarlardagi barcha bildirishnomalar tozalansinmi?",
-  "confirmUninstallClientDesc": "Ushbu mijoz konfiguratsiyasidan Agendamea olib tashlansinmi?",
+  "confirmUninstallClientDesc": "Ushbu mijoz konfiguratsiyasidan Vellium Tasks olib tashlansinmi?",
   "confirmDeleteModelDesc": "Yuklab olingan model fayllari diskdan o'chirilsinmi? Ularni istalgan vaqtda qayta yuklab olishingiz mumkin.",
   "confirmMoveCompletedDesc": "Barcha bajarilgan vazifalar Savatga o'tkazilsinmi? Ularni istalgan vaqtda tiklashingiz mumkin.",
   "bulkSelectedCount": "{n} ta tanlandi",
@@ -1035,13 +1035,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "Orqaga",
   "topBarForwardLabel": "Oldinga",
   "githubModalTitle": "GitHub ombori va ochiq manba",
-  "githubModalDesc": "Rasmiy GitHub omborida Agendamea manba kodi, reliz qaydlari va mahalliy-ustuvor xavfsizlik arxitekturasini shaffof tekshiring.",
+  "githubModalDesc": "Rasmiy GitHub omborida Vellium Tasks manba kodi, reliz qaydlari va mahalliy-ustuvor xavfsizlik arxitekturasini shaffof tekshiring.",
   "githubModalItem1": "Manba kodini, mahalliy SQLite saqlash qatlamini va maxfiylik arxitekturasini bevosita ko'zdan kechiring.",
   "githubModalItem2": "Muammolar haqida xabar bering, ish maydonini yaxshilash bo'yicha taklif kiriting yoki Windows ish stoli uchun qo'shimcha imkoniyatlar so'rang.",
   "githubModalItem3": "Relizlar tarixi, o'zgarishlar jurnali va ochiq manba hamjamiyati hissalarini kuzatib boring.",
   "githubModalOpenButton": "GitHub sahifasini ochish",
   "sponsorModalTitle": "Loyihaga homiylik qilish",
-  "sponsorModalDesc": "Agendamea mutlaqo bepul, reklamasiz va telemetriyasiz ishlab chiqiladi. Homiylik butunlay ixtiyoriy bo'lib, mustaqil uzoq muddatli qo'llab-quvvatlashga yordam beradi.",
+  "sponsorModalDesc": "Vellium Tasks mutlaqo bepul, reklamasiz va telemetriyasiz ishlab chiqiladi. Homiylik butunlay ixtiyoriy bo'lib, mustaqil uzoq muddatli qo'llab-quvvatlashga yordam beradi.",
   "sponsorModalItem1": "Ilovani doimo bepul, reklamasiz va hisob qaydnomalarisiz saqlashga yordam beradi.",
   "sponsorModalItem2": "Windows kodini imzolash sertifikatlari va Microsoft Store paketlash xarajatlarini qoplaydi.",
   "sponsorModalItem3": "Doimiy Windows 11 yangilanishlari, 73 tilda mahalliylashtirish va uzluksiz parvarishni qo'llab-quvvatlaydi.",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Mahalliy-birinchi (Offline-First) ma'lumotlar arxitekturasi",
         "paragraphs": [
-          "Agendamea Vellium Teknoloji Anonim Şirketi (vellium.dev) tomonidan qat'iy mahalliy-birinchi maxfiylik arxitekturasi bilan yaratilgan. Barcha vazifalar, ixtiyoriy boshlanish va tugash sanalari, kichik vazifalar, eslatmalar, toifalar va mavzu sozlamalari faqat o'z qurilmangizda (%APPDATA%\\Agendamea) saqlanadi.",
+          "Vellium Tasks Vellium Teknoloji Anonim Şirketi (vellium.dev) tomonidan qat'iy mahalliy-birinchi maxfiylik arxitekturasi bilan yaratilgan. Barcha vazifalar, ixtiyoriy boshlanish va tugash sanalari, kichik vazifalar, eslatmalar, toifalar va mavzu sozlamalari faqat o'z qurilmangizda (%APPDATA%\\vellium-tasks) saqlanadi.",
           "Vazifa ma'lumotlaringizning hech biri hech qachon Vellium serverlariga yuborilmaydi, uchinchi shaxslarga sotilmaydi yoki reklama va profillash uchun ishlatilmaydi.",
-          "Ixtiyoriy Mahalliy AI va ovozli diktant (v1.1.0) ishlatilganda tanlangan mikrofon ovozi mahalliy shovqin filtri va moslashuvchan nutqni aniqlash (VAD) orqali o'tib, mahalliy Whisper.cpp bilan faqat qurilma RAM xotirasida matnga aylantiriladi; hech qanday audio diskka yozilmaydi yoki yuklanmaydi. Tashqi dvigatellar (Ollama / LM Studio) faqat mahalliy loopback (127.0.0.1) orqali ulanadi. Apache 2.0 / MIT modellari mahalliy papkada saqlanadi va bir bosishda o'chiriladi.",
           "Vazifa eslatmalari, Windows ish stoli bildirishnomalari, Diqqat rejimi profillari va klaviatura yorliqlari hech qanday push serversiz 100% mahalliy ishlaydi."
         ]
       },
       {
         "heading": "2. Nol telemetriya, kuzatuv yoki tahlil",
         "paragraphs": [
-          "Agendamea hech qanday tahlil kuzatuvchilari, reklama identifikatorlari yoki xatti-harakat telemetriyasini o'z ichiga olmaydi. Ilova to'liq imkoniyatlar bilan butunlay oflayn ishlaydi."
+          "Vellium Tasks hech qanday tahlil kuzatuvchilari, reklama identifikatorlari yoki xatti-harakat telemetriyasini o'z ichiga olmaydi. Ilova to'liq imkoniyatlar bilan butunlay oflayn ishlaydi."
         ]
       },
       {
         "heading": "3. Yangilanish siyosati, bulutli papkalar va ma'lumotlar ko'chuvchanligi",
         "paragraphs": [
           "Microsoft Store o'rnatmalari uchun yangilanishlar faqat Microsoft Store tomonidan boshqariladi va ilova tashqi yangilanish serverlariga murojaat qilmaydi (Microsoft Store Policy 10.2.7). To'g'ridan-to'g'ri GitHub versiyalari SHA-512 tekshiruvi bilan GitHub Releases bo'yicha faqat o'qish HTTPS tekshiruvini bajaradi.",
-          "Ixtiyoriy bulutli papka sinxronizatsiyasi (OneDrive, Google Drive, iCloud Drive, Dropbox) yoqilganda, Agendamea hech qachon bulut parollari yoki OAuth tokenlariga kirmaydi - faqat tanlangan papkaga mahalliy JSON zaxira nusxalarini yozadi. Istalgan vaqtda barcha mahalliy ma'lumotlarni eksport qilishingiz, tiklashingiz yoki butunlay o'chirishingiz mumkin.",
+          "Ixtiyoriy bulutli papka sinxronizatsiyasi (OneDrive, Google Drive, iCloud Drive, Dropbox) yoqilganda, Vellium Tasks hech qachon bulut parollari yoki OAuth tokenlariga kirmaydi - faqat tanlangan papkaga mahalliy JSON zaxira nusxalarini yozadi. Istalgan vaqtda barcha mahalliy ma'lumotlarni eksport qilishingiz, tiklashingiz yoki butunlay o'chirishingiz mumkin.",
           "Rasmiy maxfiylik siyosati: https://vellium.dev/en/legal/privacy · Maxfiylik savollari: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Litsenziya berish va ruxsat etilgan foydalanish",
         "paragraphs": [
-          "Agendamea Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) tomonidan shaxsiy va tijorat vazifalarini boshqarish uchun MIT litsenziyasi va Microsoft Store standart ilova litsenziyasi shartlari asosida taqdim etiladi."
+          "Vellium Tasks Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) tomonidan shaxsiy va tijorat vazifalarini boshqarish uchun MIT litsenziyasi va Microsoft Store standart ilova litsenziyasi shartlari asosida taqdim etiladi."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. Kafolatlardan voz kechish va intellektual mulk",
         "paragraphs": [
-          "Dasturiy ta'minot hech qanday kafolatsiz \"BORICHA\" taqdim etiladi. Agendamea nomi, emblemasi va Vellium brend identifikatsiyasi Vellium Teknoloji Anonim Şirketi (vellium.dev) mulkidir.",
+          "Dasturiy ta'minot hech qanday kafolatsiz \"BORICHA\" taqdim etiladi. Vellium Tasks nomi, emblemasi va Vellium brend identifikatsiyasi Vellium Teknoloji Anonim Şirketi (vellium.dev) mulkidir.",
           "Xizmat shartlari: https://vellium.dev/en/legal/terms · Kompaniya ma'lumotlari: https://vellium.dev/en/legal/company-information · Huquqiy aloqa: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "So'nggi yangilanish: 2026-yil 24-noyabr · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Agendamea litsenziyasi (MIT) va tijorat xavfsizligi auditi",
+        "heading": "1. Vellium Tasks litsenziyasi (MIT) va tijorat xavfsizligi auditi",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). MIT litsenziyasi ostida chiqarilgan. Barcha ishlash muhiti bog'liqliklari tijorat maqsadlarida foydalanish uchun xavfsiz ruxsat etilgan litsenziyalarga muvofiqligi bo'yicha tekshirilgan (MIT, Apache 2.0, BSD, ISC, Public Domain; nol GPL/LGPL ishlash bog'liqliklari)."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. Uchinchi tomon ochiq manba mualliflik e'tiroflari",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Ixtiyoriy mahalliy AI ishlash muhitlari va modellari: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 & Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Klaviatura, masshtab va ekran o'quvchi qulayligi",
         "paragraphs": [
-          "Agendamea WCAG 2.1 AA kontrast muvofiqligi, Yuqori kontrast rejimi, Kamaytirilgan harakat, 80%-150% masshtab (Ctrl + / - / 0), kontekst menyulari va Sozlamalar > Umumiy bo'limida to'liq sozlanadigan klaviatura yorliqlari uchun yaratilgan."
+          "Vellium Tasks WCAG 2.1 AA kontrast muvofiqligi, Yuqori kontrast rejimi, Kamaytirilgan harakat, 80%-150% masshtab (Ctrl + / - / 0), kontekst menyulari va Sozlamalar > Umumiy bo'limida to'liq sozlanadigan klaviatura yorliqlari uchun yaratilgan."
         ]
       },
       {

@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "نسخه فعلی",
   "checkForUpdatesButton": "بررسی به‌روزرسانی",
   "checkingUpdatesLabel": "در حال بررسی به‌روزرسانی...",
-  "upToDateLabel": "Agendamea به‌روز است.",
+  "upToDateLabel": "Vellium Tasks به‌روز است.",
   "updateAvailableLabel": "نسخه جدید در دسترس است",
   "downloadAndInstallButton": "دانلود و به‌روزرسانی",
   "downloadingUpdateLabel": "در حال دانلود به‌روزرسانی...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "همگام‌سازی ابری انجام شد.",
   "onedriveOpenFolderButton": "باز کردن پوشه",
   "onedriveBackupDetectedTitle": "پشتیبان ابری شناسایی شد",
-  "onedriveBackupDetectedDesc": "یک پشتیبان موجود Agendamea در پوشه همگام‌سازی ابری شما یافت شد. آیا می‌خواهید کارهای قبلی خود را بازیابی کنید یا از نو شروع کنید؟",
+  "onedriveBackupDetectedDesc": "یک پشتیبان موجود Vellium Tasks در پوشه همگام‌سازی ابری شما یافت شد. آیا می‌خواهید کارهای قبلی خود را بازیابی کنید یا از نو شروع کنید؟",
   "onedriveStartFreshButton": "شروع تازه",
   "welcomeReplayButton": "راهنمای راه‌اندازی",
   "welcomeSkipButton": "رد شدن",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "بعدی",
   "welcomeStartButton": "شروع برنامه‌ریزی",
   "welcomeOpenSettingsButton": "تنظیمات ابر",
-  "welcomeStep1Title": "به Agendamea خوش آمدید",
+  "welcomeStep1Title": "به Vellium Tasks خوش آمدید",
   "welcomeStep1Desc": "برنامه‌ریز روزانه سریع و آفلاین‌محور شما که هر تغییر را فوراً روی دستگاه شما ذخیره می‌کند. در ادامه با ویژگی‌های اصلی آشنا شوید.",
   "welcomeStep2Title": "روز خود را در ۴ نما برنامه‌ریزی کنید",
   "welcomeStep2Desc": "با کشیدن و رها کردن روان، به‌سادگی میان فهرست، تابلوی کانبان، تقویم و ماتریس آیزنهاور جابه‌جا شوید.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "همیشه بپرس",
   "closeBehaviorTray": "سینی سیستم",
   "closeBehaviorQuit": "خروج کامل",
-  "closeModalTitle": "بستن Agendamea؟",
+  "closeModalTitle": "بستن Vellium Tasks؟",
   "closeModalDesc": "انتخاب کنید هنگام بستن پنجره چه اتفاقی بیفتد.",
   "closeActionTrayTitle": "کوچک‌سازی به سینی سیستم",
   "closeActionTrayDesc": "به‌آرامی در پس‌زمینه باقی می‌ماند؛ برای باز کردن روی آیکون سینی کلیک کنید.",
   "closeActionQuitTitle": "خروج کامل",
   "closeActionQuitDesc": "پنجره و فرایند پس‌زمینه را به‌طور کامل می‌بندد.",
   "closeRememberChoiceLabel": "انتخاب من را به خاطر بسپار (قابل تغییر در تنظیمات)",
-  "trayOpenApp": "باز کردن Agendamea",
+  "trayOpenApp": "باز کردن Vellium Tasks",
   "launchAtStartupTitle": "اجرا هنگام شروع Windows (شروع در سینی)",
-  "launchAtStartupDesc": "هنگام ورود به Windows، Agendamea را بی‌صدا در سینی سیستم اجرا می‌کند.",
+  "launchAtStartupDesc": "هنگام ورود به Windows، Vellium Tasks را بی‌صدا در سینی سیستم اجرا می‌کند.",
   "globalQuickAddTitle": "میانبر سراسری افزودن سریع کار (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "از هر برنامه‌ای Ctrl+Alt+N را بزنید تا Agendamea به جلو بیاید و روی ورودی کار جدید متمرکز شود.",
+  "globalQuickAddDesc": "از هر برنامه‌ای Ctrl+Alt+N را بزنید تا Vellium Tasks به جلو بیاید و روی ورودی کار جدید متمرکز شود.",
   "cloudPickFolderButton": "انتخاب پوشه",
   "cloudCustomFolderHint": "OneDrive، Google Drive، Dropbox یا هر پوشه محلی را برای پشتیبان‌گیری خودکار انتخاب کنید.",
   "copyDiagnosticsButton": "کپی اطلاعات سیستم",
@@ -282,7 +282,7 @@ export const dict: UiDictionary = {
   "settingsTabLegal": "اسناد حقوقی",
   "settingsTabAbout": "به‌روزرسانی‌ها و درباره",
   "shortcutsSubtitle": "همه میانبرهای صفحه‌کلید سراسری و درون‌برنامه‌ای را در یک جا سفارشی کنید.",
-  "welcomeLanguageDesc": "زبانی را که می‌خواهید در Agendamea استفاده کنید انتخاب نمایید.",
+  "welcomeLanguageDesc": "زبانی را که می‌خواهید در Vellium Tasks استفاده کنید انتخاب نمایید.",
   "welcomeBenefitOffline": "کارکرد آفلاین",
   "welcomeBenefitInstant": "ذخیره خودکار آنی",
   "welcomeBenefitPrivate": "خصوصی و بدون نیاز به حساب",
@@ -402,7 +402,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "مدل فعال سرور",
   "aiExternalModelAutoOption": "خودکار (اولین مدل شناسایی‌شده)",
   "aiExternalModelCustomPlaceholder": "نام مدل سفارشی (مثلاً qwen3:8b)...",
-  "aiExternalOfflineHint": "به نظر می‌رسد Ollama (11434) یا LM Studio (1234) آفلاین است. به محض اجرای سرور، Agendamea مدل را خودکار شناسایی می‌کند.",
+  "aiExternalOfflineHint": "به نظر می‌رسد Ollama (11434) یا LM Studio (1234) آفلاین است. به محض اجرای سرور، Vellium Tasks مدل را خودکار شناسایی می‌کند.",
   "overlayNoSpeechHint": "گفتاری تشخیص داده نشد. انتخاب میکروفون یا فیلتر نویز را بررسی کنید و دوباره تلاش کنید.",
   "shortcutRecordPrompt": "کلیدها را فشار دهید...",
   "shortcutResetDefaults": "بازنشانی پیش‌فرض‌ها",
@@ -448,7 +448,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "به‌روزرسانی‌های برنامه",
   "notificationsEventUpdatesDesc": "اطلاع‌رسانی هنگام در دسترس بودن نسخه جدید یا آمادگی نصب.",
   "notificationsTestButton": "ارسال اعلان آزمایشی",
-  "notificationsTestTitle": "آزمایش اعلان Agendamea",
+  "notificationsTestTitle": "آزمایش اعلان Vellium Tasks",
   "notificationsTestBody": "کانال‌های اعلان شما به‌درستی کار می‌کنند.",
   "notificationTaskUpcomingTitle": "کار به‌زودی شروع می‌شود",
   "notificationTaskDueTitle": "موعد کار فرا رسیده است",
@@ -479,7 +479,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "واضح و آهسته",
   "aiVoiceTtsPreviewButton": "پیشنمایش صدا",
   "aiVoiceTtsStopPreviewButton": "توقف",
-  "aiVoiceTtsPreviewSample": "سلام، من دستیار صوتی Agendamea شما هستم. کارهای امروز شما آماده است.",
+  "aiVoiceTtsPreviewSample": "سلام، من دستیار صوتی Vellium Tasks شما هستم. کارهای امروز شما آماده است.",
   "aiVoicePiperSectionTitle": "صداهای عصبی محلی (زن / مرد - Piper ONNX)",
   "aiVoicePiperSectionDesc": "بسته‌های صوتی طبیعی آفلاین زن و مرد را با یک کلیک دانلود کنید (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "زن",
@@ -557,12 +557,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "بازیابی یا واردسازی اتمی فایل پشتیبان JSON تاییدشده",
   "docsApiMcpDesc": "نقطه پایانی HTTP جریانی MCP 2025-11-25 JSON-RPC 2.0",
   "docsApiRagDesc": "اجرای جستجوی معنایی ترکیبی SQLite FTS5 + بردار RRF",
-  "docsApiSectionDesc": "Agendamea یک REST API صرفا محلی و جریان رویدادهای زنده SSE برای اسکریپت ها و یکپارچه سازی ها ارائه می دهد.",
+  "docsApiSectionDesc": "Vellium Tasks یک REST API صرفا محلی و جریان رویدادهای زنده SSE برای اسکریپت ها و یکپارچه سازی ها ارائه می دهد.",
   "docsApiSectionTitle": "REST API محلی و رویدادهای زنده (SSE)",
   "docsApiSseDesc": "اشتراک در رویدادهای زنده SSE برای تغییرات کارها و پیشرفت هوش مصنوعی",
   "docsApiSystemInfoDesc": "خواندن پورت محلی، نسخه طرح SQLite، اندازه پایگاه داده و شمارنده ها",
   "docsApiUpdateTodoDesc": "بروزرسانی هر فیلد از یک کار موجود با شناسه ID",
-  "docsDesktopOnlyNotice": "نصب CLI PATH، اجرای ترمینال و تشخیص خودکار کلاینت های MCP به برنامه دسکتاپ Agendamea نیاز دارد.",
+  "docsDesktopOnlyNotice": "نصب CLI PATH، اجرای ترمینال و تشخیص خودکار کلاینت های MCP به برنامه دسکتاپ Vellium Tasks نیاز دارد.",
   "docsPlaygroundDesc": "در زیر نحو طبیعی کار را بنویسید یا روی یک نمونه کلیک کنید تا تحلیل تاریخ، ساعت، اولویت، برچسب و دسته را ببینید.",
   "docsPlaygroundEmptyTitle": "(عنوان کار را بنویسید...)",
   "docsPlaygroundTitle": "محیط آزمایش تعاملی نحو سریع",
@@ -691,7 +691,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "حالت تمرکز و ساعات سکوت",
   "welcomeFocusQuietDesc": "در زمان کار عمیق یا استراحت، اعلان‌ها را با یک کلیک بی‌صدا کنید.",
   "welcomeFocusComfortTitle": "مطالعه راحت و سینی سیستم",
-  "welcomeFocusComfortDesc": "بزرگ‌نمایی، فونت و تراکم فهرست را تنظیم کنید و Agendamea را بی‌صدا در سینی سیستم آماده نگه دارید.",
+  "welcomeFocusComfortDesc": "بزرگ‌نمایی، فونت و تراکم فهرست را تنظیم کنید و Vellium Tasks را بی‌صدا در سینی سیستم آماده نگه دارید.",
   "welcomeAiTitle": "دیکته صوتی و هوش مصنوعی روی دستگاه",
   "welcomeAiDesc": "برای افزودن یا یافتن کارها و شنیدن یادداشت‌ها طبیعی صحبت کنید. تنها در صورت فعال‌سازی، به‌صورت خصوصی روی رایانه شما اجرا می‌شود.",
   "welcomeAiVoiceTitle": "دیکته صوتی بدون نیاز به دست",
@@ -701,7 +701,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "بدون دانلود اجباری",
   "welcomeAiZeroDownloadDesc": "مدل‌های محلی اختیاری تا زمانی که انتخاب نکنید نصب نمی‌شوند، یا Ollama / LM Studio خود را متصل کنید.",
   "welcomePowerTitle": "خودکارسازی و ابزارهای پیشرفته اختیاری",
-  "welcomePowerDesc": "Agendamea را ساده نگه دارید یا هر زمان نیاز داشتید، اتصال به ابزارهای محبوب خود را فعال کنید.",
+  "welcomePowerDesc": "Vellium Tasks را ساده نگه دارید یا هر زمان نیاز داشتید، اتصال به ابزارهای محبوب خود را فعال کنید.",
   "welcomePowerAssistantsTitle": "دستیارهای هوش مصنوعی خود را متصل کنید",
   "welcomePowerAssistantsDesc": "Claude، Cursor یا VS Code را با یک کلیک وصل کنید تا دستیار شما در برنامه‌ریزی کارها همراهتان باشد.",
   "welcomePowerAutomationTitle": "اعلان‌های خودکار و فرمان‌های ترمینال",
@@ -765,7 +765,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "مثلاً: امروز چه کارهایی دارم؟",
   "aiLiveTestAskButton": "بپرس",
   "settingsTabUserGuide": "راهنمای کاربر",
-  "guideHeroTitle": "نحوه استفاده از Agendamea",
+  "guideHeroTitle": "نحوه استفاده از Vellium Tasks",
   "guideHeroDesc": "هر قابلیت را گام‌به‌گام با زبانی ساده و شفاف و بدون اصطلاحات فنی بیاموزید. هر موضوعی را در پایین جستجو کنید.",
   "guideSearchPlaceholder": "جستجو در موضوعات راهنما (مثلاً تایپ صوتی، میانبرها، پشتیبان‌گیری)...",
   "guideSecQuickStartTitle": "افزودن و ساماندهی کارها",
@@ -796,7 +796,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "به بخش داده‌ها و پشتیبان‌گیری بروید تا خروجی بگیرید، از نسخه‌های پشتیبان با گذرواژه محافظت کنید یا به‌طور خودکار با پوشه OneDrive، Google Drive، iCloud یا Dropbox همگام‌سازی کنید.",
   "guideSecPrivacyOpenButton": "باز کردن داده‌ها و پشتیبان‌گیری",
   "guideFaqTitle": "پرسش‌های متداول",
-  "guideFaqQ1": "آیا Agendamea بدون اتصال اینترنت کار می‌کند؟",
+  "guideFaqQ1": "آیا Vellium Tasks بدون اتصال اینترنت کار می‌کند؟",
   "guideFaqA1": "بله. مدیریت کارها، برنامه‌ریزی تقویم، یادآورها و هوش مصنوعی محلی و تایپ صوتی نصب‌شده همگی کاملاً آفلاین کار می‌کنند.",
   "guideFaqQ2": "تایپ صوتی از چه زبان‌هایی پشتیبانی می‌کند؟",
   "guideFaqA2": "گزینه پیش‌فرض \"تشخیص خودکار\" انگلیسی، ترکی و بیش از ۷۰ زبان را به‌طور خودکار می‌فهمد. همچنین می‌توانید یک زبان را در تنظیمات > هوش مصنوعی و تایپ صوتی ثابت کنید.",
@@ -826,7 +826,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "توزیع",
   "aboutSpecCore": "هسته",
   "aboutLocalPrivacyBanner": "همه وظایف، دیکته صوتی و دستیار هوش مصنوعی شما منحصرا روی دستگاه خودتان اجرا می‌شوند و داده‌هایتان هرگز از رایانه شما خارج نمی‌شوند.",
-  "aboutWelcomePrompt": "مرور ویژگی‌های Agendamea و راهنمای راه‌اندازی سریع را دوباره باز کنید.",
+  "aboutWelcomePrompt": "مرور ویژگی‌های Vellium Tasks و راهنمای راه‌اندازی سریع را دوباره باز کنید.",
   "aboutOpenWelcomeButton": "باز کردن راهنما",
   "aboutDeviceWorkspaceTitle": "فضای کاری روی این دستگاه",
   "aboutDeviceActiveTasks": "وظایف فعال",
@@ -855,7 +855,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "قلم دوستدار خوانش‌پریشی از فاصله بیشتر میان حروف استفاده می‌کند تا خستگی مطالعه در یادداشت‌های طولانی را کاهش دهد.",
   "appearanceAppIconTooltip": "رنگ نماد برنامه را در نوار عنوان، نوار وظیفه و سینی سیستم سفارشی می‌کند.",
   "generalDragLockTooltip": "در صورت فعال بودن، از تغییر تصادفی ترتیب وظایف با کشیدن و رها کردن جلوگیری می‌کند.",
-  "generalTrayTooltip": "به Agendamea اجازه می‌دهد هنگام بستن پنجره، برای یادآوری‌ها در سینی سیستم آماده بماند.",
+  "generalTrayTooltip": "به Vellium Tasks اجازه می‌دهد هنگام بستن پنجره، برای یادآوری‌ها در سینی سیستم آماده بماند.",
   "notifQuietHoursTooltip": "اعلان‌های دسکتاپ را در ساعت‌های انتخابی شما بی‌صدا می‌کند بدون آنکه یادآوری‌های زمان‌بندی‌شده از دست بروند.",
   "notifChannelsTooltip": "انتخاب کنید هر رویداد درون برنامه، روی دسکتاپ یا در هر دو اعلان نمایش دهد.",
   "shortcutsGlobalTooltip": "ثبت سریع وظیفه یا دیکته صوتی را حتی هنگام کار در برنامه‌های دیگر فعال می‌کند.",
@@ -908,14 +908,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "ماتریس اولویت Eisenhower",
   "matrixGuideTooltip": "وظایف بر اساس اهمیت و سررسید در 4 ربع دسته‌بندی می‌شوند؛ برای سازمان‌دهی سریع، کارت‌ها را بکشید یا روی هر ربع راست‌کلیک کنید.",
   "langRestartModalTitle": "برای تغییر زبان، راه‌اندازی مجدد لازم است",
-  "langRestartModalDesc": "برنامه Agendamea برای اجرای سریع در هر نشست تنها یک زبان فعال را بارگذاری می‌کند. زبان انتخابی پس از راه‌اندازی مجدد اعمال می‌شود.",
+  "langRestartModalDesc": "برنامه Vellium Tasks برای اجرای سریع در هر نشست تنها یک زبان فعال را بارگذاری می‌کند. زبان انتخابی پس از راه‌اندازی مجدد اعمال می‌شود.",
   "langRestartNowButton": "راه‌اندازی مجدد اکنون",
   "langRestartLaterButton": "بعدا",
   "langRestartPendingBanner": "زبان جدید ذخیره شد. برنامه در راه‌اندازی مجدد بعدی با زبان انتخابی شما باز می‌شود.",
   "langRestartCurrentLabel": "زبان فعلی",
   "langRestartTargetLabel": "زبان جدید",
   "appLockTitle": "قفل برنامه (PIN / رمز عبور)",
-  "appLockDesc": "به صورت اختیاری از Agendamea با کد PIN 4، 6 یا 8 رقمی یا رمز عبور دلخواه محافظت کنید.",
+  "appLockDesc": "به صورت اختیاری از Vellium Tasks با کد PIN 4، 6 یا 8 رقمی یا رمز عبور دلخواه محافظت کنید.",
   "appLockInfoTooltip": "به صورت محلی به عنوان هش نمکدار scrypt ذخیره میشود؛ کارهای شما در شروع برنامه و پس از بیکاری قفل میمانند.",
   "appLockEnableButton": "فعال کردن قفل برنامه",
   "appLockLockNowButton": "قفل کردن الان",
@@ -936,7 +936,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 ساعت",
   "appLockOnMinimizeTitle": "قفل هنگام کوچک کردن یا پنهان کردن",
   "appLockOnMinimizeDesc": "با کوچک کردن پنجره یا پنهان کردن آن در سینی سیستم، فورا قفل میشود.",
-  "appLockScreenTitle": "برنامه Agendamea قفل است",
+  "appLockScreenTitle": "برنامه Vellium Tasks قفل است",
   "appLockScreenSubtitle": "برای باز کردن فضای کاری، PIN یا رمز عبور خود را وارد کنید.",
   "appLockEnterPinPlaceholder": "PIN خود را وارد کنید",
   "appLockEnterPasswordPlaceholder": "رمز عبور خود را وارد کنید",
@@ -997,7 +997,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "همه تنظیمات این بخش به مقادیر پیش‌فرض بازگردانده شوند؟",
   "confirmClearLogsDesc": "همه گزارش‌های ارسال ذخیره‌شده برای همیشه حذف شوند؟",
   "confirmClearNotificationsDesc": "همه اعلان‌ها از صندوق ورودی شما پاک شوند؟",
-  "confirmUninstallClientDesc": "Agendamea از این پیکربندی کلاینت حذف شود؟",
+  "confirmUninstallClientDesc": "Vellium Tasks از این پیکربندی کلاینت حذف شود؟",
   "confirmDeleteModelDesc": "فایل‌های مدل دانلودشده از دیسک حذف شوند؟ هر زمان بخواهید می‌توانید دوباره آن‌ها را دانلود کنید.",
   "confirmMoveCompletedDesc": "همه کارهای تکمیل‌شده به سطل زباله منتقل شوند؟ هر زمان بخواهید می‌توانید آن‌ها را بازیابی کنید.",
   "bulkSelectedCount": "{n} مورد انتخاب شده",
@@ -1035,13 +1035,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "عقب",
   "topBarForwardLabel": "جلو",
   "githubModalTitle": "مخزن GitHub و متن‌باز",
-  "githubModalDesc": "کد منبع، یادداشت‌های انتشار و معماری امنیتی محلی‌محور Agendamea را به صورت شفاف در مخزن رسمی GitHub بررسی کنید.",
+  "githubModalDesc": "کد منبع، یادداشت‌های انتشار و معماری امنیتی محلی‌محور Vellium Tasks را به صورت شفاف در مخزن رسمی GitHub بررسی کنید.",
   "githubModalItem1": "کد منبع، لایه ذخیره‌سازی محلی SQLite و معماری حریم خصوصی را مستقیما بررسی کنید.",
   "githubModalItem2": "مشکلات را گزارش دهید، بهبودهای فضای کاری را پیشنهاد دهید یا قابلیت‌های دسکتاپ Windows درخواست کنید.",
   "githubModalItem3": "تاریخچه انتشارها، گزارش تغییرات و مشارکت‌های جامعه متن‌باز را دنبال کنید.",
   "githubModalOpenButton": "باز کردن صفحه GitHub",
   "sponsorModalTitle": "حمایت مالی از پروژه",
-  "sponsorModalDesc": "Agendamea کاملا رایگان، بدون تبلیغات و بدون تله‌متری توسعه می‌یابد. حمایت مالی کاملا اختیاری است و به نگهداری مستقل و بلندمدت کمک می‌کند.",
+  "sponsorModalDesc": "Vellium Tasks کاملا رایگان، بدون تبلیغات و بدون تله‌متری توسعه می‌یابد. حمایت مالی کاملا اختیاری است و به نگهداری مستقل و بلندمدت کمک می‌کند.",
   "sponsorModalItem1": "به رایگان، بدون تبلیغات و بدون حساب کاربری ماندن همیشگی برنامه کمک می‌کند.",
   "sponsorModalItem2": "هزینه گواهی‌های امضای کد Windows و بسته‌بندی Microsoft Store را پوشش می‌دهد.",
   "sponsorModalItem3": "از به‌روزرسانی‌های مداوم Windows 11، بومی‌سازی 73 زبان و نگهداری پیوسته پشتیبانی می‌کند.",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. معماری داده محلی-اول (آفلاین-اول)",
         "paragraphs": [
-          "Agendamea توسط Vellium Teknoloji Anonim Şirketi (vellium.dev) با معماری سختگیرانه حریم خصوصی محلی-اول ساخته شده است. تمام وظایف، تاریخ‌های اختیاری شروع و سررسید، زیرکارها، یادداشت‌ها، دسته‌بندی‌ها و تنظیمات تم شما منحصرا روی دستگاه خودتان (%APPDATA%\\Agendamea) ذخیره می‌شوند.",
+          "Vellium Tasks توسط Vellium Teknoloji Anonim Şirketi (vellium.dev) با معماری سختگیرانه حریم خصوصی محلی-اول ساخته شده است. تمام وظایف، تاریخ‌های اختیاری شروع و سررسید، زیرکارها، یادداشت‌ها، دسته‌بندی‌ها و تنظیمات تم شما منحصرا روی دستگاه خودتان (%APPDATA%\\vellium-tasks) ذخیره می‌شوند.",
           "هیچ‌یک از داده‌های وظایف شما هرگز به سرورهای Vellium ارسال نمی‌شود، به اشخاص ثالث فروخته نمی‌شود و برای تبلیغات یا پروفایل‌سازی استفاده نمی‌گردد.",
-          "هنگام استفاده از هوش مصنوعی محلی و دیکته صوتی اختیاری (v1.1.0)، صدای میکروفون انتخابی شما از فیلتر نویز محلی و تشخیص فعالیت صوتی تطبیقی (VAD) عبور کرده و با Whisper.cpp روی دستگاه منحصرا در RAM دستگاه رونویسی می‌شود؛ هیچ صدایی روی دیسک ذخیره یا آپلود نمی‌شود. موتورهای خارجی اختیاری (Ollama / LM Studio) فقط از طریق حلقه محلی (127.0.0.1) متصل می‌شوند. مدل‌های اختیاری Apache 2.0 / MIT صرفا در پوشه داده محلی برنامه قرار دارند و با یک کلیک قابل حذف هستند.",
           "یادآور وظایف، اعلان‌های دسکتاپ Windows، پروفایل‌های حالت تمرکز و میانبرهای سفارشی کیبورد بدون هیچ سرور اعلان فشار 100% به صورت محلی عمل می‌کنند."
         ]
       },
       {
         "heading": "2. بدون تله‌متری، ردیابی یا تحلیل",
         "paragraphs": [
-          "Agendamea هیچ ردیاب تحلیلی، شناسه تبلیغاتی یا تله‌متری رفتاری ندارد. برنامه با تمام قابلیت‌ها به صورت کاملا آفلاین کار می‌کند."
+          "Vellium Tasks هیچ ردیاب تحلیلی، شناسه تبلیغاتی یا تله‌متری رفتاری ندارد. برنامه با تمام قابلیت‌ها به صورت کاملا آفلاین کار می‌کند."
         ]
       },
       {
         "heading": "3. سیاست به‌روزرسانی، پوشه‌های ابری اختیاری و انتقال‌پذیری داده",
         "paragraphs": [
           "برای نصب‌های Microsoft Store، به‌روزرسانی‌ها منحصرا توسط Microsoft Store مدیریت می‌شوند و برنامه به نقاط پایانی خارجی درخواست ارسال نمی‌کند (Microsoft Store Policy 10.2.7). نسخه‌های مستقیم دسکتاپ GitHub بررسی HTTPS فقط-خواندنی روی GitHub Releases با تایید SHA-512 انجام می‌دهند.",
-          "هنگام فعال بودن همگام‌سازی اختیاری پوشه ابری (OneDrive, Google Drive, iCloud Drive, Dropbox)، برنامه Agendamea هرگز به اعتبارنامه‌های ابری یا توکن‌های OAuth دسترسی ندارد و فقط فایل‌های پشتیبان JSON محلی را در پوشه انتخابی شما می‌نویسد. شما در هر زمان می‌توانید تمام داده‌های محلی را خروجی بگیرید، بازیابی یا برای همیشه حذف کنید.",
+          "هنگام فعال بودن همگام‌سازی اختیاری پوشه ابری (OneDrive, Google Drive, iCloud Drive, Dropbox)، برنامه Vellium Tasks هرگز به اعتبارنامه‌های ابری یا توکن‌های OAuth دسترسی ندارد و فقط فایل‌های پشتیبان JSON محلی را در پوشه انتخابی شما می‌نویسد. شما در هر زمان می‌توانید تمام داده‌های محلی را خروجی بگیرید، بازیابی یا برای همیشه حذف کنید.",
           "سیاست رسمی حریم خصوصی: https://vellium.dev/en/legal/privacy · تماس حریم خصوصی: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. اعطای مجوز و استفاده مجاز",
         "paragraphs": [
-          "Agendamea توسط Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) تحت مجوز MIT و شرایط استاندارد مجوز برنامه Microsoft Store برای مدیریت وظایف شخصی و تجاری ارائه می‌شود."
+          "Vellium Tasks توسط Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) تحت مجوز MIT و شرایط استاندارد مجوز برنامه Microsoft Store برای مدیریت وظایف شخصی و تجاری ارائه می‌شود."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. سلب مسئولیت ضمانت‌ها و مالکیت فکری",
         "paragraphs": [
-          "این نرم‌افزار «همانگونه که هست» بدون هیچ‌گونه ضمانتی ارائه می‌شود. نام Agendamea، نشان و هویت برند Vellium متعلق به Vellium Teknoloji Anonim Şirketi (vellium.dev) است.",
+          "این نرم‌افزار «همانگونه که هست» بدون هیچ‌گونه ضمانتی ارائه می‌شود. نام Vellium Tasks، نشان و هویت برند Vellium متعلق به Vellium Teknoloji Anonim Şirketi (vellium.dev) است.",
           "شرایط خدمات: https://vellium.dev/en/legal/terms · اطلاعات شرکت: https://vellium.dev/en/legal/company-information · تماس حقوقی: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "آخرین به‌روزرسانی: ۲۴ نوامبر ۲۰۲۶ · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. مجوز Agendamea (MIT) و ممیزی ایمنی تجاری",
+        "heading": "1. مجوز Vellium Tasks (MIT) و ممیزی ایمنی تجاری",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). منتشرشده تحت مجوز MIT. تمامی وابستگی‌های زمان اجرا از نظر مجوزهای آزاد و ایمن برای استفاده تجاری (MIT، Apache 2.0، BSD، ISC، مالکیت عمومی؛ بدون هیچ وابستگی GPL/LGPL در زمان اجرا) ممیزی شده‌اند."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. انتساب‌های متن‌باز شخص ثالث",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (مالکیت عمومی) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · موتورها و مدل‌های اختیاری هوش مصنوعی محلی: llama.cpp (MIT)، whisper.cpp (MIT)، sherpa-onnx (Apache 2.0)، Qwen3.5 و Qwen3-Embedding (Apache 2.0)، Gemma 4 (Apache 2.0)، Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (مالکیت عمومی) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. دسترس‌پذیری کیبورد، بزرگنمایی و صفحه‌خوان",
         "paragraphs": [
-          "Agendamea برای انطباق با کنتراست WCAG 2.1 AA، حالت کنتراست بالا، کاهش حرکت، بزرگنمایی 80%-150% (Ctrl + / - / 0)، منوهای کلیک راست و میانبرهای کاملا قابل تنظیم کیبورد در تنظیمات > عمومی مهندسی شده است."
+          "Vellium Tasks برای انطباق با کنتراست WCAG 2.1 AA، حالت کنتراست بالا، کاهش حرکت، بزرگنمایی 80%-150% (Ctrl + / - / 0)، منوهای کلیک راست و میانبرهای کاملا قابل تنظیم کیبورد در تنظیمات > عمومی مهندسی شده است."
         ]
       },
       {

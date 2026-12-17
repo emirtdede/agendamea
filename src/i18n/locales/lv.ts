@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "Pašreizējā versija",
   "checkForUpdatesButton": "Pārbaudīt atjauninājumus",
   "checkingUpdatesLabel": "Pārbauda atjauninājumus...",
-  "upToDateLabel": "Agendamea ir atjaunināta.",
+  "upToDateLabel": "Vellium Tasks ir atjaunināta.",
   "updateAvailableLabel": "Pieejama jauna versija",
   "downloadAndInstallButton": "Lejupielādēt un atjaunināt",
   "downloadingUpdateLabel": "Lejupielādē atjauninājumu...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "Mākoņa sinhronizācija pabeigta.",
   "onedriveOpenFolderButton": "Atvērt mapi",
   "onedriveBackupDetectedTitle": "Atrasts mākoņa dublējums",
-  "onedriveBackupDetectedDesc": "Tavā sinhronizācijas mapē atrasts esošs Agendamea dublējums. Vai vēlies atjaunot iepriekšējos uzdevumus vai sākt no jauna?",
+  "onedriveBackupDetectedDesc": "Tavā sinhronizācijas mapē atrasts esošs Vellium Tasks dublējums. Vai vēlies atjaunot iepriekšējos uzdevumus vai sākt no jauna?",
   "onedriveStartFreshButton": "Sākt no jauna",
   "welcomeReplayButton": "Iestatīšanas vednis",
   "welcomeSkipButton": "Izlaist",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "Tālāk",
   "welcomeStartButton": "Sākt plānošanu",
   "welcomeOpenSettingsButton": "Mākoņa iestatījumi",
-  "welcomeStep1Title": "Laipni lūdzam Agendamea",
+  "welcomeStep1Title": "Laipni lūdzam Vellium Tasks",
   "welcomeStep1Desc": "Tavs ātrais bezsaistes dienas plānotājs, kas katru izmaiņu uzreiz saglabā ierīcē. Zemāk iepazīsties ar galvenajām iespējām.",
   "welcomeStep2Title": "Plāno dienu 4 skatos",
   "welcomeStep2Desc": "Ērti pārslēdzies starp Sarakstu, Kanban dēli, Kalendāru un Eizenhauera matricu ar gludu vilkšanu un nomešanu.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "Vienmēr jautāt",
   "closeBehaviorTray": "Sistēmas tekne",
   "closeBehaviorQuit": "Iziet pilnībā",
-  "closeModalTitle": "Aizvērt Agendamea?",
+  "closeModalTitle": "Aizvērt Vellium Tasks?",
   "closeModalDesc": "Izvēlies, kas notiek, aizverot logu.",
   "closeActionTrayTitle": "Minimizēt sistēmas teknē",
   "closeActionTrayDesc": "Klusi darbojas fonā; noklikšķini uz teknes ikonas, lai atvērtu.",
   "closeActionQuitTitle": "Iziet pilnībā",
   "closeActionQuitDesc": "Pilnībā aizver logu un fona procesu.",
   "closeRememberChoiceLabel": "Atcerēties manu izvēli (var mainīt Iestatījumos)",
-  "trayOpenApp": "Atvērt Agendamea",
+  "trayOpenApp": "Atvērt Vellium Tasks",
   "launchAtStartupTitle": "Palaist kopā ar Windows (teknē)",
-  "launchAtStartupDesc": "Klusi palaiž Agendamea sistēmas teknē, piesakoties Windows.",
+  "launchAtStartupDesc": "Klusi palaiž Vellium Tasks sistēmas teknē, piesakoties Windows.",
   "globalQuickAddTitle": "Globālais ātrā uzdevuma īsinājumtaustiņš (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "Nospied Ctrl+Alt+N jebkurā lietotnē, lai izceltu Agendamea un fokusētu jauna uzdevuma lauku.",
+  "globalQuickAddDesc": "Nospied Ctrl+Alt+N jebkurā lietotnē, lai izceltu Vellium Tasks un fokusētu jauna uzdevuma lauku.",
   "cloudPickFolderButton": "Izvēlēties mapi",
   "cloudCustomFolderHint": "Izvēlies OneDrive, Google Drive, Dropbox vai jebkuru lokālu mapi automātiskiem dublējumiem.",
   "copyDiagnosticsButton": "Kopēt sistēmas informāciju",
@@ -282,7 +282,7 @@ export const dict: UiDictionary = {
   "settingsTabLegal": "Juridiskie dokumenti",
   "settingsTabAbout": "Atjauninājumi un par",
   "shortcutsSubtitle": "Pielāgo visus globālos un lietotnes īsinājumtaustiņus vienuviet.",
-  "welcomeLanguageDesc": "Izvēlies valodu, kuru vēlies izmantot Agendamea.",
+  "welcomeLanguageDesc": "Izvēlies valodu, kuru vēlies izmantot Vellium Tasks.",
   "welcomeBenefitOffline": "Darbojas bezsaistē",
   "welcomeBenefitInstant": "Tūlītēja automātiskā saglabāšana",
   "welcomeBenefitPrivate": "Privāti un bez konta",
@@ -402,7 +402,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "Aktīvais servera modelis",
   "aiExternalModelAutoOption": "Automātiski (Pirmais atrastais modelis)",
   "aiExternalModelCustomPlaceholder": "Pielāgots modeļa nosaukums (piem. qwen3:8b)...",
-  "aiExternalOfflineHint": "Ollama (11434) vai LM Studio (1234) šķiet bezsaistē. Agendamea automātiski noteiks modeli, kad palaidīsi serveri.",
+  "aiExternalOfflineHint": "Ollama (11434) vai LM Studio (1234) šķiet bezsaistē. Vellium Tasks automātiski noteiks modeli, kad palaidīsi serveri.",
   "overlayNoSpeechHint": "Runa netika konstatēta. Pārbaudi mikrofona izvēli vai trokšņu filtru un mēģini vēlreiz.",
   "shortcutRecordPrompt": "Nospied taustiņus...",
   "shortcutResetDefaults": "Atjaunot noklusējumus",
@@ -448,7 +448,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "Lietotnes atjauninājumi",
   "notificationsEventUpdatesDesc": "Paziņot, kad pieejama jauna versija vai tā gatava instalēšanai.",
   "notificationsTestButton": "Nosūtīt testa paziņojumu",
-  "notificationsTestTitle": "Agendamea paziņojumu tests",
+  "notificationsTestTitle": "Vellium Tasks paziņojumu tests",
   "notificationsTestBody": "Tavi paziņojumu kanāli darbojas pareizi.",
   "notificationTaskUpcomingTitle": "Uzdevums drīz sāksies",
   "notificationTaskDueTitle": "Uzdevuma termiņš ir tagad",
@@ -479,7 +479,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "Skaidra un lēna",
   "aiVoiceTtsPreviewButton": "Noklausīties balsi",
   "aiVoiceTtsStopPreviewButton": "Apturēt",
-  "aiVoiceTtsPreviewSample": "Sveiki, es esmu tavs Agendamea balss asistents. Tavi šodienas uzdevumi ir gatavi.",
+  "aiVoiceTtsPreviewSample": "Sveiki, es esmu tavs Vellium Tasks balss asistents. Tavi šodienas uzdevumi ir gatavi.",
   "aiVoicePiperSectionTitle": "Lokālās neironu balsis (Sieviete / Vīrietis - Piper ONNX)",
   "aiVoicePiperSectionDesc": "Lejupielādē neobligātas dabiskas bezsaistes balss pakotnes ar vienu klikšķi (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "Sieviete",
@@ -557,12 +557,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "Atomāri atjaunot vai importēt pārbaudītu JSON dublējumu",
   "docsApiMcpDesc": "MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0 galapunkts",
   "docsApiRagDesc": "Veikt hibrīdu semantisko meklēšanu ar SQLite FTS5 + Vector RRF",
-  "docsApiSectionDesc": "Agendamea nodrošina lokālu loopback REST API un tiešraides SSE notikumu plūsmu skriptiem un integrācijām.",
+  "docsApiSectionDesc": "Vellium Tasks nodrošina lokālu loopback REST API un tiešraides SSE notikumu plūsmu skriptiem un integrācijām.",
   "docsApiSectionTitle": "Lokālais REST API un tiešraides notikumi (SSE)",
   "docsApiSseDesc": "Abonēt tiešraides SSE notikumus uzdevumu izmaiņām un MI progresam",
   "docsApiSystemInfoDesc": "Lasīt lokālo portu, SQLite shēmas versiju, datubāzes izmēru un skaitītājus",
   "docsApiUpdateTodoDesc": "Atjaunināt jebkuru esoša uzdevuma lauku pēc ID",
-  "docsDesktopOnlyNotice": "CLI PATH instalēšanai, termināļa atvēršanai un automātiskai MCP klientu noteikšanai nepieciešama lietotne Agendamea Desktop.",
+  "docsDesktopOnlyNotice": "CLI PATH instalēšanai, termināļa atvēršanai un automātiskai MCP klientu noteikšanai nepieciešama lietotne Vellium Tasks Desktop.",
   "docsPlaygroundDesc": "Ievadiet dabisko uzdevumu sintaksi zemāk vai noklikšķiniet uz piemēra, lai redzētu datuma, laika, prioritātes, birku un kategoriju parsēšanu.",
   "docsPlaygroundEmptyTitle": "(Ievadiet uzdevuma nosaukumu...)",
   "docsPlaygroundTitle": "Interaktīvais ātrās sintakses izmēģinājumu laukums",
@@ -691,7 +691,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "Fokusa režīms un klusās stundas",
   "welcomeFocusQuietDesc": "Apklusiniet paziņojumus dziļa darba vai atpūtas laikā ar vienu klikšķi.",
   "welcomeFocusComfortTitle": "Ērta lasīšana un sistēmas tekne",
-  "welcomeFocusComfortDesc": "Pielāgojiet mērogu, fontu un saraksta blīvumu un turiet Agendamea gatavu sistēmas teknē.",
+  "welcomeFocusComfortDesc": "Pielāgojiet mērogu, fontu un saraksta blīvumu un turiet Vellium Tasks gatavu sistēmas teknē.",
   "welcomeAiTitle": "Balss diktēšana un lokālais MI",
   "welcomeAiDesc": "Runājiet dabiski, lai pievienotu vai meklētu uzdevumus un klausītos piezīmes. Darbojas datorā tikai tad, ja to ieslēdzat.",
   "welcomeAiVoiceTitle": "Brīvroku balss diktēšana",
@@ -701,7 +701,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "Nav piespiedu lejupielāžu",
   "welcomeAiZeroDownloadDesc": "Lokālie modeļi neaizņem vietu, kamēr tos neizvēlaties, vai pievienojiet esošo Ollama / LM Studio.",
   "welcomePowerTitle": "Automatizācija un papildu rīki pēc izvēles",
-  "welcomePowerDesc": "Lietojiet Agendamea vienkārši vai jebkurā brīdī aktivizējiet savienojumus ar iecienītajiem rīkiem.",
+  "welcomePowerDesc": "Lietojiet Vellium Tasks vienkārši vai jebkurā brīdī aktivizējiet savienojumus ar iecienītajiem rīkiem.",
   "welcomePowerAssistantsTitle": "Pievienojiet savus MI asistentus",
   "welcomePowerAssistantsDesc": "Savienojiet Claude, Cursor vai VS Code ar vienu klikšķi, lai asistents palīdzētu plānot uzdevumus.",
   "welcomePowerAutomationTitle": "Darbplūsmas paziņojumi un terminālis",
@@ -765,7 +765,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "Piem.: Kādi uzdevumi man ir šodien?",
   "aiLiveTestAskButton": "Jautāt",
   "settingsTabUserGuide": "Lietotāja rokasgrāmata",
-  "guideHeroTitle": "Kā lietot Agendamea",
+  "guideHeroTitle": "Kā lietot Vellium Tasks",
   "guideHeroDesc": "Apgūstiet katru funkciju soli pa solim vienkāršā, skaidrā valodā bez tehniska žargona. Meklējiet jebkuru tēmu zemāk.",
   "guideSearchPlaceholder": "Meklēt rokasgrāmatas tēmas (piem., diktēšana, īsinājumtaustiņi, dublēšana)...",
   "guideSecQuickStartTitle": "Uzdevumu pievienošana un sakārtošana",
@@ -796,7 +796,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "Apmeklējiet sadaļu Dati un dublēšana, lai eksportētu uzdevumus, aizsargātu dublējumkopijas ar paroli vai automātiski sinhronizētu ar savu OneDrive, Google Drive, iCloud vai Dropbox mapi.",
   "guideSecPrivacyOpenButton": "Atvērt datus un dublēšanu",
   "guideFaqTitle": "Biežāk uzdotie jautājumi",
-  "guideFaqQ1": "Vai Agendamea darbojas bez interneta savienojuma?",
+  "guideFaqQ1": "Vai Vellium Tasks darbojas bez interneta savienojuma?",
   "guideFaqA1": "Jā. Uzdevumu pārvaldība, kalendāra plānošana, atgādinājumi un instalētais vietējais MI un balss diktēšana darbojas pilnībā bezsaistē.",
   "guideFaqQ2": "Kādas valodas atbalsta balss diktēšana?",
   "guideFaqA2": "Noklusējuma opcija \"Noteikt automātiski\" automātiski saprot angļu, turku un vairāk nekā 70 valodas. Varat arī bloķēt vienu valodu sadaļā Iestatījumi > MI un diktēšana.",
@@ -826,7 +826,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "Izplatīšana",
   "aboutSpecCore": "Kodols",
   "aboutLocalPrivacyBanner": "Visi tavi uzdevumi, balss diktēšana un MI asistents darbojas tikai tavā ierīcē; tavi dati nekad nepamet datoru.",
-  "aboutWelcomePrompt": "Atkārtoti atver Agendamea funkciju pārskatu un ātrās iestatīšanas vedni.",
+  "aboutWelcomePrompt": "Atkārtoti atver Vellium Tasks funkciju pārskatu un ātrās iestatīšanas vedni.",
   "aboutOpenWelcomeButton": "Atvērt ceļvedi",
   "aboutDeviceWorkspaceTitle": "DARBAVIETA ŠAJĀ IERĪCĒ",
   "aboutDeviceActiveTasks": "AKTĪVIE UZDEVUMI",
@@ -855,7 +855,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "Disleksijai draudzīgais fonts izmanto platākas burtu atstarpes, lai mazinātu nogurumu, lasot garas piezīmes.",
   "appearanceAppIconTooltip": "Pielāgo lietotnes ikonas krāsu virsrakstjoslā, uzdevumjoslā un sistēmas teknē.",
   "generalDragLockTooltip": "Kad iespējots, novērš nejaušu uzdevumu secības maiņu ar vilkšanu un nomešanu.",
-  "generalTrayTooltip": "Ļauj Agendamea palikt gatavībā sistēmas teknē atgādinājumiem pēc loga aizvēršanas.",
+  "generalTrayTooltip": "Ļauj Vellium Tasks palikt gatavībā sistēmas teknē atgādinājumiem pēc loga aizvēršanas.",
   "notifQuietHoursTooltip": "Izslēdz darbvirsmas paziņojumus izvēlētajās stundās, nezaudējot ieplānotos atgādinājumus.",
   "notifChannelsTooltip": "Izvēlies, vai katrs notikums paziņo lietotnē, uz darbvirsmas vai abos.",
   "shortcutsGlobalTooltip": "Palaiž ātro uzdevumu pievienošanu vai balss diktēšanu pat strādājot citās lietotnēs.",
@@ -908,14 +908,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Eisenhower prioritāšu matrica",
   "matrixGuideTooltip": "Uzdevumi ir sagrupēti 4 kvadrantos pēc svarīguma un termiņa; ātrai organizēšanai velc kartītes vai noklikšķini ar peles labo pogu uz jebkura kvadranta.",
   "langRestartModalTitle": "Valodas maiņai nepieciešama restartēšana",
-  "langRestartModalDesc": "Ātrākai palaišanai Agendamea katrā sesijā ielādē tikai vienu aktīvo valodu. Izvēlētā valoda stāsies spēkā pēc restartēšanas.",
+  "langRestartModalDesc": "Ātrākai palaišanai Vellium Tasks katrā sesijā ielādē tikai vienu aktīvo valodu. Izvēlētā valoda stāsies spēkā pēc restartēšanas.",
   "langRestartNowButton": "Restartēt tūlīt",
   "langRestartLaterButton": "Vēlāk",
   "langRestartPendingBanner": "Jaunā valoda saglabāta. Lietotne nākamajā restartēšanas reizē atvērsies izvēlētajā valodā.",
   "langRestartCurrentLabel": "Pašreizējā valoda",
   "langRestartTargetLabel": "Jaunā valoda",
   "appLockTitle": "Lietotnes bloķēšana (PIN / Parole)",
-  "appLockDesc": "Pēc izvēles aizsargājiet Agendamea ar 4, 6 vai 8 ciparu PIN kodu vai pielāgotu paroli.",
+  "appLockDesc": "Pēc izvēles aizsargājiet Vellium Tasks ar 4, 6 vai 8 ciparu PIN kodu vai pielāgotu paroli.",
   "appLockInfoTooltip": "Saglabāts lokāli kā sālīts scrypt jaucējkods; jūsu uzdevumi paliek bloķēti startēšanas laikā un pēc bezdarbības.",
   "appLockEnableButton": "Iespējot lietotnes bloķēšanu",
   "appLockLockNowButton": "Bloķēt tagad",
@@ -936,7 +936,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 stunda",
   "appLockOnMinimizeTitle": "Bloķēt, minimizējot vai paslēpjot",
   "appLockOnMinimizeDesc": "Nekavējoties bloķē, kad minimizējat logu vai paslēpjat to sistēmas teknē.",
-  "appLockScreenTitle": "Agendamea ir bloķēta",
+  "appLockScreenTitle": "Vellium Tasks ir bloķēta",
   "appLockScreenSubtitle": "Ievadiet savu PIN vai paroli, lai atbloķētu darba vidi.",
   "appLockEnterPinPlaceholder": "Ievadiet savu PIN",
   "appLockEnterPasswordPlaceholder": "Ievadiet savu paroli",
@@ -997,7 +997,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "Vai atjaunot visus šīs sadaļas iestatījumus uz noklusējuma vērtībām?",
   "confirmClearLogsDesc": "Vai neatgriezeniski noņemt visus saglabātos piegādes žurnālus?",
   "confirmClearNotificationsDesc": "Vai notīrīt visus paziņojumus no iesūtnes?",
-  "confirmUninstallClientDesc": "Vai noņemt Agendamea no šīs klienta konfigurācijas?",
+  "confirmUninstallClientDesc": "Vai noņemt Vellium Tasks no šīs klienta konfigurācijas?",
   "confirmDeleteModelDesc": "Vai dzēst lejupielādētos modeļu failus no diska? Jebkurā laikā varat tos lejupielādēt vēlreiz.",
   "confirmMoveCompletedDesc": "Vai pārvietot visus pabeigtos uzdevumus uz atkritni? Jebkurā laikā varat tos atjaunot.",
   "bulkSelectedCount": "{n} atlasīti",
@@ -1035,13 +1035,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "Atpakaļ",
   "topBarForwardLabel": "Uz priekšu",
   "githubModalTitle": "GitHub krātuve un atvērtais pirmkods",
-  "githubModalDesc": "Pārskatāmi izpētiet Agendamea pirmkodu, laidienu piezīmes un lokālās drošības arhitektūru oficiālajā GitHub krātuvē.",
+  "githubModalDesc": "Pārskatāmi izpētiet Vellium Tasks pirmkodu, laidienu piezīmes un lokālās drošības arhitektūru oficiālajā GitHub krātuvē.",
   "githubModalItem1": "Tieši pārbaudiet pirmkodu, lokālo SQLite krātuves slāni un privātuma arhitektūru.",
   "githubModalItem2": "Ziņojiet par kļūdām, iesakiet darbvietas uzlabojumus vai pieprasiet Windows darbvirsmas papildinājumus.",
   "githubModalItem3": "Sekojiet laidienu vēsturei, izmaiņu žurnāliem un atvērtā pirmkoda kopienas ieguldījumam.",
   "githubModalOpenButton": "Atvērt GitHub lapu",
   "sponsorModalTitle": "Atbalstīt projektu",
-  "sponsorModalDesc": "Agendamea tiek izstrādāta pilnīgi bez maksas, bez reklāmām un bez telemetrijas. Atbalstīšana ir pilnībā brīvprātīga un palīdz nodrošināt neatkarīgu ilgtermiņa uzturēšanu.",
+  "sponsorModalDesc": "Vellium Tasks tiek izstrādāta pilnīgi bez maksas, bez reklāmām un bez telemetrijas. Atbalstīšana ir pilnībā brīvprātīga un palīdz nodrošināt neatkarīgu ilgtermiņa uzturēšanu.",
   "sponsorModalItem1": "Palīdz saglabāt lietotni mūžīgi bez maksas, bez reklāmām un bez kontu prasībām.",
   "sponsorModalItem2": "Sedz Windows koda parakstīšanas sertifikātu un Microsoft Store pakotņu izmaksas.",
   "sponsorModalItem3": "Atbalsta regulārus Windows 11 atjauninājumus, lokalizāciju 73 valodās un nepārtrauktu uzturēšanu.",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Lokālā (Offline-First) datu arhitektūra",
         "paragraphs": [
-          "Agendamea izstrādāja Vellium Teknoloji Anonim Şirketi (vellium.dev) ar stingru lokālu privātuma arhitektūru. Visi uzdevumi, izvēles sākuma un beigu datumi, apakšuzdevumi, piezīmes, kategorijas un tēmas iestatījumi tiek glabāti tikai jūsu ierīcē (%APPDATA%\\Agendamea).",
+          "Vellium Tasks izstrādāja Vellium Teknoloji Anonim Şirketi (vellium.dev) ar stingru lokālu privātuma arhitektūru. Visi uzdevumi, izvēles sākuma un beigu datumi, apakšuzdevumi, piezīmes, kategorijas un tēmas iestatījumi tiek glabāti tikai jūsu ierīcē (%APPDATA%\\vellium-tasks).",
           "Neviens no jūsu uzdevumu datiem nekad netiek sūtīts uz Vellium serveriem, pārdots trešajām pusēm vai izmantots reklāmai un profilēšanai.",
-          "Izmantojot izvēles lokālo AI un balss diktēšanu (v1.1.0), audio no izvēlētā mikrofona iziet cauri lokālam trokšņu filtram un adaptīvai balss noteikšanai (VAD) un tiek transkribēts tikai ierīces RAM atmiņā ar lokālu Whisper.cpp; neviens audio netiek rakstīts diskā vai augšupielādēts. Ārējie dzinēji (Ollama / LM Studio) savienojas tikai caur lokālo loopback (127.0.0.1). Apache 2.0 / MIT modeļi paliek lokālajā mapē un ir dzēšami ar vienu klikšķi.",
           "Uzdevumu atgādinājumi, Windows darbvirsmas paziņojumi, Fokusa režīma profili un pielāgotie īsinājumtaustiņi darbojas 100% lokāli bez push servera."
         ]
       },
       {
         "heading": "2. Nulle telemetrijas, izsekošanas vai analītikas",
         "paragraphs": [
-          "Agendamea nesatur analītikas izsekotājus, reklāmas identifikatorus vai uzvedības telemetriju. Lietotne darbojas ar pilnu funkcionalitāti pilnībā bezsaistē."
+          "Vellium Tasks nesatur analītikas izsekotājus, reklāmas identifikatorus vai uzvedības telemetriju. Lietotne darbojas ar pilnu funkcionalitāti pilnībā bezsaistē."
         ]
       },
       {
         "heading": "3. Atjauninājumu politika, mākoņmapes un datu pārnesamība",
         "paragraphs": [
           "Microsoft Store instalācijām atjauninājumus pārvalda tikai Microsoft Store, un lietotne nevaicā ārējos atjauninājumu serverus (Microsoft Store Policy 10.2.7). Tiešās GitHub darbvirsmas versijas veic tikai lasāmas HTTPS pārbaudes GitHub Releases ar SHA-512 verifikāciju.",
-          "Iespējojot izvēles mākoņmapes sinhronizāciju (OneDrive, Google Drive, iCloud Drive, Dropbox), Agendamea nekad nepiekļūst mākoņa parolēm vai OAuth žetoniem - tā tikai raksta lokālas JSON dublējumkopijas izvēlētajā mapē. Jebkurā laikā varat eksportēt, atjaunot vai neatgriezeniski dzēst visus lokālos datus.",
+          "Iespējojot izvēles mākoņmapes sinhronizāciju (OneDrive, Google Drive, iCloud Drive, Dropbox), Vellium Tasks nekad nepiekļūst mākoņa parolēm vai OAuth žetoniem - tā tikai raksta lokālas JSON dublējumkopijas izvēlētajā mapē. Jebkurā laikā varat eksportēt, atjaunot vai neatgriezeniski dzēst visus lokālos datus.",
           "Oficiālā privātuma politika: https://vellium.dev/en/legal/privacy · Privātuma jautājumi: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Licences piešķiršana un atļautā lietošana",
         "paragraphs": [
-          "Agendamea nodrošina Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) saskaņā ar MIT licenci un Microsoft Store standarta lietotņu licences noteikumiem personiskai un komerciālai uzdevumu pārvaldībai."
+          "Vellium Tasks nodrošina Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) saskaņā ar MIT licenci un Microsoft Store standarta lietotņu licences noteikumiem personiskai un komerciālai uzdevumu pārvaldībai."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. Garantiju atteikums un intelektuālais īpašums",
         "paragraphs": [
-          "Programmatūra tiek nodrošināta \"TĀDA, KĀDA TĀ IR\" bez jebkādām garantijām. Nosaukums Agendamea, emblēma un Vellium zīmola identitāte pieder Vellium Teknoloji Anonim Şirketi (vellium.dev).",
+          "Programmatūra tiek nodrošināta \"TĀDA, KĀDA TĀ IR\" bez jebkādām garantijām. Nosaukums Vellium Tasks, emblēma un Vellium zīmola identitāte pieder Vellium Teknoloji Anonim Şirketi (vellium.dev).",
           "Pakalpojuma noteikumi: https://vellium.dev/en/legal/terms · Uzņēmuma informācija: https://vellium.dev/en/legal/company-information · Juridiskais kontakts: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "Pēdējo reizi atjaunināts: 2026. gada 24. novembrī · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Agendamea licence (MIT) un komerciālās drošības audits",
+        "heading": "1. Vellium Tasks licence (MIT) un komerciālās drošības audits",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). Publicēts saskaņā ar MIT licenci. Visas izpildlaika atkarības ir auditētas attiecībā uz atļaujošām komerciāli drošām licencēm (MIT, Apache 2.0, BSD, ISC, Public Domain; bez GPL/LGPL izpildlaika atkarībām)."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. Trešo pušu atvērtā pirmkoda atsauces",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust un Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React un React DOM 19 (MIT) · Tailwind CSS un @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 un @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Izvēles lokālā mākslīgā intelekta izpildlaiki un modeļi: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 un Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust un Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React un React DOM 19 (MIT) · Tailwind CSS un @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 un @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Tastatūras, tālummaiņas un ekrānlasītāja pieejamība",
         "paragraphs": [
-          "Agendamea ir veidota atbilstoši WCAG 2.1 AA kontrastam, Augsta kontrasta režīmam, Samazinātai kustībai, 80%-150% tālummaiņai (Ctrl + / - / 0), konteksta izvēlnēm un pilnībā pielāgojamiem īsinājumtaustiņiem sadaļā Iestatījumi > Vispārīgi."
+          "Vellium Tasks ir veidota atbilstoši WCAG 2.1 AA kontrastam, Augsta kontrasta režīmam, Samazinātai kustībai, 80%-150% tālummaiņai (Ctrl + / - / 0), konteksta izvēlnēm un pilnībā pielāgojamiem īsinājumtaustiņiem sadaļā Iestatījumi > Vispārīgi."
         ]
       },
       {

@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "Jelenlegi verzió",
   "checkForUpdatesButton": "Frissítések keresése",
   "checkingUpdatesLabel": "Frissítések ellenőrzése...",
-  "upToDateLabel": "Az Agendamea naprakész.",
+  "upToDateLabel": "Az Vellium Tasks naprakész.",
   "updateAvailableLabel": "Új verzió érhető el",
   "downloadAndInstallButton": "Letöltés és frissítés",
   "downloadingUpdateLabel": "Frissítés letöltése...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "A felhőszinkronizálás befejeződött.",
   "onedriveOpenFolderButton": "Mappa megnyitása",
   "onedriveBackupDetectedTitle": "Felhőbeli mentés észlelve",
-  "onedriveBackupDetectedDesc": "Meglévő Agendamea biztonsági mentés található a felhőmappában. Visszaállítja a korábbi feladatokat, vagy tiszta lappal indul?",
+  "onedriveBackupDetectedDesc": "Meglévő Vellium Tasks biztonsági mentés található a felhőmappában. Visszaállítja a korábbi feladatokat, vagy tiszta lappal indul?",
   "onedriveStartFreshButton": "Újrakezdés",
   "welcomeReplayButton": "Beállító varázsló",
   "welcomeSkipButton": "Kihagyás",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "Tovább",
   "welcomeStartButton": "Tervezés indítása",
   "welcomeOpenSettingsButton": "Felhőbeállítások",
-  "welcomeStep1Title": "Üdvözli az Agendamea",
+  "welcomeStep1Title": "Üdvözli az Vellium Tasks",
   "welcomeStep1Desc": "Gyors, offline-első napi tervezője, amely minden módosítást azonnal elment az eszközén. Tekintse meg alább a fő funkciókat.",
   "welcomeStep2Title": "Tervezze meg napját 4 nézetben",
   "welcomeStep2Desc": "Váltson könnyedén a Lista, Kanban tábla, Naptár és Eisenhower-mátrix között zökkenőmentes fogd-és-vidd rendezéssel.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "Mindig kérdezzen",
   "closeBehaviorTray": "Rendszertálca",
   "closeBehaviorQuit": "Teljes kilépés",
-  "closeModalTitle": "Bezárja az Agendamea-t?",
+  "closeModalTitle": "Bezárja az Vellium Tasks-t?",
   "closeModalDesc": "Válassza ki, mi történjen az ablak bezárásakor.",
   "closeActionTrayTitle": "Kis méret a rendszertálcára",
   "closeActionTrayDesc": "Csendben fut a háttérben; kattintson a tálca ikonjára a megnyitáshoz.",
   "closeActionQuitTitle": "Teljes kilépés",
   "closeActionQuitDesc": "Teljesen bezárja az ablakot és a háttérfolyamatot.",
   "closeRememberChoiceLabel": "Választás megjegyzése (a Beállításokban módosítható)",
-  "trayOpenApp": "Agendamea megnyitása",
+  "trayOpenApp": "Vellium Tasks megnyitása",
   "launchAtStartupTitle": "Indítás a Windows rendszerrel (tálcán)",
-  "launchAtStartupDesc": "Windows bejelentkezéskor csendben a rendszertálcán indítja az Agendamea-t.",
+  "launchAtStartupDesc": "Windows bejelentkezéskor csendben a rendszertálcán indítja az Vellium Tasks-t.",
   "globalQuickAddTitle": "Globális gyors feladat billentyű (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "Nyomja meg a Ctrl+Alt+N kombinációt bármely appban az Agendamea előtérbe hozásához és az új feladat mezőhöz.",
+  "globalQuickAddDesc": "Nyomja meg a Ctrl+Alt+N kombinációt bármely appban az Vellium Tasks előtérbe hozásához és az új feladat mezőhöz.",
   "cloudPickFolderButton": "Mappa kiválasztása",
   "cloudCustomFolderHint": "Válasszon OneDrive, Google Drive, Dropbox vagy bármely helyi mappát az automatikus mentésekhez.",
   "copyDiagnosticsButton": "Rendszeradatok másolása",
@@ -282,7 +282,7 @@ export const dict: UiDictionary = {
   "settingsTabLegal": "Jogi dokumentumok",
   "settingsTabAbout": "Frissítések és névjegy",
   "shortcutsSubtitle": "Szabja testre az összes globális és alkalmazáson belüli gyorsbillentyűt egy helyen.",
-  "welcomeLanguageDesc": "Válassza ki az Agendamea felületének nyelvét.",
+  "welcomeLanguageDesc": "Válassza ki az Vellium Tasks felületének nyelvét.",
   "welcomeBenefitOffline": "Offline működés",
   "welcomeBenefitInstant": "Azonnali automatikus mentés",
   "welcomeBenefitPrivate": "Privát és fiókmentes",
@@ -402,7 +402,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "Aktív szervermodell",
   "aiExternalModelAutoOption": "Automatikus (Első észlelt modell)",
   "aiExternalModelCustomPlaceholder": "Egyéni modellnév (pl. qwen3:8b)...",
-  "aiExternalOfflineHint": "Az Ollama (11434) vagy az LM Studio (1234) offline állapotúnak tűnik. A szerver indításakor az Agendamea automatikusan felismeri a modellt.",
+  "aiExternalOfflineHint": "Az Ollama (11434) vagy az LM Studio (1234) offline állapotúnak tűnik. A szerver indításakor az Vellium Tasks automatikusan felismeri a modellt.",
   "overlayNoSpeechHint": "Nem észlelhető beszéd. Ellenőrizze a mikrofonválasztást vagy a zajszűrőt, és próbálja újra.",
   "shortcutRecordPrompt": "Nyomjon meg billentyűket...",
   "shortcutResetDefaults": "Alapértelmezések visszaállítása",
@@ -448,7 +448,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "Alkalmazásfrissítések",
   "notificationsEventUpdatesDesc": "Értesítés új verzió elérhetőségéről vagy telepítésre kész állapotáról.",
   "notificationsTestButton": "Tesztértesítés küldése",
-  "notificationsTestTitle": "Agendamea értesítésteszt",
+  "notificationsTestTitle": "Vellium Tasks értesítésteszt",
   "notificationsTestBody": "Az értesítési csatornái megfelelően működnek.",
   "notificationTaskUpcomingTitle": "Hamarosan kezdődő feladat",
   "notificationTaskDueTitle": "A feladat most esedékes",
@@ -479,7 +479,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "Érthető és lassú",
   "aiVoiceTtsPreviewButton": "Hang előnézete",
   "aiVoiceTtsStopPreviewButton": "Leállítás",
-  "aiVoiceTtsPreviewSample": "Üdvözlöm, az Ön Agendamea hangasszisztense vagyok. A mai feladatai készen állnak.",
+  "aiVoiceTtsPreviewSample": "Üdvözlöm, az Ön Vellium Tasks hangasszisztense vagyok. A mai feladatai készen állnak.",
   "aiVoicePiperSectionTitle": "Helyi neurális hangok (Női / Férfi - Piper ONNX)",
   "aiVoicePiperSectionDesc": "Töltsön le egy kattintással opcionális offline természetes női és férfi hangcsomagokat (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "Női",
@@ -557,12 +557,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "Ellenőrzött JSON mentés atomi visszaállítása vagy importálása",
   "docsApiMcpDesc": "MCP 2025-11-25 streamelhető HTTP JSON-RPC 2.0 végpont",
   "docsApiRagDesc": "Hibrid SQLite FTS5 + vektoros RRF szemantikus keresés futtatása",
-  "docsApiSectionDesc": "Az Agendamea csak helyi loopback REST API-t és élő SSE eseményfolyamot biztosít szkriptekhez és integrációkhoz.",
+  "docsApiSectionDesc": "Az Vellium Tasks csak helyi loopback REST API-t és élő SSE eseményfolyamot biztosít szkriptekhez és integrációkhoz.",
   "docsApiSectionTitle": "Helyi REST API és élő események (SSE)",
   "docsApiSseDesc": "Feliratkozás élő SSE eseményekre feladatváltozásokhoz és AI előrehaladáshoz",
   "docsApiSystemInfoDesc": "Helyi port, SQLite sémaverzió, adatbázisméret és számlálók olvasása",
   "docsApiUpdateTodoDesc": "Meglévő feladat bármely mezőjének frissítése ID alapján",
-  "docsDesktopOnlyNotice": "A CLI PATH telepítéshez, terminál indításhoz és automatikus MCP ügyfél-észleléshez az Agendamea asztali alkalmazás szükséges.",
+  "docsDesktopOnlyNotice": "A CLI PATH telepítéshez, terminál indításhoz és automatikus MCP ügyfél-észleléshez az Vellium Tasks asztali alkalmazás szükséges.",
   "docsPlaygroundDesc": "Írjon természetes feladatszintaxist alább vagy kattintson egy példára a dátum, idő, prioritás, címke és kategória felismeréshez.",
   "docsPlaygroundEmptyTitle": "(Írjon be egy feladatcímet...)",
   "docsPlaygroundTitle": "Interaktív gyorsszintaxis-próbatér",
@@ -765,7 +765,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "Pl.: Milyen feladataim vannak ma?",
   "aiLiveTestAskButton": "Kérdezés",
   "settingsTabUserGuide": "Felhasználói útmutató",
-  "guideHeroTitle": "Az Agendamea használata",
+  "guideHeroTitle": "Az Vellium Tasks használata",
   "guideHeroDesc": "Ismerje meg lépésről lépésre minden funkciót világos, közérthető nyelven, felesleges szakkifejezések nélkül. Keressen bármilyen témára alább.",
   "guideSearchPlaceholder": "Témák keresése az útmutatóban (pl. diktálás, gyorsbillentyűk, biztonsági mentés)...",
   "guideSecQuickStartTitle": "Feladatok hozzáadása és rendszerezése",
@@ -796,7 +796,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "Látogasson el az Adatok és mentés részbe a feladatok exportálásához, a mentések jelszavas védelméhez vagy az automatikus szinkronizáláshoz OneDrive, Google Drive, iCloud vagy Dropbox mappával.",
   "guideSecPrivacyOpenButton": "Adatok és mentés megnyitása",
   "guideFaqTitle": "Gyakran ismételt kérdések",
-  "guideFaqQ1": "Működik az Agendamea internetkapcsolat nélkül?",
+  "guideFaqQ1": "Működik az Vellium Tasks internetkapcsolat nélkül?",
   "guideFaqA1": "Igen. A feladatkezelés, a naptártervezés, az emlékeztetők, valamint a telepített helyi AI és hangdiktálás is teljes mértékben offline működik.",
   "guideFaqQ2": "Milyen nyelveket támogat a hangdiktálás?",
   "guideFaqA2": "Az alapértelmezett \"Automatikus felismerés\" mód automatikusan érti az angolt, a törököt és több mint 70 nyelvet. A Beállítások > AI és diktálás alatt egy konkrét nyelvet is rögzíthet.",
@@ -826,7 +826,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "Terjesztés",
   "aboutSpecCore": "Mag",
   "aboutLocalPrivacyBanner": "Minden feladata, a hangalapú diktálás és a mesterséges intelligencia asszisztens kizárólag az eszközén fut; adatai soha nem hagyják el a számítógépét.",
-  "aboutWelcomePrompt": "Nyissa meg újra az Agendamea funkcióinak áttekintését és a gyorsbeállítási varázslót.",
+  "aboutWelcomePrompt": "Nyissa meg újra az Vellium Tasks funkcióinak áttekintését és a gyorsbeállítási varázslót.",
   "aboutOpenWelcomeButton": "Bemutató megnyitása",
   "aboutDeviceWorkspaceTitle": "MUNKATERÜLET EZEN AZ ESZKÖZÖN",
   "aboutDeviceActiveTasks": "AKTÍV FELADATOK",
@@ -855,7 +855,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "A Diszlexiabarát betűtípus nagyobb betűközt használ, amely csökkenti az olvasási fáradtságot hosszú jegyzeteknél.",
   "appearanceAppIconTooltip": "Testreszabja az alkalmazás ikonjának színét a címsorban, a tálcán és a rendszertálcán.",
   "generalDragLockTooltip": "Bekapcsolva megakadályozza a feladatok véletlen fogd-és-vidd átrendezését.",
-  "generalTrayTooltip": "Lehetővé teszi, hogy az Agendamea az ablak bezárása után is készenlétben maradjon a rendszertálcán az emlékeztetőkhöz.",
+  "generalTrayTooltip": "Lehetővé teszi, hogy az Vellium Tasks az ablak bezárása után is készenlétben maradjon a rendszertálcán az emlékeztetőkhöz.",
   "notifQuietHoursTooltip": "A kiválasztott órákban elnémítja az asztali értesítéseket anélkül, hogy az ütemezett emlékeztetők elvesznének.",
   "notifChannelsTooltip": "Válassza ki minden eseményhez, hogy az alkalmazáson belül, az asztalon vagy mindkét helyen értesítsen.",
   "shortcutsGlobalTooltip": "Gyors feladatbevitelt vagy hangalapú diktálást indít akkor is, ha éppen más alkalmazásban dolgozik.",
@@ -908,14 +908,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Eisenhower-prioritásmátrix",
   "matrixGuideTooltip": "A feladatok fontosság és határidő szerint 4 negyedbe rendeződnek; a gyors rendszerezéshez húzza át a kártyákat vagy kattintson jobb gombbal bármely negyedre.",
   "langRestartModalTitle": "Újraindítás szükséges a nyelv módosításához",
-  "langRestartModalDesc": "A gyors indulás érdekében az Agendamea munkamenetenként csak egy aktív nyelvet tölt be. A választott nyelv újraindítás után lép életbe.",
+  "langRestartModalDesc": "A gyors indulás érdekében az Vellium Tasks munkamenetenként csak egy aktív nyelvet tölt be. A választott nyelv újraindítás után lép életbe.",
   "langRestartNowButton": "Újraindítás most",
   "langRestartLaterButton": "Később",
   "langRestartPendingBanner": "Az új nyelv mentve. Az alkalmazás a következő újraindításkor a választott nyelven nyílik meg.",
   "langRestartCurrentLabel": "Jelenlegi nyelv",
   "langRestartTargetLabel": "Új nyelv",
   "appLockTitle": "Alkalmazászár (PIN / Jelszó)",
-  "appLockDesc": "Védje meg az Agendamea alkalmazást opcionálisan 4, 6 vagy 8 számjegyű PIN-kóddal vagy saját jelszóval.",
+  "appLockDesc": "Védje meg az Vellium Tasks alkalmazást opcionálisan 4, 6 vagy 8 számjegyű PIN-kóddal vagy saját jelszóval.",
   "appLockInfoTooltip": "Helyben tárolva sózott scrypt kivonatként; feladatai indításkor és tétlenség után is zárolva maradnak.",
   "appLockEnableButton": "Alkalmazászár bekapcsolása",
   "appLockLockNowButton": "Zárolás most",
@@ -936,7 +936,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 óra",
   "appLockOnMinimizeTitle": "Zárolás kis méretre helyezéskor vagy elrejtéskor",
   "appLockOnMinimizeDesc": "Azonnal zárol, ha kis méretre teszi az ablakot vagy a tálcára rejti.",
-  "appLockScreenTitle": "Az Agendamea zárolva van",
+  "appLockScreenTitle": "Az Vellium Tasks zárolva van",
   "appLockScreenSubtitle": "Adja meg PIN-kódját vagy jelszavát a munkaterület feloldásához.",
   "appLockEnterPinPlaceholder": "Adja meg a PIN-kódot",
   "appLockEnterPasswordPlaceholder": "Adja meg a jelszavát",
@@ -997,7 +997,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "Visszaállítja ebben a szakaszban az összes beállítást az alapértelmezett értékekre?",
   "confirmClearLogsDesc": "Véglegesen törli az összes mentett kézbesítési naplót?",
   "confirmClearNotificationsDesc": "Törli az összes értesítést a beérkező üzenetek közül?",
-  "confirmUninstallClientDesc": "Eltávolítja az Agendamea alkalmazást ebből a kliens-konfigurációból?",
+  "confirmUninstallClientDesc": "Eltávolítja az Vellium Tasks alkalmazást ebből a kliens-konfigurációból?",
   "confirmDeleteModelDesc": "Törli a letöltött modellfájlokat a lemezről? Bármikor újra letöltheti őket.",
   "confirmMoveCompletedDesc": "Áthelyezi az összes befejezett feladatot a Lomtárba? Bármikor visszaállíthatja őket.",
   "bulkSelectedCount": "{n} kijelölve",
@@ -1035,13 +1035,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "Vissza",
   "topBarForwardLabel": "Előre",
   "githubModalTitle": "GitHub tároló és nyílt forráskód",
-  "githubModalDesc": "Tekintse meg átláthatóan az Agendamea forráskódját, kiadási jegyzeteit és helyi elsődleges biztonsági architektúráját a hivatalos GitHub tárolóban.",
+  "githubModalDesc": "Tekintse meg átláthatóan az Vellium Tasks forráskódját, kiadási jegyzeteit és helyi elsődleges biztonsági architektúráját a hivatalos GitHub tárolóban.",
   "githubModalItem1": "Ellenőrizze közvetlenül a forráskódot, a helyi SQLite tárolási réteget és az adatvédelmi architektúrát.",
   "githubModalItem2": "Jelentsen hibákat, javasoljon munkaterület-fejlesztéseket, vagy kérjen Windows asztali bővítéseket.",
   "githubModalItem3": "Kövesse a kiadási előzményeket, a változásnaplókat és a nyílt forráskódú közösség hozzájárulásait.",
   "githubModalOpenButton": "GitHub oldal megnyitása",
   "sponsorModalTitle": "A projekt támogatása",
-  "sponsorModalDesc": "Az Agendamea teljesen ingyenesen, reklám- és telemetriamentesen készül. A szponzorálás teljesen önkéntes, és a független hosszú távú karbantartást támogatja.",
+  "sponsorModalDesc": "Az Vellium Tasks teljesen ingyenesen, reklám- és telemetriamentesen készül. A szponzorálás teljesen önkéntes, és a független hosszú távú karbantartást támogatja.",
   "sponsorModalItem1": "Segít az alkalmazást örökre ingyenesen, reklámok és fiókok nélkül fenntartani.",
   "sponsorModalItem2": "Fedezi a Windows kódaláíró tanúsítványok és a Microsoft Store csomagolás költségeit.",
   "sponsorModalItem3": "Támogatja a folyamatos Windows 11 frissítéseket, a 73 nyelvű lokalizációt és a rendszeres gondozást.",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Helyi-első (Offline-First) adatarchitektúra",
         "paragraphs": [
-          "Az Agendamea alkalmazást a Vellium Teknoloji Anonim Şirketi (vellium.dev) szigorú helyi-első adatvédelmi architektúrával készítette. Minden feladat, opcionális kezdő- és határidő, alfeladat, jegyzet, kategória és témabeállítás kizárólag a saját eszközödön (%APPDATA%\\Agendamea) tárolódik.",
+          "Az Vellium Tasks alkalmazást a Vellium Teknoloji Anonim Şirketi (vellium.dev) szigorú helyi-első adatvédelmi architektúrával készítette. Minden feladat, opcionális kezdő- és határidő, alfeladat, jegyzet, kategória és témabeállítás kizárólag a saját eszközödön (%APPDATA%\\vellium-tasks) tárolódik.",
           "Egyetlen feladatadatod sem kerül soha a Vellium szervereire, nem értékesítjük harmadik félnek, és nem használjuk reklámra vagy profilalkotásra.",
-          "Az opcionális Helyi AI és hangdiktálás (v1.1.0) használatakor a kiválasztott mikrofon hangja helyi zajszűrésen és adaptív beszédészlelésen (VAD) halad át, majd kizárólag az eszköz RAM memóriájában kerül átírásra a helyi Whisper.cpp segítségével; semmilyen hang nem íródik lemezre és nem kerül feltöltésre. Az opcionális külső motorok (Ollama / LM Studio) kizárólag a helyi loopback (127.0.0.1) felületen csatlakoznak. Az Apache 2.0 / MIT modellek a helyi alkalmazásadat-mappában maradnak és egy kattintással törölhetők.",
           "A feladatemlékeztetők, a Windows asztali értesítések, a Fókusz mód profilok és az egyéni billentyűparancsok 100%-ban helyileg működnek push szerver nélkül."
         ]
       },
       {
         "heading": "2. Nulla telemetria, követés vagy analitika",
         "paragraphs": [
-          "Az Agendamea nem tartalmaz analitikai követőket, hirdetési azonosítókat vagy viselkedési telemetriát. Az alkalmazás teljes funkcionalitással, teljesen offline működik."
+          "Az Vellium Tasks nem tartalmaz analitikai követőket, hirdetési azonosítókat vagy viselkedési telemetriát. Az alkalmazás teljes funkcionalitással, teljesen offline működik."
         ]
       },
       {
         "heading": "3. Frissítési szabályzat, opcionális felhőmappák és adathordozhatóság",
         "paragraphs": [
           "A Microsoft Store telepítések frissítéseit kizárólag a Microsoft Store kezeli, és az alkalmazás nem kérdez le külső frissítési végpontokat (Microsoft Store Policy 10.2.7). A közvetlen GitHub asztali buildek csak olvasható HTTPS ellenőrzést végeznek a GitHub Releases felé SHA-512 ellenőrzéssel.",
-          "Az opcionális Felhőmappa-szinkronizálás (OneDrive, Google Drive, iCloud Drive, Dropbox) engedélyezésekor az Agendamea soha nem fér hozzá felhő hitelesítő adatokhoz vagy OAuth tokenekhez - csupán helyi JSON biztonsági mentéseket ír a választott mappába. Bármikor exportálhatod, visszaállíthatod vagy véglegesen törölheted az összes helyi adatot.",
+          "Az opcionális Felhőmappa-szinkronizálás (OneDrive, Google Drive, iCloud Drive, Dropbox) engedélyezésekor az Vellium Tasks soha nem fér hozzá felhő hitelesítő adatokhoz vagy OAuth tokenekhez - csupán helyi JSON biztonsági mentéseket ír a választott mappába. Bármikor exportálhatod, visszaállíthatod vagy véglegesen törölheted az összes helyi adatot.",
           "Hivatalos adatvédelmi szabályzat: https://vellium.dev/en/legal/privacy · Adatvédelmi kapcsolat: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Licencadás és engedélyezett használat",
         "paragraphs": [
-          "Az Agendamea alkalmazást a Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) biztosítja az MIT licenc és a Microsoft Store szabványos alkalmazás-licencfeltételei alapján személyes és kereskedelmi feladatkezeléshez."
+          "Az Vellium Tasks alkalmazást a Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) biztosítja az MIT licenc és a Microsoft Store szabványos alkalmazás-licencfeltételei alapján személyes és kereskedelmi feladatkezeléshez."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. Szavatosság kizárása és szellemi tulajdon",
         "paragraphs": [
-          "A szoftver \"AHOGY VAN\" állapotban, bármiféle garancia nélkül kerül átadásra. Az Agendamea név, embléma és a Vellium márkaidentitás a Vellium Teknoloji Anonim Şirketi (vellium.dev) tulajdona.",
+          "A szoftver \"AHOGY VAN\" állapotban, bármiféle garancia nélkül kerül átadásra. Az Vellium Tasks név, embléma és a Vellium márkaidentitás a Vellium Teknoloji Anonim Şirketi (vellium.dev) tulajdona.",
           "Szolgáltatási feltételek: https://vellium.dev/en/legal/terms · Céginformáció: https://vellium.dev/en/legal/company-information · Jogi kapcsolat: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "Utolsó frissítés: 2026. november 24. · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Agendamea licenc (MIT) és kereskedelmi biztonsági audit",
+        "heading": "1. Vellium Tasks licenc (MIT) és kereskedelmi biztonsági audit",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). Kiadva az MIT licenc alatt. Minden futási függőség ellenőrizve van megengedő, kereskedelmi célra biztonságos licencek szempontjából (MIT, Apache 2.0, BSD, ISC, Public Domain; nulla GPL/LGPL futási függőség)."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. Harmadik fél nyílt forráskódú megjelölései",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust és Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React és React DOM 19 (MIT) · Tailwind CSS és @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 és @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Opcionális helyi AI futtatókörnyezetek és modellek: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 és Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust és Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React és React DOM 19 (MIT) · Tailwind CSS és @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 és @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Billentyűzet, nagyítás és képernyőolvasó akadálymentesség",
         "paragraphs": [
-          "Az Agendamea a WCAG 2.1 AA kontrasztkövetelményekhez, Nagy kontraszt módhoz, Csökkentett mozgáshoz, 80%-150% nagyításhoz (Ctrl + / - / 0), jobb klikkes helyi menükhöz és a Beállítások > Általános menüben testreszabható billentyűparancsokhoz készült."
+          "Az Vellium Tasks a WCAG 2.1 AA kontrasztkövetelményekhez, Nagy kontraszt módhoz, Csökkentett mozgáshoz, 80%-150% nagyításhoz (Ctrl + / - / 0), jobb klikkes helyi menükhöz és a Beállítások > Általános menüben testreszabható billentyűparancsokhoz készült."
         ]
       },
       {

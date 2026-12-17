@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "მიმდინარე ვერსია",
   "checkForUpdatesButton": "განახლებების შემოწმება",
   "checkingUpdatesLabel": "განახლებების შემოწმება...",
-  "upToDateLabel": "Agendamea განახლებულია.",
+  "upToDateLabel": "Vellium Tasks განახლებულია.",
   "updateAvailableLabel": "ხელმისაწვდომია ახალი ვერსია",
   "downloadAndInstallButton": "ჩამოტვირთვა და განახლება",
   "downloadingUpdateLabel": "განახლების ჩამოტვირთვა...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "ღრუბლოვანი სინქრონიზაცია დასრულდა.",
   "onedriveOpenFolderButton": "საქაღალდის გახსნა",
   "onedriveBackupDetectedTitle": "აღმოჩენილია ღრუბლის სარეზერვო ასლი",
-  "onedriveBackupDetectedDesc": "თქვენს სინქრონიზაციის საქაღალდეში ნაპოვნია Agendamea-ს არსებული ასლი. გსურთ წინა დავალებების აღდგენა თუ სუფთად დაწყება?",
+  "onedriveBackupDetectedDesc": "თქვენს სინქრონიზაციის საქაღალდეში ნაპოვნია Vellium Tasks-ს არსებული ასლი. გსურთ წინა დავალებების აღდგენა თუ სუფთად დაწყება?",
   "onedriveStartFreshButton": "თავიდან დაწყება",
   "welcomeReplayButton": "დაყენების ოსტატი",
   "welcomeSkipButton": "გამოტოვება",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "შემდეგი",
   "welcomeStartButton": "დაგეგმვის დაწყება",
   "welcomeOpenSettingsButton": "ღრუბლის პარამეტრები",
-  "welcomeStep1Title": "კეთილი იყოს თქვენი მობრძანება Agendamea-ში",
+  "welcomeStep1Title": "კეთილი იყოს თქვენი მობრძანება Vellium Tasks-ში",
   "welcomeStep1Desc": "თქვენი სწრაფი, ოფლაინ ყოველდღიური დამგეგმავი, რომელიც თითოეულ ცვლილებას მყისიერად ინახავს მოწყობილობაზე. იხილეთ მთავარი ფუნქციები ქვემოთ.",
   "welcomeStep2Title": "დაგეგმეთ დღე 4 ხედში",
   "welcomeStep2Desc": "მარტივად გადაერთეთ სიას, კანბან დაფას, კალენდარსა და ეიზენჰაუერის მატრიცას შორის გლუვი გადათრევით.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "ყოველთვის მკითხე",
   "closeBehaviorTray": "სისტემური უჯრა",
   "closeBehaviorQuit": "სრულად გასვლა",
-  "closeModalTitle": "დაიხუროს Agendamea?",
+  "closeModalTitle": "დაიხუროს Vellium Tasks?",
   "closeModalDesc": "აირჩიეთ რა მოხდეს ფანჯრის დახურვისას.",
   "closeActionTrayTitle": "სისტემურ უჯრაში ჩაკეცვა",
   "closeActionTrayDesc": "ჩუმად მუშაობს ფონში; გასახსნელად დააწკაპუნეთ უჯრის ხატულაზე.",
   "closeActionQuitTitle": "სრულად გასვლა",
   "closeActionQuitDesc": "სრულად ხურავს ფანჯარას და ფონურ პროცესს.",
   "closeRememberChoiceLabel": "დაიმახსოვრე ჩემი არჩევანი (შეიცვლება პარამეტრებში)",
-  "trayOpenApp": "Agendamea-ს გახსნა",
+  "trayOpenApp": "Vellium Tasks-ს გახსნა",
   "launchAtStartupTitle": "Windows-თან ერთად გაშვება (უჯრაში)",
-  "launchAtStartupDesc": "Windows-ში შესვლისას ჩუმად უშვებს Agendamea-ს სისტემურ უჯრაში.",
+  "launchAtStartupDesc": "Windows-ში შესვლისას ჩუმად უშვებს Vellium Tasks-ს სისტემურ უჯრაში.",
   "globalQuickAddTitle": "გლობალური სწრაფი დავალების მალსახმობი (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "დააჭირეთ Ctrl+Alt+N ნებისმიერ აპში Agendamea-ს წინ გამოსატანად და ახალი დავალების დასამატებლად.",
+  "globalQuickAddDesc": "დააჭირეთ Ctrl+Alt+N ნებისმიერ აპში Vellium Tasks-ს წინ გამოსატანად და ახალი დავალების დასამატებლად.",
   "cloudPickFolderButton": "საქაღალდის არჩევა",
   "cloudCustomFolderHint": "აირჩიეთ OneDrive, Google Drive, Dropbox ან ლოკალური საქაღალდე ავტომატური ასლებისთვის.",
   "copyDiagnosticsButton": "სისტემის ინფოს კოპირება",
@@ -282,7 +282,7 @@ export const dict: UiDictionary = {
   "settingsTabLegal": "სამართლებრივი დოკუმენტები",
   "settingsTabAbout": "განახლებები და შესახებ",
   "shortcutsSubtitle": "მოირგეთ ყველა გლობალური და შიდა კლავიატურის მალსახმობი ერთ ადგილას.",
-  "welcomeLanguageDesc": "აირჩიეთ ენა, რომლის გამოყენებაც გსურთ Agendamea-ში.",
+  "welcomeLanguageDesc": "აირჩიეთ ენა, რომლის გამოყენებაც გსურთ Vellium Tasks-ში.",
   "welcomeBenefitOffline": "მუშაობს ოფლაინ",
   "welcomeBenefitInstant": "მყისიერი ავტოშენახვა",
   "welcomeBenefitPrivate": "პირადი და ანგარიშის გარეშე",
@@ -402,7 +402,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "სერვერის აქტიური მოდელი",
   "aiExternalModelAutoOption": "ავტო (პირველი ნაპოვნი მოდელი)",
   "aiExternalModelCustomPlaceholder": "მორგებული მოდელის სახელი (მაგ. qwen3:8b)...",
-  "aiExternalOfflineHint": "Ollama (11434) ან LM Studio (1234) ოფლაინ ჩანს. სერვერის გაშვებისთანავე Agendamea ავტომატურად იპოვის მოდელს.",
+  "aiExternalOfflineHint": "Ollama (11434) ან LM Studio (1234) ოფლაინ ჩანს. სერვერის გაშვებისთანავე Vellium Tasks ავტომატურად იპოვის მოდელს.",
   "overlayNoSpeechHint": "მეტყველება ვერ დაფიქსირდა. შეამოწმეთ მიკროფონის არჩევანი ან ხმაურის ფილტრი და სცადეთ ხელახლა.",
   "shortcutRecordPrompt": "დააჭირეთ ღილაკებს...",
   "shortcutResetDefaults": "ნაგულისხმევის აღდგენა",
@@ -448,7 +448,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "აპის განახლებები",
   "notificationsEventUpdatesDesc": "შემატყობინეთ ახალი ვერსიის გამოსვლის ან ინსტალაციისთვის მზადყოფნისას.",
   "notificationsTestButton": "სატესტო შეტყობინების გაგზავნა",
-  "notificationsTestTitle": "Agendamea შეტყობინების ტესტი",
+  "notificationsTestTitle": "Vellium Tasks შეტყობინების ტესტი",
   "notificationsTestBody": "თქვენი შეტყობინებების არხები გამართულად მუშაობს.",
   "notificationTaskUpcomingTitle": "დავალება მალე იწყება",
   "notificationTaskDueTitle": "დავალების დრო დადგა",
@@ -479,7 +479,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "მკაფიო და ნელი",
   "aiVoiceTtsPreviewButton": "ხმის მოსმენა",
   "aiVoiceTtsStopPreviewButton": "შეჩერება",
-  "aiVoiceTtsPreviewSample": "გამარჯობა, მე ვარ თქვენი Agendamea ხმოვანი ასისტენტი. თქვენი დღევანდელი დავალებები მზადაა.",
+  "aiVoiceTtsPreviewSample": "გამარჯობა, მე ვარ თქვენი Vellium Tasks ხმოვანი ასისტენტი. თქვენი დღევანდელი დავალებები მზადაა.",
   "aiVoicePiperSectionTitle": "ლოკალური ნეირონული ხმები (ქალი / კაცი - Piper ONNX)",
   "aiVoicePiperSectionDesc": "ერთი კლიკით ჩამოტვირთეთ არასავალდებულო ბუნებრივი ოფლაინ ხმის პაკეტები (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "ქალი",
@@ -557,12 +557,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "დადასტურებული JSON სარეზერვო ასლის ატომური აღდგენა ან იმპორტი",
   "docsApiMcpDesc": "MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0 საბოლოო წერტილი",
   "docsApiRagDesc": "ჰიბრიდული სემანტიკური ძიების გაშვება SQLite FTS5 + Vector RRF-ით",
-  "docsApiSectionDesc": "Agendamea უზრუნველყოფს ლოკალურ loopback REST API-ს და პირდაპირ SSE მოვლენების ნაკადს სკრიპტებისა და ინტეგრაციებისთვის.",
+  "docsApiSectionDesc": "Vellium Tasks უზრუნველყოფს ლოკალურ loopback REST API-ს და პირდაპირ SSE მოვლენების ნაკადს სკრიპტებისა და ინტეგრაციებისთვის.",
   "docsApiSectionTitle": "ლოკალური REST API და პირდაპირი მოვლენები (SSE)",
   "docsApiSseDesc": "პირდაპირი SSE მოვლენების გამოწერა დავალებების ცვლილებებისა და AI პროგრესისთვის",
   "docsApiSystemInfoDesc": "ლოკალური პორტის, SQLite სქემის ვერსიის, ბაზის ზომისა და მთვლელების წაკითხვა",
   "docsApiUpdateTodoDesc": "არსებული დავალების ნებისმიერი ველის განახლება ID-ით",
-  "docsDesktopOnlyNotice": "CLI PATH ინსტალაცია, ტერმინალის გაშვება და MCP კლიენტების ავტომატური აღმოჩენა მოითხოვს Agendamea Desktop-ს.",
+  "docsDesktopOnlyNotice": "CLI PATH ინსტალაცია, ტერმინალის გაშვება და MCP კლიენტების ავტომატური აღმოჩენა მოითხოვს Vellium Tasks Desktop-ს.",
   "docsPlaygroundDesc": "ჩაწერეთ ბუნებრივი სინტაქსი ქვემოთ ან აირჩიეთ მაგალითი თარიღების, დროის, პრიორიტეტის, თეგებისა და კატეგორიების გარჩევის სანახავად.",
   "docsPlaygroundEmptyTitle": "(ჩაწერეთ დავალების სათაური...)",
   "docsPlaygroundTitle": "სწრაფი სინტაქსის ინტერაქტიული სატესტო ველი",
@@ -691,7 +691,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "ფოკუსის რეჟიმი და მშვიდი საათები",
   "welcomeFocusQuietDesc": "გააჩუმეთ შეტყობინებები ღრმა მუშაობის ან დასვენების დროს ერთი დაწკაპუნებით.",
   "welcomeFocusComfortTitle": "კომფორტული კითხვა და სისტემური პანელი",
-  "welcomeFocusComfortDesc": "მოირგეთ მასშტაბი, შრიფტი და სიის სიმჭიდროვე და შეინახეთ Agendamea მზად სისტემურ პანელში.",
+  "welcomeFocusComfortDesc": "მოირგეთ მასშტაბი, შრიფტი და სიის სიმჭიდროვე და შეინახეთ Vellium Tasks მზად სისტემურ პანელში.",
   "welcomeAiTitle": "ხმოვანი კარნახი და ლოკალური AI",
   "welcomeAiDesc": "ისაუბრეთ ბუნებრივად ამოცანების დასამატებლად და ჩანაწერების მოსასმენად. მუშაობს თქვენს კომპიუტერზე მხოლოდ ჩართვისას.",
   "welcomeAiVoiceTitle": "ხმოვანი კარნახი ხელების გარეშე",
@@ -701,7 +701,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "სავალდებულო ჩამოტვირთვა არ არის",
   "welcomeAiZeroDownloadDesc": "ლოკალური მოდელები ადგილს არ იკავებს სანამ თავად არ აირჩევთ, ან დააკავშირეთ Ollama / LM Studio.",
   "welcomePowerTitle": "არასავალდებულო ავტომატიზაცია და ხელსაწყოები",
-  "welcomePowerDesc": "გამოიყენეთ Agendamea მარტივად ან საჭიროებისას გაააქტიურეთ კავშირები საყვარელ ხელსაწყოებთან.",
+  "welcomePowerDesc": "გამოიყენეთ Vellium Tasks მარტივად ან საჭიროებისას გაააქტიურეთ კავშირები საყვარელ ხელსაწყოებთან.",
   "welcomePowerAssistantsTitle": "დააკავშირეთ AI ასისტენტები",
   "welcomePowerAssistantsDesc": "მიაბით Claude, Cursor ან VS Code ერთი დაწკაპუნებით ამოცანების ერთად დასაგეგმად.",
   "welcomePowerAutomationTitle": "ავტომატური შეტყობინებები და ტერმინალი",
@@ -765,7 +765,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "მაგ.: რა დავალებები მაქვს დღეს?",
   "aiLiveTestAskButton": "კითხვა",
   "settingsTabUserGuide": "მომხმარებლის გზამკვლევი",
-  "guideHeroTitle": "როგორ გამოვიყენოთ Agendamea",
+  "guideHeroTitle": "როგორ გამოვიყენოთ Vellium Tasks",
   "guideHeroDesc": "შეისწავლეთ ყველა ფუნქცია ნაბიჯ-ნაბიჯ მარტივი და გასაგები ენით, ტექნიკური ტერმინების გარეშე. მოძებნეთ ნებისმიერი თემა ქვემოთ.",
   "guideSearchPlaceholder": "მოძებნეთ თემები გზამკვლევში (მაგ. კარნახი, მალსახმობები, სარეზერვო ასლი)...",
   "guideSecQuickStartTitle": "დავალებების დამატება და ორგანიზება",
@@ -796,7 +796,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "ეწვიეთ მონაცემები და სარეზერვო ასლი განყოფილებას დავალებების ექსპორტისთვის, ასლების პაროლით დასაცავად ან OneDrive, Google Drive, iCloud ან Dropbox საქაღალდესთან ავტომატური სინქრონიზაციისთვის.",
   "guideSecPrivacyOpenButton": "მონაცემებისა და ასლების გახსნა",
   "guideFaqTitle": "ხშირად დასმული კითხვები",
-  "guideFaqQ1": "მუშაობს თუ არა Agendamea ინტერნეტის გარეშე?",
+  "guideFaqQ1": "მუშაობს თუ არა Vellium Tasks ინტერნეტის გარეშე?",
   "guideFaqA1": "დიახ. დავალებების მართვა, კალენდრით დაგეგმვა, შეხსენებები, ასევე დაყენებული ადგილობრივი AI და ხმოვანი კარნახი სრულად მუშაობს ოფლაინ რეჟიმში.",
   "guideFaqQ2": "რომელ ენებს უჭერს მხარს ხმოვანი კარნახი?",
   "guideFaqA2": "ნაგულისხმევი \"ავტომატური ამოცნობა\" ავტომატურად იგებს ინგლისურს, თურქულსა და 70+ ენას. ასევე შეგიძლიათ დააფიქსიროთ ერთი ენა პარამეტრები > AI და კარნახი განყოფილებაში.",
@@ -826,7 +826,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "გავრცელება",
   "aboutSpecCore": "ბირთვი",
   "aboutLocalPrivacyBanner": "თქვენი ყველა დავალება, ხმოვანი კარნახი და ხელოვნური ინტელექტის ასისტენტი მხოლოდ თქვენს მოწყობილობაზე მუშაობს; მონაცემები კომპიუტერს არასოდეს ტოვებს.",
-  "aboutWelcomePrompt": "ხელახლა გახსენით Agendamea-ს ფუნქციების მიმოხილვა და სწრაფი დაყენების ოსტატი.",
+  "aboutWelcomePrompt": "ხელახლა გახსენით Vellium Tasks-ს ფუნქციების მიმოხილვა და სწრაფი დაყენების ოსტატი.",
   "aboutOpenWelcomeButton": "გაცნობის გახსნა",
   "aboutDeviceWorkspaceTitle": "სამუშაო სივრცე ამ მოწყობილობაზე",
   "aboutDeviceActiveTasks": "აქტიური დავალებები",
@@ -855,7 +855,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "დისლექსიისთვის მოსახერხებელი შრიფტი იყენებს უფრო ფართო ასოთშორის დაშორებას გრძელი ჩანაწერების ადვილად წასაკითხად.",
   "appearanceAppIconTooltip": "ირგებს აპლიკაციის ხატულას ფერს სათაურის ზოლში, დავალებების პანელსა და სისტემურ უჯრაში.",
   "generalDragLockTooltip": "ჩართვისას ხელს უშლის დავალებების შემთხვევით გადაადგილებას გადათრევით.",
-  "generalTrayTooltip": "საშუალებას აძლევს Agendamea-ს ფანჯრის დახურვის შემდეგ სისტემურ უჯრაში დარჩეს შეხსენებებისთვის.",
+  "generalTrayTooltip": "საშუალებას აძლევს Vellium Tasks-ს ფანჯრის დახურვის შემდეგ სისტემურ უჯრაში დარჩეს შეხსენებებისთვის.",
   "notifQuietHoursTooltip": "არჩეულ საათებში აჩუმებს დესკტოპ შეტყობინებებს დაგეგმილი შეხსენებების დაკარგვის გარეშე.",
   "notifChannelsTooltip": "აირჩიეთ, თითოეული მოვლენის შეტყობინება გამოჩნდეს აპში, დესკტოპზე თუ ორივეგან.",
   "shortcutsGlobalTooltip": "რთავს დავალების სწრაფ დამატებას ან ხმოვან კარნახს სხვა აპლიკაციებში მუშაობის დროსაც.",
@@ -908,14 +908,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Eisenhower-ის პრიორიტეტების მატრიცა",
   "matrixGuideTooltip": "დავალებები მნიშვნელობისა და ვადის მიხედვით 4 კვადრანტად იყოფა; სწრაფად დასალაგებლად გადაათრიეთ ბარათები ან დააწკაპუნეთ მარჯვენა ღილაკით ნებისმიერ კვადრანტზე.",
   "langRestartModalTitle": "ენის შესაცვლელად საჭიროა გადატვირთვა",
-  "langRestartModalDesc": "სწრაფი გაშვებისთვის Agendamea თითოეულ სესიაში მხოლოდ ერთ აქტიურ ენას ტვირთავს. არჩეული ენა გადატვირთვის შემდეგ ამოქმედდება.",
+  "langRestartModalDesc": "სწრაფი გაშვებისთვის Vellium Tasks თითოეულ სესიაში მხოლოდ ერთ აქტიურ ენას ტვირთავს. არჩეული ენა გადატვირთვის შემდეგ ამოქმედდება.",
   "langRestartNowButton": "გადატვირთვა ახლა",
   "langRestartLaterButton": "მოგვიანებით",
   "langRestartPendingBanner": "ახალი ენა შენახულია. შემდეგი გადატვირთვისას აპლიკაცია არჩეულ ენაზე გაიხსნება.",
   "langRestartCurrentLabel": "მიმდინარე ენა",
   "langRestartTargetLabel": "ახალი ენა",
   "appLockTitle": "აპლიკაციის დაბლოკვა (PIN / პაროლი)",
-  "appLockDesc": "სურვილისამებრ დაიცავით Agendamea 4-, 6- ან 8-ნიშნა PIN კოდით ან სპეციალური პაროლით.",
+  "appLockDesc": "სურვილისამებრ დაიცავით Vellium Tasks 4-, 6- ან 8-ნიშნა PIN კოდით ან სპეციალური პაროლით.",
   "appLockInfoTooltip": "ინახება ლოკალურად მარილიანი scrypt ჰეშის სახით; თქვენი დავალებები დაბლოკილია გაშვებისას და უმოქმედობის შემდეგ.",
   "appLockEnableButton": "დაბლოკვის ჩართვა",
   "appLockLockNowButton": "დაბლოკვა ახლა",
@@ -936,7 +936,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 საათი",
   "appLockOnMinimizeTitle": "დაბლოკვა ჩაკეცვისას ან დამალვისას",
   "appLockOnMinimizeDesc": "დაუყოვნებლივ ბლოკავს ფანჯრის ჩაკეცვის ან სისტემურ უჯრაში დამალვისას.",
-  "appLockScreenTitle": "Agendamea დაბლოკილია",
+  "appLockScreenTitle": "Vellium Tasks დაბლოკილია",
   "appLockScreenSubtitle": "სამუშაო სივრცის გასახსნელად შეიყვანეთ თქვენი PIN ან პაროლი.",
   "appLockEnterPinPlaceholder": "შეიყვანეთ PIN",
   "appLockEnterPasswordPlaceholder": "შეიყვანეთ პაროლი",
@@ -997,7 +997,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "აღდგეს ამ განყოფილების ყველა პარამეტრი ნაგულისხმევ მნიშვნელობებზე?",
   "confirmClearLogsDesc": "სამუდამოდ წაიშალოს მიწოდების ყველა შენახული ჟურნალი?",
   "confirmClearNotificationsDesc": "გასუფთავდეს ყველა შეტყობინება შემოსულებიდან?",
-  "confirmUninstallClientDesc": "წაიშალოს Agendamea ამ კლიენტის კონფიგურაციიდან?",
+  "confirmUninstallClientDesc": "წაიშალოს Vellium Tasks ამ კლიენტის კონფიგურაციიდან?",
   "confirmDeleteModelDesc": "წაიშალოს ჩამოტვირთული მოდელის ფაილები დისკიდან? მათი ხელახლა ჩამოტვირთვა ნებისმიერ დროს შეგიძლიათ.",
   "confirmMoveCompletedDesc": "გადავიდეს ყველა დასრულებული დავალება ნაგვის ყუთში? მათი აღდგენა ნებისმიერ დროს შეგიძლიათ.",
   "bulkSelectedCount": "არჩეულია {n}",
@@ -1035,13 +1035,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "უკან",
   "topBarForwardLabel": "წინ",
   "githubModalTitle": "GitHub საცავი და ღია კოდი",
-  "githubModalDesc": "გამჭვირვალედ შეამოწმეთ Agendamea-ს საწყისი კოდი, ვერსიის შენიშვნები და ლოკალურად პრიორიტეტული უსაფრთხოების არქიტექტურა ოფიციალურ GitHub საცავში.",
+  "githubModalDesc": "გამჭვირვალედ შეამოწმეთ Vellium Tasks-ს საწყისი კოდი, ვერსიის შენიშვნები და ლოკალურად პრიორიტეტული უსაფრთხოების არქიტექტურა ოფიციალურ GitHub საცავში.",
   "githubModalItem1": "პირდაპირ გადახედეთ საწყის კოდს, ლოკალურ SQLite საცავის ფენას და კონფიდენციალურობის არქიტექტურას.",
   "githubModalItem2": "შეგვატყობინეთ ხარვეზების შესახებ, შემოგვთავაზეთ სამუშაო სივრცის გაუმჯობესება ან მოითხოვეთ Windows დესკტოპის ფუნქციები.",
   "githubModalItem3": "მიჰყევით გამოშვებების ისტორიას, ცვლილებების ჟურნალს და ღია კოდის საზოგადოების წვლილს.",
   "githubModalOpenButton": "GitHub გვერდის გახსნა",
   "sponsorModalTitle": "პროექტის სპონსორობა",
-  "sponsorModalDesc": "Agendamea იქმნება სრულიად უფასოდ, რეკლამებისა და ტელემეტრიის გარეშე. სპონსორობა სრულიად ნებაყოფლობითია და ხელს უწყობს დამოუკიდებელ გრძელვადიან მხარდაჭერას.",
+  "sponsorModalDesc": "Vellium Tasks იქმნება სრულიად უფასოდ, რეკლამებისა და ტელემეტრიის გარეშე. სპონსორობა სრულიად ნებაყოფლობითია და ხელს უწყობს დამოუკიდებელ გრძელვადიან მხარდაჭერას.",
   "sponsorModalItem1": "ეხმარება აპლიკაციას დარჩეს მუდმივად უფასო, რეკლამებისა და ანგარიშების გარეშე.",
   "sponsorModalItem2": "ფარავს Windows კოდის ხელმოწერის სერტიფიკატებსა და Microsoft Store-ის შეფუთვის ხარჯებს.",
   "sponsorModalItem3": "მხარს უჭერს Windows 11-ის მუდმივ განახლებებს, 73 ენაზე ლოკალიზაციასა და უწყვეტ ზრუნვას.",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. ლოკალური (Offline-First) მონაცემთა არქიტექტურა",
         "paragraphs": [
-          "Agendamea შექმნილია Vellium Teknoloji Anonim Şirketi-ს (vellium.dev) მიერ მკაცრი ლოკალური კონფიდენციალურობის არქიტექტურით. ყველა დავალება, დაწყებისა და ვადის თარიღები, ქვედავალებები, შენიშვნები, კატეგორიები და თემის პარამეტრები ინახება მხოლოდ თქვენს მოწყობილობაზე (%APPDATA%\\Agendamea).",
+          "Vellium Tasks შექმნილია Vellium Teknoloji Anonim Şirketi-ს (vellium.dev) მიერ მკაცრი ლოკალური კონფიდენციალურობის არქიტექტურით. ყველა დავალება, დაწყებისა და ვადის თარიღები, ქვედავალებები, შენიშვნები, კატეგორიები და თემის პარამეტრები ინახება მხოლოდ თქვენს მოწყობილობაზე (%APPDATA%\\vellium-tasks).",
           "თქვენი დავალებების არცერთი მონაცემი არასოდეს იგზავნება Vellium-ის სერვერებზე, არ იყიდება მესამე მხარეებზე და არ გამოიყენება რეკლამის ან პროფილირებისთვის.",
-          "არჩევითი ლოკალური AI-სა და ხმოვანი კარნახის (v1.1.0) გამოყენებისას მიკროფონის აუდიო გადის ლოკალურ ხმაურის ფილტრსა და ადაპტურ ხმის ამოცნობას (VAD) და ტრანსკრიბირდება მხოლოდ მოწყობილობის RAM-ში ლოკალური Whisper.cpp-ით; აუდიო არ იწერება დისკზე და არ იტვირთება ქსელში. გარე ძრავები (Ollama / LM Studio) უკავშირდება მხოლოდ ლოკალურ loopback-ს (127.0.0.1). Apache 2.0 / MIT მოდელები რჩება ლოკალურ საქაღალდეში და იშლება ერთი დაწკაპუნებით.",
           "დავალებების შეხსენებები, Windows-ის შეტყობინებები, ფოკუსის რეჟიმის პროფილები და კლავიატურის მალსახმობები მუშაობს 100% ლოკალურად push სერვერის გარეშე."
         ]
       },
       {
         "heading": "2. ნულოვანი ტელემეტრია, თვალთვალი ან ანალიტიკა",
         "paragraphs": [
-          "Agendamea არ შეიცავს ანალიტიკის ტრეკერებს, სარეკლამო იდენტიფიკატორებს ან ქცევით ტელემეტრიას. აპლიკაცია სრული შესაძლებლობებით მუშაობს სრულად ოფლაინ რეჟიმში."
+          "Vellium Tasks არ შეიცავს ანალიტიკის ტრეკერებს, სარეკლამო იდენტიფიკატორებს ან ქცევით ტელემეტრიას. აპლიკაცია სრული შესაძლებლობებით მუშაობს სრულად ოფლაინ რეჟიმში."
         ]
       },
       {
         "heading": "3. განახლების პოლიტიკა, ღრუბლოვანი საქაღალდეები და მონაცემთა პორტაბელურობა",
         "paragraphs": [
           "Microsoft Store-ის ინსტალაციებისთვის განახლებებს მართავს მხოლოდ Microsoft Store და აპლიკაცია არ უკავშირდება გარე განახლების სერვერებს (Microsoft Store Policy 10.2.7). პირდაპირი GitHub ვერსიები ასრულებენ მხოლოდ წასაკითხ HTTPS შემოწმებას GitHub Releases-ზე SHA-512 დადასტურებით.",
-          "ღრუბლოვანი საქაღალდის სინქრონიზაციის (OneDrive, Google Drive, iCloud Drive, Dropbox) ჩართვისას Agendamea არასოდეს იღებს წვდომას ღრუბლის პაროლებზე ან OAuth ტოკენებზე - მხოლოდ წერს ლოკალურ JSON სარეზერვო ასლებს არჩეულ საქაღალდეში. ნებისმიერ დროს შეგიძლიათ ექსპორტი, აღდგენა ან ყველა ლოკალური მონაცემის სამუდამოდ წაშლა.",
+          "ღრუბლოვანი საქაღალდის სინქრონიზაციის (OneDrive, Google Drive, iCloud Drive, Dropbox) ჩართვისას Vellium Tasks არასოდეს იღებს წვდომას ღრუბლის პაროლებზე ან OAuth ტოკენებზე - მხოლოდ წერს ლოკალურ JSON სარეზერვო ასლებს არჩეულ საქაღალდეში. ნებისმიერ დროს შეგიძლიათ ექსპორტი, აღდგენა ან ყველა ლოკალური მონაცემის სამუდამოდ წაშლა.",
           "ოფიციალური კონფიდენციალურობის პოლიტიკა: https://vellium.dev/en/legal/privacy · კონფიდენციალურობის კითხვები: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. ლიცენზიის მინიჭება და დაშვებული გამოყენება",
         "paragraphs": [
-          "Agendamea მოწოდებულია Vellium Teknoloji Anonim Şirketi-ს (Microsoft Store ID: 9MT5X1NGZJXZ) მიერ MIT ლიცენზიით და Microsoft Store-ის სტანდარტული აპლიკაციის სალიცენზიო პირობებით პირადი და კომერციული დავალებების მართვისთვის."
+          "Vellium Tasks მოწოდებულია Vellium Teknoloji Anonim Şirketi-ს (Microsoft Store ID: 9MT5X1NGZJXZ) მიერ MIT ლიცენზიით და Microsoft Store-ის სტანდარტული აპლიკაციის სალიცენზიო პირობებით პირადი და კომერციული დავალებების მართვისთვის."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. გარანტიებზე უარი და ინტელექტუალური საკუთრება",
         "paragraphs": [
-          "პროგრამული უზრუნველყოფა მოწოდებულია \"როგორც არის\" ყოველგვარი გარანტიის გარეშე. სახელი Agendamea, ემბლემა და Vellium ბრენდის იდენტობა ეკუთვნის Vellium Teknoloji Anonim Şirketi-ს (vellium.dev).",
+          "პროგრამული უზრუნველყოფა მოწოდებულია \"როგორც არის\" ყოველგვარი გარანტიის გარეშე. სახელი Vellium Tasks, ემბლემა და Vellium ბრენდის იდენტობა ეკუთვნის Vellium Teknoloji Anonim Şirketi-ს (vellium.dev).",
           "მომსახურების პირობები: https://vellium.dev/en/legal/terms · კომპანიის ინფორმაცია: https://vellium.dev/en/legal/company-information · იურიდიული კონტაქტი: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "ბოლო განახლება: 24 ნოემბერი 2026 · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Agendamea-ს ლიცენზია (MIT) და კომერციული უსაფრთხოების აუდიტი",
+        "heading": "1. Vellium Tasks-ს ლიცენზია (MIT) და კომერციული უსაფრთხოების აუდიტი",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). გამოშვებულია MIT ლიცენზიით. გაშვების გარემოს ყველა დამოკიდებულება შემოწმებულია კომერციულად უსაფრთხო ნებადართულ ლიცენზიებზე (MIT, Apache 2.0, BSD, ISC, Public Domain; ნულოვანი GPL/LGPL გაშვების დამოკიდებულებები)."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. მესამე მხარის ღია კოდის ატრიბუციები",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · არასავალდებულო ლოკალური AI გაშვების გარემოები და მოდელები: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 & Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. კლავიატურის, მასშტაბის და ეკრანის წამკითხველის ხელმისაწვდომობა",
         "paragraphs": [
-          "Agendamea შექმნილია WCAG 2.1 AA კონტრასტის შესაბამისობისთვის, მაღალი კონტრასტის რეჟიმით, შემცირებული მოძრაობით, 80%-150% მასშტაბით (Ctrl + / - / 0), კონტექსტური მენიუებით და სრულად მორგებადი კლავიატურის მალსახმობებით პარამეტრები > ზოგადი განყოფილებაში."
+          "Vellium Tasks შექმნილია WCAG 2.1 AA კონტრასტის შესაბამისობისთვის, მაღალი კონტრასტის რეჟიმით, შემცირებული მოძრაობით, 80%-150% მასშტაბით (Ctrl + / - / 0), კონტექსტური მენიუებით და სრულად მორგებადი კლავიატურის მალსახმობებით პარამეტრები > ზოგადი განყოფილებაში."
         ]
       },
       {

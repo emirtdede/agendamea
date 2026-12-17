@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "Trenutna verzija",
   "checkForUpdatesButton": "Provjeri ažuriranja",
   "checkingUpdatesLabel": "Provjera ažuriranja...",
-  "upToDateLabel": "Agendamea je ažurna.",
+  "upToDateLabel": "Vellium Tasks je ažurna.",
   "updateAvailableLabel": "Dostupna je nova verzija",
   "downloadAndInstallButton": "Preuzmi i ažuriraj",
   "downloadingUpdateLabel": "Preuzimanje ažuriranja...",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "Sinkronizacija s oblakom dovršena.",
   "onedriveOpenFolderButton": "Otvori mapu",
   "onedriveBackupDetectedTitle": "Otkrivena sigurnosna kopija u oblaku",
-  "onedriveBackupDetectedDesc": "Pronađena je postojeća sigurnosna kopija Agendamea u tvojoj mapi sinkronizacije. Želiš li vratiti prijašnje zadatke ili početi ispočetka?",
+  "onedriveBackupDetectedDesc": "Pronađena je postojeća sigurnosna kopija Vellium Tasks u tvojoj mapi sinkronizacije. Želiš li vratiti prijašnje zadatke ili početi ispočetka?",
   "onedriveStartFreshButton": "Počni ispočetka",
   "welcomeReplayButton": "Čarobnjak za postavljanje",
   "welcomeSkipButton": "Preskoči",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "Dalje",
   "welcomeStartButton": "Počni planirati",
   "welcomeOpenSettingsButton": "Postavke oblaka",
-  "welcomeStep1Title": "Dobro došli u Agendamea",
+  "welcomeStep1Title": "Dobro došli u Vellium Tasks",
   "welcomeStep1Desc": "Tvoj brzi offline dnevni planer koji svaku promjenu odmah sprema na uređaj. Pogledaj kratak pregled glavnih značajki ispod.",
   "welcomeStep2Title": "Planiraj dan u 4 prikaza",
   "welcomeStep2Desc": "Bez napora se prebacuj između Popisa, Kanban ploče, Kalendara i Eisenhowerove matrice uz glatko povlačenje i ispuštanje.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "Uvijek pitaj",
   "closeBehaviorTray": "Sistemska traka",
   "closeBehaviorQuit": "Potpuno zatvori",
-  "closeModalTitle": "Zatvoriti Agendamea?",
+  "closeModalTitle": "Zatvoriti Vellium Tasks?",
   "closeModalDesc": "Odaberi što se događa pri zatvaranju prozora.",
   "closeActionTrayTitle": "Minimiziraj u sistemsku traku",
   "closeActionTrayDesc": "Ostaje tiho u pozadini; klikni ikonu u traci za otvaranje.",
   "closeActionQuitTitle": "Potpuno zatvori",
   "closeActionQuitDesc": "Potpuno zatvara prozor i pozadinski proces.",
   "closeRememberChoiceLabel": "Zapamti moj izbor (promjenjivo u Postavkama)",
-  "trayOpenApp": "Otvori Agendamea",
+  "trayOpenApp": "Otvori Vellium Tasks",
   "launchAtStartupTitle": "Pokreni s Windowsima (u sistemskoj traci)",
-  "launchAtStartupDesc": "Tiho pokreće Agendamea u sistemskoj traci pri prijavi u Windows.",
+  "launchAtStartupDesc": "Tiho pokreće Vellium Tasks u sistemskoj traci pri prijavi u Windows.",
   "globalQuickAddTitle": "Globalni prečac za brzi zadatak (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "Pritisni Ctrl+Alt+N iz bilo koje aplikacije da dovedeš Agendamea u prvi plan i fokusiraš polje novog zadatka.",
+  "globalQuickAddDesc": "Pritisni Ctrl+Alt+N iz bilo koje aplikacije da dovedeš Vellium Tasks u prvi plan i fokusiraš polje novog zadatka.",
   "cloudPickFolderButton": "Odaberi mapu",
   "cloudCustomFolderHint": "Odaberi OneDrive, Google Drive, Dropbox ili lokalnu mapu za automatske sigurnosne kopije.",
   "copyDiagnosticsButton": "Kopiraj podatke sustava",
@@ -282,7 +282,7 @@ export const dict: UiDictionary = {
   "settingsTabLegal": "Pravni dokumenti",
   "settingsTabAbout": "Ažuriranja i o aplikaciji",
   "shortcutsSubtitle": "Prilagodi sve globalne i unutarnje prečace tipkovnice na jednom mjestu.",
-  "welcomeLanguageDesc": "Odaberi jezik koji želiš koristiti u Agendamea.",
+  "welcomeLanguageDesc": "Odaberi jezik koji želiš koristiti u Vellium Tasks.",
   "welcomeBenefitOffline": "Radi izvan mreže",
   "welcomeBenefitInstant": "Trenutno automatsko spremanje",
   "welcomeBenefitPrivate": "Privatno bez računa",
@@ -402,7 +402,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "Aktivni model poslužitelja",
   "aiExternalModelAutoOption": "Automatski (Prvi otkriveni model)",
   "aiExternalModelCustomPlaceholder": "Prilagođeni naziv modela (npr. qwen3:8b)...",
-  "aiExternalOfflineHint": "Čini se da je Ollama (11434) ili LM Studio (1234) izvan mreže. Agendamea će automatski otkriti model kad pokreneš poslužitelj.",
+  "aiExternalOfflineHint": "Čini se da je Ollama (11434) ili LM Studio (1234) izvan mreže. Vellium Tasks će automatski otkriti model kad pokreneš poslužitelj.",
   "overlayNoSpeechHint": "Govor nije prepoznat. Provjeri odabir mikrofona ili filtar buke i pokušaj ponovno.",
   "shortcutRecordPrompt": "Pritisni tipke...",
   "shortcutResetDefaults": "Vrati zadano",
@@ -448,7 +448,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "Ažuriranja aplikacije",
   "notificationsEventUpdatesDesc": "Obavijesti kad je dostupna nova verzija ili spremna za instalaciju.",
   "notificationsTestButton": "Pošalji probnu obavijest",
-  "notificationsTestTitle": "Test obavijesti Agendamea",
+  "notificationsTestTitle": "Test obavijesti Vellium Tasks",
   "notificationsTestBody": "Tvoji kanali obavijesti rade ispravno.",
   "notificationTaskUpcomingTitle": "Zadatak uskoro počinje",
   "notificationTaskDueTitle": "Zadatak je sada na redu",
@@ -479,7 +479,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "Jasan i spor",
   "aiVoiceTtsPreviewButton": "Poslušaj glas",
   "aiVoiceTtsStopPreviewButton": "Zaustavi",
-  "aiVoiceTtsPreviewSample": "Bok, ja sam tvoj Agendamea glasovni asistent. Tvoji današnji zadaci su spremni.",
+  "aiVoiceTtsPreviewSample": "Bok, ja sam tvoj Vellium Tasks glasovni asistent. Tvoji današnji zadaci su spremni.",
   "aiVoicePiperSectionTitle": "Lokalni neuronski glasovi (Ženski / Muški - Piper ONNX)",
   "aiVoicePiperSectionDesc": "Preuzmi jednim klikom neobavezne prirodne offline glasovne pakete (~60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "Ženski",
@@ -557,12 +557,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "Atomski vrati ili uvezi provjerenu JSON sigurnosnu kopiju",
   "docsApiMcpDesc": "MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0 krajnja točka",
   "docsApiRagDesc": "Pokreni hibridnu semantičku pretragu pomoću SQLite FTS5 + Vector RRF",
-  "docsApiSectionDesc": "Agendamea nudi lokalni loopback REST API i tok SSE događaja uživo za skripte i integracije.",
+  "docsApiSectionDesc": "Vellium Tasks nudi lokalni loopback REST API i tok SSE događaja uživo za skripte i integracije.",
   "docsApiSectionTitle": "Lokalni REST API i događaji uživo (SSE)",
   "docsApiSseDesc": "Pretplati se na SSE događaje uživo za promjene zadataka i napredak AI-ja",
   "docsApiSystemInfoDesc": "Pročitaj lokalni port, verziju SQLite sheme, veličinu baze i brojače",
   "docsApiUpdateTodoDesc": "Ažuriraj bilo koje polje postojećeg zadatka prema ID-u",
-  "docsDesktopOnlyNotice": "Instalacija CLI PATH-a, pokretanje terminala i automatsko otkrivanje MCP klijenata zahtijevaju Agendamea Desktop.",
+  "docsDesktopOnlyNotice": "Instalacija CLI PATH-a, pokretanje terminala i automatsko otkrivanje MCP klijenata zahtijevaju Vellium Tasks Desktop.",
   "docsPlaygroundDesc": "Unesite prirodnu sintaksu zadatka ispod ili kliknite primjer za pregled obrade datuma, vremena, prioriteta, oznaka i kategorija.",
   "docsPlaygroundEmptyTitle": "(Unesite naslov zadatka...)",
   "docsPlaygroundTitle": "Interaktivno igralište brze sintakse",
@@ -691,7 +691,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "Način fokusa i tihi sati",
   "welcomeFocusQuietDesc": "Utišajte obavijesti tijekom dubokog rada ili odmora jednim klikom.",
   "welcomeFocusComfortTitle": "Udobno čitanje i programska traka",
-  "welcomeFocusComfortDesc": "Prilagodite zum, fontove i gustoću popisa te držite Agendamea spremnim u programskoj traci.",
+  "welcomeFocusComfortDesc": "Prilagodite zum, fontove i gustoću popisa te držite Vellium Tasks spremnim u programskoj traci.",
   "welcomeAiTitle": "Glasovno diktiranje i lokalna AI",
   "welcomeAiDesc": "Govorite prirodno za dodavanje ili pretragu zadataka i slušajte bilješke. Radi privatno na vašem računalu samo ako to uključite.",
   "welcomeAiVoiceTitle": "Glasovno diktiranje bez ruku",
@@ -701,7 +701,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "Bez prisilnih preuzimanja",
   "welcomeAiZeroDownloadDesc": "Neobavezni lokalni modeli ne zauzimaju prostor dok ih ne odaberete, ili povežite postojeći Ollama / LM Studio.",
   "welcomePowerTitle": "Neobavezna automatizacija i napredni alati",
-  "welcomePowerDesc": "Koristite Agendamea jednostavno ili uključite dodatne veze s omiljenim alatima kad god vam zatrebaju.",
+  "welcomePowerDesc": "Koristite Vellium Tasks jednostavno ili uključite dodatne veze s omiljenim alatima kad god vam zatrebaju.",
   "welcomePowerAssistantsTitle": "Povežite svoje AI asistente",
   "welcomePowerAssistantsDesc": "Povežite Claude, Cursor ili VS Code jednim klikom kako bi asistent planirao zadatke s vama.",
   "welcomePowerAutomationTitle": "Automatske obavijesti i terminal",
@@ -796,7 +796,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "Posjetite Podaci i sigurnosna kopija za izvoz zadataka, zaštitu kopija lozinkom ili automatsku sinkronizaciju s mapom OneDrive, Google Drive, iCloud ili Dropbox.",
   "guideSecPrivacyOpenButton": "Otvori Podatke i kopije",
   "guideFaqTitle": "Često postavljana pitanja",
-  "guideFaqQ1": "Radi li Agendamea bez internetske veze?",
+  "guideFaqQ1": "Radi li Vellium Tasks bez internetske veze?",
   "guideFaqA1": "Da. Upravljanje zadacima, planiranje kalendara, podsjetnici te instalirani lokalni AI i glasovno diktiranje rade potpuno izvan mreže.",
   "guideFaqQ2": "Koje jezike podržava glasovno diktiranje?",
   "guideFaqA2": "Zadana opcija \"Automatsko prepoznavanje\" automatski razumije engleski, turski i više od 70 jezika. Jedan jezik možete zaključati u Postavke > AI i diktiranje.",
@@ -826,7 +826,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "Distribucija",
   "aboutSpecCore": "Jezgra",
   "aboutLocalPrivacyBanner": "Svi vaši zadaci, glasovno diktiranje i AI asistent rade isključivo na vašem uređaju; vaši podaci nikada ne napuštaju računalo.",
-  "aboutWelcomePrompt": "Ponovno otvorite pregled značajki aplikacije Agendamea i čarobnjak za brzo postavljanje.",
+  "aboutWelcomePrompt": "Ponovno otvorite pregled značajki aplikacije Vellium Tasks i čarobnjak za brzo postavljanje.",
   "aboutOpenWelcomeButton": "Otvori uvod",
   "aboutDeviceWorkspaceTitle": "RADNI PROSTOR NA OVOM UREĐAJU",
   "aboutDeviceActiveTasks": "AKTIVNI ZADACI",
@@ -855,7 +855,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "Font prilagođen disleksiji koristi širi razmak među slovima kako bi olakšao čitanje duljih bilješki.",
   "appearanceAppIconTooltip": "Prilagođava boju ikone aplikacije u naslovnoj traci, programskoj traci i sistemskoj traci.",
   "generalDragLockTooltip": "Kada je uključeno, sprječava slučajnu promjenu redoslijeda zadataka povlačenjem i ispuštanjem.",
-  "generalTrayTooltip": "Omogućuje da Agendamea ostane spreman u sistemskoj traci za podsjetnike kada zatvorite prozor.",
+  "generalTrayTooltip": "Omogućuje da Vellium Tasks ostane spreman u sistemskoj traci za podsjetnike kada zatvorite prozor.",
   "notifQuietHoursTooltip": "Utišava obavijesti na radnoj površini tijekom odabranih sati bez gubitka zakazanih podsjetnika.",
   "notifChannelsTooltip": "Odaberite hoće li svaki događaj obavještavati unutar aplikacije, na radnoj površini ili oboje.",
   "shortcutsGlobalTooltip": "Pokreće brzi unos zadatka ili glasovno diktiranje čak i dok radite u drugim aplikacijama.",
@@ -908,14 +908,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Eisenhower matrica prioriteta",
   "matrixGuideTooltip": "Zadaci su grupirani u 4 kvadranta prema važnosti i roku; povlačite kartice ili kliknite desnom tipkom miša u bilo koji kvadrant za brzu organizaciju.",
   "langRestartModalTitle": "Potrebno je ponovno pokretanje za promjenu jezika",
-  "langRestartModalDesc": "Radi brzog pokretanja Agendamea učitava samo jedan aktivni jezik po sesiji. Odabrani jezik primijenit će se nakon ponovnog pokretanja.",
+  "langRestartModalDesc": "Radi brzog pokretanja Vellium Tasks učitava samo jedan aktivni jezik po sesiji. Odabrani jezik primijenit će se nakon ponovnog pokretanja.",
   "langRestartNowButton": "Ponovno pokreni sada",
   "langRestartLaterButton": "Kasnije",
   "langRestartPendingBanner": "Novi jezik je spremljen. Aplikacija će se otvoriti na odabranom jeziku pri sljedećem pokretanju.",
   "langRestartCurrentLabel": "Trenutni jezik",
   "langRestartTargetLabel": "Novi jezik",
   "appLockTitle": "Zaključavanje aplikacije (PIN / Lozinka)",
-  "appLockDesc": "Po želji zaštitite Agendamea 4-, 6- ili 8-znamenkastim PIN-om ili prilagođenom lozinkom.",
+  "appLockDesc": "Po želji zaštitite Vellium Tasks 4-, 6- ili 8-znamenkastim PIN-om ili prilagođenom lozinkom.",
   "appLockInfoTooltip": "Pohranjeno lokalno kao soljeni scrypt sažetak; vaši zadaci ostaju zaključani pri pokretanju i nakon neaktivnosti.",
   "appLockEnableButton": "Omogući zaključavanje aplikacije",
   "appLockLockNowButton": "Zaključaj sada",
@@ -936,7 +936,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1 sat",
   "appLockOnMinimizeTitle": "Zaključaj pri minimiziranju ili skrivanju",
   "appLockOnMinimizeDesc": "Zaključava odmah kada minimizirate prozor ili ga sakrijete u programsku traku.",
-  "appLockScreenTitle": "Agendamea je zaključana",
+  "appLockScreenTitle": "Vellium Tasks je zaključana",
   "appLockScreenSubtitle": "Unesite svoj PIN ili lozinku za otključavanje radnog prostora.",
   "appLockEnterPinPlaceholder": "Unesite svoj PIN",
   "appLockEnterPasswordPlaceholder": "Unesite svoju lozinku",
@@ -997,7 +997,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "Vratiti sve postavke u ovom odjeljku na zadane vrijednosti?",
   "confirmClearLogsDesc": "Trajno ukloniti sve spremljene zapisnike isporuke?",
   "confirmClearNotificationsDesc": "Očistiti sve obavijesti iz ulaznog sandučića?",
-  "confirmUninstallClientDesc": "Ukloniti aplikaciju Agendamea iz ove konfiguracije klijenta?",
+  "confirmUninstallClientDesc": "Ukloniti aplikaciju Vellium Tasks iz ove konfiguracije klijenta?",
   "confirmDeleteModelDesc": "Izbrisati preuzete datoteke modela s diska? Možete ih ponovno preuzeti u bilo kojem trenutku.",
   "confirmMoveCompletedDesc": "Premjestiti sve dovršene zadatke u Smeće? Možete ih vratiti u bilo kojem trenutku.",
   "bulkSelectedCount": "Odabrano: {n}",
@@ -1035,13 +1035,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "Natrag",
   "topBarForwardLabel": "Naprijed",
   "githubModalTitle": "GitHub repozitorij i otvoreni kod",
-  "githubModalDesc": "Transparentno pregledajte izvorni kod, bilješke izdanja i lokalnu sigurnosnu arhitekturu aplikacije Agendamea na službenom GitHub repozitoriju.",
+  "githubModalDesc": "Transparentno pregledajte izvorni kod, bilješke izdanja i lokalnu sigurnosnu arhitekturu aplikacije Vellium Tasks na službenom GitHub repozitoriju.",
   "githubModalItem1": "Izravno pregledajte izvorni kod, lokalni SQLite sloj pohrane i arhitekturu privatnosti.",
   "githubModalItem2": "Prijavite probleme, predložite poboljšanja radnog prostora ili zatražite unapređenja za Windows radnu površinu.",
   "githubModalItem3": "Pratite povijest izdanja, zapise promjena i doprinose zajednice otvorenog koda.",
   "githubModalOpenButton": "Otvori GitHub stranicu",
   "sponsorModalTitle": "Podržite projekt",
-  "sponsorModalDesc": "Agendamea se razvija potpuno besplatno, bez oglasa i bez telemetrije. Sponzorstvo je u potpunosti neobvezno i podržava neovisno dugoročno održavanje.",
+  "sponsorModalDesc": "Vellium Tasks se razvija potpuno besplatno, bez oglasa i bez telemetrije. Sponzorstvo je u potpunosti neobvezno i podržava neovisno dugoročno održavanje.",
   "sponsorModalItem1": "Pomaže da aplikacija zauvijek ostane besplatna, bez oglasa i bez korisničkog računa.",
   "sponsorModalItem2": "Pokriva troškove Windows certifikata za potpisivanje koda i pakiranja za Microsoft Store.",
   "sponsorModalItem3": "Podržava redovita ažuriranja za Windows 11, lokalizaciju na 73 jezika i stalno održavanje.",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Lokalna (Offline-First) arhitektura podataka",
         "paragraphs": [
-          "Agendamea je izradila tvrtka Vellium Teknoloji Anonim Şirketi (vellium.dev) sa strogom lokalnom arhitekturom privatnosti. Svi zadaci, neobavezni datumi početka i roka, podzadaci, bilješke, kategorije i postavke teme pohranjuju se isključivo na vašem uređaju (%APPDATA%\\Agendamea).",
+          "Vellium Tasks je izradila tvrtka Vellium Teknoloji Anonim Şirketi (vellium.dev) sa strogom lokalnom arhitekturom privatnosti. Svi zadaci, neobavezni datumi početka i roka, podzadaci, bilješke, kategorije i postavke teme pohranjuju se isključivo na vašem uređaju (%APPDATA%\\vellium-tasks).",
           "Nijedan podatak vaših zadataka nikada se ne šalje na Vellium poslužitelje, ne prodaje trećim stranama niti koristi za oglašavanje ili profiliranje.",
-          "Pri korištenju lokalnog AI-ja i glasovnog diktiranja (v1.1.0), zvuk s odabranog mikrofona prolazi lokalno filtriranje buke i prilagodljivu detekciju govora (VAD) te se transkribira isključivo u RAM memoriji putem lokalnog Whisper.cpp; nikakav zvuk se ne zapisuje na disk niti učitava na mrežu. Vanjski motori (Ollama / LM Studio) povezuju se samo putem lokalnog loopbacka (127.0.0.1). Apache 2.0 / MIT modeli ostaju u lokalnoj mapi i brišu se jednim klikom.",
           "Podsjetnici zadataka, Windows obavijesti radne površine, profili Načina fokusa i prilagođeni prečaci tipkovnice rade 100% lokalno bez push poslužitelja."
         ]
       },
       {
         "heading": "2. Nula telemetrije, praćenja ili analitike",
         "paragraphs": [
-          "Agendamea ne sadrži analitičke pratitelje, oglašivačke identifikatore niti bihevioralnu telemetriju. Aplikacija radi s punim mogućnostima potpuno izvan mreže."
+          "Vellium Tasks ne sadrži analitičke pratitelje, oglašivačke identifikatore niti bihevioralnu telemetriju. Aplikacija radi s punim mogućnostima potpuno izvan mreže."
         ]
       },
       {
         "heading": "3. Politika ažuriranja, mape u oblaku i prenosivost podataka",
         "paragraphs": [
           "Za Microsoft Store instalacije ažuriranjima upravlja isključivo Microsoft Store i aplikacija ne kontaktira vanjske poslužitelje za ažuriranje (Microsoft Store Policy 10.2.7). Izravne GitHub verzije provode HTTPS provjere samo za čitanje na GitHub Releases uz SHA-512 provjeru.",
-          "Kada je uključena sinkronizacija mape u oblaku (OneDrive, Google Drive, iCloud Drive, Dropbox), Agendamea nikada ne pristupa vjerodajnicama oblaka ili OAuth tokenima - samo zapisuje lokalne JSON sigurnosne kopije u odabranu mapu. U bilo kojem trenutku možete izvesti, vratiti ili trajno izbrisati sve lokalne podatke.",
+          "Kada je uključena sinkronizacija mape u oblaku (OneDrive, Google Drive, iCloud Drive, Dropbox), Vellium Tasks nikada ne pristupa vjerodajnicama oblaka ili OAuth tokenima - samo zapisuje lokalne JSON sigurnosne kopije u odabranu mapu. U bilo kojem trenutku možete izvesti, vratiti ili trajno izbrisati sve lokalne podatke.",
           "Službena politika privatnosti: https://vellium.dev/en/legal/privacy · Upiti o privatnosti: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Dodjela licence i dopuštena upotreba",
         "paragraphs": [
-          "Agendamea pruža Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) pod MIT licencom i Standardnim uvjetima licenciranja aplikacija Microsoft Storea za osobno i komercijalno upravljanje zadacima."
+          "Vellium Tasks pruža Vellium Teknoloji Anonim Şirketi (Microsoft Store ID: 9MT5X1NGZJXZ) pod MIT licencom i Standardnim uvjetima licenciranja aplikacija Microsoft Storea za osobno i komercijalno upravljanje zadacima."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. Odricanje od jamstava i intelektualno vlasništvo",
         "paragraphs": [
-          "Softver se pruža \"KAKAV JEST\" bez ikakvog jamstva. Naziv Agendamea, amblem i identitet brenda Vellium vlasništvo su Vellium Teknoloji Anonim Şirketi (vellium.dev).",
+          "Softver se pruža \"KAKAV JEST\" bez ikakvog jamstva. Naziv Vellium Tasks, amblem i identitet brenda Vellium vlasništvo su Vellium Teknoloji Anonim Şirketi (vellium.dev).",
           "Uvjeti korištenja: https://vellium.dev/en/legal/terms · Podaci o tvrtki: https://vellium.dev/en/legal/company-information · Pravni kontakt: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "Zadnje ažuriranje: 24. studenoga 2026. · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Agendamea licenca (MIT) i revizija komercijalne sigurnosti",
+        "heading": "1. Vellium Tasks licenca (MIT) i revizija komercijalne sigurnosti",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). Objavljeno pod MIT licencom. Sve ovisnosti izvodnog okruženja provjerene su radi dopustivih komercijalno sigurnih licenci (MIT, Apache 2.0, BSD, ISC, Public Domain; nula GPL/LGPL ovisnosti izvodnog okruženja)."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. Priznanja za otvoreni kod trećih strana",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Neobvezna izvodna okruženja i modeli Lokalnog AI-ja: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 & Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. Pristupačnost tipkovnice, zumiranja i čitača zaslona",
         "paragraphs": [
-          "Agendamea je izrađena za usklađenost s WCAG 2.1 AA kontrastom, Način visokog kontrasta, Smanjeno kretanje, zumiranje 80%-150% (Ctrl + / - / 0), kontekstne izbornike i potpuno prilagodljive prečace tipkovnice u Postavke > Općenito."
+          "Vellium Tasks je izrađena za usklađenost s WCAG 2.1 AA kontrastom, Način visokog kontrasta, Smanjeno kretanje, zumiranje 80%-150% (Ctrl + / - / 0), kontekstne izbornike i potpuno prilagodljive prečace tipkovnice u Postavke > Općenito."
         ]
       },
       {

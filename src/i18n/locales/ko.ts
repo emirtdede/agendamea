@@ -119,7 +119,7 @@ export const dict: UiDictionary = {
   "currentVersionLabel": "현재 버전",
   "checkForUpdatesButton": "업데이트 확인",
   "checkingUpdatesLabel": "업데이트 확인 중...",
-  "upToDateLabel": "Agendamea가 최신 상태입니다. 현재 최신 버전을 사용 중입니다.",
+  "upToDateLabel": "Vellium Tasks가 최신 상태입니다. 현재 최신 버전을 사용 중입니다.",
   "updateAvailableLabel": "새 버전을 사용할 수 있습니다",
   "downloadAndInstallButton": "다운로드 및 업데이트",
   "downloadingUpdateLabel": "업데이트 다운로드 중...",
@@ -170,7 +170,7 @@ export const dict: UiDictionary = {
   "colorLime": "라임",
   "colorWhite": "화이트",
   "importSizeExceededError": "선택한 백업 파일이 5MB 제한을 초과합니다.",
-  "importInvalidBackupError": "선택한 파일은 유효한 Agendamea 백업 파일이 아닙니다.",
+  "importInvalidBackupError": "선택한 파일은 유효한 Vellium Tasks 백업 파일이 아닙니다.",
   "importRestoreFailedError": "백업을 복원하지 못했습니다.",
   "operationFailedToast": "작업을 완료하지 못했습니다. 다시 시도해 주세요.",
   "loadFailedError": "데이터를 불러오지 못했습니다.",
@@ -200,7 +200,7 @@ export const dict: UiDictionary = {
   "onedriveSyncedToast": "클라우드 동기화가 완료되었습니다.",
   "onedriveOpenFolderButton": "폴더 열기",
   "onedriveBackupDetectedTitle": "클라우드 백업 감지됨",
-  "onedriveBackupDetectedDesc": "클라우드 동기화 폴더에서 기존 Agendamea 백업을 찾았습니다. 이전 할 일을 복원하시겠습니까, 아니면 새로 시작하시겠습니까?",
+  "onedriveBackupDetectedDesc": "클라우드 동기화 폴더에서 기존 Vellium Tasks 백업을 찾았습니다. 이전 할 일을 복원하시겠습니까, 아니면 새로 시작하시겠습니까?",
   "onedriveStartFreshButton": "새로 시작",
   "welcomeReplayButton": "설정 마법사",
   "welcomeSkipButton": "건너뛰기",
@@ -208,7 +208,7 @@ export const dict: UiDictionary = {
   "welcomeNextButton": "다음",
   "welcomeStartButton": "계획 시작하기",
   "welcomeOpenSettingsButton": "클라우드 설정",
-  "welcomeStep1Title": "Agendamea에 오신 것을 환영합니다",
+  "welcomeStep1Title": "Vellium Tasks에 오신 것을 환영합니다",
   "welcomeStep1Desc": "모든 변경 사항을 기기에 즉시 저장하는 빠르고 오프라인 우선적인 일일 플래너입니다. 아래에서 핵심 기능을 빠르게 살펴보세요.",
   "welcomeStep2Title": "4가지 보기로 하루를 계획하세요",
   "welcomeStep2Desc": "목록, 칸반 보드, 캘린더 플래너, 아이젠하워 매트릭스를 손쉽게 전환하고 부드러운 드래그 앤 드롭으로 할 일을 정리해 보세요.",
@@ -255,18 +255,18 @@ export const dict: UiDictionary = {
   "closeBehaviorAsk": "항상 묻기",
   "closeBehaviorTray": "시스템 트레이로 최소화",
   "closeBehaviorQuit": "완전히 종료",
-  "closeModalTitle": "Agendamea를 닫을까요?",
+  "closeModalTitle": "Vellium Tasks를 닫을까요?",
   "closeModalDesc": "창을 닫을 때 수행할 동작을 선택하세요.",
   "closeActionTrayTitle": "시스템 트레이로 최소화",
   "closeActionTrayDesc": "백그라운드에서 조용히 실행을 유지하며, 트레이 아이콘을 클릭해 다시 열 수 있습니다.",
   "closeActionQuitTitle": "완전히 종료",
   "closeActionQuitDesc": "창과 백그라운드 프로세스를 모두 완전히 종료합니다.",
   "closeRememberChoiceLabel": "내 선택 기억하기 (설정에서 변경 가능)",
-  "trayOpenApp": "Agendamea 열기",
+  "trayOpenApp": "Vellium Tasks 열기",
   "launchAtStartupTitle": "Windows 시작 시 자동 실행 (트레이로 시작)",
-  "launchAtStartupDesc": "Windows에 로그인할 때 Agendamea를 시스템 트레이에서 조용히 시작합니다.",
+  "launchAtStartupDesc": "Windows에 로그인할 때 Vellium Tasks를 시스템 트레이에서 조용히 시작합니다.",
   "globalQuickAddTitle": "전역 빠른 할 일 단축키 (Ctrl+Alt+N)",
-  "globalQuickAddDesc": "어느 앱에서나 Ctrl+Alt+N을 누르면 Agendamea를 앞으로 가져오고 새 할 일 입력창에 바로 포커스합니다.",
+  "globalQuickAddDesc": "어느 앱에서나 Ctrl+Alt+N을 누르면 Vellium Tasks를 앞으로 가져오고 새 할 일 입력창에 바로 포커스합니다.",
   "cloudPickFolderButton": "폴더 선택",
   "cloudCustomFolderHint": "자동 백업에 사용할 OneDrive, Google Drive, Dropbox 또는 원하는 로컬 폴더를 선택하세요.",
   "copyDiagnosticsButton": "시스템 정보 복사",
@@ -290,7 +290,7 @@ export const dict: UiDictionary = {
   "settingsTabSecurityDesc": "앱 잠금 보호 및 삭제 전 확인 설정입니다.",
   "settingsTabSystemDesc": "창 동작, 시작 옵션 및 소프트웨어 업데이트입니다.",
   "shortcutsSubtitle": "모든 전역 및 앱 내 키보드 단축키를 한곳에서 사용자 지정하세요.",
-  "welcomeLanguageDesc": "Agendamea에서 사용할 언어를 선택하세요.",
+  "welcomeLanguageDesc": "Vellium Tasks에서 사용할 언어를 선택하세요.",
   "welcomeBenefitOffline": "오프라인 작동",
   "welcomeBenefitInstant": "즉시 자동 저장",
   "welcomeBenefitPrivate": "계정 불필요 및 개인정보 보호",
@@ -410,7 +410,7 @@ export const dict: UiDictionary = {
   "aiExternalModelLabel": "활성 서버 모델",
   "aiExternalModelAutoOption": "자동 (처음 감지된 모델)",
   "aiExternalModelCustomPlaceholder": "사용자 지정 모델 이름 (예: qwen3:8b)...",
-  "aiExternalOfflineHint": "Ollama(11434) 또는 LM Studio(1234)가 오프라인 상태인 것 같습니다. 서버를 시작하면 Agendamea가 모델을 자동으로 감지합니다.",
+  "aiExternalOfflineHint": "Ollama(11434) 또는 LM Studio(1234)가 오프라인 상태인 것 같습니다. 서버를 시작하면 Vellium Tasks가 모델을 자동으로 감지합니다.",
   "overlayNoSpeechHint": "음성이 감지되지 않았습니다. 마이크 선택 또는 노이즈 필터를 확인한 후 다시 시도해 주세요.",
   "shortcutRecordPrompt": "키를 누르세요...",
   "shortcutResetDefaults": "기본값으로 재설정",
@@ -456,7 +456,7 @@ export const dict: UiDictionary = {
   "notificationsEventUpdates": "앱 업데이트",
   "notificationsEventUpdatesDesc": "새 버전을 사용할 수 있거나 설치할 준비가 되면 알립니다.",
   "notificationsTestButton": "테스트 알림 보내기",
-  "notificationsTestTitle": "Agendamea 알림 테스트",
+  "notificationsTestTitle": "Vellium Tasks 알림 테스트",
   "notificationsTestBody": "알림 채널이 정상적으로 작동하고 있습니다.",
   "notificationTaskUpcomingTitle": "곧 시작할 할 일이 있습니다",
   "notificationTaskDueTitle": "할 일 마감 시간입니다",
@@ -487,7 +487,7 @@ export const dict: UiDictionary = {
   "aiVoiceTtsStyleStudio": "또렷하고 천천히",
   "aiVoiceTtsPreviewButton": "음성 미리 듣기",
   "aiVoiceTtsStopPreviewButton": "중지",
-  "aiVoiceTtsPreviewSample": "안녕하세요, Agendamea 음성 어시스턴트입니다. 오늘의 할 일이 준비되었습니다.",
+  "aiVoiceTtsPreviewSample": "안녕하세요, Vellium Tasks 음성 어시스턴트입니다. 오늘의 할 일이 준비되었습니다.",
   "aiVoicePiperSectionTitle": "로컬 뉴럴 음성 (여성 / 남성 - Piper ONNX)",
   "aiVoicePiperSectionDesc": "한 번의 클릭으로 선택적 오프라인 자연 여성 및 남성 음성 팩을 다운로드하세요 (약 60 MB, MIT / CC0).",
   "aiVoiceGenderFemale": "여성",
@@ -565,12 +565,12 @@ export const dict: UiDictionary = {
   "docsApiImportDesc": "검증된 JSON 백업을 원자적으로 복원하거나 가져옵니다",
   "docsApiMcpDesc": "MCP 2025-11-25 스트리밍 HTTP JSON-RPC 2.0 엔드포인트",
   "docsApiRagDesc": "하이브리드 SQLite FTS5 + 벡터 RRF 의미 기반 작업 검색을 실행합니다",
-  "docsApiSectionDesc": "Agendamea는 스크립트 및 자동화 연동을 위한 로컬 전용 루프백 REST API와 실시간 SSE 스트림을 제공합니다.",
+  "docsApiSectionDesc": "Vellium Tasks는 스크립트 및 자동화 연동을 위한 로컬 전용 루프백 REST API와 실시간 SSE 스트림을 제공합니다.",
   "docsApiSectionTitle": "로컬 REST API 및 실시간 이벤트 (SSE)",
   "docsApiSseDesc": "작업 변경 사항 및 AI 진행 상황에 대한 실시간 SSE 이벤트를 구독합니다",
   "docsApiSystemInfoDesc": "로컬 런타임 포트, SQLite 스키마 버전, 데이터베이스 크기 및 카운터를 읽습니다",
   "docsApiUpdateTodoDesc": "ID로 기존 작업의 모든 필드를 업데이트합니다",
-  "docsDesktopOnlyNotice": "CLI PATH 설치, 터미널 실행 및 자동 MCP 클라이언트 감지는 Agendamea 데스크톱 앱이 필요합니다.",
+  "docsDesktopOnlyNotice": "CLI PATH 설치, 터미널 실행 및 자동 MCP 클라이언트 감지는 Vellium Tasks 데스크톱 앱이 필요합니다.",
   "docsPlaygroundDesc": "아래에 자연스러운 작업 구문을 입력하거나 예시를 클릭해 날짜, 시간, 우선순위, 태그, 카테고리 분석 결과를 미리 확인하세요.",
   "docsPlaygroundEmptyTitle": "(작업 제목을 입력하세요...)",
   "docsPlaygroundTitle": "대화형 빠른 구문 테스트 공간",
@@ -703,7 +703,7 @@ export const dict: UiDictionary = {
   "welcomeFocusQuietTitle": "집중 모드 및 방해 금지 시간",
   "welcomeFocusQuietDesc": "깊은 작업이나 휴식 시간에는 클릭 한 번으로 모든 알림을 조용히 끌 수 있습니다.",
   "welcomeFocusComfortTitle": "편안한 읽기 및 시스템 트레이",
-  "welcomeFocusComfortDesc": "화면 배율, 글꼴, 목록 밀도를 조절하고 시스템 트레이에 Agendamea를 조용히 대기시켜 두세요.",
+  "welcomeFocusComfortDesc": "화면 배율, 글꼴, 목록 밀도를 조절하고 시스템 트레이에 Vellium Tasks를 조용히 대기시켜 두세요.",
   "welcomeAiTitle": "음성 받아쓰기 및 온디바이스 AI",
   "welcomeAiDesc": "자연스럽게 말로 작업을 추가·검색하고 메모를 들어보세요. 직접 켰을 때만 내 PC에서 비공개로 실행됩니다.",
   "welcomeAiVoiceTitle": "핸즈프리 음성 받아쓰기",
@@ -713,7 +713,7 @@ export const dict: UiDictionary = {
   "welcomeAiZeroDownloadTitle": "강제 다운로드 없음",
   "welcomeAiZeroDownloadDesc": "로컬 모델은 직접 선택하기 전까지 설치되지 않으며, 기존 Ollama 또는 LM Studio도 바로 연결할 수 있습니다.",
   "welcomePowerTitle": "선택형 자동화 및 고급 도구",
-  "welcomePowerDesc": "Agendamea를 단순하게 유지하거나, 필요할 때 즐겨 쓰는 도구와의 연동 기능을 열어 보세요.",
+  "welcomePowerDesc": "Vellium Tasks를 단순하게 유지하거나, 필요할 때 즐겨 쓰는 도구와의 연동 기능을 열어 보세요.",
   "welcomePowerAssistantsTitle": "AI 어시스턴트 연결",
   "welcomePowerAssistantsDesc": "클릭 한 번으로 Claude, Cursor, VS Code를 연결해 어시스턴트와 함께 일정을 계획하세요.",
   "welcomePowerAutomationTitle": "워크플로 알림 및 터미널 명령",
@@ -777,7 +777,7 @@ export const dict: UiDictionary = {
   "aiLiveTestAskPlaceholder": "예: 오늘 어떤 작업이 있나요?",
   "aiLiveTestAskButton": "질문하기",
   "settingsTabUserGuide": "사용자 가이드",
-  "guideHeroTitle": "Agendamea 사용 방법",
+  "guideHeroTitle": "Vellium Tasks 사용 방법",
   "guideHeroDesc": "어려운 기술 용어 없이 명확하고 쉬운 언어로 모든 기능을 단계별로 알아보세요. 아래에서 원하는 주제를 검색할 수 있습니다.",
   "guideSearchPlaceholder": "가이드 주제 검색 (예: 받아쓰기, 단축키, 백업)...",
   "guideSecQuickStartTitle": "작업 추가 및 정리",
@@ -808,7 +808,7 @@ export const dict: UiDictionary = {
   "guideSecPrivacyStep3": "데이터 및 백업으로 이동해 작업을 내보내거나, 비밀번호로 백업을 보호하거나, OneDrive, Google Drive, iCloud 또는 Dropbox 폴더와 자동 동기화하세요.",
   "guideSecPrivacyOpenButton": "데이터 및 백업 열기",
   "guideFaqTitle": "자주 묻는 질문",
-  "guideFaqQ1": "Agendamea는 인터넷 연결 없이도 작동하나요?",
+  "guideFaqQ1": "Vellium Tasks는 인터넷 연결 없이도 작동하나요?",
   "guideFaqA1": "네. 작업 관리, 캘린더 계획, 알림 및 설치된 로컬 AI와 음성 받아쓰기는 모두 완전히 오프라인에서 작동합니다.",
   "guideFaqQ2": "음성 받아쓰기는 어떤 언어를 지원하나요?",
   "guideFaqA2": "기본 \"자동 감지\" 옵션은 영어, 터키어 및 70개 이상의 언어를 자동으로 인식합니다. 설정 > AI 및 받아쓰기에서 단일 언어로 고정할 수도 있습니다.",
@@ -838,7 +838,7 @@ export const dict: UiDictionary = {
   "aboutSpecDistribution": "배포 방식",
   "aboutSpecCore": "코어",
   "aboutLocalPrivacyBanner": "모든 작업, 음성 받아쓰기 및 AI 어시스턴트는 사용자 기기에서만 실행되며 데이터는 컴퓨터 밖으로 전송되지 않습니다.",
-  "aboutWelcomePrompt": "Agendamea 기능 개요와 빠른 설정 마법사를 다시 엽니다.",
+  "aboutWelcomePrompt": "Vellium Tasks 기능 개요와 빠른 설정 마법사를 다시 엽니다.",
   "aboutOpenWelcomeButton": "둘러보기 열기",
   "aboutDeviceWorkspaceTitle": "이 기기의 작업 공간",
   "aboutDeviceActiveTasks": "진행 중인 작업",
@@ -867,7 +867,7 @@ export const dict: UiDictionary = {
   "appearanceFontTooltip": "난독증 친화 글꼴은 글자 간격을 넓혀 긴 메모를 읽을 때의 피로를 줄여 줍니다.",
   "appearanceAppIconTooltip": "제목 표시줄, 작업 표시줄 및 시스템 트레이의 앱 아이콘 색상을 변경합니다.",
   "generalDragLockTooltip": "활성화하면 드래그 앤 드롭으로 작업 순서가 실수로 바뀌는 것을 방지합니다.",
-  "generalTrayTooltip": "창을 닫아도 알림을 받을 수 있도록 Agendamea가 시스템 트레이에서 대기합니다.",
+  "generalTrayTooltip": "창을 닫아도 알림을 받을 수 있도록 Vellium Tasks가 시스템 트레이에서 대기합니다.",
   "notifQuietHoursTooltip": "예약된 알림을 놓치지 않으면서 선택한 시간 동안 데스크톱 알림을 무음으로 전환합니다.",
   "notifChannelsTooltip": "각 이벤트의 알림을 앱 내부, 데스크톱 또는 둘 다에서 받을지 선택합니다.",
   "shortcutsGlobalTooltip": "다른 앱에서 작업하는 중에도 빠른 작업 입력이나 음성 받아쓰기를 즉시 실행합니다.",
@@ -920,14 +920,14 @@ export const dict: UiDictionary = {
   "matrixGuideTitle": "Eisenhower 우선순위 매트릭스",
   "matrixGuideTooltip": "작업은 중요도와 마감일에 따라 4개 사분면으로 분류됩니다. 카드를 드래그하거나 원하는 사분면을 우클릭해 빠르게 정리하세요.",
   "langRestartModalTitle": "언어를 변경하려면 재시작이 필요합니다",
-  "langRestartModalDesc": "빠른 시작을 위해 Agendamea는 세션당 하나의 활성 언어만 불러옵니다. 선택한 언어는 앱을 재시작하면 적용됩니다.",
+  "langRestartModalDesc": "빠른 시작을 위해 Vellium Tasks는 세션당 하나의 활성 언어만 불러옵니다. 선택한 언어는 앱을 재시작하면 적용됩니다.",
   "langRestartNowButton": "지금 재시작",
   "langRestartLaterButton": "나중에",
   "langRestartPendingBanner": "새 언어가 저장되었습니다. 다음 재시작 시 선택한 언어로 열립니다.",
   "langRestartCurrentLabel": "현재 언어",
   "langRestartTargetLabel": "새 언어",
   "appLockTitle": "앱 잠금 (PIN / 비밀번호)",
-  "appLockDesc": "선택적으로 4자리, 6자리, 8자리 PIN 또는 사용자 지정 비밀번호로 Agendamea를 보호합니다.",
+  "appLockDesc": "선택적으로 4자리, 6자리, 8자리 PIN 또는 사용자 지정 비밀번호로 Vellium Tasks를 보호합니다.",
   "appLockInfoTooltip": "솔트가 적용된 scrypt 해시로 로컬에 저장되며 시작 시 및 유휴 시간 후 작업을 잠급니다.",
   "appLockEnableButton": "앱 잠금 켜기",
   "appLockLockNowButton": "지금 잠금",
@@ -948,7 +948,7 @@ export const dict: UiDictionary = {
   "appLockAutoLock60m": "1시간",
   "appLockOnMinimizeTitle": "최소화 또는 숨김 시 잠금",
   "appLockOnMinimizeDesc": "창을 최소화하거나 시스템 트레이로 숨기면 즉시 잠급니다.",
-  "appLockScreenTitle": "Agendamea가 잠겨 있습니다",
+  "appLockScreenTitle": "Vellium Tasks가 잠겨 있습니다",
   "appLockScreenSubtitle": "작업 공간을 열려면 PIN 또는 비밀번호를 입력하세요.",
   "appLockEnterPinPlaceholder": "PIN 입력",
   "appLockEnterPasswordPlaceholder": "비밀번호 입력",
@@ -986,7 +986,7 @@ export const dict: UiDictionary = {
   "confirmResetSettingsDesc": "이 섹션의 모든 설정을 기본값으로 재설정할까요?",
   "confirmClearLogsDesc": "저장된 모든 전송 로그를 영구적으로 삭제할까요?",
   "confirmClearNotificationsDesc": "받은 알림함의 모든 알림을 지울까요?",
-  "confirmUninstallClientDesc": "이 클라이언트 구성에서 Agendamea를 제거할까요?",
+  "confirmUninstallClientDesc": "이 클라이언트 구성에서 Vellium Tasks를 제거할까요?",
   "confirmDeleteModelDesc": "다운로드한 모델 파일을 디스크에서 삭제할까요? 언제든지 다시 다운로드할 수 있습니다.",
   "confirmMoveCompletedDesc": "완료된 모든 작업을 휴지통으로 이동할까요? 언제든지 복원할 수 있습니다.",
   "bulkSelectedCount": "{n}개 선택됨",
@@ -1024,13 +1024,13 @@ export const dict: UiDictionary = {
   "topBarBackLabel": "뒤로",
   "topBarForwardLabel": "앞으로",
   "githubModalTitle": "GitHub 저장소 및 오픈 소스",
-  "githubModalDesc": "공식 GitHub 저장소에서 Agendamea의 소스 코드, 릴리스 노트, 로컬 보안 구조를 투명하게 확인할 수 있습니다.",
+  "githubModalDesc": "공식 GitHub 저장소에서 Vellium Tasks의 소스 코드, 릴리스 노트, 로컬 보안 구조를 투명하게 확인할 수 있습니다.",
   "githubModalItem1": "소스 코드, 로컬 SQLite 저장소, 개인정보 보호 아키텍처를 직접 확인하세요.",
   "githubModalItem2": "버그를 신고하거나 Windows 데스크톱 개선 아이디어를 제안하세요.",
   "githubModalItem3": "릴리스 기록, 변경 로그 및 커뮤니티 기여를 확인하세요.",
   "githubModalOpenButton": "GitHub 페이지 열기",
   "sponsorModalTitle": "프로젝트 후원하기",
-  "sponsorModalDesc": "Agendamea는 무료이며 광고와 텔레메트리가 없습니다. 후원은 선택 사항이며 독립적인 유지 관리를 돕습니다.",
+  "sponsorModalDesc": "Vellium Tasks는 무료이며 광고와 텔레메트리가 없습니다. 후원은 선택 사항이며 독립적인 유지 관리를 돕습니다.",
   "sponsorModalItem1": "앱을 계속 무료, 무광고, 무계정으로 유지하는 데 도움이 됩니다.",
   "sponsorModalItem2": "Windows 코드 서명 인증서 및 Microsoft Store 패키징 비용을 지원합니다.",
   "sponsorModalItem3": "지속적인 Windows 11 업데이트, 73개 언어 현지화 및 지속적인 관리를 지원합니다.",
@@ -1106,23 +1106,22 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. 로컬 우선 (오프라인 우선) 데이터 아키텍처",
         "paragraphs": [
-          "Agendamea는 Vellium Teknoloji Anonim Şirketi(vellium.dev)가 엄격한 로컬 우선 개인정보 보호 아키텍처를 기반으로 개발했습니다. 사용자가 생성하는 모든 할 일, 선택적 시작일 및 마감일, 하위 할 일, 메모, 카테고리 및 테마 설정은 오직 사용자의 기기(%APPDATA%\\Agendamea)에만 저장됩니다.",
+          "Vellium Tasks는 Vellium Teknoloji Anonim Şirketi(vellium.dev)가 엄격한 로컬 우선 개인정보 보호 아키텍처를 기반으로 개발했습니다. 사용자가 생성하는 모든 할 일, 선택적 시작일 및 마감일, 하위 할 일, 메모, 카테고리 및 테마 설정은 오직 사용자의 기기(%APPDATA%\\vellium-tasks)에만 저장됩니다.",
           "사용자의 어떠한 할 일 데이터도 Vellium 서버로 전송되거나, 제3자에게 판매되거나, 광고 또는 프로파일링 목적으로 사용되지 않습니다.",
-          "선택적 로컬 AI 및 음성 받아쓰기(v1.1.0) 기능을 사용할 때 선택한 마이크의 오디오는 로컬 노이즈 필터링과 적응형 음성 활동 감지(VAD)를 거쳐 온디바이스 Whisper.cpp를 통해 기기 RAM 내에서만 텍스트로 변환되며, 디스크에 기록되거나 외부로 업로드되는 오디오는 전혀 없습니다. 선택적 외부 엔진(Ollama / LM Studio)은 로컬 루프백(127.0.0.1)을 통해서만 연결됩니다. 선택적 Apache 2.0 / MIT 모델 가중치는 로컬 앱 데이터 폴더에만 저장되며 한 번의 클릭으로 삭제할 수 있습니다.",
           "할 일 알림, Windows 바탕 화면 알림, 집중 모드 프로필 및 사용자 지정 키보드 단축키는 푸시 알림 중계 서버 없이 사용자 기기에서 100% 로컬로 작동합니다."
         ]
       },
       {
         "heading": "2. 원격 분석, 추적 및 텔레메트리 없음",
         "paragraphs": [
-          "Agendamea에는 분석 추적기, 광고 식별자 또는 행동 텔레메트리가 전혀 포함되어 있지 않습니다. 본 애플리케이션은 완전히 오프라인 상태에서도 모든 기능을 정상적으로 사용할 수 있습니다."
+          "Vellium Tasks에는 분석 추적기, 광고 식별자 또는 행동 텔레메트리가 전혀 포함되어 있지 않습니다. 본 애플리케이션은 완전히 오프라인 상태에서도 모든 기능을 정상적으로 사용할 수 있습니다."
         ]
       },
       {
         "heading": "3. 업데이트 정책, 선택적 클라우드 폴더 및 데이터 이동성",
         "paragraphs": [
           "Microsoft Store 설치 버전의 경우 업데이트는 Microsoft Store에서만 관리되며 앱은 외부 업데이트 엔드포인트에 쿼리하지 않습니다(Microsoft Store 정책 10.2.7). GitHub 직접 배포 데스크톱 빌드는 SHA-512 무결성 검증을 통해 GitHub Releases에 대해 읽기 전용 HTTPS 확인을 수행합니다.",
-          "선택적 클라우드 폴더 동기화(OneDrive, Google Drive, iCloud Drive, Dropbox)를 활성화한 경우에도 Agendamea는 클라우드 자격 증명이나 OAuth 토큰에 절대 액세스하지 않으며, 사용자가 선택한 폴더에 로컬 JSON 백업을 기록하는 작업만 수행합니다. 사용자는 언제든지 모든 로컬 데이터를 내보내거나 복원하거나 영구적으로 삭제할 수 있습니다.",
+          "선택적 클라우드 폴더 동기화(OneDrive, Google Drive, iCloud Drive, Dropbox)를 활성화한 경우에도 Vellium Tasks는 클라우드 자격 증명이나 OAuth 토큰에 절대 액세스하지 않으며, 사용자가 선택한 폴더에 로컬 JSON 백업을 기록하는 작업만 수행합니다. 사용자는 언제든지 모든 로컬 데이터를 내보내거나 복원하거나 영구적으로 삭제할 수 있습니다.",
           "공식 개인정보 처리방침: https://vellium.dev/en/legal/privacy · 개인정보 관련 문의: privacy@vellium.dev"
         ]
       }
@@ -1136,7 +1135,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. 라이선스 부여 및 허용된 사용",
         "paragraphs": [
-          "Agendamea는 개인적 및 상업적 할 일 관리를 위해 MIT 라이선스 및 Microsoft Store 표준 애플리케이션 사용권 약관에 따라 Vellium Teknoloji Anonim Şirketi(Microsoft Store ID: 9MT5X1NGZJXZ)에서 제공합니다."
+          "Vellium Tasks는 개인적 및 상업적 할 일 관리를 위해 MIT 라이선스 및 Microsoft Store 표준 애플리케이션 사용권 약관에 따라 Vellium Teknoloji Anonim Şirketi(Microsoft Store ID: 9MT5X1NGZJXZ)에서 제공합니다."
         ]
       },
       {
@@ -1148,7 +1147,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "3. 보증의 부인 및 지식재산권",
         "paragraphs": [
-          "본 소프트웨어는 어떠한 종류의 보증도 없이 \"있는 그대로(AS IS)\" 제공됩니다. Agendamea 명칭, 엠블럼 및 Vellium 브랜드 아이덴티티는 Vellium Teknoloji Anonim Şirketi(vellium.dev)의 자산입니다.",
+          "본 소프트웨어는 어떠한 종류의 보증도 없이 \"있는 그대로(AS IS)\" 제공됩니다. Vellium Tasks 명칭, 엠블럼 및 Vellium 브랜드 아이덴티티는 Vellium Teknoloji Anonim Şirketi(vellium.dev)의 자산입니다.",
           "이용약관: https://vellium.dev/en/legal/terms · 회사 정보: https://vellium.dev/en/legal/company-information · 법무 문의: legal@vellium.dev"
         ]
       }
@@ -1186,7 +1185,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
     "subtitle": "최종 업데이트: 2026년 11월 24일 · © 2026 Vellium Teknoloji Anonim Şirketi (vellium.dev)",
     "sections": [
       {
-        "heading": "1. Agendamea 라이선스 (MIT)",
+        "heading": "1. Vellium Tasks 라이선스 (MIT)",
         "paragraphs": [
           "© 2026 Vellium Teknoloji Anonim Şirketi (https://vellium.dev). MIT 라이선스에 따라 배포됩니다."
         ]
@@ -1194,7 +1193,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "2. 서드파티 오픈소스 저작권 표시",
         "paragraphs": [
-          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT) · Optional Local AI runtimes & models: llama.cpp (MIT), whisper.cpp (MIT), sherpa-onnx (Apache 2.0), Qwen3.5 & Qwen3-Embedding (Apache 2.0), Gemma 4 (Apache 2.0), Meta Omnilingual ASR (Apache 2.0)."
+          "Tauri 2 (MIT / Apache 2.0) · Rust & Serde (MIT / Apache 2.0) · Tokio (MIT) · Rusqlite (MIT) · SQLite (Public Domain) · React & React DOM 19 (MIT) · Tailwind CSS & @tailwindcss/vite 4 (MIT) · Lucide React (ISC) · Vite 8 & @vitejs/plugin-react 6 (MIT) · .NET 10 WPF (MIT)."
         ]
       }
     ]
@@ -1207,7 +1206,7 @@ export const legal: Record<LegalDocId, LegalDocumentContent> = {
       {
         "heading": "1. 키보드, 화면 배율 및 스크린 리더 접근성",
         "paragraphs": [
-          "Agendamea는 WCAG 2.1 AA 명도 대비 준수, 고대비 모드, 동작 줄이기, 80%-150% 화면 배율(Ctrl + / - / 0), 마우스 오른쪽 버튼 컨텍스트 메뉴, 그리고 설정 > 일반에서 구성 가능한 전역 및 앱 내 키보드 단축키(새 할 일, 검색, 보기 전환, 순서 변경, 설정 및 음성 받아쓰기) 전체 사용자 지정 기능을 갖추도록 설계되었습니다."
+          "Vellium Tasks는 WCAG 2.1 AA 명도 대비 준수, 고대비 모드, 동작 줄이기, 80%-150% 화면 배율(Ctrl + / - / 0), 마우스 오른쪽 버튼 컨텍스트 메뉴, 그리고 설정 > 일반에서 구성 가능한 전역 및 앱 내 키보드 단축키(새 할 일, 검색, 보기 전환, 순서 변경, 설정 및 음성 받아쓰기) 전체 사용자 지정 기능을 갖추도록 설계되었습니다."
         ]
       },
       {
