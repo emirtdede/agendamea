@@ -366,14 +366,24 @@ test('Windows Acrylic and Mica keep all surfaces strictly neutral glass while co
     'ToastContainer must render outside data-workspace-shell so settings toasts stay crisp and visible',
   );
   assert.ok(cssSrc.includes('.ag-modal-scrim'));
-  assert.ok(cssSrc.includes('backdrop-filter: blur(10px) !important;'));
+  assert.ok(cssSrc.includes('backdrop-filter: blur(2px) !important;'));
   assert.equal(
     cssSrc.includes('opacity: 0.14'),
     false,
     'Glass modal overlay must never fade [data-workspace-shell] to pale washed-out fog',
   );
-  assert.ok(cssSrc.includes('rgba(22, 23, 28, 0.88)'));
-  assert.ok(cssSrc.includes('rgba(26, 27, 32, 0.91)'));
+  assert.equal(
+    cssSrc.includes('saturate('),
+    false,
+    'Glass overlays must not apply saturate() brightness/glow boost',
+  );
+  assert.equal(
+    cssSrc.includes('inset 0 1px 0'),
+    false,
+    'Glass overlays must not apply glossy inset white top shine',
+  );
+  assert.ok(cssSrc.includes('rgba(18, 19, 24, 0.9)'));
+  assert.ok(cssSrc.includes('rgba(22, 23, 28, 0.92)'));
   assert.equal(
     /\[data-modal-surface="true"\]\s+\[data-gradient-feathered="left"\][^}]*rgba\(0,\s*0,\s*0,\s*0\.16\)/.test(
       cssSrc,

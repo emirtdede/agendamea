@@ -1472,91 +1472,81 @@ html[data-theme-backdrop-active="true"]:not(.high-contrast) [data-gradient-trans
   background-image: none !important;
 }
 
-/* Clean Glass/Mica modal scrims: preserve full dark/light glass shell opacity underneath
-   (never fade [data-workspace-shell] or blur [data-testid="app-top-bar"] into pale edge halos),
-   while softly blurring & dimming underlying DOM content right behind modals and drawers. */
+/* Clean matte Glass/Mica modal scrims: dim underlying content calmly with minimal 2px blur
+   and zero glow/bloom on bright buttons or headings. */
 html.dark[data-theme-backdrop-active="true"]:not(.high-contrast) .ag-modal-scrim {
-  background-color: rgba(8, 9, 13, 0.28) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
-  backdrop-filter: blur(10px) !important;
+  background-color: rgba(0, 0, 0, 0.52) !important;
+  -webkit-backdrop-filter: blur(2px) !important;
+  backdrop-filter: blur(2px) !important;
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
   .ag-modal-scrim {
-  background-color: rgba(15, 23, 42, 0.14) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
-  backdrop-filter: blur(10px) !important;
+  background-color: rgba(15, 23, 42, 0.24) !important;
+  -webkit-backdrop-filter: blur(2px) !important;
+  backdrop-filter: blur(2px) !important;
 }
 
 /* Floating Glass Menus, Dropdowns, Popovers, Date Pickers, Notifications, Tooltips & Toasts
-   Use high-density frosted glass so underlying task titles & icons never collide when WebView2 omits DOM blur */
+   Zero color-saturation boost and zero glossy inset highlight so surfaces stay matte and crisp. */
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(.high-contrast)
   :is(.ag-menu-panel, .app-menu-surface, .app-menu-surface-up) {
-  background-color: rgba(22, 23, 28, 0.88) !important;
+  background-color: rgba(18, 19, 24, 0.9) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: blur(44px) saturate(190%) !important;
-  backdrop-filter: blur(44px) saturate(190%) !important;
-  border-color: rgba(255, 255, 255, 0.17) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 18px 44px rgba(0, 0, 0, 0.48);
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+  border-color: rgba(255, 255, 255, 0.13) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
 }
 
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast)
   :is(.ag-menu-panel, .app-menu-surface, .app-menu-surface-up) {
-  background-color: rgba(26, 27, 32, 0.91) !important;
+  background-color: rgba(22, 23, 28, 0.92) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: blur(36px) saturate(155%) !important;
-  backdrop-filter: blur(36px) saturate(155%) !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 18px 44px rgba(0, 0, 0, 0.46);
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(
     .high-contrast
   )
   :is(.ag-menu-panel, .app-menu-surface, .app-menu-surface-up) {
-  background-color: rgba(250, 251, 253, 0.9) !important;
+  background-color: rgba(250, 251, 253, 0.92) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: blur(44px) saturate(190%) !important;
-  backdrop-filter: blur(44px) saturate(190%) !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 14px 36px rgba(15, 23, 42, 0.15);
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+  border-color: rgba(15, 23, 42, 0.13) !important;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(
     .high-contrast
   )
   :is(.ag-menu-panel, .app-menu-surface, .app-menu-surface-up) {
-  background-color: rgba(249, 250, 252, 0.93) !important;
+  background-color: rgba(249, 250, 252, 0.94) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: blur(36px) saturate(155%) !important;
-  backdrop-filter: blur(36px) saturate(155%) !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 14px 36px rgba(15, 23, 42, 0.14);
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+  border-color: rgba(15, 23, 42, 0.13) !important;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.13);
 }
 
-/* Elevated Glass Modals, Popups, Command Palette & Slide-Over Drawers */
+/* Elevated Glass Modals, Popups, Command Palette & Slide-Over Drawers
+   Reduced blur, zero color-saturation boost, zero inset top shine. */
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(.high-contrast)
   :is(
     [data-modal-surface="true"],
     [data-testid="command-palette"],
     [data-mobile-drawer="true"] aside
   ) {
-  background-color: rgba(20, 21, 27, 0.56) !important;
+  background-color: rgba(16, 17, 21, 0.82) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: blur(36px) saturate(170%) !important;
-  backdrop-filter: blur(36px) saturate(170%) !important;
-  border-color: rgba(255, 255, 255, 0.16) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 24px 64px rgba(0, 0, 0, 0.48);
+  -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: blur(10px) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.48);
 }
 
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast)
@@ -1565,14 +1555,12 @@ html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.hi
     [data-testid="command-palette"],
     [data-mobile-drawer="true"] aside
   ) {
-  background-color: rgba(22, 23, 29, 0.6) !important;
+  background-color: rgba(18, 19, 24, 0.85) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: blur(32px) saturate(150%) !important;
-  backdrop-filter: blur(32px) saturate(150%) !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 24px 64px rgba(0, 0, 0, 0.46);
+  -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: blur(10px) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(
@@ -1583,14 +1571,12 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-back
     [data-testid="command-palette"],
     [data-mobile-drawer="true"] aside
   ) {
-  background-color: rgba(249, 250, 252, 0.62) !important;
+  background-color: rgba(249, 250, 252, 0.86) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: blur(48px) saturate(185%) !important;
-  backdrop-filter: blur(48px) saturate(185%) !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 24px 60px rgba(15, 23, 42, 0.16);
+  -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: blur(10px) !important;
+  border-color: rgba(15, 23, 42, 0.13) !important;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.15);
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(
@@ -1601,56 +1587,54 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-back
     [data-testid="command-palette"],
     [data-mobile-drawer="true"] aside
   ) {
-  background-color: rgba(248, 249, 252, 0.68) !important;
+  background-color: rgba(248, 249, 252, 0.9) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: blur(40px) saturate(150%) !important;
-  backdrop-filter: blur(40px) saturate(150%) !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 24px 60px rgba(15, 23, 42, 0.15);
+  -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: blur(10px) !important;
+  border-color: rgba(15, 23, 42, 0.13) !important;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.14);
 }
 
 /* Below lg (<1024px), TodoDetailPanel slides OVER the task list as a fixed glass overlay drawer */
 @media (max-width: 1023px) {
   html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(.high-contrast)
     [data-testid="todo-detail-panel"] {
-    background-color: rgba(16, 17, 22, 0.72) !important;
+    background-color: rgba(16, 17, 21, 0.84) !important;
     background-image: none !important;
-    -webkit-backdrop-filter: blur(44px) saturate(185%) !important;
-    backdrop-filter: blur(44px) saturate(185%) !important;
-    border-color: rgba(255, 255, 255, 0.16) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    backdrop-filter: blur(10px) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
   }
 
   html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast)
     [data-testid="todo-detail-panel"] {
-    background-color: rgba(20, 21, 26, 0.72) !important;
+    background-color: rgba(18, 19, 24, 0.86) !important;
     background-image: none !important;
-    -webkit-backdrop-filter: blur(36px) saturate(150%) !important;
-    backdrop-filter: blur(36px) saturate(150%) !important;
-    border-color: rgba(255, 255, 255, 0.15) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    backdrop-filter: blur(10px) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
   }
 
   html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(
       .high-contrast
     )
     [data-testid="todo-detail-panel"] {
-    background-color: rgba(248, 250, 252, 0.66) !important;
+    background-color: rgba(248, 250, 252, 0.86) !important;
     background-image: none !important;
-    -webkit-backdrop-filter: blur(44px) saturate(185%) !important;
-    backdrop-filter: blur(44px) saturate(185%) !important;
-    border-color: rgba(15, 23, 42, 0.14) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    backdrop-filter: blur(10px) !important;
+    border-color: rgba(15, 23, 42, 0.13) !important;
   }
 
   html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(
       .high-contrast
     )
     [data-testid="todo-detail-panel"] {
-    background-color: rgba(248, 249, 252, 0.74) !important;
+    background-color: rgba(248, 249, 252, 0.9) !important;
     background-image: none !important;
-    -webkit-backdrop-filter: blur(36px) saturate(150%) !important;
-    backdrop-filter: blur(36px) saturate(150%) !important;
-    border-color: rgba(15, 23, 42, 0.14) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    backdrop-filter: blur(10px) !important;
+    border-color: rgba(15, 23, 42, 0.13) !important;
   }
 }
 
