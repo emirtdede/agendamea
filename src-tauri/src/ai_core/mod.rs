@@ -348,12 +348,19 @@ impl AiCoreService {
     pub async fn uninstall_managed_package(&self) -> AppResult<(usize, u64)> {
         if self
             .install_running
-            .load(std::sync::atomic::Ordering::SeqCst)
+            .compare_exchange(
+                false,
+                true,
+                std::sync::atomic::Ordering::SeqCst,
+                std::sync::atomic::Ordering::SeqCst,
+            )
+            .is_err()
         {
             return Err(AppError::Validation(
-                "Cannot uninstall while an AI package installation is in progress.".to_string(),
+                "Cannot uninstall while an AI package operation is in progress.".to_string(),
             ));
         }
+        let _guard = ResetFlagOnDrop(&self.install_running);
         self.router.unload_all().await;
         self.router.reset_circuit_breaker();
         self.storage.clear_active_installation()?;
@@ -372,12 +379,19 @@ impl AiCoreService {
     pub fn cleanup_storage(&self) -> AppResult<(usize, u64)> {
         if self
             .install_running
-            .load(std::sync::atomic::Ordering::SeqCst)
+            .compare_exchange(
+                false,
+                true,
+                std::sync::atomic::Ordering::SeqCst,
+                std::sync::atomic::Ordering::SeqCst,
+            )
+            .is_err()
         {
             return Err(AppError::Validation(
                 "Cannot clean AI storage while an installation is in progress.".to_string(),
             ));
         }
+        let _guard = ResetFlagOnDrop(&self.install_running);
         self.storage.cleanup_unused_blobs()
     }
 

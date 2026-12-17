@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File};
-use std::io::{self, Read};
+use std::io::{self, BufReader, BufWriter, Read, Seek, SeekFrom, Write};
 use std::path::{Component, Path, PathBuf};
 
 use flate2::read::DeflateDecoder;
@@ -375,91 +375,95 @@ pub fn sanitize_archive_relative_path(raw: &str) -> AppResult<PathBuf> {
     Ok(clean)
 }
 
-/// Pure-Rust ZIP extractor (STORE + DEFLATE) with Zip-Slip, symlink, entry-count,
-/// CRC-32, and decompressed byte-cap enforcement using zero extra crates.
+/// Pure-Rust streaming ZIP extractor (STORE + DEFLATE) with Zip-Slip, symlink, entry-count,
+/// CRC-32, and decompressed byte-cap enforcement using zero extra crates and bounded RAM.
 pub fn extract_zip_safely(zip_path: &Path, dest_dir: &Path) -> AppResult<usize> {
-    let data = fs::read(zip_path)?;
-    if data.len() < 22 {
+    let mut file = File::open(zip_path)?;
+    let file_len = file.metadata()?.len();
+    if file_len < 22 {
         return Err(AppError::Validation(
             "Invalid ZIP archive (too small)".to_string(),
         ));
     }
 
-    // Locate End of Central Directory (EOCD) signature 0x06054b50
-    let search_start = data.len().saturating_sub(65_557);
-    let eocd_pos = (search_start..=data.len() - 22)
+    // Read only the trailing <= 65,557 bytes to locate End of Central Directory (EOCD 0x06054b50)
+    let tail_len = file_len.min(65_557) as usize;
+    let tail_offset = file_len - tail_len as u64;
+    file.seek(SeekFrom::Start(tail_offset))?;
+    let mut tail = vec![0u8; tail_len];
+    file.read_exact(&mut tail)?;
+
+    let eocd_pos = (0..=tail.len() - 22)
         .rev()
-        .find(|&i| data[i..i + 4] == [0x50, 0x4b, 0x05, 0x06])
+        .find(|&i| tail[i..i + 4] == [0x50, 0x4b, 0x05, 0x06])
         .ok_or_else(|| AppError::Validation("Invalid ZIP archive (missing EOCD)".to_string()))?;
 
-    let total_entries = u16::from_le_bytes([data[eocd_pos + 10], data[eocd_pos + 11]]) as usize;
+    let total_entries = u16::from_le_bytes([tail[eocd_pos + 10], tail[eocd_pos + 11]]) as usize;
+    let cd_size = u32::from_le_bytes([
+        tail[eocd_pos + 12],
+        tail[eocd_pos + 13],
+        tail[eocd_pos + 14],
+        tail[eocd_pos + 15],
+    ]) as u64;
     let cd_offset = u32::from_le_bytes([
-        data[eocd_pos + 16],
-        data[eocd_pos + 17],
-        data[eocd_pos + 18],
-        data[eocd_pos + 19],
-    ]) as usize;
+        tail[eocd_pos + 16],
+        tail[eocd_pos + 17],
+        tail[eocd_pos + 18],
+        tail[eocd_pos + 19],
+    ]) as u64;
 
     if total_entries > MAX_ARCHIVE_ENTRIES {
         return Err(AppError::Validation(format!(
             "Archive exceeds safe entry limit ({total_entries} > {MAX_ARCHIVE_ENTRIES})"
         )));
     }
+    const MAX_CD_BYTES: u64 = 16 * 1024 * 1024;
+    if cd_size > MAX_CD_BYTES || cd_offset.saturating_add(cd_size) > file_len {
+        return Err(AppError::Validation(
+            "Corrupted ZIP central directory bounds".to_string(),
+        ));
+    }
+
+    // Read only the Central Directory metadata (typically a few KB)
+    file.seek(SeekFrom::Start(cd_offset))?;
+    let mut cd = vec![0u8; cd_size as usize];
+    file.read_exact(&mut cd)?;
 
     fs::create_dir_all(dest_dir)?;
     let canonical_dest = dest_dir.canonicalize()?;
 
-    let mut pos = cd_offset;
+    let mut pos = 0usize;
     let mut extracted_files = 0usize;
     let mut total_written = 0u64;
+    let mut copy_buf = vec![0u8; 64 * 1024];
 
     for _ in 0..total_entries {
-        if pos + 46 > data.len() || data[pos..pos + 4] != [0x50, 0x4b, 0x01, 0x02] {
+        if pos + 46 > cd.len() || cd[pos..pos + 4] != [0x50, 0x4b, 0x01, 0x02] {
             return Err(AppError::Validation(
                 "Corrupted ZIP central directory".to_string(),
             ));
         }
-        let compression = u16::from_le_bytes([data[pos + 10], data[pos + 11]]);
-        let expected_crc = u32::from_le_bytes([
-            data[pos + 16],
-            data[pos + 17],
-            data[pos + 18],
-            data[pos + 19],
-        ]);
-        let comp_size = u32::from_le_bytes([
-            data[pos + 20],
-            data[pos + 21],
-            data[pos + 22],
-            data[pos + 23],
-        ]) as usize;
-        let uncomp_size = u32::from_le_bytes([
-            data[pos + 24],
-            data[pos + 25],
-            data[pos + 26],
-            data[pos + 27],
-        ]) as u64;
-        let name_len = u16::from_le_bytes([data[pos + 28], data[pos + 29]]) as usize;
-        let extra_len = u16::from_le_bytes([data[pos + 30], data[pos + 31]]) as usize;
-        let comment_len = u16::from_le_bytes([data[pos + 32], data[pos + 33]]) as usize;
-        let ext_attrs = u32::from_le_bytes([
-            data[pos + 38],
-            data[pos + 39],
-            data[pos + 40],
-            data[pos + 41],
-        ]);
-        let local_header_offset = u32::from_le_bytes([
-            data[pos + 42],
-            data[pos + 43],
-            data[pos + 44],
-            data[pos + 45],
-        ]) as usize;
+        let compression = u16::from_le_bytes([cd[pos + 10], cd[pos + 11]]);
+        let expected_crc =
+            u32::from_le_bytes([cd[pos + 16], cd[pos + 17], cd[pos + 18], cd[pos + 19]]);
+        let comp_size =
+            u32::from_le_bytes([cd[pos + 20], cd[pos + 21], cd[pos + 22], cd[pos + 23]]) as u64;
+        let uncomp_size =
+            u32::from_le_bytes([cd[pos + 24], cd[pos + 25], cd[pos + 26], cd[pos + 27]]) as u64;
+        let name_len = u16::from_le_bytes([cd[pos + 28], cd[pos + 29]]) as usize;
+        let extra_len = u16::from_le_bytes([cd[pos + 30], cd[pos + 31]]) as usize;
+        let comment_len = u16::from_le_bytes([cd[pos + 32], cd[pos + 33]]) as usize;
+        let ext_attrs =
+            u32::from_le_bytes([cd[pos + 38], cd[pos + 39], cd[pos + 40], cd[pos + 41]]);
+        let local_header_offset =
+            u32::from_le_bytes([cd[pos + 42], cd[pos + 43], cd[pos + 44], cd[pos + 45]]) as u64;
 
         let name_start = pos + 46;
         let name_end = name_start + name_len;
-        if name_end > data.len() {
+        if name_end > cd.len() {
             return Err(AppError::Validation("Truncated ZIP entry name".to_string()));
         }
-        let raw_name = std::str::from_utf8(&data[name_start..name_end])
+        let raw_name = std::str::from_utf8(&cd[name_start..name_end])
             .map_err(|_| AppError::Validation("Non-UTF8 ZIP entry name".to_string()))?;
         pos = name_end + extra_len + comment_len;
 
@@ -490,82 +494,115 @@ pub fn extract_zip_safely(zip_path: &Path, dest_dir: &Path) -> AppResult<usize> 
             ));
         }
 
-        if local_header_offset + 30 > data.len()
-            || data[local_header_offset..local_header_offset + 4] != [0x50, 0x4b, 0x03, 0x04]
-        {
+        if local_header_offset.saturating_add(30) > file_len {
             return Err(AppError::Validation("Invalid ZIP local header".to_string()));
         }
-        let l_name_len = u16::from_le_bytes([
-            data[local_header_offset + 26],
-            data[local_header_offset + 27],
-        ]) as usize;
-        let l_extra_len = u16::from_le_bytes([
-            data[local_header_offset + 28],
-            data[local_header_offset + 29],
-        ]) as usize;
-        let payload_start = local_header_offset + 30 + l_name_len + l_extra_len;
-        let payload_end = payload_start + comp_size;
-        if payload_end > data.len() {
+        file.seek(SeekFrom::Start(local_header_offset))?;
+        let mut local_hdr = [0u8; 30];
+        file.read_exact(&mut local_hdr)?;
+        if local_hdr[0..4] != [0x50, 0x4b, 0x03, 0x04] {
+            return Err(AppError::Validation("Invalid ZIP local header".to_string()));
+        }
+        let l_name_len = u16::from_le_bytes([local_hdr[26], local_hdr[27]]) as u64;
+        let l_extra_len = u16::from_le_bytes([local_hdr[28], local_hdr[29]]) as u64;
+        let payload_start = local_header_offset
+            .saturating_add(30)
+            .saturating_add(l_name_len)
+            .saturating_add(l_extra_len);
+        if payload_start.saturating_add(comp_size) > file_len {
             return Err(AppError::Validation(
                 "Truncated ZIP entry payload".to_string(),
             ));
         }
-        let slice = &data[payload_start..payload_end];
+        file.seek(SeekFrom::Start(payload_start))?;
 
-        let decoded: Vec<u8> = match compression {
-            0 => {
-                if slice.len() as u64 > remaining {
-                    return Err(AppError::Validation(
-                        "Archive exceeded safe extraction byte ceiling".to_string(),
-                    ));
-                }
-                slice.to_vec()
-            }
-            8 => {
-                let mut decoder = DeflateDecoder::new(slice);
-                let mut out =
-                    Vec::with_capacity(uncomp_size.min(remaining).min(16 * 1024 * 1024) as usize);
-                decoder
-                    .by_ref()
-                    .take(remaining.saturating_add(1))
-                    .read_to_end(&mut out)?;
-                if out.len() as u64 > remaining {
-                    return Err(AppError::Validation(
-                        "Archive exceeded safe extraction byte ceiling".to_string(),
-                    ));
-                }
-                out
-            }
-            other => {
-                return Err(AppError::Validation(format!(
-                    "Unsupported ZIP compression method: {other}"
-                )));
-            }
-        };
+        if let Some(parent) = out_path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let mut out_file = BufWriter::new(File::create(&out_path)?);
+        let mut crc_hasher = crc32fast::Hasher::new();
+        let mut entry_written = 0u64;
 
-        if decoded.len() as u64 != uncomp_size {
+        let stream_res: AppResult<()> = (|| {
+            match compression {
+                0 => {
+                    if comp_size > remaining {
+                        return Err(AppError::Validation(
+                            "Archive exceeded safe extraction byte ceiling".to_string(),
+                        ));
+                    }
+                    let mut limited = (&mut file).take(comp_size);
+                    loop {
+                        let n = limited.read(&mut copy_buf)?;
+                        if n == 0 {
+                            break;
+                        }
+                        entry_written = entry_written.saturating_add(n as u64);
+                        if entry_written > remaining {
+                            return Err(AppError::Validation(
+                                "Archive exceeded safe extraction byte ceiling".to_string(),
+                            ));
+                        }
+                        crc_hasher.update(&copy_buf[..n]);
+                        out_file.write_all(&copy_buf[..n])?;
+                    }
+                }
+                8 => {
+                    let limited_in = BufReader::new((&mut file).take(comp_size));
+                    let mut decoder = DeflateDecoder::new(limited_in);
+                    loop {
+                        let n = decoder.read(&mut copy_buf)?;
+                        if n == 0 {
+                            break;
+                        }
+                        entry_written = entry_written.saturating_add(n as u64);
+                        if entry_written > remaining {
+                            return Err(AppError::Validation(
+                                "Archive exceeded safe extraction byte ceiling".to_string(),
+                            ));
+                        }
+                        crc_hasher.update(&copy_buf[..n]);
+                        out_file.write_all(&copy_buf[..n])?;
+                    }
+                }
+                other => {
+                    return Err(AppError::Validation(format!(
+                        "Unsupported ZIP compression method: {other}"
+                    )));
+                }
+            }
+            out_file.flush()?;
+            Ok(())
+        })();
+
+        drop(out_file);
+        if let Err(err) = stream_res {
+            let _ = fs::remove_file(&out_path);
+            return Err(err);
+        }
+
+        if entry_written != uncomp_size {
+            let _ = fs::remove_file(&out_path);
             return Err(AppError::Validation(format!(
                 "ZIP entry size mismatch while extracting {raw_name}"
             )));
         }
-        total_written = total_written.saturating_add(decoded.len() as u64);
+        total_written = total_written.saturating_add(entry_written);
         if total_written > MAX_ARCHIVE_EXTRACTED_BYTES {
+            let _ = fs::remove_file(&out_path);
             return Err(AppError::Validation(
                 "Archive exceeded safe extraction byte ceiling".to_string(),
             ));
         }
 
-        let actual_crc = crc32fast::hash(&decoded);
+        let actual_crc = crc_hasher.finalize();
         if actual_crc != expected_crc {
+            let _ = fs::remove_file(&out_path);
             return Err(AppError::Validation(format!(
                 "CRC-32 mismatch while extracting {raw_name}"
             )));
         }
 
-        if let Some(parent) = out_path.parent() {
-            fs::create_dir_all(parent)?;
-        }
-        fs::write(&out_path, &decoded)?;
         extracted_files += 1;
     }
 
@@ -591,4 +628,114 @@ fn find_file_recursive(dir: &Path, target_name: &str, max_depth: usize) -> Optio
         }
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use flate2::Compression;
+    use flate2::write::DeflateEncoder;
+    use tempfile::tempdir;
+
+    fn build_minimal_zip(entries: &[(&str, &[u8], bool)]) -> Vec<u8> {
+        let mut out = Vec::new();
+        let mut central = Vec::new();
+        for &(name, payload, deflate) in entries {
+            let local_offset = out.len() as u32;
+            let crc = crc32fast::hash(payload);
+            let (method, compressed): (u16, Vec<u8>) = if deflate {
+                let mut enc = DeflateEncoder::new(Vec::new(), Compression::default());
+                enc.write_all(payload).unwrap();
+                (8, enc.finish().unwrap())
+            } else {
+                (0, payload.to_vec())
+            };
+            let name_bytes = name.as_bytes();
+            // Local file header
+            out.extend_from_slice(&[0x50, 0x4b, 0x03, 0x04]);
+            out.extend_from_slice(&20u16.to_le_bytes());
+            out.extend_from_slice(&0u16.to_le_bytes());
+            out.extend_from_slice(&method.to_le_bytes());
+            out.extend_from_slice(&0u16.to_le_bytes());
+            out.extend_from_slice(&0u16.to_le_bytes());
+            out.extend_from_slice(&crc.to_le_bytes());
+            out.extend_from_slice(&(compressed.len() as u32).to_le_bytes());
+            out.extend_from_slice(&(payload.len() as u32).to_le_bytes());
+            out.extend_from_slice(&(name_bytes.len() as u16).to_le_bytes());
+            out.extend_from_slice(&0u16.to_le_bytes());
+            out.extend_from_slice(name_bytes);
+            out.extend_from_slice(&compressed);
+
+            // Central directory header
+            central.extend_from_slice(&[0x50, 0x4b, 0x01, 0x02]);
+            central.extend_from_slice(&20u16.to_le_bytes());
+            central.extend_from_slice(&20u16.to_le_bytes());
+            central.extend_from_slice(&0u16.to_le_bytes());
+            central.extend_from_slice(&method.to_le_bytes());
+            central.extend_from_slice(&0u16.to_le_bytes());
+            central.extend_from_slice(&0u16.to_le_bytes());
+            central.extend_from_slice(&crc.to_le_bytes());
+            central.extend_from_slice(&(compressed.len() as u32).to_le_bytes());
+            central.extend_from_slice(&(payload.len() as u32).to_le_bytes());
+            central.extend_from_slice(&(name_bytes.len() as u16).to_le_bytes());
+            central.extend_from_slice(&0u16.to_le_bytes());
+            central.extend_from_slice(&0u16.to_le_bytes());
+            central.extend_from_slice(&0u16.to_le_bytes());
+            central.extend_from_slice(&0u16.to_le_bytes());
+            central.extend_from_slice(&0u32.to_le_bytes());
+            central.extend_from_slice(&local_offset.to_le_bytes());
+            central.extend_from_slice(name_bytes);
+        }
+        let cd_offset = out.len() as u32;
+        let cd_size = central.len() as u32;
+        out.extend_from_slice(&central);
+        // EOCD
+        out.extend_from_slice(&[0x50, 0x4b, 0x05, 0x06]);
+        out.extend_from_slice(&0u16.to_le_bytes());
+        out.extend_from_slice(&0u16.to_le_bytes());
+        out.extend_from_slice(&(entries.len() as u16).to_le_bytes());
+        out.extend_from_slice(&(entries.len() as u16).to_le_bytes());
+        out.extend_from_slice(&cd_size.to_le_bytes());
+        out.extend_from_slice(&cd_offset.to_le_bytes());
+        out.extend_from_slice(&0u16.to_le_bytes());
+        out
+    }
+
+    #[test]
+    fn streaming_zip_extractor_handles_store_deflate_and_blocks_zip_slip() {
+        let dir = tempdir().unwrap();
+        let good_zip = dir.path().join("good.zip");
+        fs::write(
+            &good_zip,
+            build_minimal_zip(&[
+                ("bin/hello.txt", b"stored payload 12345", false),
+                (
+                    "bin/world.txt",
+                    b"deflated payload repeated repeated repeated",
+                    true,
+                ),
+            ]),
+        )
+        .unwrap();
+
+        let dest = dir.path().join("out");
+        let count = extract_zip_safely(&good_zip, &dest).unwrap();
+        assert_eq!(count, 2);
+        assert_eq!(
+            fs::read_to_string(dest.join("bin").join("hello.txt")).unwrap(),
+            "stored payload 12345"
+        );
+        assert_eq!(
+            fs::read_to_string(dest.join("bin").join("world.txt")).unwrap(),
+            "deflated payload repeated repeated repeated"
+        );
+
+        let evil_zip = dir.path().join("evil.zip");
+        fs::write(
+            &evil_zip,
+            build_minimal_zip(&[("../escape.txt", b"pwned", false)]),
+        )
+        .unwrap();
+        assert!(extract_zip_safely(&evil_zip, &dir.path().join("safe")).is_err());
+    }
 }

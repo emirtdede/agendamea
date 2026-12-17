@@ -679,7 +679,12 @@ pub fn show_native_notification(
             let intent = target_todo_id
                 .clone()
                 .map(|id| PendingUiIntent::FocusTodo { todo_id: id });
-            show_main_window_with_intent(&app_handle, intent);
+            // WinRT Toast activation fires on an MTA background thread; dispatch window creation
+            // and Win32 STA COM calls strictly onto the Tauri main UI thread.
+            let app_for_main = app_handle.clone();
+            let _ = app_handle.run_on_main_thread(move || {
+                show_main_window_with_intent(&app_for_main, intent);
+            });
             Ok(())
         });
 

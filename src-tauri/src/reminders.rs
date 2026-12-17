@@ -544,6 +544,21 @@ pub fn evaluate_reminders_and_next_wake(
                         desktop_delivered: false,
                     });
                 }
+            } else if diff_secs < -86_400 && target_date < today_str.as_str() && any_due {
+                let key = format!("overdue:{}:{}", todo.id, today_str);
+                if sent_keys.insert(key.clone()) {
+                    new_sent_keys.push(key.clone());
+                    fired.push(FiredReminderEvent {
+                        event_type: "taskDue".to_string(),
+                        reminder_key: key,
+                        title: due_title.clone(),
+                        body: format!("{} ({:02}:{:02})", todo.title, hh, mm),
+                        todo_id: Some(todo.id.clone()),
+                        send_in_app: due_in_app,
+                        send_desktop: due_desktop && !quiet_now,
+                        desktop_delivered: false,
+                    });
+                }
             }
         } else if target_date < today_str.as_str() {
             if any_due {
@@ -753,5 +768,42 @@ mod tests {
         assert!(res.fired[0].send_in_app);
         assert!(!res.fired[0].send_desktop);
         assert!(res.next_wake_delay.is_some());
+    }
+
+    #[test]
+    fn timed_task_overdue_more_than_24_hours_fires_overdue_reminder() {
+        let mut channels = BTreeMap::new();
+        channels.insert("taskUpcoming".to_string(), "both".to_string());
+        channels.insert("taskDue".to_string(), "both".to_string());
+        let settings = AppSettings {
+            language: "en".to_string(),
+            notification_channels: Some(channels),
+            ..Default::default()
+        };
+        // Due 2 days ago at 09:30 -> diff_secs < -86_400
+        let todo = sample_row("t-overdue", Some("2026-12-14"), Some("09:30"));
+        let mut sent = HashSet::new();
+
+        let res = evaluate_reminders_and_next_wake(
+            std::slice::from_ref(&todo),
+            &settings,
+            &TrayLabels::default(),
+            &mut sent,
+            datetime!(2026-12-16 12:00:00 +03:00),
+        );
+        assert_eq!(res.fired.len(), 1);
+        assert_eq!(res.fired[0].event_type, "taskDue");
+        assert_eq!(res.fired[0].reminder_key, "overdue:t-overdue:2026-12-16");
+        assert!(res.fired[0].body.contains("09:30"));
+
+        // Second evaluation same day must not re-fire
+        let res2 = evaluate_reminders_and_next_wake(
+            &[todo],
+            &settings,
+            &TrayLabels::default(),
+            &mut sent,
+            datetime!(2026-12-16 14:00:00 +03:00),
+        );
+        assert!(res2.fired.is_empty());
     }
 }

@@ -1,14 +1,12 @@
-use std::fs::{self, OpenOptions};
-use std::io::Write;
+use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::time_util::{crash_filename_stamp_and_iso, now_utc_iso_millis};
+use crate::time_util::crash_filename_stamp_and_iso;
 
 const MAX_CRASH_REPORTS: usize = 10;
-const MAX_LOG_BYTES: u64 = 2 * 1024 * 1024;
 const MAX_CRASH_CONTEXT_BYTES: usize = 16 * 1024;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -91,28 +89,6 @@ pub fn logs_dir(data_dir: &Path) -> PathBuf {
     data_dir.join("logs")
 }
 
-pub fn append_log_line(data_dir: &Path, level: &str, message: &str) {
-    let dir = logs_dir(data_dir);
-    if fs::create_dir_all(&dir).is_err() {
-        return;
-    }
-    let log_file = dir.join("agendamea.log");
-    if let Ok(meta) = fs::metadata(&log_file)
-        && meta.len() > MAX_LOG_BYTES
-    {
-        let rotated = dir.join("agendamea.prev.log");
-        let _ = fs::rename(&log_file, rotated);
-    }
-    let line = json!({
-        "ts": now_utc_iso_millis(),
-        "level": level,
-        "msg": redact_sensitive(message),
-    });
-    if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(&log_file) {
-        let _ = writeln!(file, "{line}");
-    }
-}
-
 pub fn write_crash_report(data_dir: &Path, input: &CrashReportInput) -> bool {
     let dir = crashes_dir(data_dir);
     if fs::create_dir_all(&dir).is_err() {
@@ -132,36 +108,11 @@ pub fn write_crash_report(data_dir: &Path, input: &CrashReportInput) -> bool {
     let Ok(serialized) = serde_json::to_string_pretty(&payload) else {
         return false;
     };
-    if fs::write(dir.join(file_name), serialized).is_err() {
+    if crate::fs_util::atomic_write_str(&dir.join(file_name), &serialized).is_err() {
         return false;
     }
     prune_crash_reports(&dir);
     true
-}
-
-#[cfg(test)]
-pub fn list_crash_reports(data_dir: &Path) -> Vec<Value> {
-    let dir = crashes_dir(data_dir);
-    let Ok(entries) = fs::read_dir(&dir) else {
-        return Vec::new();
-    };
-    let mut files: Vec<PathBuf> = entries
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| p.extension().and_then(|e| e.to_str()) == Some("json"))
-        .collect();
-    files.sort();
-    files.reverse();
-
-    let mut reports = Vec::new();
-    for path in files.into_iter().take(MAX_CRASH_REPORTS) {
-        if let Ok(raw) = fs::read_to_string(&path)
-            && let Ok(val) = serde_json::from_str::<Value>(&raw)
-        {
-            reports.push(val);
-        }
-    }
-    reports
 }
 
 fn prune_crash_reports(dir: &Path) {

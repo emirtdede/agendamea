@@ -1,7 +1,6 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -112,6 +111,10 @@ impl CloudSyncService {
         requested_folder: Option<&str>,
         auto_sync: Option<bool>,
     ) -> AppResult<OneDriveStatus> {
+        let _guard = self
+            .write_lock
+            .lock()
+            .map_err(|_| AppError::Internal("Cloud sync mutex poisoned".to_string()))?;
         let folder = match requested_folder.map(str::trim).filter(|s| !s.is_empty()) {
             Some(raw) => assert_safe_local_sync_folder(raw)?,
             None => self.detect_default_folder(),
@@ -141,7 +144,7 @@ impl CloudSyncService {
             return self.resolve_status();
         }
 
-        self.write_snapshot(Some(&folder), true)
+        self.write_snapshot_locked(Some(&folder), true)
     }
 
     pub fn disconnect(&self) -> AppResult<OneDriveStatus> {
@@ -166,6 +169,10 @@ impl CloudSyncService {
     }
 
     pub fn sync_pull(&self) -> AppResult<(OneDriveStatus, BootstrapPayload)> {
+        let _guard = self
+            .write_lock
+            .lock()
+            .map_err(|_| AppError::Internal("Cloud sync mutex poisoned".to_string()))?;
         let settings = self.db.get_settings()?;
         let (folder, connected) =
             self.resolve_validated_folder(settings.onedrive_custom_path.as_deref())?;
@@ -217,6 +224,10 @@ impl CloudSyncService {
         &self,
         raw_file_name: &str,
     ) -> AppResult<(OneDriveStatus, BootstrapPayload)> {
+        let _guard = self
+            .write_lock
+            .lock()
+            .map_err(|_| AppError::Internal("Cloud sync mutex poisoned".to_string()))?;
         let clean = raw_file_name.trim();
         if clean.is_empty()
             || clean.contains('/')
@@ -260,7 +271,14 @@ impl CloudSyncService {
             .write_lock
             .lock()
             .map_err(|_| AppError::Internal("Cloud sync mutex poisoned".to_string()))?;
+        self.write_snapshot_locked(target_folder, allow_empty_overwrite)
+    }
 
+    fn write_snapshot_locked(
+        &self,
+        target_folder: Option<&Path>,
+        allow_empty_overwrite: bool,
+    ) -> AppResult<OneDriveStatus> {
         let settings = self.db.get_settings()?;
         let folder = match target_folder {
             Some(p) => assert_safe_local_sync_folder(&p.to_string_lossy())?,
@@ -315,7 +333,7 @@ impl CloudSyncService {
                 .as_ref()
                 .is_some_and(|e| e.file_path == sync_file)
         {
-            let _ = fs::copy(&sync_file, &prev_file);
+            let _ = crate::fs_util::atomic_copy_file(&sync_file, &prev_file);
         }
 
         let json_text = serde_json::to_string_pretty(&payload)
@@ -343,21 +361,7 @@ impl CloudSyncService {
 }
 
 pub fn atomic_write_json_file(target_path: &Path, json_text: &str) -> AppResult<()> {
-    let ts = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    let mut tmp_os = target_path.as_os_str().to_os_string();
-    tmp_os.push(format!(".tmp-{}-{ts}", std::process::id()));
-    let tmp_path = PathBuf::from(tmp_os);
-
-    fs::write(&tmp_path, json_text.as_bytes())?;
-    if fs::rename(&tmp_path, target_path).is_err() {
-        let copy_res = fs::copy(&tmp_path, target_path);
-        let _ = fs::remove_file(&tmp_path);
-        copy_res?;
-    }
-    Ok(())
+    crate::fs_util::atomic_write_str(target_path, json_text)
 }
 
 fn payload_content_digest(payload: &Value) -> [u8; 32] {
@@ -437,8 +441,13 @@ fn list_candidate_files(folder: &Path) -> Vec<PathBuf> {
     ordered
 }
 
+const MAX_CLOUD_BACKUP_BYTES: u64 = 10 * 1024 * 1024;
+
 fn parse_backup_file(file_path: &Path) -> Option<ParsedBackupFile> {
     let meta = fs::metadata(file_path).ok()?;
+    if meta.len() == 0 || meta.len() > MAX_CLOUD_BACKUP_BYTES {
+        return None;
+    }
     let raw = fs::read_to_string(file_path).ok()?;
     if raw.trim().is_empty() {
         return None;
@@ -665,5 +674,14 @@ mod tests {
         let third_raw = fs::read_to_string(&primary).unwrap();
         assert_ne!(first_raw, third_raw);
         assert!(sync_dir.join(PREVIOUS_SYNC_FILE).exists());
+    }
+
+    #[test]
+    fn parse_backup_file_rejects_oversized_payload_without_oom() {
+        let dir = tempdir().unwrap();
+        let big = dir.path().join("agendamea-onedrive-sync.json");
+        let f = fs::File::create(&big).unwrap();
+        f.set_len(MAX_CLOUD_BACKUP_BYTES + 1).unwrap();
+        assert!(parse_backup_file(&big).is_none());
     }
 }

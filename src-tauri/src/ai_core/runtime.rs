@@ -112,6 +112,8 @@ struct ManagedLlamaServer {
 ///   high-resource global languages -> Whisper Large-v3-Turbo (`whisper.cpp`)
 pub struct InferenceRouter {
     llama_proc: tokio::sync::Mutex<Option<ManagedLlamaServer>>,
+    llama_in_flight: tokio::sync::Mutex<()>,
+    embed_cache_lock: tokio::sync::Mutex<()>,
     active_llama_pid: AtomicU32,
     consecutive_failures: Mutex<u8>,
 }
@@ -126,6 +128,8 @@ impl InferenceRouter {
     pub fn new() -> Self {
         Self {
             llama_proc: tokio::sync::Mutex::new(None),
+            llama_in_flight: tokio::sync::Mutex::new(()),
+            embed_cache_lock: tokio::sync::Mutex::new(()),
             active_llama_pid: AtomicU32::new(0),
             consecutive_failures: Mutex::new(0),
         }
@@ -166,6 +170,10 @@ impl InferenceRouter {
 
     /// Unloads idle local server if unused longer than `idle_unload_seconds`.
     pub async fn unload_if_idle(&self, idle_unload_seconds: u64) {
+        // Never kill an active `llama-server.exe` while an HTTP inference request is in flight.
+        let Ok(_infer_guard) = self.llama_in_flight.try_lock() else {
+            return;
+        };
         let mut guard = self.llama_proc.lock().await;
         if let Some(ref srv) = *guard
             && srv.last_used.elapsed() >= Duration::from_secs(idle_unload_seconds.max(30))
@@ -391,6 +399,7 @@ impl InferenceRouter {
             AppError::NotFound("Task Assistant model file missing on disk; run Repair.".to_string())
         })?;
 
+        let _infer_guard = self.llama_in_flight.lock().await;
         let (port, api_key) = self
             .ensure_llama_server(storage, binding, &model_path, false, prefs)
             .await?;
@@ -796,11 +805,12 @@ impl InferenceRouter {
                 AppError::NotFound("Whisper model file missing on disk; run Repair.".to_string())
             })?;
 
+        let whisper_lang = resolve_whisper_language_arg(lang_base);
         let mut cmd = tokio::process::Command::new(whisper_exe);
         cmd.arg("-m")
             .arg(whisper_model)
             .arg("-l")
-            .arg(lang_base)
+            .arg(whisper_lang)
             .arg("-t")
             .arg(whisper_binding.threads.max(2).to_string())
             .arg("-nt")
@@ -878,13 +888,15 @@ impl InferenceRouter {
             });
         }
 
-        let (provider_used, model_id, model_label, port_opt) = if prefs.mode
+        let _embed_cache_guard = self.embed_cache_lock.lock().await;
+        let (_llama_guard, provider_used, model_id, model_label, port_opt) = if prefs.mode
             == AiManagementMode::CustomProvider
         {
             let m = provider.semantic_search_model.as_deref().ok_or_else(|| {
                 AppError::NotFound("No Ollama embedding model configured.".to_string())
             })?;
             (
+                None,
                 "ollama".to_string(),
                 format!("ollama:{m}"),
                 m.to_string(),
@@ -913,10 +925,12 @@ impl InferenceRouter {
             let path = storage.resolve_asset_path(&asset.asset_id).ok_or_else(|| {
                 AppError::NotFound("Embedding model file missing on disk.".to_string())
             })?;
+            let infer_guard = self.llama_in_flight.lock().await;
             let (port, api_key) = self
                 .ensure_llama_server(storage, bind, &path, true, prefs)
                 .await?;
             (
+                Some(infer_guard),
                 "managed_llama_cpp".to_string(),
                 bind.variant_id.clone(),
                 bind.display_name.clone(),
@@ -1035,6 +1049,85 @@ impl InferenceRouter {
             model_used: model_label,
             latency_ms: start.elapsed().as_millis() as u64,
         })
+    }
+}
+
+/// Maps normalized app language codes to Whisper.cpp's supported 99-language CLI `-l` table.
+/// Languages outside Whisper's native table (e.g., Kyrgyz `ky`) safely fall back to `"auto"`
+/// instead of failing `whisper-cli.exe` with an unknown language code error.
+pub(crate) fn resolve_whisper_language_arg(lang_base: &str) -> &'static str {
+    match lang_base {
+        "en" => "en",
+        "zh" => "zh",
+        "de" => "de",
+        "es" => "es",
+        "ru" => "ru",
+        "ko" => "ko",
+        "fr" => "fr",
+        "ja" => "ja",
+        "pt" => "pt",
+        "tr" => "tr",
+        "pl" => "pl",
+        "ca" => "ca",
+        "nl" => "nl",
+        "ar" => "ar",
+        "sv" => "sv",
+        "it" => "it",
+        "id" => "id",
+        "hi" => "hi",
+        "fi" => "fi",
+        "vi" => "vi",
+        "he" => "he",
+        "uk" => "uk",
+        "el" => "el",
+        "ms" => "ms",
+        "cs" => "cs",
+        "ro" => "ro",
+        "da" => "da",
+        "hu" => "hu",
+        "ta" => "ta",
+        "no" | "nb" => "no",
+        "th" => "th",
+        "ur" => "ur",
+        "hr" => "hr",
+        "bg" => "bg",
+        "lt" => "lt",
+        "ml" => "ml",
+        "cy" => "cy",
+        "sk" => "sk",
+        "te" => "te",
+        "fa" => "fa",
+        "lv" => "lv",
+        "bn" => "bn",
+        "sr" => "sr",
+        "az" => "az",
+        "sl" => "sl",
+        "kn" => "kn",
+        "et" => "et",
+        "mk" => "mk",
+        "eu" => "eu",
+        "is" => "is",
+        "hy" => "hy",
+        "ne" => "ne",
+        "bs" => "bs",
+        "kk" => "kk",
+        "sq" => "sq",
+        "sw" => "sw",
+        "gl" => "gl",
+        "mr" => "mr",
+        "pa" => "pa",
+        "si" => "si",
+        "km" => "km",
+        "lo" => "lo",
+        "ka" => "ka",
+        "uz" => "uz",
+        "am" => "am",
+        "af" => "af",
+        "my" => "my",
+        "tl" => "tl",
+        "gu" => "gu",
+        "tk" => "tk",
+        _ => "auto",
     }
 }
 
@@ -1311,4 +1404,19 @@ fn parse_sherpa_output(stdout: &str, stderr: &str) -> String {
         }
     }
     stdout.trim().to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn whisper_language_arg_maps_unsupported_kyrgyz_to_auto() {
+        assert_eq!(resolve_whisper_language_arg("ky"), "auto");
+        assert_eq!(resolve_whisper_language_arg("xx"), "auto");
+        assert_eq!(resolve_whisper_language_arg("tr"), "tr");
+        assert_eq!(resolve_whisper_language_arg("en"), "en");
+        assert_eq!(resolve_whisper_language_arg("nb"), "no");
+        assert_eq!(resolve_whisper_language_arg("zh"), "zh");
+    }
 }

@@ -544,33 +544,23 @@ pub fn clear_completed(conn: &mut Connection, category_id: Option<&str>) -> AppR
     let now = now_utc_iso_millis();
     let mut trashed: Vec<Todo> = match category_id.filter(|s| !s.trim().is_empty()) {
         Some(cid) => {
-            tx.execute(
-                "UPDATE todos SET deleted_at = ?1, updated_at = ?1
-                 WHERE completed = 1 AND deleted_at IS NULL AND category_id = ?2",
-                params![now, cid],
-            )?;
             let mut stmt = tx.prepare(
-                "SELECT id, title, notes, completed, important, pinned, priority,
-                        start_date, due_date, due_time, tags, category_id,
-                        sort_order, created_at, updated_at, deleted_at
-                 FROM todos
-                 WHERE deleted_at = ?1 AND category_id = ?2",
+                "UPDATE todos SET deleted_at = ?1, updated_at = ?1
+                 WHERE completed = 1 AND deleted_at IS NULL AND category_id = ?2
+                 RETURNING id, title, notes, completed, important, pinned, priority,
+                           start_date, due_date, due_time, tags, category_id,
+                           sort_order, created_at, updated_at, deleted_at",
             )?;
             let rows = stmt.query_map(params![now, cid], map_todo_row)?;
             rows.collect::<Result<Vec<_>, _>>()?
         }
         None => {
-            tx.execute(
-                "UPDATE todos SET deleted_at = ?1, updated_at = ?1
-                 WHERE completed = 1 AND deleted_at IS NULL",
-                params![now],
-            )?;
             let mut stmt = tx.prepare(
-                "SELECT id, title, notes, completed, important, pinned, priority,
-                        start_date, due_date, due_time, tags, category_id,
-                        sort_order, created_at, updated_at, deleted_at
-                 FROM todos
-                 WHERE deleted_at = ?1",
+                "UPDATE todos SET deleted_at = ?1, updated_at = ?1
+                 WHERE completed = 1 AND deleted_at IS NULL
+                 RETURNING id, title, notes, completed, important, pinned, priority,
+                           start_date, due_date, due_time, tags, category_id,
+                           sort_order, created_at, updated_at, deleted_at",
             )?;
             let rows = stmt.query_map(params![now], map_todo_row)?;
             rows.collect::<Result<Vec<_>, _>>()?

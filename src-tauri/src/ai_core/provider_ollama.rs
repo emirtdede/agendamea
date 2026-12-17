@@ -1,3 +1,4 @@
+use std::sync::OnceLock;
 use std::time::Duration;
 
 use futures_util::StreamExt;
@@ -62,13 +63,15 @@ pub fn validate_ollama_url(raw_url: &str, allow_remote_host: bool) -> AppResult<
     Ok(canonical)
 }
 
-fn build_client(timeout_secs: u64) -> AppResult<reqwest::Client> {
-    reqwest::Client::builder()
-        .timeout(Duration::from_secs(timeout_secs))
-        .redirect(reqwest::redirect::Policy::none())
-        .no_proxy()
-        .build()
-        .map_err(|e| AppError::Internal(format!("HTTP client init failed: {e}")))
+fn shared_ollama_client() -> &'static reqwest::Client {
+    static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
+    CLIENT.get_or_init(|| {
+        reqwest::Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
+            .no_proxy()
+            .build()
+            .unwrap_or_else(|_| reqwest::Client::new())
+    })
 }
 
 /// Probes an Ollama server, verifies its version, lists installed models, and queries `/api/show`
@@ -78,10 +81,14 @@ pub async fn probe_ollama(mut binding: ProviderBinding) -> AppResult<ProviderBin
     binding.base_url = base_url.clone();
     binding.last_checked_at = Some(now_iso_utc());
 
-    let client = build_client(6)?;
+    let client = shared_ollama_client();
 
     // 1. Check /api/version
-    let version_resp = client.get(format!("{base_url}/api/version")).send().await;
+    let version_resp = client
+        .get(format!("{base_url}/api/version"))
+        .timeout(Duration::from_secs(6))
+        .send()
+        .await;
     let version = match version_resp {
         Ok(resp) if resp.status().is_success() => resp
             .json::<Value>()
@@ -94,10 +101,10 @@ pub async fn probe_ollama(mut binding: ProviderBinding) -> AppResult<ProviderBin
             binding.last_error = Some(format!("Ollama returned HTTP {}", resp.status().as_u16()));
             return Ok(binding);
         }
-        Err(e) => {
+        Err(_) => {
             binding.connected = false;
             binding.models.clear();
-            binding.last_error = Some(format!("Ollama not reachable at {base_url}: {e}"));
+            binding.last_error = Some("Ollama server is not reachable.".to_string());
             return Ok(binding);
         }
     };
@@ -105,9 +112,10 @@ pub async fn probe_ollama(mut binding: ProviderBinding) -> AppResult<ProviderBin
     // 2. Fetch /api/tags
     let tags_resp = client
         .get(format!("{base_url}/api/tags"))
+        .timeout(Duration::from_secs(6))
         .send()
         .await
-        .map_err(|e| AppError::Internal(format!("Ollama /api/tags failed: {e}")))?;
+        .map_err(|_| AppError::Internal("Ollama server is not reachable.".to_string()))?;
 
     if !tags_resp.status().is_success() {
         binding.connected = false;
@@ -222,6 +230,7 @@ async fn inspect_ollama_model_show(
 ) -> (Vec<String>, bool) {
     let resp = client
         .post(format!("{base_url}/api/show"))
+        .timeout(Duration::from_secs(6))
         .json(&json!({ "model": model_name }))
         .send()
         .await;
@@ -282,9 +291,10 @@ pub async fn test_ollama_model_health(
 ) -> AppResult<u64> {
     let base_url = validate_ollama_url(&binding.base_url, binding.allow_remote_host)?;
     let start = std::time::Instant::now();
-    let client = build_client(25)?;
+    let client = shared_ollama_client();
     let resp = client
         .post(format!("{base_url}/api/chat"))
+        .timeout(Duration::from_secs(25))
         .json(&json!({
             "model": model_name,
             "stream": false,
@@ -295,7 +305,7 @@ pub async fn test_ollama_model_health(
         }))
         .send()
         .await
-        .map_err(|e| AppError::Internal(format!("Ollama health test failed: {e}")))?;
+        .map_err(|_| AppError::Internal("Ollama health test failed.".to_string()))?;
 
     if !resp.status().is_success() {
         return Err(AppError::Internal(format!(
@@ -315,7 +325,7 @@ pub async fn ollama_chat_completion(
     json_mode: bool,
 ) -> AppResult<String> {
     let base_url = validate_ollama_url(&binding.base_url, binding.allow_remote_host)?;
-    let client = build_client(60)?;
+    let client = shared_ollama_client();
 
     let mut payload = json!({
         "model": model_name,
@@ -335,10 +345,11 @@ pub async fn ollama_chat_completion(
 
     let resp = client
         .post(format!("{base_url}/api/chat"))
+        .timeout(Duration::from_secs(60))
         .json(&payload)
         .send()
         .await
-        .map_err(|e| AppError::Internal(format!("Ollama chat inference failed: {e}")))?;
+        .map_err(|_| AppError::Internal("Ollama chat inference failed.".to_string()))?;
 
     if !resp.status().is_success() {
         return Err(AppError::Internal(format!(
@@ -365,17 +376,18 @@ pub async fn ollama_embed_texts(
     inputs: &[String],
 ) -> AppResult<Vec<Vec<f32>>> {
     let base_url = validate_ollama_url(&binding.base_url, binding.allow_remote_host)?;
-    let client = build_client(30)?;
+    let client = shared_ollama_client();
 
     let resp = client
         .post(format!("{base_url}/api/embed"))
+        .timeout(Duration::from_secs(30))
         .json(&json!({
             "model": model_name,
             "input": inputs
         }))
         .send()
         .await
-        .map_err(|e| AppError::Internal(format!("Ollama embedding request failed: {e}")))?;
+        .map_err(|_| AppError::Internal("Ollama embedding request failed.".to_string()))?;
 
     if !resp.status().is_success() {
         return Err(AppError::Internal(format!(
