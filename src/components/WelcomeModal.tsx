@@ -35,11 +35,19 @@ export function WelcomeModal({ onComplete, isClosing = false }: WelcomeModalProp
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
       const target = e.target as HTMLElement | null;
       const isInput =
-        target?.tagName === 'INPUT' ||
-        target?.tagName === 'TEXTAREA' ||
-        target?.tagName === 'SELECT';
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable ||
+          Boolean(
+            target.closest(
+              '[role="slider"], [role="listbox"], [role="combobox"], [contenteditable="true"]',
+            ),
+          ));
 
       if (e.key === 'Escape') {
         e.preventDefault();

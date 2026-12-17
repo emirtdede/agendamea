@@ -41,6 +41,34 @@ interface UseTodoWorkspaceDataOptions {
   }) => void;
 }
 
+const CACHED_APPEARANCE_STORAGE_KEYS = [
+  'agendamea-theme-mode',
+  'agendamea-theme-id',
+  'agendamea-window-backdrop',
+  'agendamea-theme-backdrop',
+  'agendamea-theme-backdrop-active',
+  'agendamea-theme-gradient',
+  'agendamea-theme-gradient-active',
+  'agendamea-theme-tokens',
+  'agendamea-app-icon-tokens',
+  'agendamea-custom-theme-color',
+  'agendamea-priority-colors',
+  'agendamea-zoom-percent',
+  'agendamea-high-contrast',
+  'agendamea-reduced-motion',
+  'agendamea-sidebar-collapsed',
+] as const;
+
+function clearCachedAppearanceStorage(): void {
+  try {
+    for (const key of CACHED_APPEARANCE_STORAGE_KEYS) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 /**
  * Owns workspace todos, categories, trash, bootstrap loading, OneDrive recovery prompt,
  * and optimistic CRUD mutations with monotonic sequence barriers against stale responses.
@@ -78,6 +106,8 @@ export function useTodoWorkspaceData({
   const pendingDeletesRef = useRef<Map<string, Promise<boolean>>>(new Map());
   const pendingSubtaskDeletesRef = useRef<Set<string>>(new Set());
   const isEmptyingTrashRef = useRef(false);
+  const isRestoringOneDriveRef = useRef(false);
+  const isRestoringTrashRef = useRef(false);
   const pendingTrashOpsRef = useRef<Set<string>>(new Set());
   const todosRef = useRef(todos);
   todosRef.current = todos;
@@ -214,7 +244,7 @@ export function useTodoWorkspaceData({
           setLoadError(formatUiError(err, tRef.current.loadFailedError));
         }
       } finally {
-        if (isMountedRef.current && seq === loadSeqRef.current && !silent) {
+        if (isMountedRef.current && seq === loadSeqRef.current) {
           setIsLoading(false);
         }
       }
@@ -599,21 +629,7 @@ export function useTodoWorkspaceData({
       setTrashedCategories(fresh.trashedCategories);
       setTrashedTodos(fresh.trashedTodos);
       if (resetSettings) {
-        try {
-          localStorage.removeItem('agendamea-theme-mode');
-          localStorage.removeItem('agendamea-theme-id');
-          localStorage.removeItem('agendamea-theme-gradient');
-          localStorage.removeItem('agendamea-theme-gradient-active');
-          localStorage.removeItem('agendamea-theme-tokens');
-          localStorage.removeItem('agendamea-app-icon-tokens');
-          localStorage.removeItem('agendamea-custom-theme-color');
-          localStorage.removeItem('agendamea-priority-colors');
-          localStorage.removeItem('agendamea-zoom-percent');
-          localStorage.removeItem('agendamea-high-contrast');
-          localStorage.removeItem('agendamea-reduced-motion');
-        } catch {
-          // Ignore storage errors
-        }
+        clearCachedAppearanceStorage();
         preferencesStore.applyRestored(fresh.settings);
         hydrateDomainStores(fresh.settings, { fallbackShortcuts: true, syncElectron: true });
       }
@@ -624,28 +640,15 @@ export function useTodoWorkspaceData({
 
   const handleResetSettingsOnly = useCallback(async () => {
     const fresh = await api.resetSettingsOnly();
-    try {
-      localStorage.removeItem('agendamea-theme-mode');
-      localStorage.removeItem('agendamea-theme-id');
-      localStorage.removeItem('agendamea-theme-gradient');
-      localStorage.removeItem('agendamea-theme-gradient-active');
-      localStorage.removeItem('agendamea-theme-tokens');
-      localStorage.removeItem('agendamea-app-icon-tokens');
-      localStorage.removeItem('agendamea-custom-theme-color');
-      localStorage.removeItem('agendamea-priority-colors');
-      localStorage.removeItem('agendamea-zoom-percent');
-      localStorage.removeItem('agendamea-high-contrast');
-      localStorage.removeItem('agendamea-reduced-motion');
-    } catch {
-      // Ignore storage errors
-    }
+    clearCachedAppearanceStorage();
     preferencesStore.applyRestored(fresh.settings);
     hydrateDomainStores(fresh.settings, { fallbackShortcuts: true, syncElectron: true });
     showInfoToast(tRef.current.resetSettingsOnlyDoneToast, 'info');
   }, [hydrateDomainStores, showInfoToast, tRef]);
 
   const handleRestoreOneDriveFromBanner = useCallback(async () => {
-    if (isRestoringOneDrivePrompt) return;
+    if (isRestoringOneDriveRef.current) return;
+    isRestoringOneDriveRef.current = true;
     setIsRestoringOneDrivePrompt(true);
     try {
       const { bootstrap } = await api.syncOneDrivePull();
@@ -663,11 +666,11 @@ export function useTodoWorkspaceData({
     } catch (err) {
       showInfoToast(formatUiError(err), 'error');
     } finally {
-      setIsRestoringOneDrivePrompt(false);
+      isRestoringOneDriveRef.current = false;
+      if (isMountedRef.current) setIsRestoringOneDrivePrompt(false);
     }
   }, [
     dispatchCloudSyncNotification,
-    isRestoringOneDrivePrompt,
     handleApplyRestoredBootstrap,
     showInfoToast,
     formatUiError,
@@ -681,7 +684,12 @@ export function useTodoWorkspaceData({
 
   const handleRestoreAllTrash = useCallback(
     async (scope: 'all' | 'todos' | 'categories' = 'all') => {
+      if (isRestoringTrashRef.current) return;
+      isRestoringTrashRef.current = true;
       try {
+        if (pendingDeletesRef.current.size > 0) {
+          await Promise.allSettled(Array.from(pendingDeletesRef.current.values()));
+        }
         const res = await api.restoreAllTrash(scope);
         if (res.bootstrap) {
           setCategories(sortCategoriesWithPin(res.bootstrap.categories));
@@ -699,6 +707,8 @@ export function useTodoWorkspaceData({
       } catch (err) {
         showInfoToast(formatUiError(err), 'error');
         void loadData(true);
+      } finally {
+        isRestoringTrashRef.current = false;
       }
     },
     [formatUiError, loadData, showInfoToast, tRef],

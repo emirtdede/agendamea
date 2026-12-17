@@ -3,7 +3,6 @@ import React from 'react';
 import { useI18n } from '../../i18n/I18nContext';
 import { updaterStore, useUpdaterSelector } from '../../store/updaterStore';
 import type { CloseBehavior } from '../../types';
-import { APP_VERSION } from '../../utils/appVersion';
 import { InfoTooltip } from '../InfoTooltip';
 import { ToggleSwitch } from '../ToggleSwitch';
 import { UpdateSettingsSection } from '../UpdateSettingsSection';
@@ -138,7 +137,6 @@ export const SystemUpdatesSettingsTab = React.memo(function SystemUpdatesSetting
 
       {/* Card 2: Software Updates */}
       <UpdateSettingsSection
-        currentVersion={APP_VERSION}
         autoUpdateCheck={autoUpdateCheck}
         updateState={updateState}
         onToggleAutoUpdateCheck={updaterStore.toggleAutoUpdateCheck}

@@ -312,6 +312,13 @@ export interface UpdateCheckResult {
   error?: string;
 }
 
+export interface AppUpdateState {
+  status: 'idle' | 'checking' | 'up-to-date' | 'available' | 'downloading' | 'downloaded' | 'error';
+  result: UpdateCheckResult | null;
+  downloadPercent: number | null;
+  errorMessage: string | null;
+}
+
 export interface FiredReminderPayload {
   eventType: 'taskUpcoming' | 'taskDue';
   reminderKey: string;

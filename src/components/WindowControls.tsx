@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 
 interface WindowControlsProps {
@@ -12,7 +12,6 @@ interface WindowControlsProps {
 export function WindowControls({ onNotify }: WindowControlsProps) {
   const { t } = useI18n();
   const [isFullscreenOrMaximized, setIsFullscreenOrMaximized] = useState(false);
-  const closeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -35,10 +34,6 @@ export function WindowControls({ onNotify }: WindowControlsProps) {
     }
     return () => {
       active = false;
-      if (closeTimerRef.current !== null) {
-        window.clearTimeout(closeTimerRef.current);
-        closeTimerRef.current = null;
-      }
       if (typeof unsubNative === 'function') unsubNative();
     };
   }, []);

@@ -78,6 +78,8 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
   categoryMap,
   todayStr,
   selectedTodoId,
+  selectedTodoIds,
+  cutTodoIds,
   dragLocked = false,
   onSelectTodo,
   onToggleComplete,
@@ -298,16 +300,19 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
 
     const dragged = todos.find((item) => item.id === todoId);
     if (!dragged) return;
-    if (dragged.startDate && dragged.dueDate && dragged.startDate !== dragged.dueDate) {
-      const spanDays = Math.max(
-        0,
-        Math.round((Date.parse(dragged.dueDate) - Date.parse(dragged.startDate)) / 86_400_000),
+    const normalized = normalizeDateRange(dragged.startDate, dragged.dueDate);
+    if (normalized.startDate && normalized.dueDate && normalized.startDate !== normalized.dueDate) {
+      if (normalized.startDate === dateStr) return;
+      const rawSpan = Math.round(
+        (Date.parse(normalized.dueDate) - Date.parse(normalized.startDate)) / 86_400_000,
       );
+      const spanDays = Number.isFinite(rawSpan) && rawSpan > 0 ? rawSpan : 0;
       void onUpdateTodo(todoId, {
         startDate: dateStr,
         dueDate: addDaysToDateString(dateStr, spanDays),
       });
     } else {
+      if (!normalized.startDate && normalized.dueDate === dateStr) return;
       void onUpdateTodo(todoId, { startDate: null, dueDate: dateStr });
     }
   };
@@ -549,14 +554,16 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
           <div className="flex flex-wrap gap-1.5">
             {unscheduledTodos.map((todo) => {
               const cat = todo.categoryId ? categoryMap.get(todo.categoryId) : undefined;
-              const selected = selectedTodoId === todo.id;
+              const selected =
+                selectedTodoId === todo.id || (selectedTodoIds?.has(todo.id) ?? false);
+              const isCut = cutTodoIds?.has(todo.id) ?? false;
               return (
                 <button
                   key={todo.id}
                   type="button"
                   draggable={!dragLocked}
                   onDragStart={(e) => handleTaskDragStart(e, todo.id)}
-                  onClick={() => onSelectTodo(todo.id)}
+                  onClick={(e) => onSelectTodo(todo.id, e)}
                   onContextMenu={(e) => {
                     if (!onTodoContextMenu) return;
                     e.preventDefault();
@@ -567,7 +574,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                     selected
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
                       : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] ag-hover-surface'
-                  }`}
+                  } ${isCut ? 'opacity-55 border-dashed' : ''}`}
                 >
                   {cat && <ColorDot color={cat.color} size="xs" />}
                   <span
@@ -651,7 +658,9 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                   <div className="space-y-1">
                     {visibleDayTodos.map((todo) => {
                       const cat = todo.categoryId ? categoryMap.get(todo.categoryId) : undefined;
-                      const selected = selectedTodoId === todo.id;
+                      const selected =
+                        selectedTodoId === todo.id || (selectedTodoIds?.has(todo.id) ?? false);
+                      const isCut = cutTodoIds?.has(todo.id) ?? false;
                       const formattedTime = todo.dueTime
                         ? (formatDueTimeDisplay(todo.dueTime, timeFormat) ?? todo.dueTime)
                         : null;
@@ -672,7 +681,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                             selected
                               ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
                               : 'border-[var(--border)] bg-[var(--canvas)] text-[var(--text-primary)] ag-hover-surface'
-                          }`}
+                          } ${isCut ? 'opacity-55 border-dashed' : ''}`}
                         >
                           <button
                             type="button"

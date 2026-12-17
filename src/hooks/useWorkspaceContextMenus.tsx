@@ -38,6 +38,7 @@ interface UseWorkspaceContextMenusOptions {
   onCopyTodos?: (todos: Todo[]) => void;
   onCutTodos?: (todos: Todo[]) => void;
   onPasteTodos?: () => Promise<void>;
+  onDuplicateTodos?: (todos: Todo[]) => Promise<void>;
   hasClipboard?: boolean;
   selectedTodosForContext?: Todo[];
   onAddTodo: (payload: {
@@ -70,6 +71,7 @@ export function useWorkspaceContextMenus({
   onCopyTodos,
   onCutTodos,
   onPasteTodos,
+  onDuplicateTodos,
   hasClipboard = false,
   selectedTodosForContext = [],
   onAddTodo,
@@ -229,6 +231,10 @@ export function useWorkspaceContextMenus({
         label: `${t.ctxDuplicateTask}${batchSuffix}`,
         icon: <CopyPlus className="h-3.5 w-3.5" />,
         onSelect: () => {
+          if (onDuplicateTodos) {
+            void onDuplicateTodos(activeBatch);
+            return;
+          }
           void (async () => {
             let lastId: string | null = null;
             for (const td of activeBatch) {
@@ -308,6 +314,7 @@ export function useWorkspaceContextMenus({
     onCopyTodos,
     onCutTodos,
     onPasteTodos,
+    onDuplicateTodos,
     hasClipboard,
   ]);
 

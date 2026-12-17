@@ -12,6 +12,28 @@ import { SidebarCategoryForm } from './sidebar/SidebarCategoryForm';
 import { SidebarCategoryList } from './sidebar/SidebarCategoryList';
 import { SidebarBrandAndSearch, SidebarSmartViewsNav } from './sidebar/SidebarSearchHeader';
 
+function useIsDesktopViewport(): boolean {
+  const [isDesktop, setIsDesktop] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
+    return window.matchMedia('(min-width: 768px)').matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mql = window.matchMedia('(min-width: 768px)');
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    setIsDesktop(mql.matches);
+    if (typeof mql.addEventListener === 'function') {
+      mql.addEventListener('change', onChange);
+      return () => mql.removeEventListener('change', onChange);
+    }
+    mql.addListener(onChange);
+    return () => mql.removeListener(onChange);
+  }, []);
+
+  return isDesktop;
+}
+
 interface SidebarProps {
   activeView: ActiveView;
   onSelectView: (view: ActiveView) => void;
@@ -335,13 +357,16 @@ export const Sidebar = React.memo(function Sidebar({
     </aside>
   );
 
-  const mobilePresence = useAnimatedPresence(isOpenMobile, 195);
+  const isDesktopViewport = useIsDesktopViewport();
+  const mobilePresence = useAnimatedPresence(!isDesktopViewport && isOpenMobile, 195);
 
   return (
     <>
-      <div className="hidden h-full md:flex">{renderSidebar(isCollapsed)}</div>
+      {isDesktopViewport && (
+        <div className="hidden h-full md:flex">{renderSidebar(isCollapsed)}</div>
+      )}
 
-      {mobilePresence.shouldRender && (
+      {!isDesktopViewport && mobilePresence.shouldRender && (
         <div
           className={`fixed inset-x-0 bottom-0 top-10 z-40 flex md:hidden ${
             mobilePresence.isClosing ? 'pointer-events-none' : ''

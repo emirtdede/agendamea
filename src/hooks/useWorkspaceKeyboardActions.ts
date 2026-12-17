@@ -216,6 +216,7 @@ export function useWorkspaceKeyboardActions({
           return;
         }
         workspaceUiStore.clearClipboard();
+        return;
       }
 
       // Copy mode: duplicate snapshots cleanly into the current view context
@@ -335,10 +336,13 @@ export function useWorkspaceKeyboardActions({
     (categoryId: string | null) => {
       const targets = resolveActiveTargets();
       if (targets.length === 0) return;
-      for (const td of targets) {
-        void onUpdateTodo(td.id, { categoryId });
-      }
-      onShowInfoToast(tRef.current.bulkMovedToast.replace('{n}', String(targets.length)), 'info');
+      void (async () => {
+        const results = await Promise.all(targets.map((td) => onUpdateTodo(td.id, { categoryId })));
+        const movedCount = results.filter(Boolean).length;
+        if (movedCount > 0) {
+          onShowInfoToast(tRef.current.bulkMovedToast.replace('{n}', String(movedCount)), 'info');
+        }
+      })();
     },
     [onShowInfoToast, onUpdateTodo, resolveActiveTargets, tRef],
   );
@@ -353,6 +357,8 @@ export function useWorkspaceKeyboardActions({
         ui.isCommandPaletteOpen ||
         ui.isWelcomeOpen ||
         ui.isCloseModalOpen ||
+        ui.externalLinkModal ||
+        ui.isNotificationsOpen ||
         ui.todoContextMenu ||
         ui.dayContextMenu
       ) {
@@ -444,7 +450,9 @@ export function useWorkspaceKeyboardActions({
 
       // Space: toggle completion on selected/active task(s) when not focused on a button
       if (e.key === ' ' && !mod && !e.altKey && !e.shiftKey) {
-        const isButtonFocused = Boolean(target?.closest('button, a, [role="tab"]'));
+        const isButtonFocused = Boolean(
+          target instanceof Element && target.closest('button, a, [role="tab"]'),
+        );
         if (!isButtonFocused && resolveActiveTargets().length > 0) {
           e.preventDefault();
           toggleCompleteSelected();
@@ -456,7 +464,8 @@ export function useWorkspaceKeyboardActions({
       if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !mod && !e.altKey) {
         if (orderedVisibleIds.length === 0) return;
         const isInsideMenuOrTab = Boolean(
-          target?.closest('[role="menu"], [role="listbox"], [role="tablist"], [role="dialog"]'),
+          target instanceof Element &&
+            target.closest('[role="menu"], [role="listbox"], [role="tablist"], [role="dialog"]'),
         );
         if (isInsideMenuOrTab) return;
 

@@ -44,7 +44,6 @@ export function ConfirmDialog({
   const titleId = useId();
   const descId = useId();
   const cancelBtnRef = useRef<HTMLButtonElement | null>(null);
-  const confirmBtnRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -169,7 +168,6 @@ export function ConfirmDialog({
             {cancelLabel || t.cancelButton || 'Cancel'}
           </button>
           <button
-            ref={confirmBtnRef}
             type="button"
             data-testid={confirmTestId}
             disabled={busy}

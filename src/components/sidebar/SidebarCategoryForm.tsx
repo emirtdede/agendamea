@@ -68,6 +68,8 @@ export function SidebarCategoryForm({
             onChange={(e) => onChangeName(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
                 onClose();
               }
             }}

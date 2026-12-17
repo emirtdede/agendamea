@@ -25,6 +25,7 @@ const listeners = new Set<EventListener>();
 let sharedSource: EventSource | null = null;
 let tauriUnlisten: UnlistenFn | null = null;
 let tauriListening = false;
+let tauriConnGen = 0;
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 let reconnectAttempt = 0;
 
@@ -61,19 +62,25 @@ function ensureConnection(): void {
   if (isTauriRuntime()) {
     if (tauriListening) return;
     tauriListening = true;
+    const gen = ++tauriConnGen;
     void listen<ServerEventPayload>('agendamea://data-changed', (evt) => {
+      if (gen !== tauriConnGen) return;
       dispatchToListeners(evt.payload ?? null);
     })
       .then((unlisten) => {
-        if (listeners.size === 0) {
+        if (listeners.size === 0 || gen !== tauriConnGen) {
           unlisten();
-          tauriListening = false;
+          if (gen === tauriConnGen) {
+            tauriListening = false;
+          }
         } else {
           tauriUnlisten = unlisten;
         }
       })
       .catch(() => {
-        tauriListening = false;
+        if (gen === tauriConnGen) {
+          tauriListening = false;
+        }
       });
     return;
   }
@@ -127,6 +134,7 @@ function releaseConnectionIfIdle(): void {
   if (listeners.size === 0) {
     clearReconnectTimer();
     reconnectAttempt = 0;
+    tauriConnGen += 1;
     if (tauriUnlisten) {
       tauriUnlisten();
       tauriUnlisten = null;

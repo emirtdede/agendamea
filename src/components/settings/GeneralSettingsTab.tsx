@@ -73,11 +73,16 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
   const [editingHex, setEditingHex] = useState<Priority | null>(null);
 
   useEffect(() => {
-    setHexDrafts((prev) => ({
-      high: editingHex === 'high' ? prev.high : priorityColors.high.toUpperCase(),
-      normal: editingHex === 'normal' ? prev.normal : priorityColors.normal.toUpperCase(),
-      low: editingHex === 'low' ? prev.low : priorityColors.low.toUpperCase(),
-    }));
+    setHexDrafts((prev) => {
+      const nextHigh = editingHex === 'high' ? prev.high : priorityColors.high.toUpperCase();
+      const nextNormal =
+        editingHex === 'normal' ? prev.normal : priorityColors.normal.toUpperCase();
+      const nextLow = editingHex === 'low' ? prev.low : priorityColors.low.toUpperCase();
+      if (prev.high === nextHigh && prev.normal === nextNormal && prev.low === nextLow) {
+        return prev;
+      }
+      return { high: nextHigh, normal: nextNormal, low: nextLow };
+    });
   }, [priorityColors.high, priorityColors.normal, priorityColors.low, editingHex]);
 
   const priorityLabels: Record<Priority, string> = {

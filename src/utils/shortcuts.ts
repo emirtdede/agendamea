@@ -105,10 +105,25 @@ function normalizeKeyToken(rawKey: string): string {
 }
 
 export function normalizeShortcutString(raw: string): string {
-  const parts = String(raw || '')
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+  // Preserve literal trailing '+' (e.g. '+' or 'Ctrl++' or 'Ctrl + +') before splitting on '+'
+  let trailingPlus = false;
+  let head = trimmed;
+  if (head === '+') {
+    trailingPlus = true;
+    head = '';
+  } else if (/\+\s*\+$/.test(head)) {
+    trailingPlus = true;
+    head = head.replace(/\+\s*\+$/, '');
+  }
+  const parts = head
     .split('+')
     .map((p) => p.trim())
     .filter(Boolean);
+  if (trailingPlus) {
+    parts.push('+');
+  }
   if (parts.length === 0) return '';
 
   let ctrl = false;

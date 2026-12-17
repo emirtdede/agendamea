@@ -208,6 +208,13 @@ export function evaluateTaskReminders(
           reminderKey: `due:${todo.id}:${targetDate}:${todo.dueTime}`,
           minutesRemaining: Math.floor(diffMin),
         });
+      } else if (diffMin < -1440 && targetDate < todayStr) {
+        results.push({
+          todo,
+          kind: 'due',
+          reminderKey: `overdue:${todo.id}:${todayStr}`,
+          minutesRemaining: Math.floor(diffMin),
+        });
       }
     } else if (targetDate < todayStr) {
       results.push({

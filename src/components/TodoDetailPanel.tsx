@@ -89,7 +89,7 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
   const aiSubtaskLockRef = useRef(false);
   const lastAiSubtaskAtRef = useRef(0);
   const aiSubtaskSeqRef = useRef(0);
-  const skipUnmountFlushRef = useRef(false);
+  const skipFlushTodoIdRef = useRef<string | null>(null);
   const isMountedRef = useRef(true);
   const onUpdateRef = useRef(onUpdate);
   onUpdateRef.current = onUpdate;
@@ -161,6 +161,9 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
       setAiSuggestedSubtasks([]);
       setAiSubtaskError(null);
       aiSubtaskSeqRef.current += 1;
+      aiSubtaskLockRef.current = false;
+      setAiSubtaskLoading(false);
+      skipFlushTodoIdRef.current = null;
       lastSavedRef.current = { id: todo.id, title: todo.title, notes: todo.notes };
       draftRef.current = { id: todo.id, title: todo.title, notes: todo.notes };
       return;
@@ -181,6 +184,9 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
   }, [todo.id, todo.title, todo.notes]);
 
   const scheduleAutoSave = (nextTitle: string, nextNotes: string) => {
+    if (skipFlushTodoIdRef.current === todo.id) {
+      skipFlushTodoIdRef.current = null;
+    }
     draftRef.current = { id: todo.id, title: nextTitle, notes: nextNotes };
     if (timerRef.current) window.clearTimeout(timerRef.current);
     const targetId = todo.id;
@@ -192,7 +198,7 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
 
   useEffect(() => {
     const handleBeforeUnload = () => {
-      if (skipUnmountFlushRef.current) return;
+      if (skipFlushTodoIdRef.current === lastSavedRef.current.id) return;
       if (timerRef.current) {
         window.clearTimeout(timerRef.current);
         timerRef.current = null;
@@ -214,7 +220,7 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
         window.clearTimeout(timerRef.current);
         timerRef.current = null;
       }
-      if (!skipUnmountFlushRef.current) {
+      if (skipFlushTodoIdRef.current !== lastSavedRef.current.id) {
         flushChangesRef.current(
           lastSavedRef.current.id,
           draftRef.current.title,
@@ -276,23 +282,41 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
   };
 
   useLayoutEffect(() => {
+    void title;
+    const titleEl = titleTextareaRef.current;
+    if (titleEl) {
+      titleEl.style.height = '0px';
+      titleEl.style.height = `${Math.max(28, titleEl.scrollHeight)}px`;
+    }
+  }, [title]);
+
+  useLayoutEffect(() => {
+    void notes;
+    const notesEl = notesTextareaRef.current;
+    if (notesEl) {
+      notesEl.style.height = '0px';
+      const nextHeight = Math.min(180, Math.max(84, notesEl.scrollHeight));
+      notesEl.style.height = `${nextHeight}px`;
+    }
+  }, [notes]);
+
+  useEffect(() => {
     const syncHeights = () => {
       const titleEl = titleTextareaRef.current;
-      if (titleEl && title.length >= 0) {
+      if (titleEl) {
         titleEl.style.height = '0px';
         titleEl.style.height = `${Math.max(28, titleEl.scrollHeight)}px`;
       }
       const notesEl = notesTextareaRef.current;
-      if (notesEl && notes.length >= 0) {
+      if (notesEl) {
         notesEl.style.height = '0px';
         const nextHeight = Math.min(180, Math.max(84, notesEl.scrollHeight));
         notesEl.style.height = `${nextHeight}px`;
       }
     };
-    syncHeights();
     window.addEventListener('resize', syncHeights);
     return () => window.removeEventListener('resize', syncHeights);
-  }, [title, notes]);
+  }, []);
 
   return (
     <aside
@@ -301,7 +325,7 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
       data-closing={isClosing ? 'true' : 'false'}
       className={`${
         isClosing ? 'animate-slide-out-right pointer-events-none' : 'animate-slide-in-right'
-      } fixed top-10 bottom-0 end-0 z-30 flex w-full max-w-[min(392px,calc(100vw-24px))] flex-col border-s border-[var(--border)] bg-[var(--surface)] shadow-2xl lg:relative lg:top-auto lg:bottom-auto lg:z-auto lg:h-full lg:w-[344px] lg:shadow-none xl:w-[392px] shrink-0`}
+      } fixed top-10 bottom-0 end-0 z-30 flex w-full max-w-[min(392px,calc(100vw-24px))] flex-col border-s border-[var(--border)] bg-[var(--surface)] shadow-2xl lg:relative lg:top-auto lg:bottom-auto lg:z-auto lg:h-full lg:w-[368px] lg:shadow-none xl:w-[392px] shrink-0`}
     >
       <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-5 py-3">
         <div className="flex items-center gap-1.5">
@@ -467,8 +491,10 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
                   if (!isMountedRef.current || aiSubtaskSeqRef.current !== reqSeq) return;
                   setAiSubtaskError(localizeAiError(err, aiCopy));
                 } finally {
-                  aiSubtaskLockRef.current = false;
-                  if (isMountedRef.current) setAiSubtaskLoading(false);
+                  if (aiSubtaskSeqRef.current === reqSeq) {
+                    aiSubtaskLockRef.current = false;
+                    if (isMountedRef.current) setAiSubtaskLoading(false);
+                  }
                 }
               }}
               className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[var(--app-accent-text)] transition-opacity ag-hover-crisp disabled:cursor-not-allowed disabled:opacity-50"
@@ -635,7 +661,7 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
         <button
           type="button"
           onClick={() => {
-            skipUnmountFlushRef.current = true;
+            skipFlushTodoIdRef.current = todo.id;
             if (timerRef.current) {
               window.clearTimeout(timerRef.current);
               timerRef.current = null;

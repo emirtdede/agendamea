@@ -13,7 +13,9 @@ import { createPortal } from 'react-dom';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { useI18n } from '../i18n/I18nContext';
 import { notificationStore, useNotificationSelector } from '../store/notificationStore';
+import { usePreferencesSelector } from '../store/preferencesStore';
 import { useWorkspaceUiSelector, workspaceUiStore } from '../store/workspaceUiStore';
+import { getCachedDateTimeFormatter } from '../utils/intlCache';
 import { BrandMark } from './BrandMark';
 import { ConfirmDialog } from './ConfirmDialog';
 
@@ -53,6 +55,7 @@ export function TopBar({
   onNotify,
 }: TopBarProps) {
   const { t, meta } = useI18n();
+  const timeFormat = usePreferencesSelector((s) => s.timeFormat, Object.is);
   const [isFullscreenOrMaximized, setIsFullscreenOrMaximized] = useState(false);
   const [confirmClearInbox, setConfirmClearInbox] = useState(false);
   const [popoverPos, setPopoverPos] = useState<{
@@ -106,14 +109,15 @@ export function TopBar({
 
   const timeFormatter = useMemo(() => {
     try {
-      return new Intl.DateTimeFormat(meta.intlLocale, {
+      return getCachedDateTimeFormatter(meta.intlLocale, `topbar-notif-time-${timeFormat}`, {
         hour: '2-digit',
         minute: '2-digit',
+        hour12: timeFormat === '12h',
       });
     } catch {
       return null;
     }
-  }, [meta.intlLocale]);
+  }, [meta.intlLocale, timeFormat]);
 
   const updatePopoverPosition = useCallback(() => {
     const trigger = bellBtnRef.current;
@@ -149,6 +153,8 @@ export function TopBar({
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
         workspaceUiStore.setIsNotificationsOpen(false);
       }
     };

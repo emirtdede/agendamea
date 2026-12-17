@@ -46,11 +46,12 @@ export function useServerSseSync({
       focusTodoFromNotification(todoId);
     });
 
+    let cancelled = false;
     // Consume any intent queued while main window was lazily created from `--tray` mode
     void window.agendameaWindow
       ?.takePendingIntent?.()
       ?.then((intent) => {
-        if (!intent || appLockStore.getState().locked) return;
+        if (cancelled || !intent || appLockStore.getState().locked) return;
         if (intent.kind === 'focusQuickAdd') {
           workspaceUiStore.dismissModals();
           scheduleFocus(() => quickAddRef.current?.focus(), 80);
@@ -70,6 +71,7 @@ export function useServerSseSync({
       });
 
     return () => {
+      cancelled = true;
       if (typeof unsubClose === 'function') unsubClose();
       if (typeof unsubQuickAdd === 'function') unsubQuickAdd();
       if (typeof unsubNavView === 'function') unsubNavView();

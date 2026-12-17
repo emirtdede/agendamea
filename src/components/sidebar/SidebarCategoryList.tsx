@@ -147,7 +147,11 @@ export function SidebarCategoryList({
                 value={editCatName}
                 onChange={(e) => onChangeEditName(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Escape') onCancelEdit();
+                  if (e.key === 'Escape') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onCancelEdit();
+                  }
                 }}
                 aria-label={t.categoryNamePlaceholder}
                 placeholder={t.categoryNamePlaceholder}

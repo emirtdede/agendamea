@@ -11,6 +11,7 @@ import React, {
 import { createPortal } from 'react-dom';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { useI18n } from '../i18n/I18nContext';
+import { matchesLocaleQuery } from '../utils/todoLogic';
 import { ColorDot } from './ColorDot';
 
 export interface SelectFieldProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
@@ -163,13 +164,13 @@ export const SelectField = React.forwardRef<HTMLButtonElement, SelectFieldProps>
 
     const showSearch = options.length > 8;
     const filteredOptions = useMemo(() => {
-      const q = searchQuery.trim().toLowerCase();
+      const q = searchQuery.trim();
       if (!q) return options;
       return options.filter(
         (opt) =>
-          opt.label.toLowerCase().includes(q) ||
-          opt.value.toLowerCase().includes(q) ||
-          Boolean(opt.group?.toLowerCase().includes(q)),
+          matchesLocaleQuery(opt.label, q) ||
+          matchesLocaleQuery(opt.value, q) ||
+          Boolean(opt.group && matchesLocaleQuery(opt.group, q)),
       );
     }, [options, searchQuery]);
 
@@ -287,6 +288,23 @@ export const SelectField = React.forwardRef<HTMLButtonElement, SelectFieldProps>
       const raf = window.requestAnimationFrame(updatePosition);
       return () => window.cancelAnimationFrame(raf);
     }, [open, filteredCount, updatePosition]);
+
+    useEffect(() => {
+      if (disabled && open) {
+        closeMenu(false);
+      }
+    }, [disabled, open, closeMenu]);
+
+    useEffect(() => {
+      if (!open) return;
+      setHighlightedIdx((prev) => {
+        if (filteredOptions.length === 0) return -1;
+        if (prev >= 0 && prev < filteredOptions.length && !filteredOptions[prev]?.disabled) {
+          return prev;
+        }
+        return filteredOptions.findIndex((o) => !o.disabled);
+      });
+    }, [open, filteredOptions]);
 
     // Initialize highlight strictly when menu transitions from closed -> open (avoid resetting on parent re-renders)
     useEffect(() => {

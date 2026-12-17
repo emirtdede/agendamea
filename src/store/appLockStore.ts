@@ -8,6 +8,8 @@ import {
   useSelectorStore,
 } from './createSelectorStore';
 
+import { reportStoreError } from './storeErrorBus';
+
 export interface AppLockStoreState {
   enabled: boolean;
   locked: boolean;
@@ -130,6 +132,7 @@ export function createAppLockStore(): AppLockStore {
     autoLockMinutes?: AppLockAutoLockMinutes;
     lockOnMinimize?: boolean;
   }): Promise<AppLockStatus | null> => {
+    const prevSnapshot = base.getState();
     base.setState((prev) => ({
       ...prev,
       ...(patch.autoLockMinutes !== undefined ? { autoLockMinutes: patch.autoLockMinutes } : {}),
@@ -139,7 +142,13 @@ export function createAppLockStore(): AppLockStore {
       const next = await api.updateAppLockConfig(patch);
       applyStatus(next);
       return next;
-    } catch {
+    } catch (err) {
+      base.setState((prev) => ({
+        ...prev,
+        autoLockMinutes: prevSnapshot.autoLockMinutes,
+        lockOnMinimize: prevSnapshot.lockOnMinimize,
+      }));
+      reportStoreError(err);
       return null;
     }
   };

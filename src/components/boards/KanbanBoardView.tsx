@@ -106,12 +106,16 @@ export const KanbanBoardView = React.memo(function KanbanBoardView({
     if (dragLocked) return;
     const todoId =
       e.dataTransfer.getData('text/agendamea-kanban-todo') || e.dataTransfer.getData('text/plain');
-    if (!todoId || !todos.some((item) => item.id === todoId)) return;
+    if (!todoId) return;
+    const dragged = todos.find((item) => item.id === todoId);
+    if (!dragged) return;
 
     if (groupBy === 'status') {
       const nextCompleted = colId === 'completed';
-      void onUpdateTodo(todoId, { completed: nextCompleted });
+      if (dragged.completed === nextCompleted) return;
+      onToggleComplete(todoId, nextCompleted);
     } else if (colId === 'high' || colId === 'normal' || colId === 'low') {
+      if (dragged.priority === colId) return;
       void onUpdateTodo(todoId, { priority: colId as Priority });
     }
   };

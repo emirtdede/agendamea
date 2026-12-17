@@ -15,7 +15,6 @@ interface UseTodoDragReorderOptions {
   visibleTodos: Todo[];
   todosRef: MutableRefObject<Todo[]>;
   setTodos: Dispatch<SetStateAction<Todo[]>>;
-  dragLocked: boolean;
   canDragTodos: boolean;
   sortBy: SortOption;
   setSortBy: Dispatch<SetStateAction<SortOption>>;
@@ -28,7 +27,6 @@ export function useTodoDragReorder({
   visibleTodos,
   todosRef,
   setTodos,
-  dragLocked,
   canDragTodos,
   sortBy,
   setSortBy,
@@ -49,8 +47,6 @@ export function useTodoDragReorder({
   draggedTodoIdRef.current = draggedTodoId;
   const canDragTodosRef = useRef(canDragTodos);
   canDragTodosRef.current = canDragTodos;
-  const dragLockedRef = useRef(dragLocked);
-  dragLockedRef.current = dragLocked;
   const sortByRef = useRef(sortBy);
   sortByRef.current = sortBy;
 
@@ -61,7 +57,7 @@ export function useTodoDragReorder({
 
   const handleDropTodo = useCallback(
     (sourceId: string, targetId: string, position: 'before' | 'after') => {
-      if (dragLockedRef.current || sourceId === targetId) return;
+      if (sourceId === targetId) return;
 
       const currentVisible = visibleTodosRef.current;
       const sourceTodo = currentVisible.find((tItem) => tItem.id === sourceId);

@@ -113,7 +113,7 @@ export interface PreferencesStore extends SelectorStore<PreferencesStoreState> {
   setTrashAutoPurgeDays: (days: TrashAutoPurgeDays) => void;
   resetGeneral: () => void;
   setLanguage: (nextLang: LanguageCode) => void;
-  saveLanguageForNextLaunch: (nextLang: LanguageCode) => Promise<void>;
+  saveLanguageForNextLaunch: (nextLang: LanguageCode) => Promise<boolean>;
   toggleSidebarCollapsed: () => void;
   expandSidebarIfCollapsed: () => boolean;
   syncFromBootstrap: (
@@ -273,6 +273,8 @@ export function createPreferencesStore(
   let themeDirty = false;
   let sidebarDirty = false;
   let langDirty = false;
+  let syncSeq = 0;
+  const dirtyFields = new Set<keyof PreferencesStoreState>();
   let customThemeSaveTimer: ReturnType<typeof setTimeout> | null = null;
   let customIconSaveTimer: ReturnType<typeof setTimeout> | null = null;
   let themeGradientSaveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -281,25 +283,44 @@ export function createPreferencesStore(
 
   const getBridge = () => (typeof window !== 'undefined' ? window.agendameaWindow : undefined);
 
-  const disposeTimers = (): void => {
-    for (const timer of [
-      customThemeSaveTimer,
-      customIconSaveTimer,
-      themeGradientSaveTimer,
-      iconGradientSaveTimer,
-      priorityColorsSaveTimer,
-    ]) {
-      if (timer !== null) clearTimeout(timer);
+  const clearThemeTimers = (): void => {
+    if (customThemeSaveTimer !== null) {
+      clearTimeout(customThemeSaveTimer);
+      customThemeSaveTimer = null;
     }
-    customThemeSaveTimer = null;
-    customIconSaveTimer = null;
-    themeGradientSaveTimer = null;
-    iconGradientSaveTimer = null;
-    priorityColorsSaveTimer = null;
+    if (themeGradientSaveTimer !== null) {
+      clearTimeout(themeGradientSaveTimer);
+      themeGradientSaveTimer = null;
+    }
+  };
+
+  const clearIconTimers = (): void => {
+    if (customIconSaveTimer !== null) {
+      clearTimeout(customIconSaveTimer);
+      customIconSaveTimer = null;
+    }
+    if (iconGradientSaveTimer !== null) {
+      clearTimeout(iconGradientSaveTimer);
+      iconGradientSaveTimer = null;
+    }
+  };
+
+  const disposeTimers = (): void => {
+    clearThemeTimers();
+    clearIconTimers();
+    if (priorityColorsSaveTimer !== null) {
+      clearTimeout(priorityColorsSaveTimer);
+      priorityColorsSaveTimer = null;
+    }
+  };
+
+  const markDirty = (...keys: Array<keyof PreferencesStoreState>): void => {
+    for (const k of keys) dirtyFields.add(k);
   };
 
   const setThemeMode = (nextMode: ThemeMode): void => {
     themeDirty = true;
+    markDirty('themeMode');
     base.patchState({ themeMode: nextMode });
     void persistSettings({ themeMode: nextMode, themeCustomized: true }).catch(onError);
   };
@@ -307,6 +328,7 @@ export function createPreferencesStore(
   const setWindowBackdrop = (rawBackdrop: WindowBackdropKind): void => {
     const nextBackdrop = sanitizeWindowBackdrop(rawBackdrop);
     themeDirty = true;
+    markDirty('windowBackdrop');
     base.patchState({ windowBackdrop: nextBackdrop });
     safeSetLocalStorage('agendamea-window-backdrop', nextBackdrop);
     void persistSettings({ windowBackdrop: nextBackdrop, themeCustomized: true }).catch(onError);
@@ -318,8 +340,10 @@ export function createPreferencesStore(
       setWindowBackdrop(normalized === 'backdrop-acrylic' ? 'acrylic' : 'mica');
       return;
     }
+    clearThemeTimers();
     const nextId = normalized;
     themeDirty = true;
+    markDirty('themeId');
     const prev = base.getState();
 
     // Spec 4.7 Cycle Guard: match-icon <-> match-theme
@@ -356,6 +380,7 @@ export function createPreferencesStore(
     const norm = normalizeHexColor(rawHex);
     if (!norm) return;
     themeDirty = true;
+    markDirty('customThemeColor', 'themeId');
     base.patchState({ customThemeColor: norm, themeId: 'custom' });
     safeSetLocalStorage('agendamea-custom-theme-color', norm);
     if (customThemeSaveTimer !== null) clearTimeout(customThemeSaveTimer);
@@ -372,6 +397,7 @@ export function createPreferencesStore(
   const setThemeGradient = (spec: GradientSpec, activate = true): void => {
     const clean = sanitizeGradientSpec(spec);
     themeDirty = true;
+    markDirty('themeGradient', ...(activate ? (['themeId'] as const) : []));
     base.patchState({
       themeGradient: clean,
       ...(activate ? { themeId: 'gradient' } : {}),
@@ -389,6 +415,8 @@ export function createPreferencesStore(
   };
 
   const setAppIconMode = (nextMode: AppIconMode): void => {
+    clearIconTimers();
+    markDirty('appIconMode');
     const prev = base.getState();
 
     // Spec 4.7 Cycle Guard: match-theme <-> match-icon
@@ -425,6 +453,8 @@ export function createPreferencesStore(
 
   const setAppIconPresetId = (presetId: ColorThemePresetId): void => {
     if (!isValidColorPresetId(presetId)) return;
+    clearIconTimers();
+    markDirty('appIconMode', 'appIconPresetId');
     base.patchState({ appIconMode: 'preset', appIconPresetId: presetId });
     void persistSettings({ appIconMode: 'preset', appIconPresetId: presetId }).catch(onError);
   };
@@ -432,6 +462,7 @@ export function createPreferencesStore(
   const setCustomIconColor = (rawHex: string): void => {
     const norm = normalizeHexColor(rawHex);
     if (!norm) return;
+    markDirty('customIconColor', 'appIconMode');
     base.patchState({ customIconColor: norm, appIconMode: 'custom' });
     if (customIconSaveTimer !== null) clearTimeout(customIconSaveTimer);
     customIconSaveTimer = setTimeout(() => {
@@ -442,6 +473,7 @@ export function createPreferencesStore(
 
   const setAppIconGradient = (spec: GradientSpec, activate = true): void => {
     const clean = sanitizeGradientSpec(spec);
+    markDirty('appIconGradient', ...(activate ? (['appIconMode'] as const) : []));
     base.patchState({
       appIconGradient: clean,
       ...(activate ? { appIconMode: 'gradient' } : {}),
@@ -457,17 +489,21 @@ export function createPreferencesStore(
   };
 
   const setListDensity = (density: ListDensity): void => {
+    markDirty('listDensity');
     base.patchState({ listDensity: density });
     void persistSettings({ listDensity: density }).catch(onError);
   };
 
   const setShowMenuCounts = (enabled: boolean): void => {
+    markDirty('showMenuCounts');
     base.patchState({ showMenuCounts: enabled });
     void persistSettings({ showMenuCounts: enabled }).catch(onError);
   };
 
   const resetAppearance = (): void => {
+    clearThemeTimers();
     themeDirty = true;
+    markDirty('themeMode', 'themeId', 'windowBackdrop', 'customThemeColor', 'themeGradient');
     const defGrad = sanitizeGradientSpec(DEFAULT_GRADIENT);
     base.patchState({
       themeMode: 'system',
@@ -477,6 +513,8 @@ export function createPreferencesStore(
       themeGradient: defGrad,
     });
     safeSetLocalStorage('agendamea-window-backdrop', 'acrylic');
+    safeSetLocalStorage('agendamea-custom-theme-color', '#1d4ed8');
+    safeSetLocalStorage('agendamea-theme-gradient', JSON.stringify(defGrad));
     void persistSettings({
       themeMode: 'system',
       themeId: 'gradient',
@@ -487,6 +525,8 @@ export function createPreferencesStore(
   };
 
   const resetAppIcon = (): void => {
+    clearIconTimers();
+    markDirty('appIconMode', 'appIconPresetId', 'customIconColor', 'appIconGradient');
     const defGrad = sanitizeGradientSpec(DEFAULT_GRADIENT);
     base.patchState({
       appIconMode: 'match-theme',
@@ -738,7 +778,7 @@ export function createPreferencesStore(
     void persistSettings({ language: nextLang }).catch(onError);
   };
 
-  const saveLanguageForNextLaunch = async (nextLang: LanguageCode): Promise<void> => {
+  const saveLanguageForNextLaunch = async (nextLang: LanguageCode): Promise<boolean> => {
     langDirty = true;
     const activeLang = base.getState().language;
     base.patchState({
@@ -749,8 +789,10 @@ export function createPreferencesStore(
     safeRemoveLocalStorage('agendamea-app-title');
     try {
       await persistSettings({ language: nextLang });
+      return true;
     } catch (err) {
       onError(err);
+      return false;
     }
   };
 
@@ -779,7 +821,11 @@ export function createPreferencesStore(
     settings: AppSettings,
     options?: { fromExternalSse?: boolean },
   ): Promise<void> => {
+    const reqSeq = ++syncSeq;
     const fromExternalSse = Boolean(options?.fromExternalSse);
+    if (fromExternalSse) {
+      dirtyFields.clear();
+    }
     const patch: Partial<PreferencesStoreState> = {};
 
     if (settings.customThemeColor) {
@@ -977,12 +1023,20 @@ export function createPreferencesStore(
       }
     }
 
+    if (reqSeq !== syncSeq) return;
+    if (!fromExternalSse && dirtyFields.size > 0) {
+      for (const k of dirtyFields) {
+        delete patch[k];
+      }
+    }
     patch.hydrated = true;
     base.patchState(patch);
   };
 
   const applyRestored = (settings: AppSettings): void => {
+    syncSeq += 1;
     disposeTimers();
+    dirtyFields.clear();
     themeDirty = false;
     sidebarDirty = false;
     langDirty = false;
@@ -1009,7 +1063,12 @@ export function createPreferencesStore(
             : !settings.themeId
               ? 'acrylic'
               : 'none';
+    const restoredCustomThemeColor =
+      normalizeHexColor(settings.customThemeColor ?? '') ?? '#1d4ed8';
+    const restoredThemeGradient = sanitizeGradientSpec(settings.themeGradient);
     safeSetLocalStorage('agendamea-window-backdrop', restoredBackdrop);
+    safeSetLocalStorage('agendamea-custom-theme-color', restoredCustomThemeColor);
+    safeSetLocalStorage('agendamea-theme-gradient', JSON.stringify(restoredThemeGradient));
 
     base.patchState({
       hydrated: true,
@@ -1019,8 +1078,8 @@ export function createPreferencesStore(
           ? 'palette-black'
           : restoredNormId,
       windowBackdrop: restoredBackdrop,
-      customThemeColor: normalizeHexColor(settings.customThemeColor ?? '') ?? '#1d4ed8',
-      themeGradient: sanitizeGradientSpec(settings.themeGradient),
+      customThemeColor: restoredCustomThemeColor,
+      themeGradient: restoredThemeGradient,
       appIconMode:
         settings.appIconMode && isValidAppIconMode(settings.appIconMode)
           ? settings.appIconMode

@@ -1,5 +1,5 @@
 import { Check, CheckCircle2, Copy, ExternalLink, Heart, Shield, Sparkles, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { useI18n } from '../i18n/I18nContext';
 import { GithubMark } from './TopBar';
@@ -15,10 +15,27 @@ interface ExternalLinkModalProps {
 export function ExternalLinkModal({ variant, onClose }: ExternalLinkModalProps) {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+  const isMountedRef = useRef(true);
   const { shouldRender, isClosing, retainedValue } = useAnimatedPresence(variant, 175);
 
   useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     if (variant !== undefined) {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
       setCopied(false);
     }
   }, [variant]);
@@ -82,11 +99,21 @@ export function ExternalLinkModal({ variant, onClose }: ExternalLinkModalProps) 
   const ctaLabel = isGithub ? t.githubModalOpenButton : t.sponsorModalOpenButton;
 
   const handleCopy = () => {
-    void navigator.clipboard?.writeText?.(targetUrl).catch(() => {
-      /* ignore clipboard error */
-    });
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
+    const writePromise = navigator.clipboard?.writeText?.(targetUrl);
+    if (!writePromise) return;
+    void writePromise
+      .then(() => {
+        if (!isMountedRef.current) return;
+        setCopied(true);
+        if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = window.setTimeout(() => {
+          copyTimerRef.current = null;
+          if (isMountedRef.current) setCopied(false);
+        }, 1600);
+      })
+      .catch(() => {
+        /* ignore clipboard error */
+      });
   };
 
   const handleOpenExternal = () => {

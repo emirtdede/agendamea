@@ -84,6 +84,7 @@ export const TrashSettingsTab = React.memo(function TrashSettingsTab({
   const [busyTrashIds, setBusyTrashIds] = useState<Set<string>>(() => new Set());
   const isMountedRef = useRef(true);
   const busyTrashRef = useRef<Set<string>>(new Set());
+  const bulkOpInFlightRef = useRef(false);
   const isBulkBusy = isEmptyingTrash || isRestoringAll || isRestoringCategories || isRestoringTodos;
 
   useEffect(() => {
@@ -169,11 +170,13 @@ export const TrashSettingsTab = React.memo(function TrashSettingsTab({
   const filteredTotal = filteredCategories.length + filteredTodos.length;
 
   const runTrashItemOp = useCallback(async (key: string, op: () => Promise<void>) => {
-    if (busyTrashRef.current.has(key)) return;
+    if (busyTrashRef.current.has(key) || bulkOpInFlightRef.current) return;
     busyTrashRef.current.add(key);
     setBusyTrashIds(new Set(busyTrashRef.current));
     try {
       await op();
+    } catch {
+      // Error feedback handled by parent handler
     } finally {
       busyTrashRef.current.delete(key);
       if (isMountedRef.current) {
@@ -196,11 +199,16 @@ export const TrashSettingsTab = React.memo(function TrashSettingsTab({
                 data-testid="trash-restore-all-btn"
                 disabled={isBulkBusy}
                 onClick={() => {
+                  if (bulkOpInFlightRef.current) return;
+                  bulkOpInFlightRef.current = true;
                   void (async () => {
                     setIsRestoringAll(true);
                     try {
                       await onRestoreAllTrash();
+                    } catch {
+                      // Error feedback handled by parent handler
                     } finally {
+                      bulkOpInFlightRef.current = false;
                       if (isMountedRef.current) setIsRestoringAll(false);
                     }
                   })();
@@ -468,11 +476,16 @@ export const TrashSettingsTab = React.memo(function TrashSettingsTab({
                           data-testid="trash-restore-all-categories-btn"
                           disabled={isBulkBusy}
                           onClick={() => {
+                            if (bulkOpInFlightRef.current) return;
+                            bulkOpInFlightRef.current = true;
                             void (async () => {
                               setIsRestoringCategories(true);
                               try {
                                 await onRestoreAllTrashedCategories();
+                              } catch {
+                                // Error feedback handled by parent handler
                               } finally {
+                                bulkOpInFlightRef.current = false;
                                 if (isMountedRef.current) setIsRestoringCategories(false);
                               }
                             })();
@@ -561,11 +574,16 @@ export const TrashSettingsTab = React.memo(function TrashSettingsTab({
                           data-testid="trash-restore-all-todos-btn"
                           disabled={isBulkBusy}
                           onClick={() => {
+                            if (bulkOpInFlightRef.current) return;
+                            bulkOpInFlightRef.current = true;
                             void (async () => {
                               setIsRestoringTodos(true);
                               try {
                                 await onRestoreAllTrashedTodos();
+                              } catch {
+                                // Error feedback handled by parent handler
                               } finally {
+                                bulkOpInFlightRef.current = false;
                                 if (isMountedRef.current) setIsRestoringTodos(false);
                               }
                             })();
@@ -654,12 +672,16 @@ export const TrashSettingsTab = React.memo(function TrashSettingsTab({
         dialogTestId="trash-empty-confirm-dialog"
         confirmTestId="trash-empty-confirm-btn"
         onConfirm={async () => {
-          if (isEmptyingTrash) return;
+          if (isEmptyingTrash || bulkOpInFlightRef.current) return;
+          bulkOpInFlightRef.current = true;
           setIsEmptyingTrash(true);
           try {
             await onEmptyTrash();
             if (isMountedRef.current) setConfirmEmptyTrash(false);
+          } catch {
+            // Error feedback handled by parent handler
           } finally {
+            bulkOpInFlightRef.current = false;
             if (isMountedRef.current) setIsEmptyingTrash(false);
           }
         }}
@@ -678,12 +700,16 @@ export const TrashSettingsTab = React.memo(function TrashSettingsTab({
         dialogTestId="trash-move-completed-confirm-dialog"
         confirmTestId="trash-move-completed-confirm-btn"
         onConfirm={async () => {
-          if (!onClearAllCompleted || isClearingCompleted) return;
+          if (!onClearAllCompleted || isClearingCompleted || bulkOpInFlightRef.current) return;
+          bulkOpInFlightRef.current = true;
           setIsClearingCompleted(true);
           try {
             await onClearAllCompleted();
             if (isMountedRef.current) setConfirmMoveCompleted(false);
+          } catch {
+            // Error feedback handled by parent handler
           } finally {
+            bulkOpInFlightRef.current = false;
             if (isMountedRef.current) setIsClearingCompleted(false);
           }
         }}

@@ -14,6 +14,7 @@ import {
   DEFAULT_QUIET_HOURS_END,
   DEFAULT_QUIET_HOURS_START,
   detectMatchingNotificationProfile,
+  isValidNotificationProfileId,
   NOTIFICATION_PROFILE_PRESETS,
   sanitizeNotificationChannels,
   sanitizeTimeHHMM,
@@ -164,8 +165,9 @@ export function createNotificationStore(
   const hydrate = (settings: AppSettings): void => {
     const prev = base.getState();
     const nextChannels = sanitizeNotificationChannels(settings.notificationChannels);
-    const detected =
-      settings.notificationProfile ?? detectMatchingNotificationProfile(nextChannels);
+    const detected = isValidNotificationProfileId(settings.notificationProfile)
+      ? settings.notificationProfile
+      : detectMatchingNotificationProfile(nextChannels);
     const nextLead = clampNotificationLeadMinutes(settings.notificationLeadMinutes);
     base.patchState({
       profile: detected,

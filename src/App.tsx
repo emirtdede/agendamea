@@ -337,7 +337,6 @@ export default function App() {
     visibleTodos,
     todosRef: workspace.todosRef,
     setTodos: workspace.setTodos,
-    dragLocked: false,
     canDragTodos,
     sortBy: ui.sortBy,
     setSortBy: workspaceUiStore.setSortBy,
@@ -704,6 +703,7 @@ export default function App() {
     onCopyTodos: keyboardActions.copyTodos,
     onCutTodos: keyboardActions.cutTodos,
     onPasteTodos: keyboardActions.pasteTodos,
+    onDuplicateTodos: keyboardActions.duplicateTodos,
     hasClipboard: Boolean(ui.clipboard && ui.clipboard.snapshots.length > 0),
     selectedTodosForContext,
     onAddTodo: workspace.handleAddTodo,
@@ -981,7 +981,8 @@ export default function App() {
   const handleConfirmLanguageRestartNow = useCallback(async () => {
     if (!restartLangTarget) return;
     const target = restartLangTarget;
-    await preferencesStore.saveLanguageForNextLaunch(target);
+    const saved = await preferencesStore.saveLanguageForNextLaunch(target);
+    if (!saved) return;
     setRestartLangTarget(null);
     await triggerAppRestart();
   }, [restartLangTarget, triggerAppRestart]);
@@ -989,7 +990,8 @@ export default function App() {
   const handleDeferLanguageRestart = useCallback(async () => {
     if (!restartLangTarget) return;
     const target = restartLangTarget;
-    await preferencesStore.saveLanguageForNextLaunch(target);
+    const saved = await preferencesStore.saveLanguageForNextLaunch(target);
+    if (!saved) return;
     setRestartLangTarget(null);
   }, [restartLangTarget]);
 

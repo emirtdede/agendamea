@@ -46,6 +46,7 @@ import type {
   AiPackageId,
   AiResolvedPackageManifest,
 } from '../../types/ai';
+import { formatByteSize as formatBytes } from '../../utils/formatBytes';
 import { getCachedDateTimeFormatter } from '../../utils/intlCache';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { SettingsTabHeader } from './SettingsTabHeader';
@@ -57,14 +58,6 @@ interface AiSettingsTabProps {
 const REDETECT_COOLDOWN_MS = 3000;
 const MIN_SPIN_FEEDBACK_MS = 340;
 const ACTION_COOLDOWN_MS = 1000;
-
-function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '0 MB';
-  const gb = bytes / 1_073_741_824;
-  if (gb >= 1) return `${gb.toFixed(2)} GB`;
-  const mb = bytes / (1024 * 1024);
-  return `${Math.max(1, Math.round(mb))} MB`;
-}
 
 function formatMb(mb: number): string {
   if (!Number.isFinite(mb) || mb <= 0) return '0 MB';
@@ -109,6 +102,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
   const [isRedetecting, setIsRedetecting] = useState(false);
   const [redetectCooldownActive, setRedetectCooldownActive] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
+  const [isControlBusy, setIsControlBusy] = useState(false);
 
   // Mod B (Ollama) local form state
   const [ollamaUrl, setOllamaUrl] = useState('http://127.0.0.1:11434');
@@ -124,6 +118,8 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
   const redetectInFlightRef = useRef(false);
   const redetectCooldownUntilRef = useRef(0);
   const actionInFlightRef = useRef(false);
+  const controlInFlightRef = useRef(false);
+  const ollamaFormDirtyRef = useRef(false);
   const lastActionAtRef = useRef(0);
   const noticeTimerRef = useRef<number | null>(null);
   const cooldownTimerRef = useRef<number | null>(null);
@@ -167,11 +163,13 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
           snap.activeInstallation?.packageId ?? snap.resolution?.recommendedPackage ?? 'P02';
         setSelectedPkgId(preferred);
       }
-      setOllamaUrl(snap.provider.baseUrl || 'http://127.0.0.1:11434');
-      setAllowRemoteHost(snap.provider.allowRemoteHost);
-      setBlockCloudProxy(snap.provider.blockCloudProxy);
-      setOllamaTaskModel(snap.provider.taskAssistModel ?? '');
-      setOllamaEmbedModel(snap.provider.semanticSearchModel ?? '');
+      if (syncSelected || !ollamaFormDirtyRef.current) {
+        setOllamaUrl(snap.provider.baseUrl || 'http://127.0.0.1:11434');
+        setAllowRemoteHost(snap.provider.allowRemoteHost);
+        setBlockCloudProxy(snap.provider.blockCloudProxy);
+        setOllamaTaskModel(snap.provider.taskAssistModel ?? '');
+        setOllamaEmbedModel(snap.provider.semanticSearchModel ?? '');
+      }
     } catch (err) {
       if (!isMountedRef.current) return;
       setErrorMsg(localizeAiError(err, copyRef.current).text);
@@ -380,16 +378,23 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
     }, 1200);
   }, [confirmManifest, riskAccepted, runGuardedAction, loadSnapshot, flashStatusNotice]);
 
-  const handlePauseResumeCancel = useCallback(
-    async (action: 'pause' | 'resume' | 'cancel') => {
-      await runGuardedAction(async () => {
-        if (action === 'pause') await aiClient.pauseInstall();
-        else if (action === 'resume') await aiClient.resumeInstall();
-        else await aiClient.cancelInstall();
-      }, 400);
-    },
-    [runGuardedAction],
-  );
+  const handlePauseResumeCancel = useCallback(async (action: 'pause' | 'resume' | 'cancel') => {
+    if (controlInFlightRef.current) return;
+    controlInFlightRef.current = true;
+    setIsControlBusy(true);
+    try {
+      if (action === 'pause') await aiClient.pauseInstall();
+      else if (action === 'resume') await aiClient.resumeInstall();
+      else await aiClient.cancelInstall();
+    } catch (err) {
+      if (isMountedRef.current) {
+        setErrorMsg(localizeAiError(err, copyRef.current).text);
+      }
+    } finally {
+      controlInFlightRef.current = false;
+      if (isMountedRef.current) setIsControlBusy(false);
+    }
+  }, []);
 
   const handleRepair = useCallback(async () => {
     await runGuardedAction(async () => {
@@ -447,6 +452,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
         taskAssistModel: ollamaTaskModel || null,
         semanticSearchModel: ollamaEmbedModel || null,
       });
+      ollamaFormDirtyRef.current = false;
       if (probed.connected) {
         await aiClient.switchMode('custom_provider');
       } else if (probed.lastError) {
@@ -463,6 +469,26 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
     runGuardedAction,
     loadSnapshot,
   ]);
+
+  const handleSelectOllamaModels = useCallback(
+    async (nextTaskModel: string, nextEmbedModel: string) => {
+      setOllamaTaskModel(nextTaskModel);
+      setOllamaEmbedModel(nextEmbedModel);
+      ollamaFormDirtyRef.current = true;
+      await runGuardedAction(async () => {
+        await aiClient.configureOllama({
+          baseUrl: ollamaUrl,
+          allowRemoteHost,
+          blockCloudProxy,
+          taskAssistModel: nextTaskModel || null,
+          semanticSearchModel: nextEmbedModel || null,
+        });
+        ollamaFormDirtyRef.current = false;
+        await loadSnapshot(false);
+      }, 350);
+    },
+    [ollamaUrl, allowRemoteHost, blockCloudProxy, runGuardedAction, loadSnapshot],
+  );
 
   const handleHealthTestOllama = useCallback(async () => {
     if (!ollamaTaskModel) return;
@@ -711,7 +737,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                       {installStage === 'paused' ? (
                         <button
                           type="button"
-                          disabled={isBusy}
+                          disabled={isControlBusy}
                           onClick={() => void handlePauseResumeCancel('resume')}
                           className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--app-border)] px-2.5 py-1 text-xs text-[var(--app-text)] transition-colors ag-hover-card-glow disabled:opacity-45"
                         >
@@ -721,7 +747,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                       ) : (
                         <button
                           type="button"
-                          disabled={isBusy}
+                          disabled={isControlBusy}
                           onClick={() => void handlePauseResumeCancel('pause')}
                           className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--app-border)] px-2.5 py-1 text-xs text-[var(--app-text)] transition-colors ag-hover-card-glow disabled:opacity-45"
                         >
@@ -731,7 +757,7 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                       )}
                       <button
                         type="button"
-                        disabled={isBusy}
+                        disabled={isControlBusy}
                         onClick={() => void handlePauseResumeCancel('cancel')}
                         className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-rose-500/40 px-2.5 py-1 text-xs text-rose-400 transition-colors ag-hover-danger-glow disabled:opacity-45"
                       >
@@ -1148,7 +1174,10 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                       type="text"
                       aria-label={copy.ollamaUrlLabel}
                       value={ollamaUrl}
-                      onChange={(e) => setOllamaUrl(e.target.value)}
+                      onChange={(e) => {
+                        ollamaFormDirtyRef.current = true;
+                        setOllamaUrl(e.target.value);
+                      }}
                       className="min-w-[200px] flex-1 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1.5 font-mono-tabular text-xs text-[var(--app-text)]"
                     />
                     <button
@@ -1167,7 +1196,10 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                       <input
                         type="checkbox"
                         checked={blockCloudProxy}
-                        onChange={(e) => setBlockCloudProxy(e.target.checked)}
+                        onChange={(e) => {
+                          ollamaFormDirtyRef.current = true;
+                          setBlockCloudProxy(e.target.checked);
+                        }}
                       />
                       <span>{copy.ollamaBlockCloudLabel}</span>
                     </label>
@@ -1175,7 +1207,10 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                       <input
                         type="checkbox"
                         checked={allowRemoteHost}
-                        onChange={(e) => setAllowRemoteHost(e.target.checked)}
+                        onChange={(e) => {
+                          ollamaFormDirtyRef.current = true;
+                          setAllowRemoteHost(e.target.checked);
+                        }}
                       />
                       <span>{copy.ollamaRemoteConsentLabel}</span>
                     </label>
@@ -1201,8 +1236,11 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                               </span>
                               <select
                                 value={ollamaTaskModel}
-                                onChange={(e) => setOllamaTaskModel(e.target.value)}
-                                className="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 py-1.5 text-xs text-[var(--app-text)]"
+                                disabled={isBusy}
+                                onChange={(e) =>
+                                  void handleSelectOllamaModels(e.target.value, ollamaEmbedModel)
+                                }
+                                className="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 py-1.5 text-xs text-[var(--app-text)] disabled:opacity-50"
                               >
                                 <option value="">--</option>
                                 {snapshot.provider.models
@@ -1225,8 +1263,11 @@ export const AiSettingsTab = React.memo(function AiSettingsTab({
                               </span>
                               <select
                                 value={ollamaEmbedModel}
-                                onChange={(e) => setOllamaEmbedModel(e.target.value)}
-                                className="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 py-1.5 text-xs text-[var(--app-text)]"
+                                disabled={isBusy}
+                                onChange={(e) =>
+                                  void handleSelectOllamaModels(ollamaTaskModel, e.target.value)
+                                }
+                                className="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 py-1.5 text-xs text-[var(--app-text)] disabled:opacity-50"
                               >
                                 <option value="">--</option>
                                 {snapshot.provider.models

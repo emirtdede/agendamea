@@ -59,8 +59,35 @@ export function createShortcutStore(
   onError: (err: unknown) => void = (err) => reportStoreError(err),
 ): ShortcutStore {
   const base = createSelectorStore<ShortcutStoreState>(getInitialShortcutState);
+  let hotkeySyncSeq = 0;
 
   const getBridge = () => (typeof window !== 'undefined' ? window.agendameaWindow : undefined);
+
+  const syncNativeQuickAdd = (enabled: boolean | null, key: string | null): void => {
+    const bridge = getBridge();
+    if (!bridge) return;
+    const seq = ++hotkeySyncSeq;
+    void (async () => {
+      try {
+        let lastRegistered: boolean | undefined;
+        if (enabled !== null && bridge.setGlobalQuickAddShortcut) {
+          const res = await bridge.setGlobalQuickAddShortcut(enabled);
+          if (seq !== hotkeySyncSeq) return;
+          if (res && typeof res.registered === 'boolean') lastRegistered = res.registered;
+        }
+        if (key !== null && bridge.setGlobalQuickAddShortcutKey) {
+          const res = await bridge.setGlobalQuickAddShortcutKey(key);
+          if (seq !== hotkeySyncSeq) return;
+          if (res && typeof res.registered === 'boolean') lastRegistered = res.registered;
+        }
+        if (seq === hotkeySyncSeq && typeof lastRegistered === 'boolean') {
+          base.patchState({ quickAddRegistered: lastRegistered });
+        }
+      } catch {
+        /* ignore desktop hotkey bridge error */
+      }
+    })();
+  };
 
   const hydrate = (
     settings: AppSettings,
@@ -104,35 +131,17 @@ export function createShortcutStore(
     });
 
     if (options?.syncElectron) {
-      const bridge = getBridge();
-      if (typeof settings.globalQuickAddShortcut === 'boolean' || options.fallbackDefaults) {
-        void bridge
-          ?.setGlobalQuickAddShortcut?.(nextQuickAddEnabled)
-          ?.then((res) => {
-            if (res && typeof res.registered === 'boolean') {
-              base.patchState({ quickAddRegistered: res.registered });
-            }
-          })
-          ?.catch(() => {
-            /* ignore desktop hotkey bridge error */
-          });
-      }
-      if (
+      const syncEnabled =
+        typeof settings.globalQuickAddShortcut === 'boolean' || options.fallbackDefaults
+          ? nextQuickAddEnabled
+          : null;
+      const syncKey =
         (typeof settings.globalQuickAddShortcutKey === 'string' &&
           settings.globalQuickAddShortcutKey.trim()) ||
         options.fallbackDefaults
-      ) {
-        void bridge
-          ?.setGlobalQuickAddShortcutKey?.(nextQuickAddKey)
-          ?.then((res) => {
-            if (res && typeof res.registered === 'boolean') {
-              base.patchState({ quickAddRegistered: res.registered });
-            }
-          })
-          ?.catch(() => {
-            /* ignore desktop hotkey bridge error */
-          });
-      }
+          ? nextQuickAddKey
+          : null;
+      syncNativeQuickAdd(syncEnabled, syncKey);
     }
   };
 
@@ -199,31 +208,13 @@ export function createShortcutStore(
 
   const setGlobalQuickAddEnabled = (enabled: boolean): void => {
     base.patchState({ globalQuickAddShortcut: enabled });
-    void getBridge()
-      ?.setGlobalQuickAddShortcut?.(enabled)
-      ?.then((res) => {
-        if (res && typeof res.registered === 'boolean') {
-          base.patchState({ quickAddRegistered: res.registered });
-        }
-      })
-      ?.catch(() => {
-        /* ignore desktop hotkey bridge error */
-      });
+    syncNativeQuickAdd(enabled, null);
     void persistSettings({ globalQuickAddShortcut: enabled }).catch(onError);
   };
 
   const setGlobalQuickAddKey = (nextKey: string): void => {
     base.patchState({ globalQuickAddShortcutKey: nextKey });
-    void getBridge()
-      ?.setGlobalQuickAddShortcutKey?.(nextKey)
-      ?.then((res) => {
-        if (res && typeof res.registered === 'boolean') {
-          base.patchState({ quickAddRegistered: res.registered });
-        }
-      })
-      ?.catch(() => {
-        /* ignore desktop hotkey bridge error */
-      });
+    syncNativeQuickAdd(null, nextKey);
     void persistSettings({ globalQuickAddShortcutKey: nextKey }).catch(onError);
   };
 
@@ -245,13 +236,21 @@ export function createShortcutStore(
       globalQuickAddShortcutKey: DEFAULT_GLOBAL_QUICK_ADD_KEY,
       customShortcuts: defaults,
     });
+    const seq = ++hotkeySyncSeq;
     const bridge = getBridge();
-    void Promise.allSettled([
-      bridge?.setGlobalQuickAddShortcut?.(true),
-      bridge?.setGlobalQuickAddShortcutKey?.(DEFAULT_GLOBAL_QUICK_ADD_KEY),
-    ]).finally(() => {
-      void refreshOsStatus();
-    });
+    void (async () => {
+      try {
+        await bridge?.setGlobalQuickAddShortcut?.(true);
+        if (seq !== hotkeySyncSeq) return;
+        await bridge?.setGlobalQuickAddShortcutKey?.(DEFAULT_GLOBAL_QUICK_ADD_KEY);
+      } catch {
+        /* ignore */
+      } finally {
+        if (seq === hotkeySyncSeq) {
+          void refreshOsStatus();
+        }
+      }
+    })();
     void persistSettings({
       globalShortcutsEnabled: true,
       chordNavigationEnabled: true,

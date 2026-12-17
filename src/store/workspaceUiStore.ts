@@ -106,6 +106,7 @@ export interface WorkspaceUiStore extends SelectorStore<WorkspaceUiState> {
 }
 
 const MAX_NAV_HISTORY = 40;
+const EMPTY_TODO_IDS: string[] = [];
 
 function isSameView(a: ActiveView, b: ActiveView): boolean {
   return a.type === b.type && a.id === b.id;
@@ -147,7 +148,7 @@ function getInitialWorkspaceUiState(): WorkspaceUiState {
     searchDateTo: '',
     isDateFilterOpen: false,
     selectedTodoId: null,
-    selectedTodoIds: [],
+    selectedTodoIds: EMPTY_TODO_IDS,
     selectionAnchorId: null,
     clipboard: null,
     isSettingsOpen: false,
@@ -173,7 +174,7 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
     base.patchState({
       activeView: next,
       ...hist,
-      selectedTodoIds: [],
+      selectedTodoIds: EMPTY_TODO_IDS,
       selectionAnchorId: null,
     });
   };
@@ -195,7 +196,7 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
       layoutMode: entry.layoutMode,
       navIndex: targetIdx,
       isSettingsOpen: false,
-      selectedTodoIds: [],
+      selectedTodoIds: EMPTY_TODO_IDS,
       selectionAnchorId: null,
     });
     return true;
@@ -212,17 +213,17 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
       layoutMode: entry.layoutMode,
       navIndex: targetIdx,
       isSettingsOpen: false,
-      selectedTodoIds: [],
+      selectedTodoIds: EMPTY_TODO_IDS,
       selectionAnchorId: null,
     });
     return true;
   };
 
   const setStatusFilter = (statusFilter: StatusFilter) =>
-    base.patchState({ statusFilter, selectedTodoIds: [], selectionAnchorId: null });
+    base.patchState({ statusFilter, selectedTodoIds: EMPTY_TODO_IDS, selectionAnchorId: null });
   const setTagFilter = (tag: string | null | ((prev: string | null) => string | null)) => {
     const next = typeof tag === 'function' ? tag(base.getState().tagFilter) : tag;
-    base.patchState({ tagFilter: next, selectedTodoIds: [], selectionAnchorId: null });
+    base.patchState({ tagFilter: next, selectedTodoIds: EMPTY_TODO_IDS, selectionAnchorId: null });
   };
   const setSortBy = (sort: SortOption | ((prev: SortOption) => SortOption)) => {
     const next = typeof sort === 'function' ? sort(base.getState().sortBy) : sort;
@@ -293,7 +294,7 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
 
   const clearMultiSelection = () => {
     if (base.getState().selectedTodoIds.length === 0) return;
-    base.patchState({ selectedTodoIds: [], selectionAnchorId: null });
+    base.patchState({ selectedTodoIds: EMPTY_TODO_IDS, selectionAnchorId: null });
   };
 
   const setClipboard = (clipboard: WorkspaceClipboardState | null) =>
@@ -351,7 +352,7 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
       ...hist,
       statusFilter: 'all',
       tagFilter: null,
-      selectedTodoIds: [],
+      selectedTodoIds: EMPTY_TODO_IDS,
       selectionAnchorId: null,
     });
   };
@@ -373,7 +374,7 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
     };
     base.patchState({
       selectedTodoId: null,
-      selectedTodoIds: [],
+      selectedTodoIds: EMPTY_TODO_IDS,
       selectionAnchorId: null,
       clipboard: null,
       tagFilter: null,

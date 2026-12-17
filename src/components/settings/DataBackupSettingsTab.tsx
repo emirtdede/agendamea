@@ -84,6 +84,7 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isMountedRef = useRef(true);
+  const oneDriveBusyRef = useRef(false);
   const backupBadgeTimerRef = useRef<number | null>(null);
   const revokeUrlTimerRef = useRef<number | null>(null);
   const activeObjectUrlRef = useRef<string | null>(null);
@@ -91,7 +92,8 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
   const hasDesktopBridge =
     typeof window !== 'undefined' && Boolean(window.agendameaWindow?.openDataFolder);
 
-  const syncVersionKey = oneDriveStatus?.lastSyncedAt ?? '';
+  const isCloudConnected = Boolean(oneDriveStatus?.connected);
+  const syncVersionKey = `${isCloudConnected ? '1' : '0'}|${oneDriveStatus?.folderPath ?? ''}|${oneDriveStatus?.lastSyncedAt ?? ''}`;
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -128,20 +130,24 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
       .catch(() => {
         /* ignore */
       });
-    void api
-      .listCloudBackups()
-      .then((res) => {
-        if (active && isMountedRef.current && Array.isArray(res?.backups)) {
-          setCloudSnapshots(res.backups);
-        }
-      })
-      .catch(() => {
-        /* ignore */
-      });
+    if (!isCloudConnected) {
+      setCloudSnapshots([]);
+    } else {
+      void api
+        .listCloudBackups()
+        .then((res) => {
+          if (active && isMountedRef.current && Array.isArray(res?.backups)) {
+            setCloudSnapshots(res.backups);
+          }
+        })
+        .catch(() => {
+          /* ignore */
+        });
+    }
     return () => {
       active = false;
     };
-  }, [syncVersionKey]);
+  }, [isCloudConnected, syncVersionKey]);
 
   const triggerBlobDownload = (blob: Blob, fileName: string) => {
     if (revokeUrlTimerRef.current !== null) {
@@ -193,7 +199,8 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
   };
 
   const handleOneDriveSyncNow = async () => {
-    if (isOneDriveBusy) return;
+    if (isOneDriveBusy || oneDriveBusyRef.current) return;
+    oneDriveBusyRef.current = true;
     setIsOneDriveBusy(true);
     setImportError(null);
     try {
@@ -206,17 +213,19 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
         setImportError(localizeErrorMessage(err, t.operationFailedToast, lang, t));
       }
     } finally {
+      oneDriveBusyRef.current = false;
       if (isMountedRef.current) setIsOneDriveBusy(false);
     }
   };
 
   const handleOneDrivePickFolder = async () => {
-    if (isOneDriveBusy) return;
+    if (isOneDriveBusy || oneDriveBusyRef.current) return;
+    oneDriveBusyRef.current = true;
+    setIsOneDriveBusy(true);
     setImportError(null);
     try {
       const picked = await window.agendameaWindow?.pickCloudSyncFolder?.();
       if (!picked || picked.canceled || !picked.folderPath) return;
-      setIsOneDriveBusy(true);
       const next = await api.connectOneDrive({
         folderPath: picked.folderPath,
         autoSync: true,
@@ -229,12 +238,14 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
         setImportError(localizeErrorMessage(err, t.operationFailedToast, lang, t));
       }
     } finally {
+      oneDriveBusyRef.current = false;
       if (isMountedRef.current) setIsOneDriveBusy(false);
     }
   };
 
   const handleOneDriveRestore = async () => {
-    if (isOneDriveBusy) return;
+    if (isOneDriveBusy || oneDriveBusyRef.current) return;
+    oneDriveBusyRef.current = true;
     setIsOneDriveBusy(true);
     setImportError(null);
     try {
@@ -247,12 +258,14 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
         setImportError(localizeErrorMessage(err, t.importRestoreFailedError, lang, t));
       }
     } finally {
+      oneDriveBusyRef.current = false;
       if (isMountedRef.current) setIsOneDriveBusy(false);
     }
   };
 
   const handleRestoreSpecificSnapshot = async (fileName: string) => {
-    if (restoringFileName) return;
+    if (restoringFileName || isOneDriveBusy || oneDriveBusyRef.current || isImporting) return;
+    oneDriveBusyRef.current = true;
     setRestoringFileName(fileName);
     setImportError(null);
     try {
@@ -265,12 +278,14 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
         setImportError(localizeErrorMessage(err, t.importRestoreFailedError, lang, t));
       }
     } finally {
+      oneDriveBusyRef.current = false;
       if (isMountedRef.current) setRestoringFileName(null);
     }
   };
 
   const handleOneDriveToggleAutoSync = async () => {
-    if (isOneDriveBusy || !oneDriveStatus) return;
+    if (isOneDriveBusy || oneDriveBusyRef.current || !oneDriveStatus) return;
+    oneDriveBusyRef.current = true;
     setIsOneDriveBusy(true);
     setImportError(null);
     try {
@@ -282,22 +297,28 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
         setImportError(localizeErrorMessage(err, t.operationFailedToast, lang, t));
       }
     } finally {
+      oneDriveBusyRef.current = false;
       if (isMountedRef.current) setIsOneDriveBusy(false);
     }
   };
 
   const handleOneDriveDisconnect = async () => {
-    if (isOneDriveBusy) return;
+    if (isOneDriveBusy || oneDriveBusyRef.current) return;
+    oneDriveBusyRef.current = true;
     setIsOneDriveBusy(true);
     setImportError(null);
     try {
       const next = await api.disconnectOneDrive();
-      if (isMountedRef.current) onOneDriveStatusChange(next);
+      if (isMountedRef.current) {
+        onOneDriveStatusChange(next);
+        setCloudSnapshots([]);
+      }
     } catch (err) {
       if (isMountedRef.current) {
         setImportError(localizeErrorMessage(err, t.operationFailedToast, lang, t));
       }
     } finally {
+      oneDriveBusyRef.current = false;
       if (isMountedRef.current) setIsOneDriveBusy(false);
     }
   };
@@ -354,6 +375,7 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
 
     try {
       const text = await file.text();
+      if (!isMountedRef.current) return;
       const parsed: unknown = JSON.parse(text);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         setImportError(t.importInvalidBackupError);
@@ -589,7 +611,7 @@ export const DataBackupSettingsTab = React.memo(function DataBackupSettingsTab({
                   </div>
                   <button
                     type="button"
-                    disabled={restoringFileName !== null}
+                    disabled={restoringFileName !== null || isOneDriveBusy || isImporting}
                     onClick={() => void handleRestoreSpecificSnapshot(snap.fileName)}
                     className="inline-flex items-center gap-1 text-xs font-medium text-[var(--app-text-muted)] ag-hover-crisp disabled:opacity-40"
                   >

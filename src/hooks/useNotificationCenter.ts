@@ -64,7 +64,7 @@ function computeNextWebReminderDelayMs(
 
   const consider = (targetMs: number) => {
     const delta = targetMs - nowMs;
-    if (delta <= 0) return;
+    if (!Number.isFinite(delta) || delta <= 0) return;
     if (minDelayMs === null || delta < minDelayMs) {
       minDelayMs = delta;
     }
@@ -127,11 +127,15 @@ export function useNotificationCenter({
   showInfoToast: (message: string, variant?: 'info' | 'error') => void;
   onFocusTodo?: (todoId: string) => void;
 }) {
-  const todosRef = useRef(todos);
-  todosRef.current = todos;
   const onFocusTodoRef = useRef(onFocusTodo);
   onFocusTodoRef.current = onFocusTodo;
-  const sentKeysRef = useRef<Set<string>>(loadPersistedSentReminderKeys());
+  const sentKeysRef = useRef<Set<string> | null>(null);
+  const getSentKeys = useCallback((): Set<string> => {
+    if (sentKeysRef.current === null) {
+      sentKeysRef.current = loadPersistedSentReminderKeys();
+    }
+    return sentKeysRef.current;
+  }, []);
   const recentDispatchRef = useRef<Map<string, number>>(new Map());
 
   const consumeDispatchCooldown = useCallback(
@@ -303,13 +307,15 @@ export function useNotificationCenter({
   //    (0 JS timers, 0 idle wakeups, works even while WebView2 is suspended or in `--tray` mode).
   useEffect(() => {
     if (!isTauriRuntime() || !window.agendameaWindow?.onReminderFired) return;
+    let disposed = false;
 
     const applyRustFiredReminder = (payload: FiredReminderPayload) => {
-      if (!payload?.reminderKey) return;
-      if (sentKeysRef.current.has(payload.reminderKey)) return;
-      sentKeysRef.current.add(payload.reminderKey);
-      if (sentKeysRef.current.size > MAX_PERSISTED_REMINDER_KEYS) {
-        sentKeysRef.current = new Set(Array.from(sentKeysRef.current).slice(-200));
+      if (disposed || !payload?.reminderKey) return;
+      const sentKeys = getSentKeys();
+      if (sentKeys.has(payload.reminderKey)) return;
+      sentKeys.add(payload.reminderKey);
+      if (sentKeys.size > MAX_PERSISTED_REMINDER_KEYS) {
+        sentKeysRef.current = new Set(Array.from(sentKeys).slice(-200));
       }
       // Rust already persists `sentReminderKeys` in SQLite; avoid duplicate Chromium LevelDB flush!
 
@@ -332,6 +338,7 @@ export function useNotificationCenter({
       void window.agendameaWindow
         ?.takePendingReminders?.()
         ?.then((items) => {
+          if (disposed) return;
           if (Array.isArray(items)) {
             for (const item of items) applyRustFiredReminder(item);
           }
@@ -348,10 +355,11 @@ export function useNotificationCenter({
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
+      disposed = true;
       unsub?.();
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [showInfoToast]);
+  }, [getSentKeys, showInfoToast]);
 
   // 2) Web / Vitest fallback: schedules ONE exact `setTimeout` for the next upcoming trigger (zero polling).
   useEffect(() => {
@@ -359,6 +367,13 @@ export function useNotificationCenter({
 
     let nextTimer: number | null = null;
     let disposed = false;
+    let isEvaluating = false;
+
+    const buildConfigKey = () => {
+      const s = notificationStore.getState();
+      return `${s.leadMinutes}|${s.dailyDigestEnabled}|${s.dailyDigestTime}|${s.channels.taskDue}|${s.channels.taskUpcoming}`;
+    };
+    let lastConfigKey = buildConfigKey();
 
     const clearTimer = () => {
       if (nextTimer !== null) {
@@ -368,97 +383,107 @@ export function useNotificationCenter({
     };
 
     const runAndScheduleWebReminders = () => {
-      clearTimer();
-      if (disposed) return;
+      if (isEvaluating) return;
+      isEvaluating = true;
+      try {
+        clearTimer();
+        if (disposed) return;
 
-      const notifState = notificationStore.getState();
-      const taskDueDelivery = shouldDeliverNotification(notifState.channels, 'taskDue');
-      const taskUpcomingDelivery = shouldDeliverNotification(notifState.channels, 'taskUpcoming');
-      const checkDue = taskDueDelivery.inApp || taskDueDelivery.desktop;
-      const checkUpcoming = taskUpcomingDelivery.inApp || taskUpcomingDelivery.desktop;
-      const remindersActive = Boolean(notifState.dailyDigestEnabled) || checkDue || checkUpcoming;
-      if (!remindersActive) return;
+        const notifState = notificationStore.getState();
+        const taskDueDelivery = shouldDeliverNotification(notifState.channels, 'taskDue');
+        const taskUpcomingDelivery = shouldDeliverNotification(notifState.channels, 'taskUpcoming');
+        const checkDue = taskDueDelivery.inApp || taskDueDelivery.desktop;
+        const checkUpcoming = taskUpcomingDelivery.inApp || taskUpcomingDelivery.desktop;
+        const remindersActive = Boolean(notifState.dailyDigestEnabled) || checkDue || checkUpcoming;
+        if (!remindersActive) return;
 
-      const list = todos;
-      const now = new Date();
-      const leadMinutes = notifState.leadMinutes;
+        const list = todos;
+        const now = new Date();
+        const leadMinutes = notifState.leadMinutes;
+        const sentKeys = getSentKeys();
 
-      if (
-        notifState.dailyDigestEnabled ||
-        list.some((item) => !item.completed && (item.dueDate || item.startDate))
-      ) {
-        const hits = evaluateTaskReminders(list, now, leadMinutes);
-        const dict = tRef.current;
-        let addedAny = false;
-        for (const hit of hits) {
-          if (sentKeysRef.current.has(hit.reminderKey)) continue;
-          sentKeysRef.current.add(hit.reminderKey);
-          addedAny = true;
-          const title =
-            hit.kind === 'upcoming'
-              ? dict.notificationTaskUpcomingTitle
-              : dict.notificationTaskDueTitle;
-          const body = hit.todo.dueTime
-            ? `${hit.todo.title} (${hit.todo.dueTime})`
-            : hit.todo.title;
-          dispatchNotification(hit.kind === 'upcoming' ? 'taskUpcoming' : 'taskDue', {
-            title,
-            body,
-            todoId: hit.todo.id,
-          });
-        }
-
-        if (notifState.dailyDigestEnabled) {
-          const y = now.getFullYear();
-          const m = String(now.getMonth() + 1).padStart(2, '0');
-          const d = String(now.getDate()).padStart(2, '0');
-          const todayStr = `${y}-${m}-${d}`;
-          const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-          const digestKey = `digest:${todayStr}:${notifState.dailyDigestTime}`;
-          if (hhmm >= notifState.dailyDigestTime && !sentKeysRef.current.has(digestKey)) {
-            sentKeysRef.current.add(digestKey);
+        if (
+          notifState.dailyDigestEnabled ||
+          list.some((item) => !item.completed && (item.dueDate || item.startDate))
+        ) {
+          const hits = evaluateTaskReminders(list, now, leadMinutes);
+          const dict = tRef.current;
+          let addedAny = false;
+          for (const hit of hits) {
+            if (sentKeys.has(hit.reminderKey)) continue;
+            sentKeys.add(hit.reminderKey);
             addedAny = true;
-            const active = list.filter((item) => !item.completed && !item.deletedAt);
-            const todayCount = active.filter((item) =>
-              isTodoScheduledForToday(item, todayStr),
-            ).length;
-            const overdueCount = active.filter(
-              (item) => item.dueDate && item.dueDate < todayStr,
-            ).length;
-            if (todayCount > 0 || overdueCount > 0) {
-              dispatchNotification('taskUpcoming', {
-                title: dict.notifDailyDigestLabel,
-                body: `${dict.today}: ${todayCount} · ${dict.overdueSuffix}: ${overdueCount}`,
-              });
+            const title =
+              hit.kind === 'upcoming'
+                ? dict.notificationTaskUpcomingTitle
+                : dict.notificationTaskDueTitle;
+            const body = hit.todo.dueTime
+              ? `${hit.todo.title} (${hit.todo.dueTime})`
+              : hit.todo.title;
+            dispatchNotification(hit.kind === 'upcoming' ? 'taskUpcoming' : 'taskDue', {
+              title,
+              body,
+              todoId: hit.todo.id,
+            });
+          }
+
+          if (notifState.dailyDigestEnabled) {
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            const todayStr = `${y}-${m}-${d}`;
+            const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const digestKey = `digest:${todayStr}:${notifState.dailyDigestTime}`;
+            if (hhmm >= notifState.dailyDigestTime && !sentKeys.has(digestKey)) {
+              sentKeys.add(digestKey);
+              addedAny = true;
+              const active = list.filter((item) => !item.completed && !item.deletedAt);
+              const todayCount = active.filter((item) =>
+                isTodoScheduledForToday(item, todayStr),
+              ).length;
+              const overdueCount = active.filter(
+                (item) => item.dueDate && item.dueDate < todayStr,
+              ).length;
+              if (todayCount > 0 || overdueCount > 0) {
+                dispatchNotification('taskUpcoming', {
+                  title: dict.notifDailyDigestLabel,
+                  body: `${dict.today}: ${todayCount} · ${dict.overdueSuffix}: ${overdueCount}`,
+                });
+              }
             }
+          }
+
+          if (sentKeys.size > MAX_PERSISTED_REMINDER_KEYS) {
+            const entries = Array.from(sentKeys).slice(-200);
+            sentKeysRef.current = new Set(entries);
+          }
+          if (addedAny) {
+            persistSentReminderKeys(getSentKeys());
           }
         }
 
-        if (sentKeysRef.current.size > MAX_PERSISTED_REMINDER_KEYS) {
-          const entries = Array.from(sentKeysRef.current).slice(-200);
-          sentKeysRef.current = new Set(entries);
+        const nextDelayMs = computeNextWebReminderDelayMs(
+          list,
+          now,
+          leadMinutes,
+          Boolean(notifState.dailyDigestEnabled),
+          notifState.dailyDigestTime,
+          checkUpcoming,
+          checkDue,
+        );
+        if (nextDelayMs !== null && !disposed) {
+          nextTimer = window.setTimeout(runAndScheduleWebReminders, nextDelayMs);
         }
-        if (addedAny) {
-          persistSentReminderKeys(sentKeysRef.current);
-        }
-      }
-
-      const nextDelayMs = computeNextWebReminderDelayMs(
-        list,
-        now,
-        leadMinutes,
-        Boolean(notifState.dailyDigestEnabled),
-        notifState.dailyDigestTime,
-        checkUpcoming,
-        checkDue,
-      );
-      if (nextDelayMs !== null && !disposed) {
-        nextTimer = window.setTimeout(runAndScheduleWebReminders, nextDelayMs);
+      } finally {
+        isEvaluating = false;
       }
     };
 
     nextTimer = window.setTimeout(runAndScheduleWebReminders, 4000);
     const unsubStore = notificationStore.subscribe(() => {
+      const nextConfigKey = buildConfigKey();
+      if (nextConfigKey === lastConfigKey) return;
+      lastConfigKey = nextConfigKey;
       runAndScheduleWebReminders();
     });
     return () => {
@@ -466,15 +491,15 @@ export function useNotificationCenter({
       clearTimer();
       unsubStore();
     };
-  }, [dispatchNotification, tRef, todos]);
+  }, [dispatchNotification, getSentKeys, tRef, todos]);
 
   const clearPersistedSentReminders = useCallback(() => {
-    sentKeysRef.current.clear();
+    getSentKeys().clear();
     safeRemoveLocalStorage(SENT_REMINDERS_STORAGE_ID);
     void window.agendameaWindow?.clearSentReminders?.()?.catch(() => {
       /* ignore */
     });
-  }, []);
+  }, [getSentKeys]);
 
   return {
     hydrateNotificationSettings,

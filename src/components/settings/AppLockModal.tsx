@@ -58,6 +58,19 @@ export function AppLockModal({
   const currentInputRef = useRef<HTMLInputElement>(null);
   const newInputRef = useRef<HTMLInputElement>(null);
   const recoveryInputRef = useRef<HTMLInputElement>(null);
+  const isMountedRef = useRef(true);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (generatedRecovery) return;
@@ -72,7 +85,7 @@ export function AppLockModal({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !generatedRecovery) {
+      if (e.key === 'Escape' && !generatedRecovery && !submitting) {
         e.preventDefault();
         e.stopPropagation();
         onClose();
@@ -80,7 +93,7 @@ export function AppLockModal({
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [generatedRecovery, onClose]);
+  }, [generatedRecovery, submitting, onClose]);
 
   const pinLen = getExpectedPinLen(selectedType);
   const isNewPin = pinLen > 0;
@@ -115,16 +128,21 @@ export function AppLockModal({
       try {
         const res = await api.setupAppLock({ type: selectedType, secret: newSecret });
         if (res.status) appLockStore.applyStatus(res.status);
+        if (!isMountedRef.current) return;
         if (!res.ok) {
           setErrorMsg(t.appLockWrongCredential);
           return;
         }
-        setGeneratedRecovery(res.recoveryCode ?? null);
         onSuccessToast?.(t.appLockEnabledToast);
+        if (res.recoveryCode) {
+          setGeneratedRecovery(res.recoveryCode);
+        } else {
+          onClose();
+        }
       } catch {
-        setErrorMsg(t.operationFailedToast);
+        if (isMountedRef.current) setErrorMsg(t.operationFailedToast);
       } finally {
-        setSubmitting(false);
+        if (isMountedRef.current) setSubmitting(false);
       }
       return;
     }
@@ -147,6 +165,7 @@ export function AppLockModal({
           newSecret,
         });
         if (res.status) appLockStore.applyStatus(res.status);
+        if (!isMountedRef.current) return;
         if (!res.ok) {
           if (res.code === 'LOCK_COOLDOWN' && res.retryAfterSeconds) {
             setErrorMsg(t.appLockCooldownError.replace('{seconds}', String(res.retryAfterSeconds)));
@@ -155,12 +174,16 @@ export function AppLockModal({
           }
           return;
         }
-        setGeneratedRecovery(res.recoveryCode ?? null);
         onSuccessToast?.(t.appLockChangedToast);
+        if (res.recoveryCode) {
+          setGeneratedRecovery(res.recoveryCode);
+        } else {
+          onClose();
+        }
       } catch {
-        setErrorMsg(t.operationFailedToast);
+        if (isMountedRef.current) setErrorMsg(t.operationFailedToast);
       } finally {
-        setSubmitting(false);
+        if (isMountedRef.current) setSubmitting(false);
       }
       return;
     }
@@ -181,6 +204,7 @@ export function AppLockModal({
         ? await api.recoverAppLock(recoveryInput.trim())
         : await api.disableAppLock(currentSecret);
       if (res.status) appLockStore.applyStatus(res.status);
+      if (!isMountedRef.current) return;
       if (!res.ok) {
         if (res.code === 'LOCK_COOLDOWN' && res.retryAfterSeconds) {
           setErrorMsg(t.appLockCooldownError.replace('{seconds}', String(res.retryAfterSeconds)));
@@ -192,9 +216,9 @@ export function AppLockModal({
       onSuccessToast?.(t.appLockDisabledToast);
       onClose();
     } catch {
-      setErrorMsg(t.operationFailedToast);
+      if (isMountedRef.current) setErrorMsg(t.operationFailedToast);
     } finally {
-      setSubmitting(false);
+      if (isMountedRef.current) setSubmitting(false);
     }
   };
 
@@ -212,8 +236,13 @@ export function AppLockModal({
       document.execCommand('copy');
       document.body.removeChild(ta);
     }
+    if (!isMountedRef.current) return;
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
+      copyTimerRef.current = null;
+      if (isMountedRef.current) setCopied(false);
+    }, 2000);
   };
 
   const lockTypes: ReadonlyArray<{ id: AppLockType; label: string }> = [
@@ -242,7 +271,7 @@ export function AppLockModal({
         tabIndex={-1}
         aria-label={t.closeMenu}
         onClick={() => {
-          if (!generatedRecovery) onClose();
+          if (!generatedRecovery && !submitting) onClose();
         }}
         className={`ag-modal-scrim fixed inset-0 border-0 bg-black/55 backdrop-blur-[2px] ${
           isClosing ? 'animate-fade-out' : 'animate-fade-in'
@@ -276,8 +305,11 @@ export function AppLockModal({
             <button
               type="button"
               aria-label={t.closeMenu}
-              onClick={onClose}
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] ag-hover-glow"
+              disabled={submitting}
+              onClick={() => {
+                if (!submitting) onClose();
+              }}
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] ag-hover-glow disabled:opacity-45"
             >
               <X className="h-4 w-4" />
             </button>

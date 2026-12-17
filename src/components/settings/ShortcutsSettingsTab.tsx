@@ -230,6 +230,17 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
   useEffect(() => {
     if (!isTestingKey) return;
     const handleTestKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsTestingKey(false);
+        setTestedCombo('');
+        setTestedMatch(null);
+        return;
+      }
+      if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
 
@@ -430,13 +441,13 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
               type="button"
               data-testid="shortcuts-tester-toggle-btn"
               onClick={() => {
-                setIsTestingKey((prev) => {
-                  if (prev) {
-                    setTestedCombo('');
-                    setTestedMatch(null);
-                  }
-                  return !prev;
-                });
+                if (isTestingKey) {
+                  setIsTestingKey(false);
+                  setTestedCombo('');
+                  setTestedMatch(null);
+                } else {
+                  setIsTestingKey(true);
+                }
               }}
               className={`inline-flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold transition-colors shrink-0 ${
                 isTestingKey

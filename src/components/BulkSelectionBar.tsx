@@ -70,15 +70,21 @@ export const BulkSelectionBar = React.memo(function BulkSelectionBar({
     setCatPos({ left, top });
   }, []);
 
+  useEffect(() => {
+    if (selectedCount === 0) {
+      setCatOpen(false);
+    }
+  }, [selectedCount]);
+
   useLayoutEffect(() => {
-    if (!catOpen) return;
+    if (!catOpen || selectedCount === 0) return;
     updateCatPos();
     const raf = window.requestAnimationFrame(updateCatPos);
     return () => window.cancelAnimationFrame(raf);
-  }, [catOpen, updateCatPos]);
+  }, [catOpen, selectedCount, updateCatPos]);
 
   useEffect(() => {
-    if (!catOpen) return;
+    if (!catOpen || selectedCount === 0) return;
     const handlePointerDown = (e: MouseEvent) => {
       const target = e.target as Node | null;
       if (target && !catBtnRef.current?.contains(target) && !catMenuRef.current?.contains(target)) {
@@ -100,7 +106,7 @@ export const BulkSelectionBar = React.memo(function BulkSelectionBar({
       window.removeEventListener('keydown', handleKey, true);
       window.removeEventListener('resize', updateCatPos);
     };
-  }, [catOpen, updateCatPos]);
+  }, [catOpen, selectedCount, updateCatPos]);
 
   if (selectedCount === 0) return null;
 

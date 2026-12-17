@@ -36,9 +36,12 @@ export const CATEGORY_HEX_DICT_KEYS: Record<string, keyof UiDictionary> = {
   '#2563eb': 'colorBlue',
   '#16a34a': 'colorGrass',
   '#eab308': 'colorPureYellow',
+  '#d97706': 'colorYellow',
   '#ea580c': 'colorOrange',
+  '#0d9488': 'colorTurquoise',
   '#7c3aed': 'colorPurple',
   '#db2777': 'colorPink',
+  '#71717a': 'colorGray',
   '#ffffff': 'colorWhite',
 };
 
@@ -80,18 +83,16 @@ export function localizeErrorMessage(
   ) {
     return fallback;
   }
-  if (lang === 'tr') {
-    return err.message;
-  }
   if (msg.includes('5 mb')) {
     return dict.importSizeExceededError;
   }
   if (msg.includes('yedek') || msg.includes('json')) {
     return dict.importInvalidBackupError;
   }
-  if (err.name === 'ApiLocalizedError' && !/[ğüşıöçĞÜŞİÖÇ]/.test(err.message)) {
-    return err.message;
+  if (err.name === 'ApiLocalizedError') {
+    if (lang === 'tr') return err.message;
+    if (!/[ğüşıöçĞÜŞİÖÇ]/.test(err.message)) return err.message;
   }
-  // Never leak Turkish server/client error strings into non-Turkish locales
+  // Never leak raw technical exceptions or Turkish messages into non-Turkish locales
   return fallback;
 }

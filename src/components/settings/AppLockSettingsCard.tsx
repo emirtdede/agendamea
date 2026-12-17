@@ -1,5 +1,5 @@
 import { KeyRound, Lock, ShieldCheck, Unlock } from 'lucide-react';
-import React, { lazy, Suspense, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useState } from 'react';
 import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
 import { useI18n } from '../../i18n/I18nContext';
 import { appLockStore, useAppLockSelector } from '../../store/appLockStore';
@@ -31,6 +31,7 @@ export const AppLockSettingsCard = React.memo(function AppLockSettingsCard({
   }));
   const [modalMode, setModalMode] = useState<AppLockModalMode | null>(null);
   const modalPresence = useAnimatedPresence(modalMode, 175);
+  const handleCloseModal = useCallback(() => setModalMode(null), []);
 
   const formatTypeLabel = (lockType: AppLockType): string => {
     if (lockType === 'pin4') return t.appLockTypePin4;
@@ -166,7 +167,7 @@ export const AppLockSettingsCard = React.memo(function AppLockSettingsCard({
             mode={modalPresence.retainedValue}
             currentType={type}
             isClosing={modalPresence.isClosing}
-            onClose={() => setModalMode(null)}
+            onClose={handleCloseModal}
             onSuccessToast={onNotifyInfo}
           />
         </Suspense>

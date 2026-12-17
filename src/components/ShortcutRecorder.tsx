@@ -1,5 +1,5 @@
 import { Keyboard, RotateCcw, X } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 import {
   eventToShortcutString,
@@ -35,6 +35,7 @@ export const ShortcutRecorder = React.memo(function ShortcutRecorder({
 }: ShortcutRecorderProps) {
   const { t } = useI18n();
   const [recording, setRecording] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!recording) return;
@@ -56,7 +57,9 @@ export const ShortcutRecorder = React.memo(function ShortcutRecorder({
       onChange(finalVal);
     };
 
-    const handleMouseDown = () => {
+    const handleMouseDown = (e: MouseEvent) => {
+      const target = e.target as Node | null;
+      if (target && buttonRef.current?.contains(target)) return;
       setRecording(false);
     };
 
@@ -74,6 +77,7 @@ export const ShortcutRecorder = React.memo(function ShortcutRecorder({
   return (
     <div className="inline-flex items-center gap-1.5">
       <button
+        ref={buttonRef}
         type="button"
         disabled={disabled}
         data-testid={testId}

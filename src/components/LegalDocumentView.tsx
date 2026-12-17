@@ -55,6 +55,15 @@ function stripLeadingIndex(heading: string): string {
   return heading.replace(/^\d+\.\s*/, '').trim();
 }
 
+function buildContentKeys(items: readonly string[], prefix: string): string[] {
+  const seen = new Map<string, number>();
+  return items.map((item) => {
+    const count = (seen.get(item) ?? 0) + 1;
+    seen.set(item, count);
+    return `${prefix}:${item.length}:${item.slice(0, 32)}#${count}`;
+  });
+}
+
 function isReferenceLine(paragraph: string): boolean {
   const hasLinkOrEmail =
     paragraph.includes('https://') || /[a-zA-Z0-9._%+-]+@vellium\.dev/.test(paragraph);
@@ -97,10 +106,13 @@ export function LegalDocumentView({ docId, onBack }: LegalDocumentViewProps) {
   const [copied, setCopied] = useState(false);
   const [libFilter, setLibFilter] = useState('');
   const timerRef = useRef<number | null>(null);
+  const isMountedRef = useRef(true);
   const sectionRefs = useRef<Array<HTMLElement | null>>([]);
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     };
   }, []);
@@ -192,12 +204,12 @@ export function LegalDocumentView({ docId, onBack }: LegalDocumentViewProps) {
       copiedOk = copyWithExecCommand();
     }
 
-    if (copiedOk) {
+    if (copiedOk && isMountedRef.current) {
       setCopied(true);
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => {
-        setCopied(false);
         timerRef.current = null;
+        if (isMountedRef.current) setCopied(false);
       }, 4000);
     }
   };
@@ -383,57 +395,62 @@ export function LegalDocumentView({ docId, onBack }: LegalDocumentViewProps) {
                   </div>
                 ) : (
                   <div className="space-y-3.5 ps-7">
-                    {section.paragraphs.map((paragraph) => {
-                      if (isReferenceLine(paragraph)) {
-                        const splitter = paragraph.includes(' · ') ? ' · ' : ' / ';
-                        const entries = paragraph
-                          .split(splitter)
-                          .map((part) => part.trim())
-                          .filter(Boolean);
-                        const hasEmailList = entries.some((e) => e.includes('@vellium.dev'));
+                    {(() => {
+                      const paragraphKeys = buildContentKeys(section.paragraphs, section.heading);
+                      return section.paragraphs.map((paragraph, pIdx) => {
+                        const paragraphKey = paragraphKeys[pIdx] ?? section.heading;
+                        if (isReferenceLine(paragraph)) {
+                          const splitter = paragraph.includes(' · ') ? ' · ' : ' / ';
+                          const entries = paragraph
+                            .split(splitter)
+                            .map((part) => part.trim())
+                            .filter(Boolean);
+                          const entryKeys = buildContentKeys(entries, `${paragraphKey}:ref`);
+                          const hasEmailList = entries.some((e) => e.includes('@vellium.dev'));
+                          return (
+                            <dl
+                              key={paragraphKey}
+                              className="border-y border-[var(--border)]/70 divide-y divide-[var(--border)]/50"
+                            >
+                              {entries.map((entry, entryIdx) => {
+                                const { label, value } = parseReferenceEntry(entry);
+                                const isGenericPrefix =
+                                  hasEmailList &&
+                                  value.toLowerCase() === 'support@vellium.dev' &&
+                                  entries.length > 2 &&
+                                  entries.slice(1).every((item) => !/[:：՝]/.test(item));
+                                const displayLabel = isGenericPrefix
+                                  ? FALLBACK_EMAIL_ROLES['support@vellium.dev']
+                                  : label;
+                                return (
+                                  <div
+                                    key={entryKeys[entryIdx] ?? entry}
+                                    className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+                                  >
+                                    {displayLabel ? (
+                                      <dt className="text-[12.5px] text-[var(--text-muted)]">
+                                        {displayLabel}
+                                      </dt>
+                                    ) : null}
+                                    <dd className="text-[13px] leading-[1.6] text-[var(--text-primary)] break-words sm:text-end">
+                                      {renderLinkedParagraph(value)}
+                                    </dd>
+                                  </div>
+                                );
+                              })}
+                            </dl>
+                          );
+                        }
                         return (
-                          <dl
-                            key={`${section.heading}-${paragraph.slice(0, 48)}`}
-                            className="border-y border-[var(--border)]/70 divide-y divide-[var(--border)]/50"
+                          <p
+                            key={paragraphKey}
+                            className="text-[14.5px] leading-[1.85] text-[var(--text-secondary)]"
                           >
-                            {entries.map((entry) => {
-                              const { label, value } = parseReferenceEntry(entry);
-                              const isGenericPrefix =
-                                hasEmailList &&
-                                value.toLowerCase() === 'support@vellium.dev' &&
-                                entries.length > 2 &&
-                                entries.slice(1).every((item) => !/[:：՝]/.test(item));
-                              const displayLabel = isGenericPrefix
-                                ? FALLBACK_EMAIL_ROLES['support@vellium.dev']
-                                : label;
-                              return (
-                                <div
-                                  key={`${section.heading}-ref-${entry.slice(0, 36)}`}
-                                  className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
-                                >
-                                  {displayLabel ? (
-                                    <dt className="text-[12.5px] text-[var(--text-muted)]">
-                                      {displayLabel}
-                                    </dt>
-                                  ) : null}
-                                  <dd className="text-[13px] leading-[1.6] text-[var(--text-primary)] break-words sm:text-end">
-                                    {renderLinkedParagraph(value)}
-                                  </dd>
-                                </div>
-                              );
-                            })}
-                          </dl>
+                            {renderLinkedParagraph(paragraph)}
+                          </p>
                         );
-                      }
-                      return (
-                        <p
-                          key={`${section.heading}-${paragraph.slice(0, 48)}`}
-                          className="text-[14.5px] leading-[1.85] text-[var(--text-secondary)]"
-                        >
-                          {renderLinkedParagraph(paragraph)}
-                        </p>
-                      );
-                    })}
+                      });
+                    })()}
                   </div>
                 )}
               </section>

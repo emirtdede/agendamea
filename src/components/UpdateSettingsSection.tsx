@@ -1,19 +1,13 @@
 import { AlertCircle, Check, Download, ExternalLink, RefreshCw, RotateCcw, X } from 'lucide-react';
 import React, { useMemo } from 'react';
 import { useI18n } from '../i18n/I18nContext';
-import type { UpdateCheckResult } from '../types';
+import type { AppUpdateState } from '../types';
 import { getCachedDateTimeFormatter } from '../utils/intlCache';
 import { ToggleSwitch } from './ToggleSwitch';
 
-export interface AppUpdateState {
-  status: 'idle' | 'checking' | 'up-to-date' | 'available' | 'downloading' | 'downloaded' | 'error';
-  result: UpdateCheckResult | null;
-  downloadPercent: number | null;
-  errorMessage: string | null;
-}
+export type { AppUpdateState };
 
 interface UpdateSettingsSectionProps {
-  currentVersion: string;
   channelLabel?: string;
   autoUpdateCheck: boolean;
   updateState: AppUpdateState;
@@ -237,15 +231,24 @@ export const UpdateSettingsSection = React.memo(function UpdateSettingsSection({
               <p className="text-xs leading-relaxed text-[var(--text-secondary)] whitespace-pre-line line-clamp-4 flex-1 min-w-0">
                 {updateState.result.releaseNotes}
               </p>
-              <a
-                href={updateState.result.releaseUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-muted)] ag-hover-glow hover:text-[var(--text-primary)] shrink-0"
-              >
-                <span>{t.viewReleaseNotes}</span>
-                <ExternalLink className="h-3 w-3" />
-              </a>
+              {/^https?:\/\//i.test(updateState.result.releaseUrl) && (
+                <a
+                  href={updateState.result.releaseUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    const url = updateState.result?.releaseUrl;
+                    if (url && window.agendameaWindow?.openExternalUrl) {
+                      e.preventDefault();
+                      void window.agendameaWindow.openExternalUrl(url);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-muted)] ag-hover-glow hover:text-[var(--text-primary)] shrink-0"
+                >
+                  <span>{t.viewReleaseNotes}</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
             </div>
           )}
         </div>

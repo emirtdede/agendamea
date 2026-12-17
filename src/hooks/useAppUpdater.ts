@@ -82,6 +82,7 @@ export function useAppUpdater({
   dispatchUpdateNotification,
 }: UseAppUpdaterOptions) {
   const isCheckingRef = useRef(false);
+  const isDownloadingRef = useRef(false);
 
   // Listen to Electron native update progress, downloaded & error events
   useEffect(() => {
@@ -256,6 +257,7 @@ export function useAppUpdater({
   }, [runUpdateCheck]);
 
   const handleDownloadAndInstallUpdate = useCallback(async () => {
+    if (isDownloadingRef.current) return;
     const current = updaterStore.getState().updateState;
     const res = current.result;
     if (!res) return;
@@ -265,6 +267,7 @@ export function useAppUpdater({
       window.agendameaWindow?.downloadAndInstallUpdate &&
       (res.nativeAutoUpdateReady || installerUrl)
     ) {
+      isDownloadingRef.current = true;
       updaterStore.setUpdateState((prev) => ({
         ...prev,
         status: 'downloading',
@@ -318,6 +321,8 @@ export function useAppUpdater({
           downloadPercent: null,
           errorMessage: errText,
         }));
+      } finally {
+        isDownloadingRef.current = false;
       }
       return;
     }

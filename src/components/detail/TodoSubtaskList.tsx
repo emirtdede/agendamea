@@ -108,6 +108,7 @@ export function TodoSubtaskList({
                     onCommitEditSubtask(sub);
                   } else if (e.key === 'Escape') {
                     e.preventDefault();
+                    e.stopPropagation();
                     onCancelEditSubtask();
                   }
                 }}

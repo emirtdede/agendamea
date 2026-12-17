@@ -37,6 +37,8 @@ export class AppLockRequiredError extends Error {
   }
 }
 
+const USER_SAFE_ERROR_CODES = new Set(['VALIDATION_ERROR', 'NOT_FOUND', 'FORBIDDEN']);
+
 async function invokeTauri<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   try {
     return await tauriInvoke<T>(cmd, args);
@@ -45,8 +47,11 @@ async function invokeTauri<T>(cmd: string, args?: Record<string, unknown>): Prom
     if (shape?.code === 'APP_LOCKED' && shape.lock) {
       throw new AppLockRequiredError(shape.lock, shape.message ?? 'APP_LOCKED');
     }
-    if (shape?.message?.trim()) {
+    if (shape?.code && USER_SAFE_ERROR_CODES.has(shape.code) && shape.message?.trim()) {
       throw new ApiLocalizedError(shape.message.trim());
+    }
+    if (shape?.code) {
+      throw new Error(shape.code);
     }
     if (err instanceof Error) {
       throw err;

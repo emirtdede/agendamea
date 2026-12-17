@@ -91,7 +91,7 @@ export const DatePickerField = React.memo(function DatePickerField({
 }: DatePickerFieldProps) {
   const { t, meta } = useI18n();
   const weekStartsOn = usePreferencesSelector((s) => s.weekStartsOn, Object.is);
-  const todayStr = useMemo(() => getLocalTodayIso(), []);
+  const [todayStr, setTodayStr] = useState<string>(() => getLocalTodayIso());
   const parsedValue = useMemo(() => parseIsoDate(value), [value]);
 
   const [open, setOpen] = useState(false);
@@ -114,6 +114,7 @@ export const DatePickerField = React.memo(function DatePickerField({
   const presence = useAnimatedPresence(open, 140);
 
   const openPicker = useCallback(() => {
+    setTodayStr(getLocalTodayIso());
     const target = parseIsoDate(value);
     if (target) {
       setCursor({ year: target.year, month: target.month });

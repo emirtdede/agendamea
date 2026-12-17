@@ -10,7 +10,7 @@ import {
   Square,
   Sun,
 } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/I18nContext';
 import type {
   AppIconMode,
@@ -77,6 +77,19 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
   const { t, getThemeDisplayName } = useI18n();
   const [themeGradientOpen, setThemeGradientOpen] = useState(themeId === 'gradient');
   const [copiedTheme, setCopiedTheme] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const appIconConfig = useMemo(
     () => ({
@@ -111,11 +124,21 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
   };
 
   const copyThemeHex = (text: string) => {
-    void navigator.clipboard?.writeText?.(text).catch(() => {
-      /* ignore clipboard error */
-    });
-    setCopiedTheme(true);
-    window.setTimeout(() => setCopiedTheme(false), 1400);
+    const writePromise = navigator.clipboard?.writeText?.(text);
+    if (!writePromise) return;
+    void writePromise
+      .then(() => {
+        if (!isMountedRef.current) return;
+        setCopiedTheme(true);
+        if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = window.setTimeout(() => {
+          copyTimerRef.current = null;
+          if (isMountedRef.current) setCopiedTheme(false);
+        }, 1400);
+      })
+      .catch(() => {
+        /* ignore clipboard error */
+      });
   };
 
   const normalizedCustomTheme = normalizeHexColor(customThemeColor) ?? '#1d4ed8';

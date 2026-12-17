@@ -150,10 +150,10 @@ export const GradientStudio = React.memo(function GradientStudio({
         {stops.map((stopHex, index) => {
           const stopLabel =
             stops.length === 2 ? (index === 0 ? startLabel : endLabel) : colorIndexLabel(index + 1);
-          const stopKey = `${testIdPrefix}-${stopLabel}-${stopHex}`;
+          const slotKey = `${testIdPrefix}-stop-${index}`;
           return (
             <div
-              key={stopKey}
+              key={slotKey}
               className="flex items-center gap-2 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-2 py-1.5"
             >
               <label className="relative h-8 w-8 shrink-0 cursor-pointer overflow-hidden rounded-md border border-[var(--app-border-strong)]">
@@ -196,11 +196,24 @@ export const GradientStudio = React.memo(function GradientStudio({
                   maxLength={7}
                   aria-label={`${stopLabel} HEX`}
                   defaultValue={stopHex.toUpperCase()}
-                  key={`${stopKey}-input`}
-                  onBlur={(e) => handleStopChange(index, e.target.value)}
+                  key={`${slotKey}-${stopHex}`}
+                  onBlur={(e) => {
+                    const norm = normalizeHexColor(e.target.value);
+                    if (norm) {
+                      handleStopChange(index, norm);
+                    } else {
+                      e.target.value = stopHex.toUpperCase();
+                    }
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
-                      handleStopChange(index, (e.target as HTMLInputElement).value);
+                      const el = e.target as HTMLInputElement;
+                      const norm = normalizeHexColor(el.value);
+                      if (norm) {
+                        handleStopChange(index, norm);
+                      } else {
+                        el.value = stopHex.toUpperCase();
+                      }
                     }
                   }}
                   className="mt-0.5 w-full bg-transparent font-mono-tabular text-xs font-semibold uppercase text-[var(--app-text)]"

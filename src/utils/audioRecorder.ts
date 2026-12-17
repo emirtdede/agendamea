@@ -109,56 +109,101 @@ export async function startOfflineVoiceCapture(
     },
   });
 
-  const AudioCtx =
-    window.AudioContext ||
-    (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-  const ctx = new AudioCtx();
-  const source = ctx.createMediaStreamSource(stream);
-  const processor = ctx.createScriptProcessor(4096, 1, 1);
+  let ctx: AudioContext | null = null;
+  let source: MediaStreamAudioSourceNode | null = null;
+  let processor: ScriptProcessorNode | null = null;
   const chunks: Float32Array[] = [];
   let totalSamples = 0;
   const startedAt = Date.now();
   let stopped = false;
+  let cleanedUp = false;
+  let maxTimer: number | null = null;
+
+  const stopTracks = () => {
+    for (const track of stream.getTracks()) {
+      try {
+        track.stop();
+      } catch {
+        /* ignore track stop errors */
+      }
+    }
+  };
+
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    ctx = new AudioCtx();
+    source = ctx.createMediaStreamSource(stream);
+    processor = ctx.createScriptProcessor(4096, 1, 1);
+
+    processor.onaudioprocess = (ev) => {
+      if (stopped) return;
+      const ch = ev.inputBuffer.getChannelData(0);
+      const copy = new Float32Array(ch.length);
+      copy.set(ch);
+      chunks.push(copy);
+      totalSamples += copy.length;
+    };
+
+    source.connect(processor);
+    processor.connect(ctx.destination);
+  } catch (err) {
+    try {
+      if (processor) {
+        processor.onaudioprocess = null;
+        processor.disconnect();
+      }
+      source?.disconnect();
+    } catch {
+      /* ignore teardown errors */
+    }
+    stopTracks();
+    if (ctx && ctx.state !== 'closed') {
+      void ctx.close().catch(() => {
+        /* ignore */
+      });
+    }
+    throw err;
+  }
 
   const maxDurationMs = Math.max(5_000, Math.min(options?.maxDurationMs ?? 60_000, 180_000));
-  let maxTimer: number | null = window.setTimeout(() => {
+  maxTimer = window.setTimeout(() => {
     maxTimer = null;
     if (!stopped) {
+      stopped = true;
       options?.onAutoStop?.();
     }
   }, maxDurationMs);
 
-  processor.onaudioprocess = (ev) => {
-    if (stopped) return;
-    const ch = ev.inputBuffer.getChannelData(0);
-    const copy = new Float32Array(ch.length);
-    copy.set(ch);
-    chunks.push(copy);
-    totalSamples += copy.length;
-  };
-
-  source.connect(processor);
-  processor.connect(ctx.destination);
-
   const cleanup = () => {
     stopped = true;
+    if (cleanedUp) return;
+    cleanedUp = true;
     if (maxTimer !== null) {
       window.clearTimeout(maxTimer);
       maxTimer = null;
     }
     try {
-      processor.disconnect();
-      source.disconnect();
-      for (const track of stream.getTracks()) track.stop();
-      void ctx.close();
+      if (processor) {
+        processor.onaudioprocess = null;
+        processor.disconnect();
+      }
+      source?.disconnect();
     } catch {
-      /* ignore teardown errors */
+      /* ignore disconnect errors */
+    }
+    stopTracks();
+    if (ctx && ctx.state !== 'closed') {
+      void ctx.close().catch(() => {
+        /* ignore close errors */
+      });
     }
   };
 
   return {
     stop: async () => {
-      const sampleRate = ctx.sampleRate || 48_000;
+      const sampleRate = ctx?.sampleRate || 48_000;
       const durationMs = Math.max(0, Date.now() - startedAt);
       cleanup();
       const merged = new Float32Array(totalSamples);

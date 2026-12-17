@@ -1,7 +1,6 @@
 import { Check, Pin, Star, Trash2 } from 'lucide-react';
 import React, { useMemo } from 'react';
 import { useI18n } from '../i18n/I18nContext';
-import { usePreferencesSelector } from '../store/preferencesStore';
 import type { Category, TimeFormatPreference, Todo } from '../types';
 import { formatTodoDateSchedule } from '../utils/todoLogic';
 import { ColorDot } from './ColorDot';
@@ -365,9 +364,4 @@ export const TodoItemView = React.memo(function TodoItemView({
       </div>
     </div>
   );
-});
-
-export const TodoItem = React.memo(function TodoItem(props: TodoItemProps) {
-  const timeFormat = usePreferencesSelector((s) => s.timeFormat, Object.is);
-  return <TodoItemView {...props} timeFormat={timeFormat} />;
 });

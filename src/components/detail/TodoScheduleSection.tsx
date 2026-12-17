@@ -2,6 +2,7 @@ import { Clock, X } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
 import { usePreferencesSelector } from '../../store/preferencesStore';
 import type { Category, Priority, Todo, TodoPatch } from '../../types';
+import { normalizeDateRange } from '../../utils/todoLogic';
 import { ColorDot } from '../ColorDot';
 import { DatePickerField } from '../DatePickerField';
 import { SelectField } from '../SelectField';
@@ -154,7 +155,17 @@ export function TodoScheduleSection({
               id="detail-start-date"
               testId="detail-start-date"
               value={todo.startDate ?? ''}
-              onChange={(val) => void onUpdate(todo.id, { startDate: val || null })}
+              onChange={(val) => {
+                const normalized = normalizeDateRange(val || null, todo.dueDate);
+                const patch: TodoPatch = {
+                  startDate: normalized.startDate,
+                  dueDate: normalized.dueDate,
+                };
+                if (!normalized.startDate && !normalized.dueDate) {
+                  patch.dueTime = null;
+                }
+                void onUpdate(todo.id, patch);
+              }}
               ariaLabel={t.startDateLabel}
               hideInlineClear
             />
@@ -171,7 +182,17 @@ export function TodoScheduleSection({
               id="detail-due-date"
               testId="detail-due-date"
               value={todo.dueDate ?? ''}
-              onChange={(val) => void onUpdate(todo.id, { dueDate: val || null })}
+              onChange={(val) => {
+                const normalized = normalizeDateRange(todo.startDate, val || null);
+                const patch: TodoPatch = {
+                  startDate: normalized.startDate,
+                  dueDate: normalized.dueDate,
+                };
+                if (!normalized.startDate && !normalized.dueDate) {
+                  patch.dueTime = null;
+                }
+                void onUpdate(todo.id, patch);
+              }}
               ariaLabel={t.dueDateLabel}
               hideInlineClear
             />

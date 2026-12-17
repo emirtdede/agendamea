@@ -28,6 +28,7 @@ import { createClientId } from '../utils/id';
 import {
   addDaysToDateString,
   formatTodoDateSchedule,
+  matchesLocaleQuery,
   normalizeDateRange,
 } from '../utils/todoLogic';
 import { ColorDot } from './ColorDot';
@@ -281,6 +282,8 @@ export const QuickAddBar = React.memo(function QuickAddBar({
         setAiDraft(null);
         setAiNotice(null);
       }
+    } catch {
+      // Error feedback already shown inside onAdd; retain draft for safe retry
     } finally {
       isSubmittingRef.current = false;
       if (isMountedRef.current) setIsSubmitting(false);
@@ -293,9 +296,9 @@ export const QuickAddBar = React.memo(function QuickAddBar({
       { id: null, name: t.uncategorized },
       ...categories.map((cat) => ({ id: cat.id, name: cat.name, color: cat.color })),
     ];
-    const q = catSearchQuery.trim().toLowerCase();
+    const q = catSearchQuery.trim();
     if (!q) return base;
-    return base.filter((entry) => entry.name.toLowerCase().includes(q));
+    return base.filter((entry) => matchesLocaleQuery(entry.name, q));
   }, [categories, catSearchQuery, t.uncategorized]);
 
   const computePortalPos = useCallback(

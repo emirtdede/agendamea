@@ -35,7 +35,7 @@ import { aiClient } from '../api/aiClient';
 import { localizeAiError } from '../i18n/core/aiCopy';
 import { useI18n } from '../i18n/I18nContext';
 import { preferencesStore, usePreferencesSelector } from '../store/preferencesStore';
-import { shortcutStore } from '../store/shortcutStore';
+import { useShortcutSelector } from '../store/shortcutStore';
 import type {
   ActiveView,
   Category,
@@ -45,8 +45,9 @@ import type {
   ThemeMode,
   Todo,
 } from '../types';
-import { formatShortcutDisplay } from '../utils/shortcuts';
+import { formatShortcutDisplay, matchesShortcutEvent } from '../utils/shortcuts';
 import { COLOR_THEME_PRESETS } from '../utils/themes';
+import { getLocalDateString } from '../utils/todoLogic';
 
 type CommandGroupKey = 'actions' | 'records' | 'navigation' | 'themes';
 
@@ -56,6 +57,7 @@ interface CommandItem {
   title: string;
   subtitle?: string;
   keywords: string;
+  searchHaystack?: string;
   badge?: string;
   icon: React.ReactNode;
   keepOpen?: boolean;
@@ -144,10 +146,25 @@ export function CommandPalette({
     needsSetup?: boolean;
   } | null>(null);
   const [briefLoading, setBriefLoading] = useState(false);
+  const isMountedRef = useRef(true);
   const briefInFlightRef = useRef(false);
+  const briefSeqRef = useRef(0);
   const lastBriefAtRef = useRef(0);
   const semanticReadyRef = useRef<boolean | null>(null);
   const semanticSeqRef = useRef(0);
+  const actionTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      briefSeqRef.current += 1;
+      if (actionTimerRef.current !== null) {
+        window.clearTimeout(actionTimerRef.current);
+        actionTimerRef.current = null;
+      }
+    };
+  }, []);
 
   // Check semantic search availability ONCE per palette open (zero wasted IPC spam on every keystroke)
   useEffect(() => {
@@ -185,12 +202,14 @@ export function CommandPalette({
       });
       return;
     }
+    const reqSeq = ++briefSeqRef.current;
     briefInFlightRef.current = true;
     setBriefLoading(true);
     setDailyBrief(null);
     try {
-      const todayIso = new Date().toISOString().slice(0, 10);
+      const todayIso = getLocalDateString();
       const res = await aiClient.dailyBrief(lang, todayIso);
+      if (!isMountedRef.current || briefSeqRef.current !== reqSeq) return;
       if (res.summary.trim()) {
         setDailyBrief({
           summary: res.summary.trim(),
@@ -205,6 +224,7 @@ export function CommandPalette({
         });
       }
     } catch (err) {
+      if (!isMountedRef.current || briefSeqRef.current !== reqSeq) return;
       const localized = localizeAiError(err, aiCopy);
       setDailyBrief({
         summary: localized.text,
@@ -214,8 +234,10 @@ export function CommandPalette({
         needsSetup: localized.needsSetup,
       });
     } finally {
-      briefInFlightRef.current = false;
-      setBriefLoading(false);
+      if (briefSeqRef.current === reqSeq) {
+        briefInFlightRef.current = false;
+        if (isMountedRef.current) setBriefLoading(false);
+      }
     }
   }, [lang, aiCopy]);
 
@@ -307,7 +329,11 @@ export function CommandPalette({
   const runAndClose = useCallback(
     (action: () => void) => {
       requestClose();
-      window.setTimeout(() => {
+      if (actionTimerRef.current !== null) {
+        window.clearTimeout(actionTimerRef.current);
+      }
+      actionTimerRef.current = window.setTimeout(() => {
+        actionTimerRef.current = null;
         action();
       }, 25);
     },
@@ -315,7 +341,7 @@ export function CommandPalette({
   );
 
   const categoryById = useMemo(() => new Map(categories.map((cat) => [cat.id, cat])), [categories]);
-  const shortcuts = shortcutStore.getState().customShortcuts;
+  const shortcuts = useShortcutSelector((s) => s.customShortcuts);
 
   const allItems = useMemo<CommandItem[]>(() => {
     if (!open && !mounted) return [];
@@ -378,6 +404,16 @@ export function CommandPalette({
         badge: formatShortcutDisplay(shortcuts.openSettings || 'Ctrl+,'),
         icon: <Settings className="h-[15px] w-[15px]" />,
         onSelect: () => onOpenSettings('appearance'),
+      },
+      {
+        id: 'action-ai-daily-brief',
+        group: 'actions',
+        title: aiCopy.aiDailyBriefTitle,
+        subtitle: aiCopy.aiDailyBriefAction,
+        keywords: 'ai daily brief focus summary plan gunluk ozet odak yapay zeka',
+        icon: <Sparkles className="h-[15px] w-[15px]" />,
+        keepOpen: true,
+        onSelect: () => void handleGenerateDailyBrief(),
       },
       ...(appLockEnabled && onLockAppNow
         ? [
@@ -583,16 +619,6 @@ export function CommandPalette({
         onSelect: () => onOpenSettings('trash'),
       },
       {
-        id: 'action-ai-daily-brief',
-        group: 'actions',
-        title: aiCopy.aiDailyBriefTitle,
-        subtitle: aiCopy.aiDailyBriefAction,
-        keywords: 'ai daily brief focus summary plan gunluk ozet odak yapay zeka',
-        icon: <Sparkles className="h-[15px] w-[15px]" />,
-        keepOpen: true,
-        onSelect: () => void handleGenerateDailyBrief(),
-      },
-      {
         id: 'nav-settings-ai',
         group: 'navigation',
         title: aiCopy.tabLabel,
@@ -725,7 +751,10 @@ export function CommandPalette({
       },
     ];
 
-    return [...actions, ...records, ...navigation, ...themes];
+    return [...actions, ...records, ...navigation, ...themes].map((item) => ({
+      ...item,
+      searchHaystack: foldLocaleSearchText(`${item.title} ${item.subtitle ?? ''} ${item.keywords}`),
+    }));
   }, [
     aiCopy.aiDailyBriefAction,
     aiCopy.aiDailyBriefTitle,
@@ -771,10 +800,7 @@ export function CommandPalette({
     const hasQuery = tokens.length > 0;
 
     const filtered = hasQuery
-      ? allItems.filter((item) => {
-          const hay = foldLocaleSearchText(`${item.title} ${item.subtitle ?? ''} ${item.keywords}`);
-          return matchesCommandQuery(hay, tokens);
-        })
+      ? allItems.filter((item) => matchesCommandQuery(item.searchHaystack ?? '', tokens))
       : allItems;
 
     // Append verified local semantic matches that were not caught by exact lexical search,
@@ -784,6 +810,7 @@ export function CommandPalette({
     if (hasQuery && semanticMatchIds.length > 0) {
       const todoById = new Map(todos.map((td) => [td.id, td]));
       for (const tid of semanticMatchIds) {
+        if (lexicalIds.has(`todo-${tid}`)) continue;
         const recordId = `record-todo-${tid}`;
         if (lexicalIds.has(recordId)) continue;
         const td = todoById.get(tid);
@@ -861,7 +888,11 @@ export function CommandPalette({
         requestClose();
         return;
       }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      const paletteBinding = shortcuts.commandPalette || 'Ctrl+K';
+      if (
+        matchesShortcutEvent(e, paletteBinding) ||
+        ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')
+      ) {
         e.preventDefault();
         e.stopPropagation();
         requestClose();
@@ -894,7 +925,7 @@ export function CommandPalette({
     };
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, [mounted, flatItems, activeIndex, requestClose, runAndClose]);
+  }, [mounted, flatItems, activeIndex, requestClose, runAndClose, shortcuts.commandPalette]);
 
   if (!mounted) return null;
 
@@ -975,7 +1006,12 @@ export function CommandPalette({
                   </span>
                   <button
                     type="button"
-                    onClick={() => setDailyBrief(null)}
+                    onClick={() => {
+                      briefSeqRef.current += 1;
+                      briefInFlightRef.current = false;
+                      setBriefLoading(false);
+                      setDailyBrief(null);
+                    }}
                     className="cursor-pointer text-[11px] text-[var(--app-text-muted)] ag-hover-crisp"
                   >
                     {aiCopy.cancelButton}

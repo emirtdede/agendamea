@@ -1,6 +1,5 @@
 import { api } from '../api/client';
-import type { AppUpdateState } from '../components/UpdateSettingsSection';
-import type { AppSettings } from '../types';
+import type { AppSettings, AppUpdateState } from '../types';
 import {
   createSelectorStore,
   type EqualityFn,

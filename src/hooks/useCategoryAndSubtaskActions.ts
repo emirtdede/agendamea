@@ -1,6 +1,7 @@
 import { type Dispatch, type RefObject, type SetStateAction, useCallback } from 'react';
 import { api } from '../api/client';
 import type { UiDictionary } from '../i18n/translations';
+import { confirmDialogStore } from '../store/confirmDialogStore';
 import { preferencesStore } from '../store/preferencesStore';
 import { workspaceUiStore } from '../store/workspaceUiStore';
 import type { Category, CategoryPatch, Todo } from '../types';
@@ -107,14 +108,14 @@ export function useCategoryAndSubtaskActions({
 
   const handleDeleteCategory = useCallback(
     async (id: string) => {
-      if (
-        preferencesStore.getState().confirmBeforeDelete &&
-        typeof window !== 'undefined' &&
-        typeof window.confirm === 'function'
-      ) {
-        const confirmed = window.confirm(
-          `${tRef.current.deleteToTrashButton} (${tRef.current.categories})?`,
-        );
+      if (preferencesStore.getState().confirmBeforeDelete) {
+        const confirmed = await confirmDialogStore.confirm({
+          title: tRef.current.deleteToTrashButton,
+          description: tRef.current.categories,
+          confirmLabel: tRef.current.deleteToTrashButton,
+          tone: 'danger',
+          icon: 'trash',
+        });
         if (!confirmed) return;
       }
       try {

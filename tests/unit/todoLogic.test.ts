@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { ApiLocalizedError } from '../../src/api/client';
+import { localizeErrorMessage } from '../../src/i18n/core/errorLocalizer';
+import { TR_DICTIONARY } from '../../src/i18n/translations';
 import type { Category, Todo } from '../../src/types';
+import { evaluateTaskReminders } from '../../src/utils/notifications';
+import { normalizeShortcutString } from '../../src/utils/shortcuts';
 import {
   CATEGORY_COLORS,
   COLOR_THEME_PRESETS,
@@ -373,4 +378,58 @@ test('Windows Acrylic and Mica keep all surfaces strictly neutral glass while co
     false,
     'Settings left rail must not stack an opaque dark slab over glass modals',
   );
+});
+
+test('QA regression: trailing + shortcut, TR error sanitization, and multi-day overdue reminder', () => {
+  // 1. Trailing '+' shortcut normalization must preserve the '+' key as '='
+  assert.equal(normalizeShortcutString('Ctrl++'), 'Ctrl+=');
+  assert.equal(normalizeShortcutString('Ctrl+Shift++'), 'Ctrl+Shift+=');
+  assert.equal(normalizeShortcutString('+'), '=');
+
+  // 2. Raw non-localized technical errors must NEVER leak directly in Turkish locale
+  assert.equal(
+    localizeErrorMessage(
+      new Error('SQLITE_BUSY: database is locked at src-tauri/src/db/mod.rs:42'),
+      'İşlem başarısız',
+      'tr',
+      TR_DICTIONARY,
+    ),
+    'İşlem başarısız',
+  );
+  // Explicit user-safe ApiLocalizedError messages still display
+  assert.equal(
+    localizeErrorMessage(
+      new ApiLocalizedError('Başlık boş olamaz'),
+      'İşlem başarısız',
+      'tr',
+      TR_DICTIONARY,
+    ),
+    'Başlık boş olamaz',
+  );
+
+  // 3. Timed tasks overdue by more than 24 hours must still produce an overdue reminder
+  const now = new Date(2026, 11, 20, 12, 0, 0);
+  const oldOverdueTodo: Todo = {
+    id: 'old-overdue-1',
+    title: 'Multi-day overdue task',
+    notes: '',
+    completed: false,
+    important: false,
+    pinned: false,
+    priority: 'high',
+    startDate: null,
+    dueDate: '2026-12-17',
+    dueTime: '09:00',
+    tags: [],
+    categoryId: null,
+    sortOrder: 0,
+    subtasks: [],
+    createdAt: '2026-12-10T08:00:00.000Z',
+    updatedAt: '2026-12-10T08:00:00.000Z',
+    deletedAt: null,
+  };
+  const candidates = evaluateTaskReminders([oldOverdueTodo], now, 15);
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0]?.kind, 'due');
+  assert.equal(candidates[0]?.reminderKey, 'overdue:old-overdue-1:2026-12-20');
 });
