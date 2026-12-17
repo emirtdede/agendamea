@@ -44,6 +44,14 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
     keywords: 'color palette gradient hex custom accent renk tema gradyan okyanus ocean',
   },
   {
+    id: 'appearance-button-text-color',
+    tab: 'appearance',
+    settingId: 'appearance-button-text-color',
+    labelKey: 'buttonTextColorTitle',
+    descKeys: ['buttonTextColorDesc', 'buttonTextColorAuto', 'buttonTextColorCustomHexTitle'],
+    keywords: 'button text foreground color contrast hex white black auto buton yazi metin renk',
+  },
+  {
     id: 'appearance-icon',
     tab: 'appIcon',
     settingId: 'appearance-icon',

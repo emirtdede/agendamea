@@ -53,6 +53,8 @@ pub const SETTING_KEYS: &[&str] = &[
     "windowBackdrop",
     "customThemeColor",
     "themeGradient",
+    "buttonTextColorMode",
+    "customButtonTextColor",
     "appIconId",
     "appIconMode",
     "appIconPresetId",
@@ -451,6 +453,18 @@ pub fn read_settings_from_db(conn: &Connection) -> AppResult<AppSettings> {
         settings.theme_gradient = sanitize_gradient_spec(&parsed);
     }
 
+    if let Some(mode) = map.get("buttonTextColorMode")
+        && matches!(mode.as_str(), "auto" | "white" | "black" | "custom")
+    {
+        settings.button_text_color_mode = Some(mode.clone());
+    }
+
+    if let Some(raw) = map.get("customButtonTextColor")
+        && let Some(hex) = normalize_hex_color(raw)
+    {
+        settings.custom_button_text_color = Some(hex);
+    }
+
     if let Some(mode) = map.get("appIconMode")
         && matches!(
             mode.as_str(),
@@ -743,6 +757,18 @@ pub fn apply_settings_patch_to_db(conn: &Connection, patch: &Value) -> AppResult
     {
         let json = serde_json::to_string(&spec).unwrap_or_default();
         stmt.execute(params!["themeGradient", json])?;
+    }
+
+    if let Some(mode) = obj.get("buttonTextColorMode").and_then(|v| v.as_str())
+        && matches!(mode, "auto" | "white" | "black" | "custom")
+    {
+        stmt.execute(params!["buttonTextColorMode", mode])?;
+    }
+
+    if let Some(hex_raw) = obj.get("customButtonTextColor").and_then(|v| v.as_str())
+        && let Some(hex) = normalize_hex_color(hex_raw)
+    {
+        stmt.execute(params!["customButtonTextColor", hex])?;
     }
 
     if let Some(mode) = obj.get("appIconMode").and_then(|v| v.as_str())

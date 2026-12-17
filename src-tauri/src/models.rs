@@ -104,6 +104,10 @@ pub struct AppSettings {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub theme_gradient: Option<GradientSpec>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub button_text_color_mode: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub custom_button_text_color: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub app_icon_mode: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub app_icon_preset_id: Option<String>,

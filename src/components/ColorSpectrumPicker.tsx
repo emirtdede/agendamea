@@ -7,6 +7,7 @@ interface ColorSpectrumPickerProps {
   value: string;
   onChange: (hex: string) => void;
   hexInputLabel: string;
+  ariaLabel?: string;
   hexInputTestId?: string;
   compact?: boolean;
   hideFooter?: boolean;
@@ -69,6 +70,7 @@ export function ColorSpectrumPicker({
   value,
   onChange,
   hexInputLabel,
+  ariaLabel,
   hexInputTestId,
   compact = false,
   hideFooter = false,
@@ -76,6 +78,7 @@ export function ColorSpectrumPicker({
   previewNode,
 }: ColorSpectrumPickerProps) {
   const { t } = useI18n();
+  const accessibleLabel = ariaLabel ?? hexInputLabel;
   const normalized = normalizeHexColor(value) ?? '#2563eb';
   const [hsv, setHsv] = useState<HsvColor>(() => hexToHsv(normalized));
   const [hexDraft, setHexDraft] = useState(normalized);
@@ -174,7 +177,7 @@ export function ColorSpectrumPicker({
         dir="ltr"
         role="slider"
         tabIndex={0}
-        aria-label={hexInputLabel}
+        aria-label={accessibleLabel}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(hsv.s * 100)}
@@ -211,7 +214,7 @@ export function ColorSpectrumPicker({
             emitColor({ ...hsv, v: clamp(hsv.v - step, 0, 1) });
           }
         }}
-        className={`relative w-full cursor-crosshair overflow-hidden rounded-lg border border-[var(--border-strong)] select-none touch-none ${
+        className={`relative w-full cursor-crosshair rounded-lg border border-[var(--border-strong)] select-none touch-none ${
           paletteHeightClass ?? (compact ? 'h-[78px]' : 'h-[124px]')
         }`}
         style={{
@@ -222,7 +225,7 @@ export function ColorSpectrumPicker({
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1.5px_rgba(0,0,0,0.65)]"
+          className="pointer-events-none absolute z-10 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1.5px_rgba(0,0,0,0.65)]"
           style={{
             left: `${hsv.s * 100}%`,
             top: `${(1 - hsv.v) * 100}%`,
@@ -301,7 +304,7 @@ export function ColorSpectrumPicker({
           <input
             type="text"
             data-testid={hexInputTestId}
-            aria-label={hexInputLabel}
+            aria-label={accessibleLabel}
             value={hexDraft}
             maxLength={7}
             spellCheck={false}

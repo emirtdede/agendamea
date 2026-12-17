@@ -4,6 +4,7 @@ import { isValidLanguageCode, type LanguageCode, resolveSystemLanguage } from '.
 import type {
   AppIconMode,
   AppSettings,
+  ButtonTextColorMode,
   CloseBehavior,
   ColorThemePresetId,
   CompletedTaskBehavior,
@@ -30,6 +31,7 @@ import {
   isValidColorPresetId,
   normalizeHexColor,
   normalizeThemeId,
+  sanitizeButtonTextColorMode,
   sanitizeGradientSpec,
   sanitizePriorityColors,
   sanitizeWindowBackdrop,
@@ -50,6 +52,8 @@ export interface PreferencesStoreState {
   windowBackdrop: WindowBackdropKind;
   customThemeColor: string;
   themeGradient: GradientSpec;
+  buttonTextColorMode: ButtonTextColorMode;
+  customButtonTextColor: string;
   appIconMode: AppIconMode;
   appIconPresetId: ColorThemePresetId;
   customIconColor: string;
@@ -83,6 +87,8 @@ export interface PreferencesStore extends SelectorStore<PreferencesStoreState> {
   setWindowBackdrop: (backdrop: WindowBackdropKind) => void;
   setCustomThemeColor: (rawHex: string) => void;
   setThemeGradient: (spec: GradientSpec, activate?: boolean) => void;
+  setButtonTextColorMode: (mode: ButtonTextColorMode) => void;
+  setCustomButtonTextColor: (rawHex: string) => void;
   setAppIconMode: (mode: AppIconMode) => void;
   setAppIconPresetId: (presetId: ColorThemePresetId) => void;
   setCustomIconColor: (rawHex: string) => void;
@@ -130,6 +136,8 @@ export function readInitialTheme(): {
   windowBackdrop: WindowBackdropKind;
   customThemeColor: string;
   themeGradient: GradientSpec;
+  buttonTextColorMode: ButtonTextColorMode;
+  customButtonTextColor: string;
   hasStoredPreference: boolean;
 } {
   try {
@@ -145,6 +153,12 @@ export function readInitialTheme(): {
     const savedGrad = savedGradRaw
       ? sanitizeGradientSpec(JSON.parse(savedGradRaw))
       : sanitizeGradientSpec(DEFAULT_GRADIENT);
+    const savedBtnTextMode = sanitizeButtonTextColorMode(
+      localStorage.getItem('agendamea-button-text-color-mode'),
+    );
+    const savedCustomBtnText =
+      normalizeHexColor(localStorage.getItem('agendamea-custom-button-text-color') ?? '') ??
+      '#000000';
     const hasMode = savedMode === 'light' || savedMode === 'dark' || savedMode === 'system';
     const hasId = Boolean(savedId);
     const hasExplicitBackdrop =
@@ -169,6 +183,8 @@ export function readInitialTheme(): {
       windowBackdrop: migratedBackdrop,
       customThemeColor: savedCustom ?? '#1d4ed8',
       themeGradient: savedGrad,
+      buttonTextColorMode: savedBtnTextMode,
+      customButtonTextColor: savedCustomBtnText,
       hasStoredPreference: hasMode || hasId || hasExplicitBackdrop,
     };
   } catch {
@@ -178,6 +194,8 @@ export function readInitialTheme(): {
       windowBackdrop: 'acrylic',
       customThemeColor: '#1d4ed8',
       themeGradient: sanitizeGradientSpec(DEFAULT_GRADIENT),
+      buttonTextColorMode: 'auto',
+      customButtonTextColor: '#000000',
       hasStoredPreference: false,
     };
   }
@@ -234,6 +252,8 @@ function buildInitialPreferencesState(): PreferencesStoreState {
     windowBackdrop: initialTheme.windowBackdrop,
     customThemeColor: initialTheme.customThemeColor,
     themeGradient: initialTheme.themeGradient,
+    buttonTextColorMode: initialTheme.buttonTextColorMode,
+    customButtonTextColor: initialTheme.customButtonTextColor,
     appIconMode: 'match-theme',
     appIconPresetId: 'black',
     customIconColor: '#ad4040',
@@ -277,6 +297,7 @@ export function createPreferencesStore(
   let startupSyncSeq = 0;
   const dirtyFields = new Set<keyof PreferencesStoreState>();
   let customThemeSaveTimer: ReturnType<typeof setTimeout> | null = null;
+  let customButtonTextSaveTimer: ReturnType<typeof setTimeout> | null = null;
   let customIconSaveTimer: ReturnType<typeof setTimeout> | null = null;
   let themeGradientSaveTimer: ReturnType<typeof setTimeout> | null = null;
   let iconGradientSaveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -288,6 +309,10 @@ export function createPreferencesStore(
     if (customThemeSaveTimer !== null) {
       clearTimeout(customThemeSaveTimer);
       customThemeSaveTimer = null;
+    }
+    if (customButtonTextSaveTimer !== null) {
+      clearTimeout(customButtonTextSaveTimer);
+      customButtonTextSaveTimer = null;
     }
     if (themeGradientSaveTimer !== null) {
       clearTimeout(themeGradientSaveTimer);
@@ -418,6 +443,38 @@ export function createPreferencesStore(
     }, 220);
   };
 
+  const setButtonTextColorMode = (rawMode: ButtonTextColorMode): void => {
+    const nextMode = sanitizeButtonTextColorMode(rawMode);
+    if (customButtonTextSaveTimer !== null) {
+      clearTimeout(customButtonTextSaveTimer);
+      customButtonTextSaveTimer = null;
+    }
+    themeDirty = true;
+    markDirty('buttonTextColorMode');
+    base.patchState({ buttonTextColorMode: nextMode });
+    safeSetLocalStorage('agendamea-button-text-color-mode', nextMode);
+    void persistSettings({ buttonTextColorMode: nextMode, themeCustomized: true }).catch(onError);
+  };
+
+  const setCustomButtonTextColor = (rawHex: string): void => {
+    const norm = normalizeHexColor(rawHex);
+    if (!norm) return;
+    themeDirty = true;
+    markDirty('buttonTextColorMode', 'customButtonTextColor');
+    base.patchState({ buttonTextColorMode: 'custom', customButtonTextColor: norm });
+    safeSetLocalStorage('agendamea-button-text-color-mode', 'custom');
+    safeSetLocalStorage('agendamea-custom-button-text-color', norm);
+    if (customButtonTextSaveTimer !== null) clearTimeout(customButtonTextSaveTimer);
+    customButtonTextSaveTimer = setTimeout(() => {
+      customButtonTextSaveTimer = null;
+      void persistSettings({
+        buttonTextColorMode: 'custom',
+        customButtonTextColor: norm,
+        themeCustomized: true,
+      }).catch(onError);
+    }, 220);
+  };
+
   const setAppIconMode = (nextMode: AppIconMode): void => {
     clearIconTimers();
     markDirty('appIconMode');
@@ -510,7 +567,15 @@ export function createPreferencesStore(
   const resetAppearance = (): void => {
     clearThemeTimers();
     themeDirty = true;
-    markDirty('themeMode', 'themeId', 'windowBackdrop', 'customThemeColor', 'themeGradient');
+    markDirty(
+      'themeMode',
+      'themeId',
+      'windowBackdrop',
+      'customThemeColor',
+      'themeGradient',
+      'buttonTextColorMode',
+      'customButtonTextColor',
+    );
     const defGrad = sanitizeGradientSpec(DEFAULT_GRADIENT);
     base.patchState({
       themeMode: 'system',
@@ -518,16 +583,22 @@ export function createPreferencesStore(
       windowBackdrop: 'acrylic',
       customThemeColor: '#1d4ed8',
       themeGradient: defGrad,
+      buttonTextColorMode: 'auto',
+      customButtonTextColor: '#000000',
     });
     safeSetLocalStorage('agendamea-window-backdrop', 'acrylic');
     safeSetLocalStorage('agendamea-custom-theme-color', '#1d4ed8');
     safeSetLocalStorage('agendamea-theme-gradient', JSON.stringify(defGrad));
+    safeSetLocalStorage('agendamea-button-text-color-mode', 'auto');
+    safeSetLocalStorage('agendamea-custom-button-text-color', '#000000');
     void persistSettings({
       themeMode: 'system',
       themeId: 'gradient',
       windowBackdrop: 'acrylic',
       customThemeColor: '#1d4ed8',
       themeGradient: defGrad,
+      buttonTextColorMode: 'auto',
+      customButtonTextColor: '#000000',
     }).catch(onError);
   };
 
@@ -900,6 +971,21 @@ export function createPreferencesStore(
     if (settings.themeGradient) {
       patch.themeGradient = sanitizeGradientSpec(settings.themeGradient);
     }
+    if (settings.buttonTextColorMode !== undefined) {
+      const cleanBtnMode = sanitizeButtonTextColorMode(settings.buttonTextColorMode);
+      patch.buttonTextColorMode = cleanBtnMode;
+      safeSetLocalStorage('agendamea-button-text-color-mode', cleanBtnMode);
+    } else if (fromExternalSse) {
+      patch.buttonTextColorMode = 'auto';
+      safeSetLocalStorage('agendamea-button-text-color-mode', 'auto');
+    }
+    if (settings.customButtonTextColor) {
+      const norm = normalizeHexColor(settings.customButtonTextColor);
+      if (norm) {
+        patch.customButtonTextColor = norm;
+        safeSetLocalStorage('agendamea-custom-button-text-color', norm);
+      }
+    }
     if (settings.appIconMode && isValidAppIconMode(settings.appIconMode)) {
       patch.appIconMode = settings.appIconMode;
     }
@@ -1131,10 +1217,15 @@ export function createPreferencesStore(
     const restoredCustomThemeColor =
       normalizeHexColor(settings.customThemeColor ?? '') ?? '#1d4ed8';
     const restoredThemeGradient = sanitizeGradientSpec(settings.themeGradient);
+    const restoredButtonTextColorMode = sanitizeButtonTextColorMode(settings.buttonTextColorMode);
+    const restoredCustomButtonTextColor =
+      normalizeHexColor(settings.customButtonTextColor ?? '') ?? '#000000';
     const restoredPriorityColors = sanitizePriorityColors(settings.priorityColors);
     safeSetLocalStorage('agendamea-window-backdrop', restoredBackdrop);
     safeSetLocalStorage('agendamea-custom-theme-color', restoredCustomThemeColor);
     safeSetLocalStorage('agendamea-theme-gradient', JSON.stringify(restoredThemeGradient));
+    safeSetLocalStorage('agendamea-button-text-color-mode', restoredButtonTextColorMode);
+    safeSetLocalStorage('agendamea-custom-button-text-color', restoredCustomButtonTextColor);
     safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(restoredPriorityColors));
 
     base.patchState({
@@ -1147,6 +1238,8 @@ export function createPreferencesStore(
       windowBackdrop: restoredBackdrop,
       customThemeColor: restoredCustomThemeColor,
       themeGradient: restoredThemeGradient,
+      buttonTextColorMode: restoredButtonTextColorMode,
+      customButtonTextColor: restoredCustomButtonTextColor,
       appIconMode:
         settings.appIconMode && isValidAppIconMode(settings.appIconMode)
           ? settings.appIconMode
@@ -1201,6 +1294,8 @@ export function createPreferencesStore(
     setWindowBackdrop,
     setCustomThemeColor,
     setThemeGradient,
+    setButtonTextColorMode,
+    setCustomButtonTextColor,
     setAppIconMode,
     setAppIconPresetId,
     setCustomIconColor,

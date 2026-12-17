@@ -254,6 +254,12 @@ export const EN_DICTIONARY: UiDictionary = {
   customThemeButton: 'Custom Color',
   customThemeHexTitle: 'Custom Theme Color (HEX)',
   customThemeHexHint: 'Enter any HEX color code or choose one from the picker.',
+  buttonTextColorTitle: 'Button Text Color',
+  buttonTextColorDesc: 'Choose the text color inside primary and accent buttons.',
+  buttonTextColorSample: 'Sample Button',
+  buttonTextColorAuto: 'Automatic',
+  buttonTextColorCustomHexTitle: 'Custom Button Text Color (HEX)',
+  buttonTextColorCustomHexDesc: 'Enter any HEX color code or choose one from the palette.',
   appIconSectionTitle: 'App Icon',
   appIconSectionDesc:
     'Synchronizes the window, taskbar, system tray, and Desktop / Start Menu shortcut icons live.',

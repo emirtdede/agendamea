@@ -259,6 +259,12 @@ export interface UiDictionary {
   customThemeButton: string;
   customThemeHexTitle: string;
   customThemeHexHint: string;
+  buttonTextColorTitle: string;
+  buttonTextColorDesc: string;
+  buttonTextColorSample: string;
+  buttonTextColorAuto: string;
+  buttonTextColorCustomHexTitle: string;
+  buttonTextColorCustomHexDesc: string;
   appIconSectionTitle: string;
   appIconSectionDesc: string;
   appIconMatchTheme: string;

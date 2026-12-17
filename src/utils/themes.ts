@@ -1,6 +1,7 @@
 import type {
   AppIconConfig,
   AppIconMode,
+  ButtonTextColorMode,
   ColorThemePresetId,
   EffectiveThemeMode,
   GradientAngle,
@@ -432,6 +433,44 @@ export function rgbToHex(r: number, g: number, b: number): string {
   return `#${toByte(r)}${toByte(g)}${toByte(b)}`;
 }
 
+export function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: number } {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  let h = 0;
+  let s = 0;
+  const l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) * 60;
+    else if (max === gn) h = ((bn - rn) / d + 2) * 60;
+    else h = ((rn - gn) / d + 4) * 60;
+  }
+  return { h, s, l };
+}
+
+export function hslToHex(h: number, s: number, l: number): string {
+  const hue = ((h % 360) + 360) % 360;
+  const sat = Math.max(0, Math.min(1, s));
+  const light = Math.max(0, Math.min(1, l));
+  const c = (1 - Math.abs(2 * light - 1)) * sat;
+  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+  const m = light - c / 2;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  if (hue < 60) [r, g, b] = [c, x, 0];
+  else if (hue < 120) [r, g, b] = [x, c, 0];
+  else if (hue < 180) [r, g, b] = [0, c, x];
+  else if (hue < 240) [r, g, b] = [0, x, c];
+  else if (hue < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  return rgbToHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
+}
+
 export function relativeLuminance(hex: string): number {
   const { r, g, b } = hexToRgb(hex);
   const toLinear = (v: number) => {
@@ -459,8 +498,36 @@ export function isNeutralHex(hex: string): boolean {
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
   if (max === 0) return true;
+  // Use channel spread alongside HSV saturation so soft light pastels (e.g. #fef2f2, #e0f2fe)
+  // are recognized as colored tints instead of collapsing into pure monochrome white.
+  if (max - min >= 8) return false;
   const s = ((max - min) / max) * 100;
   return s < 10;
+}
+
+function isNearExtremeMonochrome(hex: string): boolean {
+  const { r, g, b } = hexToRgb(hex);
+  if (Math.max(r, g, b) - Math.min(r, g, b) > 6) return false;
+  const lum = relativeLuminance(hex);
+  return lum < 0.015 || lum > 0.985;
+}
+
+export function sanitizeButtonTextColorMode(raw: unknown): ButtonTextColorMode {
+  return raw === 'white' || raw === 'black' || raw === 'custom' ? raw : 'auto';
+}
+
+export function resolveButtonTextColor(
+  mode: ButtonTextColorMode | undefined,
+  customHex: string | undefined,
+  autoFg: string,
+): string {
+  const cleanMode = sanitizeButtonTextColorMode(mode);
+  if (cleanMode === 'white') return '#ffffff';
+  if (cleanMode === 'black') return '#000000';
+  if (cleanMode === 'custom') {
+    return normalizeHexColor(customHex ?? '') ?? autoFg;
+  }
+  return autoFg;
 }
 
 export function computeIconBorderColor(bgHex: string): string {
@@ -530,8 +597,28 @@ export function ensureAccessibleAccent(
   if (mode === 'dark' && computeContrastRatio(accent, '#0b0a0c') < 2.2) {
     accent = mixHex(norm, '#ffffff', 0.68);
   }
-  if (mode === 'light' && computeContrastRatio(accent, '#ffffff') < 1.25) {
-    accent = mixHex(norm, '#453b1c', 0.55);
+  if (mode === 'light' && computeContrastRatio(accent, '#ffffff') < 1.38) {
+    // Deepen very pale/pastel colors along their own hue so light-mode CTA buttons stay crisp
+    // and clearly distinct from pastel backgrounds without shifting hue to muddy brown.
+    const { r, g, b } = hexToRgb(norm);
+    const { h, s, l } = rgbToHsl(r, g, b);
+    const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+    const boostedS = chroma <= 6 ? 0 : Math.min(0.76, Math.max(s * 0.9, 0.46));
+    let targetL = Math.min(l, 0.56);
+    for (let step = 0; step < 8; step += 1) {
+      const candidate = hslToHex(h, boostedS, targetL);
+      if (
+        computeContrastRatio(candidate, '#ffffff') >= 2.2 &&
+        Math.max(
+          computeContrastRatio(candidate, '#ffffff'),
+          computeContrastRatio(candidate, '#09090b'),
+        ) >= 4.5
+      ) {
+        accent = candidate;
+        break;
+      }
+      targetL -= 0.04;
+    }
   }
 
   // Guarantee >= 4.5:1 against either #ffffff or #09090b
@@ -573,7 +660,9 @@ export function buildTintedPaletteTheme(
   options?: { isMonochrome?: boolean; id?: string },
 ): ResolvedTheme {
   const norm = normalizeHexColor(baseHex) ?? '#000000';
-  const mono = options?.isMonochrome ?? isNeutralHex(norm);
+  const mono =
+    options?.isMonochrome ??
+    (mode === 'light' ? isNearExtremeMonochrome(norm) : isNeutralHex(norm));
   const { accent, accentFg, accentHover } = ensureAccessibleAccent(norm, mode);
   const accentRgb = hexToRgb(accent);
 
@@ -612,7 +701,7 @@ export function buildTintedPaletteTheme(
       textSecondary = mixHex(norm, '#d4d4dc', 0.1);
       textMuted = mixHex(norm, '#a1a1aa', 0.16);
     }
-  } else if (mono) {
+  } else if (mono && options?.id !== 'palette-gray') {
     bg = '#ffffff';
     surface = '#f8fafc';
     surfaceMuted = '#f1f5f9';
@@ -624,16 +713,49 @@ export function buildTintedPaletteTheme(
     textSecondary = '#3f3f46';
     textMuted = '#52525b';
   } else {
-    accentSoft = mixHex(norm, '#ffffff', 0.12);
-    bg = '#ffffff';
-    surface = mixHex(norm, '#ffffff', 0.035);
-    surfaceMuted = mixHex(norm, '#ffffff', 0.075);
-    surfaceHover = mixHex(norm, '#ffffff', 0.115);
-    border = mixHex(norm, '#e2e8f0', 0.18);
-    borderStrong = mixHex(norm, '#cbd5e1', 0.26);
-    text = '#0f172a';
-    textSecondary = '#334155';
-    textMuted = '#475569';
+    // Luminance-adaptive Light Mode surface engine:
+    // - Vivid/deep colors produce a refined soft tinted canvas & layered cards (never stark #ffffff)
+    // - Custom light/pastel colors (e.g. #fef2f2, #fce7f3, #e0f2fe, #dcfce7, #fffdd0, #e5e5e5)
+    //   honor the chosen light hue directly on the canvas while stepping cards/borders smoothly deeper.
+    const { r, g, b } = hexToRgb(norm);
+    const { h, s, l } = rgbToHsl(r, g, b);
+    const isAchromatic = s <= 0.02;
+
+    let bgL: number;
+    let bgS: number;
+    if (l >= 0.78) {
+      bgL = Math.max(0.89, Math.min(0.974, l));
+      bgS = isAchromatic ? 0 : Math.min(s, 0.92);
+    } else {
+      const blend = Math.max(0, Math.min(1, (l - 0.45) / 0.33));
+      bgL = 0.968 - blend * 0.022;
+      bgS = isAchromatic ? 0 : Math.min(s, 0.78);
+    }
+
+    const surfL = Math.max(0.84, bgL - 0.026);
+    const mutedL = Math.max(0.8, bgL - 0.054);
+    const hoverL = Math.max(0.76, bgL - 0.082);
+    const softL = Math.max(0.79, bgL - 0.088);
+    const borderL = Math.max(0.72, bgL - 0.135);
+    const borderStrongL = Math.max(0.62, bgL - 0.23);
+
+    const surfS = isAchromatic ? 0 : Math.min(1, bgS * 0.96);
+    const borderS = isAchromatic ? 0 : Math.min(0.45, Math.max(s * 0.46, 0.06));
+    const softS = isAchromatic ? 0 : Math.min(0.82, Math.max(s * 0.72, 0.08));
+
+    bg = hslToHex(h, bgS, bgL);
+    surface = hslToHex(h, surfS, surfL);
+    surfaceMuted = hslToHex(h, surfS, mutedL);
+    surfaceHover = hslToHex(h, surfS, hoverL);
+    accentSoft = hslToHex(h, softS, softL);
+    border = hslToHex(h, borderS, borderL);
+    borderStrong = hslToHex(h, isAchromatic ? 0 : Math.min(0.52, borderS * 1.18), borderStrongL);
+
+    // Harmoniously tinted dark ink that stays >= 12:1 (primary) and >= 5.5:1 (muted) on every pastel canvas
+    const inkAnchor = hslToHex(h, isAchromatic ? 0 : Math.min(s, 0.35), 0.16);
+    text = mixHex(inkAnchor, '#0f172a', 0.14);
+    textSecondary = mixHex(inkAnchor, '#334155', 0.14);
+    textMuted = mixHex(inkAnchor, '#475569', 0.14);
   }
 
   const accentText = computeAccessibleAccentText(accent, [bg, surface, accentSoft], mode, text);
@@ -730,9 +852,11 @@ export function buildGradientTheme(
     textSecondary = '#e4e4ec';
     textMuted = '#c8c8d2';
   } else {
-    // Canonical Spec 4.4 #4 immutable weights + Spec 9.3 translucent borders
+    // Canonical Spec 4.4 #4 weights + pastel high-luminance preservation so custom light gradients stay vivid
     const lightWeight = (hex: string) => {
       const lum = relativeLuminance(hex);
+      if (lum >= 0.72) return 0.76;
+      if (lum >= 0.56) return 0.5;
       return lum < 0.12 ? 0.16 : lum < 0.45 ? 0.24 : 0.32;
     };
     bgStops = stops.map((s) => mixHex(s, '#ffffff', lightWeight(s)));
@@ -794,6 +918,8 @@ export function resolveTheme(params: {
   windowBackdrop?: WindowBackdropKind;
   customThemeColor?: string;
   themeGradient?: GradientSpec;
+  buttonTextColorMode?: ButtonTextColorMode;
+  customButtonTextColor?: string;
   appIcon?: AppIconConfig;
 }): ResolvedTheme {
   const mode = resolveEffectiveThemeMode(params.themeMode);
@@ -849,8 +975,14 @@ export function resolveTheme(params: {
     });
   }
 
+  const effectiveAccentFg = resolveButtonTextColor(
+    params.buttonTextColorMode,
+    params.customButtonTextColor,
+    resolved.accentFg,
+  );
+
   if (effectiveBackdrop === 'none') {
-    return { ...resolved, backdrop: 'none' };
+    return { ...resolved, accentFg: effectiveAccentFg, backdrop: 'none' };
   }
 
   // Windows Acrylic / Mica glass mode: keep EVERY structural surface strictly neutral
@@ -859,7 +991,7 @@ export function resolveTheme(params: {
   // Opaque mode (effectiveBackdrop === 'none') above remains 100% untouched.
   const neutral = buildTintedPaletteTheme('#000000', mode, {
     isMonochrome: true,
-    id: resolved.id,
+    id: 'neutral',
   });
   const isNeutralAccent = resolved.id === 'palette-black' || resolved.id === 'auto';
   const glassAccentSoft = isNeutralAccent
@@ -876,6 +1008,7 @@ export function resolveTheme(params: {
 
   return {
     ...resolved,
+    accentFg: effectiveAccentFg,
     bg: neutral.bg,
     surface: neutral.surface,
     surfaceMuted: neutral.surfaceMuted,

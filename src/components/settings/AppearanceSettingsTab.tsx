@@ -14,6 +14,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/I18nContext';
 import type {
   AppIconMode,
+  ButtonTextColorMode,
   ColorThemePresetId,
   GradientSpec,
   ThemeId,
@@ -38,6 +39,8 @@ interface AppearanceSettingsTabProps {
   windowBackdrop: WindowBackdropKind;
   customThemeColor: string;
   themeGradient: GradientSpec;
+  buttonTextColorMode?: ButtonTextColorMode;
+  customButtonTextColor?: string;
   appIconMode: AppIconMode;
   appIconPresetId: ColorThemePresetId;
   customIconColor: string;
@@ -47,6 +50,8 @@ interface AppearanceSettingsTabProps {
   onChangeWindowBackdrop: (backdrop: WindowBackdropKind) => void;
   onChangeCustomThemeColor: (hex: string) => void;
   onChangeThemeGradient: (spec: GradientSpec, activate?: boolean) => void;
+  onChangeButtonTextColorMode?: (mode: ButtonTextColorMode) => void;
+  onChangeCustomButtonTextColor?: (hex: string) => void;
   onResetAppearance: () => void;
 }
 
@@ -63,6 +68,8 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
   windowBackdrop,
   customThemeColor,
   themeGradient,
+  buttonTextColorMode = 'auto',
+  customButtonTextColor = '#000000',
   appIconMode,
   appIconPresetId,
   customIconColor,
@@ -72,12 +79,16 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
   onChangeWindowBackdrop,
   onChangeCustomThemeColor,
   onChangeThemeGradient,
+  onChangeButtonTextColorMode,
+  onChangeCustomButtonTextColor,
   onResetAppearance,
 }: AppearanceSettingsTabProps) {
   const { t, getThemeDisplayName } = useI18n();
   const [themeGradientOpen, setThemeGradientOpen] = useState(themeId === 'gradient');
   const [copiedTheme, setCopiedTheme] = useState(false);
+  const [copiedButtonText, setCopiedButtonText] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
+  const copyButtonTextTimerRef = useRef<number | null>(null);
   const isMountedRef = useRef(true);
 
   useEffect(() => {
@@ -87,6 +98,10 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
         copyTimerRef.current = null;
+      }
+      if (copyButtonTextTimerRef.current !== null) {
+        window.clearTimeout(copyButtonTextTimerRef.current);
+        copyButtonTextTimerRef.current = null;
       }
     };
   }, []);
@@ -109,9 +124,20 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
         windowBackdrop,
         customThemeColor,
         themeGradient,
+        buttonTextColorMode,
+        customButtonTextColor,
         appIcon: appIconConfig,
       }),
-    [themeId, themeMode, windowBackdrop, customThemeColor, themeGradient, appIconConfig],
+    [
+      themeId,
+      themeMode,
+      windowBackdrop,
+      customThemeColor,
+      themeGradient,
+      buttonTextColorMode,
+      customButtonTextColor,
+      appIconConfig,
+    ],
   );
 
   const isGradientTheme = themeId === 'gradient';
@@ -141,7 +167,30 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
       });
   };
 
+  const copyButtonTextHex = (text: string) => {
+    const writePromise = navigator.clipboard?.writeText?.(text);
+    if (!writePromise) return;
+    void writePromise
+      .then(() => {
+        if (!isMountedRef.current) return;
+        setCopiedButtonText(true);
+        if (copyButtonTextTimerRef.current !== null) {
+          window.clearTimeout(copyButtonTextTimerRef.current);
+        }
+        copyButtonTextTimerRef.current = window.setTimeout(() => {
+          copyButtonTextTimerRef.current = null;
+          if (isMountedRef.current) setCopiedButtonText(false);
+        }, 1400);
+      })
+      .catch(() => {
+        /* ignore clipboard error */
+      });
+  };
+
   const normalizedCustomTheme = normalizeHexColor(customThemeColor) ?? '#1d4ed8';
+  const normalizedCustomButtonText = normalizeHexColor(customButtonTextColor) ?? '#000000';
+  const resolvedButtonTextHex = resolvedTheme.accentFg.toUpperCase();
+  const isCustomButtonText = buttonTextColorMode === 'custom';
 
   return (
     <div className="space-y-5 pb-4 animate-tab-enter">
@@ -429,6 +478,193 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
                 hexInputLabel={t.customThemeHexTitle}
                 hexInputTestId="custom-theme-hex-input"
                 paletteHeightClass="h-32"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Card 4: Button Text Color (Auto / White / Black / Custom HEX + Live Sample Preview) */}
+      <section
+        aria-label={t.buttonTextColorTitle}
+        data-setting-id="appearance-button-text-color"
+        data-testid="button-text-color-card"
+        className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4 space-y-3"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <h3 className="text-sm font-semibold text-[var(--app-text)]">
+              {t.buttonTextColorTitle}
+            </h3>
+            <p className="mt-0.5 text-xs text-[var(--app-text-muted)]">{t.buttonTextColorDesc}</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <span
+              data-testid="button-text-color-sample"
+              className="inline-flex h-8 items-center justify-center rounded-lg px-3.5 text-xs font-semibold shadow-2xs select-none"
+              style={{
+                backgroundColor: resolvedTheme.accent,
+                backgroundImage: resolvedTheme.isGradient ? resolvedTheme.accentGradient : 'none',
+                color: resolvedTheme.accentFg,
+              }}
+            >
+              {t.buttonTextColorSample}
+            </span>
+            <button
+              type="button"
+              data-testid="copy-button-text-hex-btn"
+              onClick={() => copyButtonTextHex(resolvedButtonTextHex)}
+              title={t.docsCopyButton}
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 font-mono-tabular text-xs font-medium text-[var(--app-text-secondary)] transition-colors ag-hover-card-glow"
+            >
+              <span lang="en" dir="ltr">
+                {resolvedButtonTextHex}
+              </span>
+              {copiedButtonText ? (
+                <Check className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
+              ) : (
+                <Copy className="h-3.5 w-3.5 shrink-0 text-[var(--app-text-muted)]" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* 4-option horizontal selector: Auto / White / Black / Custom HEX */}
+        <div className="grid grid-cols-2 gap-2 @[520px]:grid-cols-4">
+          <button
+            type="button"
+            data-testid="button-text-mode-auto"
+            aria-pressed={buttonTextColorMode === 'auto'}
+            onClick={() => onChangeButtonTextColorMode?.('auto')}
+            className={`${STD_TILE_CLS} ${
+              buttonTextColorMode === 'auto' ? ACTIVE_BTN_CLS : PASSIVE_BTN_CLS
+            }`}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-black/25 dark:ring-white/30"
+              >
+                <circle cx="8" cy="8" r="8" fill="#ffffff" />
+                <path d="M13.66 2.34A8 8 0 0 1 2.34 13.66Z" fill="#000000" />
+              </svg>
+              <span className="truncate">{t.buttonTextColorAuto}</span>
+            </span>
+            {buttonTextColorMode === 'auto' && (
+              <Check className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            data-testid="button-text-mode-white"
+            aria-pressed={buttonTextColorMode === 'white'}
+            onClick={() => onChangeButtonTextColorMode?.('white')}
+            className={`${STD_TILE_CLS} ${
+              buttonTextColorMode === 'white' ? ACTIVE_BTN_CLS : PASSIVE_BTN_CLS
+            }`}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="h-3.5 w-3.5 shrink-0 rounded-full bg-white ring-1 ring-black/25 dark:ring-white/30"
+              />
+              <span className="truncate">{t.colorWhite}</span>
+            </span>
+            {buttonTextColorMode === 'white' && (
+              <Check className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            data-testid="button-text-mode-black"
+            aria-pressed={buttonTextColorMode === 'black'}
+            onClick={() => onChangeButtonTextColorMode?.('black')}
+            className={`${STD_TILE_CLS} ${
+              buttonTextColorMode === 'black' ? ACTIVE_BTN_CLS : PASSIVE_BTN_CLS
+            }`}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="h-3.5 w-3.5 shrink-0 rounded-full bg-black ring-1 ring-black/25 dark:ring-white/30"
+              />
+              <span className="truncate">{t.colorBlack}</span>
+            </span>
+            {buttonTextColorMode === 'black' && (
+              <Check className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            data-testid="button-text-mode-custom"
+            aria-pressed={isCustomButtonText}
+            onClick={() => onChangeButtonTextColorMode?.('custom')}
+            className={`${STD_TILE_CLS} ${isCustomButtonText ? ACTIVE_BTN_CLS : PASSIVE_BTN_CLS}`}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              {isCustomButtonText ? (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-black/25 dark:ring-white/30"
+                    style={{ backgroundColor: normalizedCustomButtonText }}
+                  />
+                  <span lang="en" dir="ltr" className="truncate font-mono-tabular uppercase">
+                    {normalizedCustomButtonText}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Palette className="h-3.5 w-3.5 shrink-0 text-[var(--app-text-muted)]" />
+                  <span className="truncate">{t.customThemeButton}</span>
+                </>
+              )}
+            </span>
+            {isCustomButtonText && (
+              <Check className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
+            )}
+          </button>
+        </div>
+
+        {/* Collapsible Custom Button Text Color (HEX) Picker */}
+        <div className="app-collapsible" data-open={isCustomButtonText ? 'true' : 'false'}>
+          <div className="app-collapsible-inner">
+            <div className="rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] p-3.5 space-y-3">
+              <div>
+                <div className="text-xs font-semibold text-[var(--app-text)]">
+                  {t.buttonTextColorCustomHexTitle}
+                </div>
+                <p className="mt-0.5 text-[11px] leading-snug text-[var(--app-text-muted)]">
+                  {t.buttonTextColorCustomHexDesc}
+                </p>
+              </div>
+              <ColorSpectrumPicker
+                value={normalizedCustomButtonText}
+                onChange={(hex) => onChangeCustomButtonTextColor?.(hex)}
+                hexInputLabel="HEX"
+                ariaLabel={t.buttonTextColorCustomHexTitle}
+                hexInputTestId="custom-button-text-hex-input"
+                paletteHeightClass="h-36"
+                previewNode={
+                  <span
+                    aria-hidden="true"
+                    data-testid="button-text-color-aa-preview"
+                    className="inline-flex h-7 min-w-8 shrink-0 items-center justify-center rounded-lg px-2 text-xs font-bold shadow-2xs"
+                    style={{
+                      backgroundColor: resolvedTheme.accent,
+                      backgroundImage: resolvedTheme.isGradient
+                        ? resolvedTheme.accentGradient
+                        : 'none',
+                      color: normalizedCustomButtonText,
+                    }}
+                  >
+                    Aa
+                  </span>
+                }
               />
             </div>
           </div>

@@ -59,7 +59,7 @@ export function useThemeAndPreferences() {
       const themeGradKey = JSON.stringify(s.themeGradient);
       const iconGradKey = JSON.stringify(s.appIconGradient);
 
-      const themeKey = `${s.themeId}|${s.themeMode}|bd:${s.windowBackdrop}|${s.customThemeColor}|${themeGradKey}|hc:${s.highContrast ? '1' : '0'}|${
+      const themeKey = `${s.themeId}|${s.themeMode}|bd:${s.windowBackdrop}|${s.customThemeColor}|${themeGradKey}|btc:${s.buttonTextColorMode}:${s.customButtonTextColor}|hc:${s.highContrast ? '1' : '0'}|${
         s.themeId === 'match-icon'
           ? `${s.appIconMode}|${s.appIconPresetId}|${s.customIconColor}|${iconGradKey}`
           : ''
@@ -71,6 +71,8 @@ export function useThemeAndPreferences() {
         windowBackdrop: s.windowBackdrop,
         customThemeColor: s.customThemeColor,
         themeGradient: s.themeGradient,
+        buttonTextColorMode: s.buttonTextColorMode,
+        customButtonTextColor: s.customButtonTextColor,
         appIcon: appIconConfig,
       });
 

@@ -433,3 +433,135 @@ test('QA regression: trailing + shortcut, TR error sanitization, and multi-day o
   assert.equal(candidates[0]?.kind, 'due');
   assert.equal(candidates[0]?.reminderKey, 'overdue:old-overdue-1:2026-12-20');
 });
+
+test('Light Mode Opaque genuinely tints backgrounds for vivid & custom light/pastel colors while keeping high contrast', () => {
+  const vividPresets = [
+    'palette-red',
+    'palette-blue',
+    'palette-purple',
+    'palette-green',
+    'palette-beige',
+    'palette-cream',
+    'palette-lilac',
+    'palette-gray',
+  ] as const;
+
+  for (const themeId of vividPresets) {
+    const resolved = resolveTheme({
+      themeMode: 'light',
+      themeId,
+      windowBackdrop: 'none',
+    });
+    assert.notEqual(
+      resolved.bg.toLowerCase(),
+      '#ffffff',
+      `${themeId} in Light Opaque mode must tint bg instead of pure #ffffff`,
+    );
+    assert.notEqual(resolved.surface.toLowerCase(), resolved.bg.toLowerCase());
+    assert.notEqual(resolved.border.toLowerCase(), resolved.bg.toLowerCase());
+    assert.ok(
+      computeContrastRatio(resolved.text, resolved.bg) >= 7.0,
+      `${themeId} text/bg contrast < 7.0`,
+    );
+    assert.ok(
+      computeContrastRatio(resolved.text, resolved.surface) >= 7.0,
+      `${themeId} text/surface contrast < 7.0`,
+    );
+    assert.ok(
+      computeContrastRatio(resolved.accentFg, resolved.accent) >= 4.5,
+      `${themeId} auto accentFg contrast < 4.5`,
+    );
+  }
+
+  // Custom light/pastel colors (including soft tints & neutral light grays) must apply directly to bg
+  const customPastels = [
+    '#fef2f2',
+    '#fce7f3',
+    '#e0f2fe',
+    '#dcfce7',
+    '#ffedd5',
+    '#ede9fe',
+    '#e8dfd5',
+    '#e5e5e5',
+  ];
+  for (const hex of customPastels) {
+    const resolved = resolveTheme({
+      themeMode: 'light',
+      themeId: 'custom',
+      customThemeColor: hex,
+      windowBackdrop: 'none',
+    });
+    assert.notEqual(
+      resolved.bg.toLowerCase(),
+      '#ffffff',
+      `Custom light color ${hex} must not collapse into pure #ffffff`,
+    );
+    assert.notEqual(resolved.surface.toLowerCase(), resolved.bg.toLowerCase());
+    assert.notEqual(resolved.surfaceMuted.toLowerCase(), resolved.surface.toLowerCase());
+    assert.ok(
+      computeContrastRatio(resolved.text, resolved.bg) >= 7.0,
+      `Custom light ${hex} text/bg contrast < 7.0`,
+    );
+    assert.ok(
+      computeContrastRatio(resolved.accentFg, resolved.accent) >= 4.5,
+      `Custom light ${hex} accent button contrast < 4.5`,
+    );
+    assert.ok(
+      computeContrastRatio(resolved.accent, resolved.bg) >= 1.5,
+      `Custom light ${hex} accent button must remain clearly distinguishable from bg`,
+    );
+  }
+
+  // Monochrome Black & White presets stay crisp pure white canvas in Light Mode
+  const monoBlack = resolveTheme({
+    themeMode: 'light',
+    themeId: 'palette-black',
+    windowBackdrop: 'none',
+  });
+  assert.equal(monoBlack.bg, '#ffffff');
+});
+
+test('Button Text Color mode overrides accentFg across Opaque, Acrylic, Mica, Solid, Custom, and Gradient themes', () => {
+  for (const backdrop of ['none', 'acrylic', 'mica'] as const) {
+    const whiteBtn = resolveTheme({
+      themeMode: 'light',
+      themeId: 'palette-red',
+      windowBackdrop: backdrop,
+      buttonTextColorMode: 'white',
+    });
+    assert.equal(whiteBtn.accentFg, '#ffffff');
+
+    const blackBtn = resolveTheme({
+      themeMode: 'dark',
+      themeId: 'gradient',
+      windowBackdrop: backdrop,
+      themeGradient: { from: '#3b82f6', to: '#14b8a6', stops: ['#3b82f6', '#14b8a6'], angle: 135 },
+      buttonTextColorMode: 'black',
+    });
+    assert.equal(blackBtn.accentFg, '#000000');
+
+    const customBtn = resolveTheme({
+      themeMode: 'light',
+      themeId: 'custom',
+      customThemeColor: '#1d4ed8',
+      windowBackdrop: backdrop,
+      buttonTextColorMode: 'custom',
+      customButtonTextColor: '#FACC15',
+    });
+    assert.equal(customBtn.accentFg, '#facc15');
+  }
+
+  // Invalid custom HEX falls back safely to auto WCAG foreground
+  const autoRef = resolveTheme({
+    themeMode: 'dark',
+    themeId: 'palette-blue',
+    buttonTextColorMode: 'auto',
+  });
+  const fallbackCustom = resolveTheme({
+    themeMode: 'dark',
+    themeId: 'palette-blue',
+    buttonTextColorMode: 'custom',
+    customButtonTextColor: 'not-a-hex',
+  });
+  assert.equal(fallbackCustom.accentFg, autoRef.accentFg);
+});

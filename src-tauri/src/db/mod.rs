@@ -894,6 +894,42 @@ mod tests {
         let migrated = db.get_settings().unwrap();
         assert_eq!(migrated.theme_id, "palette-black");
         assert_eq!(migrated.window_backdrop.as_deref(), Some("mica"));
+
+        // Button text color persistence, HEX normalization, and validation
+        db.update_settings(&json!({
+            "buttonTextColorMode": "custom",
+            "customButtonTextColor": "#0F8"
+        }))
+        .unwrap();
+        let after_btn = db.get_settings().unwrap();
+        assert_eq!(after_btn.button_text_color_mode.as_deref(), Some("custom"));
+        assert_eq!(
+            after_btn.custom_button_text_color.as_deref(),
+            Some("#00ff88")
+        );
+
+        // Invalid buttonTextColorMode / HEX are safely ignored
+        db.update_settings(&json!({
+            "buttonTextColorMode": "neon",
+            "customButtonTextColor": "invalid"
+        }))
+        .unwrap();
+        let after_invalid = db.get_settings().unwrap();
+        assert_eq!(
+            after_invalid.button_text_color_mode.as_deref(),
+            Some("custom")
+        );
+        assert_eq!(
+            after_invalid.custom_button_text_color.as_deref(),
+            Some("#00ff88")
+        );
+
+        db.update_settings(&json!({ "buttonTextColorMode": "white" }))
+            .unwrap();
+        assert_eq!(
+            db.get_settings().unwrap().button_text_color_mode.as_deref(),
+            Some("white")
+        );
     }
 
     #[test]

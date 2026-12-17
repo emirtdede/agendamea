@@ -36,6 +36,8 @@ export type ColorThemePresetId =
 
 export type WindowBackdropKind = 'none' | 'acrylic' | 'mica';
 
+export type ButtonTextColorMode = 'auto' | 'white' | 'black' | 'custom';
+
 export type ThemeId =
   | `palette-${ColorThemePresetId}`
   | 'match-icon'
@@ -169,6 +171,8 @@ export interface AppSettings {
   windowBackdrop?: WindowBackdropKind;
   customThemeColor?: string;
   themeGradient?: GradientSpec;
+  buttonTextColorMode?: ButtonTextColorMode;
+  customButtonTextColor?: string;
   appIconMode?: AppIconMode;
   appIconPresetId?: ColorThemePresetId;
   customIconColor?: string;

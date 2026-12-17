@@ -259,6 +259,12 @@ export const TR_DICTIONARY: UiDictionary = {
   customThemeButton: 'Özel Renk',
   customThemeHexTitle: 'Özel Tema Rengi (HEX)',
   customThemeHexHint: 'İstediğiniz HEX renk kodunu girin veya renk seçiciden seçin.',
+  buttonTextColorTitle: 'Buton Yazı Rengi',
+  buttonTextColorDesc: 'Ana butonlar ve vurgulu düğmelerin içindeki yazı rengini seçin.',
+  buttonTextColorSample: 'Örnek Buton',
+  buttonTextColorAuto: 'Otomatik',
+  buttonTextColorCustomHexTitle: 'Özel Buton Yazı Rengi (HEX)',
+  buttonTextColorCustomHexDesc: 'İstediğiniz HEX renk kodunu girin veya paletten seçin.',
   appIconSectionTitle: 'Uygulama İkonu',
   appIconSectionDesc:
     'Masaüstü kısayolu, görev çubuğu, sistem tepsisi ve pencere ikonunu anında değiştirir.',

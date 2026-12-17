@@ -89,6 +89,8 @@ const ConnectedAppearanceTab = React.memo(function ConnectedAppearanceTab() {
     windowBackdrop: s.windowBackdrop,
     customThemeColor: s.customThemeColor,
     themeGradient: s.themeGradient,
+    buttonTextColorMode: s.buttonTextColorMode,
+    customButtonTextColor: s.customButtonTextColor,
     appIconMode: s.appIconMode,
     appIconPresetId: s.appIconPresetId,
     customIconColor: s.customIconColor,
@@ -102,6 +104,8 @@ const ConnectedAppearanceTab = React.memo(function ConnectedAppearanceTab() {
       onChangeWindowBackdrop={preferencesStore.setWindowBackdrop}
       onChangeCustomThemeColor={preferencesStore.setCustomThemeColor}
       onChangeThemeGradient={preferencesStore.setThemeGradient}
+      onChangeButtonTextColorMode={preferencesStore.setButtonTextColorMode}
+      onChangeCustomButtonTextColor={preferencesStore.setCustomButtonTextColor}
       onResetAppearance={preferencesStore.resetAppearance}
     />
   );
