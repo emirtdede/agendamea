@@ -123,18 +123,81 @@ pub fn is_windows_transparency_enabled() -> bool {
     }
 }
 
-/// Synchronizes Win32 `WS_CAPTION` with maximized state on our frameless (`decorations: false`)
-/// window while keeping `WS_THICKFRAME | WS_SYSMENU | WS_MAXIMIZEBOX | WS_MINIMIZEBOX`.
-/// - Restored / snapped (`is_maximized == false`): keeps `WS_CAPTION` so Windows 11 DWM renders
-///   modern frameless rounded corners, Snap Layouts & animations (`tao`'s `WM_NCCALCSIZE` already
-///   keeps the client area full-bleed with 1px top inset).
-/// - Maximized (`is_maximized == true`): strips `WS_CAPTION` so Windows 11 DWM never paints ghost
-///   native `- [] X` caption buttons over our custom title bar when `DwmExtendFrameIntoClientArea`
-///   is active.
-pub fn sync_frameless_caption_for_maximized(win: &tauri::WebviewWindow, is_maximized: bool) {
+#[cfg(windows)]
+const FRAMELESS_SUBCLASS_ID: usize = 0x5654_4652; // "VTFR"
+
+#[cfg(windows)]
+unsafe extern "system" fn frameless_window_subclass_proc(
+    hwnd: windows::Win32::Foundation::HWND,
+    msg: u32,
+    wparam: windows::Win32::Foundation::WPARAM,
+    lparam: windows::Win32::Foundation::LPARAM,
+    _uid_subclass: usize,
+    _dw_ref_data: usize,
+) -> windows::Win32::Foundation::LRESULT {
+    use windows::Win32::Foundation::LRESULT;
+    use windows::Win32::Graphics::Gdi::{
+        GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow,
+    };
+    use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        IsZoomed, NCCALCSIZE_PARAMS, WM_NCACTIVATE, WM_NCCALCSIZE, WM_NCDESTROY, WM_NCPAINT,
+    };
+
+    match msg {
+        WM_NCCALCSIZE if wparam.0 != 0 && lparam.0 != 0 => {
+            // Allocate 0px native non-client caption area while clamping maximized bounds to the
+            // exact monitor work area so neither ghost classic titlebars nor taskbar overflow occur.
+            let params = unsafe { &mut *(lparam.0 as *mut NCCALCSIZE_PARAMS) };
+            if unsafe { IsZoomed(hwnd).as_bool() } {
+                let monitor = unsafe { MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST) };
+                if !monitor.is_invalid() {
+                    let mut info = MONITORINFO {
+                        cbSize: std::mem::size_of::<MONITORINFO>() as u32,
+                        ..Default::default()
+                    };
+                    if unsafe { GetMonitorInfoW(monitor, &mut info).as_bool() } {
+                        let mut work = info.rcWork;
+                        // Preserve 1px bottom trigger when Windows auto-hide taskbar covers rcMonitor
+                        if work.left == info.rcMonitor.left
+                            && work.top == info.rcMonitor.top
+                            && work.right == info.rcMonitor.right
+                            && work.bottom == info.rcMonitor.bottom
+                        {
+                            work.bottom -= 1;
+                        }
+                        params.rgrc[0] = work;
+                    }
+                }
+            }
+            LRESULT(0)
+        }
+        // Prevent legacy Win32 GDI DefWindowProc from ever painting a classic grey caption bar
+        // over our DWM Acrylic/Mica/Opaque custom title bar on maximize, focus, or theme change.
+        WM_NCACTIVATE => LRESULT(1),
+        WM_NCPAINT => LRESULT(0),
+        WM_NCDESTROY => {
+            unsafe {
+                let _ = RemoveWindowSubclass(
+                    hwnd,
+                    Some(frameless_window_subclass_proc),
+                    FRAMELESS_SUBCLASS_ID,
+                );
+                DefSubclassProc(hwnd, msg, wparam, lparam)
+            }
+        }
+        _ => unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) },
+    }
+}
+
+/// Installs our idempotent Win32 frameless subclass (`WM_NCCALCSIZE` + `WM_NCACTIVATE` + `WM_NCPAINT`)
+/// so the window retains `WS_CAPTION | WS_THICKFRAME | WS_MAXIMIZEBOX` for Windows 11 rounded corners,
+/// native shadows, and Snap Layouts without EVER painting a ghost classic Win32 titlebar on maximize.
+pub fn install_frameless_window_subclass(win: &tauri::WebviewWindow) {
     #[cfg(windows)]
     {
         use windows::Win32::Foundation::HWND;
+        use windows::Win32::UI::Shell::SetWindowSubclass;
         use windows::Win32::UI::WindowsAndMessaging::{
             GWL_STYLE, GetWindowLongPtrW, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
             SWP_NOZORDER, SetWindowLongPtrW, SetWindowPos, WS_CAPTION,
@@ -147,25 +210,60 @@ pub fn sync_frameless_caption_for_maximized(win: &tauri::WebviewWindow, is_maxim
         unsafe {
             let style = GetWindowLongPtrW(hwnd, GWL_STYLE);
             let caption_mask = WS_CAPTION.0 as isize;
-            let has_caption = (style & caption_mask) != 0;
-            let desired_caption = !is_maximized;
-            if has_caption != desired_caption {
-                let next_style = if desired_caption {
-                    style | caption_mask
-                } else {
-                    style & !caption_mask
-                };
-                SetWindowLongPtrW(hwnd, GWL_STYLE, next_style);
-                let _ = SetWindowPos(
-                    hwnd,
-                    None,
-                    0,
-                    0,
-                    0,
-                    0,
-                    SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
-                );
+            if (style & caption_mask) == 0 {
+                SetWindowLongPtrW(hwnd, GWL_STYLE, style | caption_mask);
             }
+            let _ = SetWindowSubclass(
+                hwnd,
+                Some(frameless_window_subclass_proc),
+                FRAMELESS_SUBCLASS_ID,
+                0,
+            );
+            let _ = SetWindowPos(
+                hwnd,
+                None,
+                0,
+                0,
+                0,
+                0,
+                SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
+            );
+        }
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = win;
+    }
+}
+
+/// Synchronizes Windows 11 DWM rounded corners with maximized state (square when maximized,
+/// rounded when restored/snapped) without mutating `WS_CAPTION`.
+pub fn sync_frameless_corners_for_maximized(win: &tauri::WebviewWindow, is_maximized: bool) {
+    #[cfg(windows)]
+    {
+        use windows::Win32::Foundation::HWND;
+        use windows::Win32::Graphics::Dwm::{
+            DWM_WINDOW_CORNER_PREFERENCE, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_DONOTROUND,
+            DWMWCP_ROUND, DwmSetWindowAttribute,
+        };
+
+        let Ok(raw_hwnd) = win.hwnd() else {
+            return;
+        };
+        let hwnd = HWND(raw_hwnd.0);
+        let corner_pref: DWM_WINDOW_CORNER_PREFERENCE = if is_maximized {
+            DWMWCP_DONOTROUND
+        } else {
+            DWMWCP_ROUND
+        };
+        unsafe {
+            let _ = DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_WINDOW_CORNER_PREFERENCE,
+                (&corner_pref as *const DWM_WINDOW_CORNER_PREFERENCE).cast(),
+                std::mem::size_of::<DWM_WINDOW_CORNER_PREFERENCE>() as u32,
+            );
         }
     }
 
@@ -306,13 +404,13 @@ pub fn apply_window_backdrop(
         use windows::Win32::Graphics::Dwm::{
             DWM_SYSTEMBACKDROP_TYPE, DWM_WINDOW_CORNER_PREFERENCE, DWMSBT_MAINWINDOW, DWMSBT_NONE,
             DWMSBT_TRANSIENTWINDOW, DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_USE_IMMERSIVE_DARK_MODE,
-            DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND, DwmExtendFrameIntoClientArea,
-            DwmSetWindowAttribute,
+            DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_DONOTROUND, DWMWCP_ROUND,
+            DwmExtendFrameIntoClientArea, DwmSetWindowAttribute,
         };
         use windows::Win32::UI::Controls::MARGINS;
 
         let is_max = win.is_maximized().unwrap_or(false) || win.is_fullscreen().unwrap_or(false);
-        sync_frameless_caption_for_maximized(win, is_max);
+        install_frameless_window_subclass(win);
 
         let Ok(raw_hwnd) = win.hwnd() else {
             return false;
@@ -320,7 +418,11 @@ pub fn apply_window_backdrop(
         let hwnd = HWND(raw_hwnd.0);
 
         let dark_flag: u32 = u32::from(effective_dark);
-        let corner_pref: DWM_WINDOW_CORNER_PREFERENCE = DWMWCP_ROUND;
+        let corner_pref: DWM_WINDOW_CORNER_PREFERENCE = if is_max {
+            DWMWCP_DONOTROUND
+        } else {
+            DWMWCP_ROUND
+        };
 
         unsafe {
             let _ = DwmSetWindowAttribute(

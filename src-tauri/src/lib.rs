@@ -628,6 +628,7 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
     }
 
     let main_win = win_builder.build()?;
+    shell_win::install_frameless_window_subclass(&main_win);
     shell_win::configure_webview2_desktop_ux(&main_win);
     if zoom_percent != 100 {
         let _ = main_win.set_zoom((zoom_percent as f64) / 100.0);
@@ -709,7 +710,7 @@ pub fn ensure_main_window(app: &AppHandle, show_immediately: bool) -> tauri::Res
             let is_max = win_handle.is_maximized().unwrap_or(false)
                 || win_handle.is_fullscreen().unwrap_or(false);
             if last_maximized.swap(is_max, Ordering::SeqCst) != is_max {
-                shell_win::sync_frameless_caption_for_maximized(&win_handle, is_max);
+                shell_win::sync_frameless_corners_for_maximized(&win_handle, is_max);
                 let _ = event_app.emit("window:maximized-changed", is_max);
             }
             let is_min = win_handle.is_minimized().unwrap_or(false);
