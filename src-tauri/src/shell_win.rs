@@ -773,13 +773,21 @@ fn suspend_webview_in_tray(
                 let flag = Arc::clone(&suspended_flag);
                 let cb_epoch = Arc::clone(&epoch_ref);
                 let cb_win = win_check.clone();
+                let core3_cb = core3.clone();
+                let ctrl_cb = controller.clone();
                 let handler = TrySuspendCompletedHandler::create(Box::new(move |hr, ok| {
-                    if hr.is_ok()
-                        && ok
-                        && cb_epoch.load(Ordering::SeqCst) == target_epoch
-                        && !cb_win.is_visible().unwrap_or(true)
-                    {
-                        flag.store(true, Ordering::SeqCst);
+                    if hr.is_ok() && ok {
+                        let still_hidden = cb_epoch.load(Ordering::SeqCst) == target_epoch
+                            && !cb_win.is_visible().unwrap_or(true);
+                        if still_hidden {
+                            flag.store(true, Ordering::SeqCst);
+                        } else {
+                            // User restored the window while TrySuspend was asynchronously in flight;
+                            // resume WebView2 immediately so the visible window never freezes.
+                            flag.store(false, Ordering::SeqCst);
+                            let _ = core3_cb.Resume();
+                            let _ = ctrl_cb.SetIsVisible(true);
+                        }
                     }
                     Ok(())
                 }));
@@ -1043,6 +1051,28 @@ fn shell_open_target(target: &str) -> AppResult<()> {
 pub fn update_windows_jump_list(icon_path: Option<&Path>, labels: &TrayLabels) {
     #[cfg(windows)]
     {
+        let owned_icon = icon_path.map(Path::to_path_buf);
+        let owned_labels = labels.clone();
+        // Run Shell COM ICustomDestinationList on a dedicated STA thread so we never block the
+        // UI thread or hit RPC_E_CHANGED_MODE on a Tokio MTA worker thread.
+        let _ = std::thread::Builder::new()
+            .name("agendamea-jumplist".to_string())
+            .spawn(move || {
+                static JUMPLIST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+                let _guard = JUMPLIST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+                update_windows_jump_list_sta(owned_icon.as_deref(), &owned_labels);
+            });
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = (icon_path, labels);
+    }
+}
+
+#[cfg(windows)]
+fn update_windows_jump_list_sta(icon_path: Option<&Path>, labels: &TrayLabels) {
+    {
         use windows::Win32::Storage::EnhancedStorage::PKEY_Title;
         use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
         use windows::Win32::System::Com::{
@@ -1152,10 +1182,5 @@ pub fn update_windows_jump_list(icon_path: Option<&Path>, labels: &TrayLabels) {
                 let _ = cdl.AbortList();
             }
         }
-    }
-
-    #[cfg(not(windows))]
-    {
-        let _ = (icon_path, labels);
     }
 }

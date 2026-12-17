@@ -126,10 +126,10 @@ pub async fn probe_ollama(mut binding: ProviderBinding) -> AppResult<ProviderBin
         return Ok(binding);
     }
 
-    let tags_json: Value = tags_resp
-        .json()
-        .await
-        .map_err(|e| AppError::Internal(format!("Invalid Ollama /api/tags JSON: {e}")))?;
+    let tags_json: Value = tags_resp.json().await.map_err(|e| {
+        eprintln!("[ai_core::ollama] invalid /api/tags JSON: {e}");
+        AppError::Internal("Ollama returned an unreadable model list response.".to_string())
+    })?;
 
     let raw_models = tags_json
         .get("models")
@@ -357,10 +357,10 @@ pub async fn ollama_chat_completion(
             resp.status().as_u16()
         )));
     }
-    let body: Value = resp
-        .json()
-        .await
-        .map_err(|e| AppError::Internal(format!("Invalid Ollama chat response: {e}")))?;
+    let body: Value = resp.json().await.map_err(|e| {
+        eprintln!("[ai_core::ollama] invalid /api/chat JSON: {e}");
+        AppError::Internal("Ollama returned an unreadable chat response.".to_string())
+    })?;
 
     body.get("message")
         .and_then(|m| m.get("content"))
@@ -395,10 +395,10 @@ pub async fn ollama_embed_texts(
             resp.status().as_u16()
         )));
     }
-    let body: Value = resp
-        .json()
-        .await
-        .map_err(|e| AppError::Internal(format!("Invalid Ollama embedding JSON: {e}")))?;
+    let body: Value = resp.json().await.map_err(|e| {
+        eprintln!("[ai_core::ollama] invalid /api/embed JSON: {e}");
+        AppError::Internal("Ollama returned an unreadable embedding response.".to_string())
+    })?;
 
     let arr = body
         .get("embeddings")

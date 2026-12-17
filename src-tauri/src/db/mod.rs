@@ -268,6 +268,11 @@ impl AppDatabase {
         })
     }
 
+    pub fn get_active_todos_light(&self) -> AppResult<Vec<Todo>> {
+        let conn = self.lock_conn()?;
+        todos::get_active_todos_light(&conn)
+    }
+
     pub fn create_category(&self, input: CreateCategoryInput) -> AppResult<Category> {
         let mut conn = self.lock_conn()?;
         categories::create_category(&mut conn, input)

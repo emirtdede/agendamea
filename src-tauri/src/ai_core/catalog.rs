@@ -1,7 +1,7 @@
 use crate::ai_core::types::{
-    AI_CATALOG_VERSION, AI_POLICY_VERSION, BenchmarkEvidence, CapabilityId, CapabilitySpec,
-    DownloadAssetSpec, EvidenceLevel, ModelFormat, ModelLicenseInfo, ModelVariant, PackageId,
-    PackagePolicy, PackageWeights, ReferenceProfile, ReferenceProfileId, RuntimeKind,
+    AI_POLICY_VERSION, BenchmarkEvidence, CapabilityId, CapabilitySpec, DownloadAssetSpec,
+    EvidenceLevel, ModelFormat, ModelLicenseInfo, ModelVariant, PackageId, PackagePolicy,
+    PackageWeights, ReferenceProfile, ReferenceProfileId, RuntimeKind,
 };
 
 /// All 73 global languages supported by Agendamea across all inhabited continents.
@@ -604,8 +604,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             assets: vec![DownloadAssetSpec {
                 asset_id: "qwen3.5-0.8b-q4km.gguf".to_string(),
                 file_name: "Qwen3.5-0.8B-Q4_K_M.gguf".to_string(),
-                url: "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf".to_string(),
-                sha256: None,
+                url: "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_K_M.gguf".to_string(),
+                sha256: Some("bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517".to_string()),
                 size_bytes: 532_517_120,
                 is_archive: false,
                 archive_extract_subdir: None,
@@ -651,8 +651,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             assets: vec![DownloadAssetSpec {
                 asset_id: "qwen3.5-2b-q4km.gguf".to_string(),
                 file_name: "Qwen3.5-2B-Q4_K_M.gguf".to_string(),
-                url: "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf".to_string(),
-                sha256: None,
+                url: "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf".to_string(),
+                sha256: Some("aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223".to_string()),
                 size_bytes: 1_280_835_840,
                 is_archive: false,
                 archive_extract_subdir: None,
@@ -698,8 +698,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             assets: vec![DownloadAssetSpec {
                 asset_id: "gemma4-e2b-q4km.gguf".to_string(),
                 file_name: "gemma-4-E2B-it-Q4_K_M.gguf".to_string(),
-                url: "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_K_M.gguf".to_string(),
-                sha256: None,
+                url: "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/0314792d7f1f7e229411f620751375812bb9faf2/gemma-4-E2B-it-Q4_K_M.gguf".to_string(),
+                sha256: Some("740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8".to_string()),
                 size_bytes: 3_106_738_272,
                 is_archive: false,
                 archive_extract_subdir: None,
@@ -745,8 +745,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             assets: vec![DownloadAssetSpec {
                 asset_id: "qwen3.5-4b-q4km.gguf".to_string(),
                 file_name: "Qwen3.5-4B-Q4_K_M.gguf".to_string(),
-                url: "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf".to_string(),
-                sha256: None,
+                url: "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf".to_string(),
+                sha256: Some("00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4".to_string()),
                 size_bytes: 2_740_937_888,
                 is_archive: false,
                 archive_extract_subdir: None,
@@ -792,8 +792,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             assets: vec![DownloadAssetSpec {
                 asset_id: "gemma4-e4b-q4km.gguf".to_string(),
                 file_name: "gemma-4-E4B-it-Q4_K_M.gguf".to_string(),
-                url: "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/main/gemma-4-E4B-it-Q4_K_M.gguf".to_string(),
-                sha256: None,
+                url: "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/bfc15c382204943c3a8fff0c750b94ae2364d7a3/gemma-4-E4B-it-Q4_K_M.gguf".to_string(),
+                sha256: Some("85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87".to_string()),
                 size_bytes: 4_977_171_584,
                 is_archive: false,
                 archive_extract_subdir: None,
@@ -839,8 +839,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             assets: vec![DownloadAssetSpec {
                 asset_id: "qwen3.5-9b-q4km.gguf".to_string(),
                 file_name: "Qwen3.5-9B-Q4_K_M.gguf".to_string(),
-                url: "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_K_M.gguf".to_string(),
-                sha256: None,
+                url: "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf".to_string(),
+                sha256: Some("03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8".to_string()),
                 size_bytes: 5_680_522_464,
                 is_archive: false,
                 archive_extract_subdir: None,
@@ -886,8 +886,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             assets: vec![DownloadAssetSpec {
                 asset_id: "qwen3.5-9b-q8_0.gguf".to_string(),
                 file_name: "Qwen3.5-9B-Q8_0.gguf".to_string(),
-                url: "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q8_0.gguf".to_string(),
-                sha256: None,
+                url: "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q8_0.gguf".to_string(),
+                sha256: Some("809626574d0cb43d4becfa56169980da2bb448f2299270f7be443cb89d0a6ae4".to_string()),
                 size_bytes: 9_527_502_048,
                 is_archive: false,
                 archive_extract_subdir: None,
@@ -937,8 +937,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             assets: vec![DownloadAssetSpec {
                 asset_id: "ggml-small-q5_1.bin".to_string(),
                 file_name: "ggml-small-q5_1.bin".to_string(),
-                url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin".to_string(),
-                sha256: None,
+                url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small-q5_1.bin".to_string(),
+                sha256: Some("ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb".to_string()),
                 size_bytes: 190_085_487,
                 is_archive: false,
                 archive_extract_subdir: None,
@@ -988,8 +988,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             assets: vec![DownloadAssetSpec {
                 asset_id: "ggml-large-v3-turbo-q5_0.bin".to_string(),
                 file_name: "ggml-large-v3-turbo-q5_0.bin".to_string(),
-                url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin".to_string(),
-                sha256: None,
+                url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q5_0.bin".to_string(),
+                sha256: Some("394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2".to_string()),
                 size_bytes: 574_041_195,
                 is_archive: false,
                 archive_extract_subdir: None,
@@ -1039,8 +1039,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             assets: vec![DownloadAssetSpec {
                 asset_id: "ggml-large-v3-turbo-q8_0.bin".to_string(),
                 file_name: "ggml-large-v3-turbo-q8_0.bin".to_string(),
-                url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q8_0.bin".to_string(),
-                sha256: None,
+                url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q8_0.bin".to_string(),
+                sha256: Some("317eb69c11673c9de1e1f0d459b253999804ec71ac4c23c17ecf5fbe24e259a1".to_string()),
                 size_bytes: 874_188_075,
                 is_archive: false,
                 archive_extract_subdir: None,
@@ -1092,8 +1092,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
                 DownloadAssetSpec {
                     asset_id: "omnilingual-asr-300m-model.int8.onnx".to_string(),
                     file_name: "omnilingual-asr-300m.int8.onnx".to_string(),
-                    url: "https://huggingface.co/csukuangfj/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12/resolve/main/model.int8.onnx".to_string(),
-                    sha256: None,
+                    url: "https://huggingface.co/csukuangfj/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12/resolve/6abf1ece20cd2308bdb7d13cd78ec1c44fa4c094/model.int8.onnx".to_string(),
+                    sha256: Some("e7c4e54ee4c4c47829cc6667d5d00ed8ea7bef1dcfeef0fce766f77752a2726c".to_string()),
                     size_bytes: 365_352_120,
                     is_archive: false,
                     archive_extract_subdir: None,
@@ -1101,8 +1101,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
                 DownloadAssetSpec {
                     asset_id: "omnilingual-asr-300m-tokens.txt".to_string(),
                     file_name: "omnilingual-asr-300m-tokens.txt".to_string(),
-                    url: "https://huggingface.co/csukuangfj/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12/resolve/main/tokens.txt".to_string(),
-                    sha256: None,
+                    url: "https://huggingface.co/csukuangfj/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12/resolve/6abf1ece20cd2308bdb7d13cd78ec1c44fa4c094/tokens.txt".to_string(),
+                    sha256: Some("a7a044c52cb29cbe8b0dc1953e92cefd4ca16b0ed968177b6beab21f9a7d0b31".to_string()),
                     size_bytes: 86_423,
                     is_archive: false,
                     archive_extract_subdir: None,
@@ -1154,8 +1154,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             assets: vec![DownloadAssetSpec {
                 asset_id: "qwen3-embedding-0.6b-q8_0.gguf".to_string(),
                 file_name: "Qwen3-Embedding-0.6B-Q8_0.gguf".to_string(),
-                url: "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/main/Qwen3-Embedding-0.6B-Q8_0.gguf".to_string(),
-                sha256: None,
+                url: "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/370f27d7550e0def9b39c1f16d3fbaa13aa67728/Qwen3-Embedding-0.6B-Q8_0.gguf".to_string(),
+                sha256: Some("06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439".to_string()),
                 size_bytes: 639_150_592,
                 is_archive: false,
                 archive_extract_subdir: None,
@@ -1201,8 +1201,8 @@ pub fn model_catalog() -> Vec<ModelVariant> {
             assets: vec![DownloadAssetSpec {
                 asset_id: "qwen3-embedding-0.6b-f16.gguf".to_string(),
                 file_name: "Qwen3-Embedding-0.6B-f16.gguf".to_string(),
-                url: "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/main/Qwen3-Embedding-0.6B-f16.gguf".to_string(),
-                sha256: None,
+                url: "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/370f27d7550e0def9b39c1f16d3fbaa13aa67728/Qwen3-Embedding-0.6B-f16.gguf".to_string(),
+                sha256: Some("421a27e58d165478cc7acb984a688c2aa41404968b0203e7cd743ece44c54340".to_string()),
                 size_bytes: 1_197_629_632,
                 is_archive: false,
                 archive_extract_subdir: None,
@@ -1234,16 +1234,12 @@ pub fn model_catalog() -> Vec<ModelVariant> {
     ]
 }
 
-pub fn catalog_version() -> &'static str {
-    AI_CATALOG_VERSION
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn all_downloadable_runtime_archives_have_pinned_sha256_digests() {
+    fn all_downloadable_runtime_archives_and_models_have_pinned_sha256_and_immutable_urls() {
         let cases = [
             (RuntimeKind::LlamaCpp, true),
             (RuntimeKind::LlamaCpp, false),
@@ -1268,6 +1264,39 @@ mod tests {
                 "SHA-256 must be hex for {}",
                 spec.file_name
             );
+            assert!(is_allowed_download_url(&spec.url));
+        }
+
+        let models = model_catalog();
+        assert!(!models.is_empty());
+        for variant in models {
+            for asset in variant.assets {
+                assert!(
+                    !asset.url.contains("/resolve/main/"),
+                    "Model asset {} must pin an immutable commit SHA instead of /resolve/main/",
+                    asset.file_name
+                );
+                assert!(
+                    is_allowed_download_url(&asset.url),
+                    "Model asset URL must pass download allowlist: {}",
+                    asset.url
+                );
+                let digest = asset
+                    .sha256
+                    .as_deref()
+                    .expect("every model asset must pin a verified SHA-256 digest");
+                assert_eq!(
+                    digest.len(),
+                    64,
+                    "SHA-256 hex length for {}",
+                    asset.file_name
+                );
+                assert!(
+                    digest.chars().all(|c| c.is_ascii_hexdigit()),
+                    "SHA-256 must be hex for {}",
+                    asset.file_name
+                );
+            }
         }
     }
 }

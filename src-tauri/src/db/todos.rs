@@ -164,7 +164,8 @@ fn attach_subtasks(conn: &Connection, todos: &mut [Todo]) -> AppResult<()> {
     Ok(())
 }
 
-pub fn get_active_todos(conn: &Connection) -> AppResult<Vec<Todo>> {
+/// Lightweight active-todo read without subtasks (ideal for AI semantic search & daily brief).
+pub fn get_active_todos_light(conn: &Connection) -> AppResult<Vec<Todo>> {
     let mut stmt = conn.prepare(
         "SELECT id, title, notes, completed, important, pinned, priority,
                 start_date, due_date, due_time, tags, category_id,
@@ -178,6 +179,11 @@ pub fn get_active_todos(conn: &Connection) -> AppResult<Vec<Todo>> {
     for r in rows {
         out.push(r?);
     }
+    Ok(out)
+}
+
+pub fn get_active_todos(conn: &Connection) -> AppResult<Vec<Todo>> {
+    let mut out = get_active_todos_light(conn)?;
     attach_subtasks(conn, &mut out)?;
     Ok(out)
 }

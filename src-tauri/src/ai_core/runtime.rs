@@ -113,7 +113,7 @@ struct ManagedLlamaServer {
 pub struct InferenceRouter {
     llama_proc: tokio::sync::Mutex<Option<ManagedLlamaServer>>,
     llama_in_flight: tokio::sync::Mutex<()>,
-    embed_cache_lock: tokio::sync::Mutex<()>,
+    embed_cache: tokio::sync::Mutex<Option<EmbeddingCacheFile>>,
     active_llama_pid: AtomicU32,
     consecutive_failures: Mutex<u8>,
 }
@@ -129,7 +129,7 @@ impl InferenceRouter {
         Self {
             llama_proc: tokio::sync::Mutex::new(None),
             llama_in_flight: tokio::sync::Mutex::new(()),
-            embed_cache_lock: tokio::sync::Mutex::new(()),
+            embed_cache: tokio::sync::Mutex::new(None),
             active_llama_pid: AtomicU32::new(0),
             consecutive_failures: Mutex::new(0),
         }
@@ -144,11 +144,16 @@ impl InferenceRouter {
 
     /// Gracefully terminates any managed local inference subprocess (called on idle timeout & shutdown).
     pub async fn unload_all(&self) {
-        let mut guard = self.llama_proc.lock().await;
-        if let Some(mut srv) = guard.take() {
-            let _ = srv.child.kill().await;
-            self.active_llama_pid.store(0, Ordering::SeqCst);
+        {
+            let _infer_guard = self.llama_in_flight.lock().await;
+            let mut guard = self.llama_proc.lock().await;
+            if let Some(mut srv) = guard.take() {
+                let _ = srv.child.kill().await;
+                self.active_llama_pid.store(0, Ordering::SeqCst);
+            }
         }
+        let mut cache_guard = self.embed_cache.lock().await;
+        *cache_guard = None;
         self.reset_circuit_breaker();
     }
 
@@ -181,6 +186,9 @@ impl InferenceRouter {
         {
             let _ = old.child.kill().await;
             self.active_llama_pid.store(0, Ordering::SeqCst);
+            if let Ok(mut cache_guard) = self.embed_cache.try_lock() {
+                *cache_guard = None;
+            }
         }
     }
 
@@ -426,18 +434,24 @@ impl InferenceRouter {
             .json(&payload)
             .send()
             .await
-            .map_err(|e| AppError::Internal(format!("Local LLM request failed: {e}")))?;
+            .map_err(|e| {
+                eprintln!("[ai_core::runtime] local LLM transport error: {e}");
+                AppError::Internal("Local AI engine could not complete the request.".to_string())
+            })?;
 
         if !resp.status().is_success() {
-            return Err(AppError::Internal(format!(
-                "Local LLM server returned HTTP {}",
+            eprintln!(
+                "[ai_core::runtime] local LLM returned HTTP {}",
                 resp.status().as_u16()
-            )));
+            );
+            return Err(AppError::Internal(
+                "Local AI engine returned an unexpected status.".to_string(),
+            ));
         }
-        let body: Value = resp
-            .json()
-            .await
-            .map_err(|e| AppError::Internal(format!("Invalid local LLM JSON: {e}")))?;
+        let body: Value = resp.json().await.map_err(|e| {
+            eprintln!("[ai_core::runtime] invalid local LLM response JSON: {e}");
+            AppError::Internal("Local AI engine returned an unreadable response.".to_string())
+        })?;
 
         let content = body
             .get("choices")
@@ -888,7 +902,6 @@ impl InferenceRouter {
             });
         }
 
-        let _embed_cache_guard = self.embed_cache_lock.lock().await;
         let (_llama_guard, provider_used, model_id, model_label, port_opt) = if prefs.mode
             == AiManagementMode::CustomProvider
         {
@@ -939,11 +952,16 @@ impl InferenceRouter {
         };
 
         let cache_path = storage.root_dir.join(EMBEDDINGS_CACHE_FILE);
-        let mut cache: EmbeddingCacheFile = tokio::fs::read_to_string(&cache_path)
-            .await
-            .ok()
-            .and_then(|s| serde_json::from_str(&s).ok())
-            .unwrap_or_default();
+        let mut cache_guard = self.embed_cache.lock().await;
+        if cache_guard.is_none() {
+            let loaded: EmbeddingCacheFile = tokio::fs::read_to_string(&cache_path)
+                .await
+                .ok()
+                .and_then(|s| serde_json::from_str(&s).ok())
+                .unwrap_or_default();
+            *cache_guard = Some(loaded);
+        }
+        let cache = cache_guard.get_or_insert_with(EmbeddingCacheFile::default);
 
         // Invalidate stale embeddings automatically when embedding model changes (Section 22)
         let mut cache_dirty = false;
@@ -1144,18 +1162,24 @@ async fn llama_embed_texts(
         .json(&json!({ "input": inputs }))
         .send()
         .await
-        .map_err(|e| AppError::Internal(format!("Local embedding request failed: {e}")))?;
+        .map_err(|e| {
+            eprintln!("[ai_core::runtime] local embedding transport error: {e}");
+            AppError::Internal("Local embedding engine could not complete the request.".to_string())
+        })?;
 
     if !resp.status().is_success() {
-        return Err(AppError::Internal(format!(
-            "Local embedding server returned HTTP {}",
+        eprintln!(
+            "[ai_core::runtime] local embedding server returned HTTP {}",
             resp.status().as_u16()
-        )));
+        );
+        return Err(AppError::Internal(
+            "Local embedding engine returned an unexpected status.".to_string(),
+        ));
     }
-    let body: Value = resp
-        .json()
-        .await
-        .map_err(|e| AppError::Internal(format!("Invalid local embedding JSON: {e}")))?;
+    let body: Value = resp.json().await.map_err(|e| {
+        eprintln!("[ai_core::runtime] invalid local embedding JSON: {e}");
+        AppError::Internal("Local embedding engine returned an unreadable response.".to_string())
+    })?;
 
     let arr = body
         .get("data")

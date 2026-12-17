@@ -1008,7 +1008,11 @@ pub async fn cmd_apply_app_icon(
                 generated.window_size,
             );
             let _ = win.set_icon(win_img);
-            shell_win::apply_window_taskbar_icon_and_identity(&win, Some(&generated.ico_path));
+            let win_for_ui = win.clone();
+            let ico_for_ui = generated.ico_path.clone();
+            let _ = win.run_on_main_thread(move || {
+                shell_win::apply_window_taskbar_icon_and_identity(&win_for_ui, Some(&ico_for_ui));
+            });
         }
 
         if let Some(tray) = app.tray_by_id("main-tray") {
@@ -1300,10 +1304,7 @@ pub async fn cmd_ai_uninstall_package(state: State<'_, AppState>) -> AppResult<V
 #[tauri::command]
 pub async fn cmd_ai_cleanup_storage(state: State<'_, AppState>) -> AppResult<Value> {
     state.app_lock.ensure_unlocked()?;
-    let ai = std::sync::Arc::clone(&state.ai_core);
-    let (removed, freed) = tokio::task::spawn_blocking(move || ai.cleanup_storage())
-        .await
-        .map_err(|e| AppError::Internal(e.to_string()))??;
+    let (removed, freed) = state.ai_core.cleanup_storage().await?;
     Ok(json!({ "ok": true, "removedFiles": removed, "freedBytes": freed }))
 }
 
@@ -1410,12 +1411,12 @@ pub async fn cmd_ai_daily_brief(
 ) -> AppResult<AiDailyBriefResult> {
     state.app_lock.ensure_unlocked()?;
     let db = std::sync::Arc::clone(&state.db);
-    let boot = tokio::task::spawn_blocking(move || db.get_bootstrap())
+    let todos = tokio::task::spawn_blocking(move || db.get_active_todos_light())
         .await
         .map_err(|e| AppError::Internal(e.to_string()))??;
     let res = state
         .ai_core
-        .daily_brief(&boot.todos, &locale, &today_iso)
+        .daily_brief(&todos, &locale, &today_iso)
         .await?;
     schedule_idle_unload(&state);
     Ok(res)
@@ -1450,12 +1451,12 @@ pub async fn cmd_ai_semantic_search(
 ) -> AppResult<AiSemanticSearchResult> {
     state.app_lock.ensure_unlocked()?;
     let db = std::sync::Arc::clone(&state.db);
-    let boot = tokio::task::spawn_blocking(move || db.get_bootstrap())
+    let todos = tokio::task::spawn_blocking(move || db.get_active_todos_light())
         .await
         .map_err(|e| AppError::Internal(e.to_string()))??;
     let res = state
         .ai_core
-        .semantic_search(&query, &boot.todos, top_k.unwrap_or(8))
+        .semantic_search(&query, &todos, top_k.unwrap_or(8))
         .await?;
     schedule_idle_unload(&state);
     Ok(res)

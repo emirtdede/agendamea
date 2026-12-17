@@ -5,7 +5,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use futures_util::StreamExt;
+use futures_util::future::{Either, select};
 use reqwest::header::{CONTENT_RANGE, ETAG, RANGE};
+use std::pin::pin;
 use tauri::{AppHandle, Emitter};
 use tokio::io::AsyncWriteExt;
 
@@ -20,29 +22,53 @@ use crate::ai_core::types::{
 use crate::error::{AppError, AppResult};
 use crate::time_util::now_utc_iso_millis as now_iso_utc;
 
-#[derive(Default)]
 pub struct DownloadControl {
     pub paused: AtomicBool,
     pub cancelled: AtomicBool,
+    notify_tx: tokio::sync::watch::Sender<u64>,
+}
+
+impl Default for DownloadControl {
+    fn default() -> Self {
+        let (notify_tx, _rx) = tokio::sync::watch::channel(0u64);
+        Self {
+            paused: AtomicBool::new(false),
+            cancelled: AtomicBool::new(false),
+            notify_tx,
+        }
+    }
 }
 
 impl DownloadControl {
+    fn bump(&self) {
+        let next = self.notify_tx.borrow().wrapping_add(1);
+        let _ = self.notify_tx.send(next);
+    }
+
+    pub fn subscribe(&self) -> tokio::sync::watch::Receiver<u64> {
+        self.notify_tx.subscribe()
+    }
+
     pub fn reset(&self) {
         self.paused.store(false, Ordering::SeqCst);
         self.cancelled.store(false, Ordering::SeqCst);
+        self.bump();
     }
 
     pub fn request_pause(&self) {
         self.paused.store(true, Ordering::SeqCst);
+        self.bump();
     }
 
     pub fn request_resume(&self) {
         self.paused.store(false, Ordering::SeqCst);
+        self.bump();
     }
 
     pub fn request_cancel(&self) {
         self.cancelled.store(true, Ordering::SeqCst);
         self.paused.store(false, Ordering::SeqCst);
+        self.bump();
     }
 
     pub fn is_cancelled(&self) -> bool {
@@ -107,9 +133,10 @@ pub async fn run_managed_install(
         on_progress(ev);
     };
 
-    // Enforce HTTPS allowlist on every redirect hop (Section 20)
+    // Enforce HTTPS allowlist on every redirect hop + socket read timeout (Section 20)
     let client = reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(20))
+        .read_timeout(Duration::from_secs(45))
         .redirect(reqwest::redirect::Policy::custom(|attempt| {
             if attempt.previous().len() >= 6 {
                 return attempt.error("Too many redirects");
@@ -120,7 +147,11 @@ pub async fn run_managed_install(
             attempt.follow()
         }))
         .build()
-        .map_err(|e| AppError::Internal(format!("Download client build failed: {e}")))?;
+        .map_err(|e| {
+            eprintln!("[ai_core::downloader] client build failed: {e}");
+            AppError::Internal("Download client initialization failed.".to_string())
+        })?;
+    let mut ctrl_rx = control.subscribe();
 
     let mut index = storage.load_blob_index();
 
@@ -171,7 +202,6 @@ pub async fn run_managed_install(
                     None,
                 );
                 while control.is_paused() {
-                    tokio::time::sleep(Duration::from_millis(250)).await;
                     if control.is_cancelled() {
                         emit(
                             InstallStage::Cancelled,
@@ -189,6 +219,8 @@ pub async fn run_managed_install(
                             "Installation cancelled by user.".to_string(),
                         ));
                     }
+                    let _ =
+                        tokio::time::timeout(Duration::from_millis(500), ctrl_rx.changed()).await;
                 }
             }
 
@@ -203,15 +235,74 @@ pub async fn run_managed_install(
                 req = req.header(RANGE, format!("bytes={existing_len}-"));
             }
 
-            let resp = match req.send().await {
-                Ok(r) => r,
-                Err(e) if attempt < max_attempts => {
-                    tokio::time::sleep(Duration::from_secs(2 * attempt as u64)).await;
-                    let _ = e;
+            let wait_ctrl = async {
+                loop {
+                    if control.is_cancelled() || control.is_paused() {
+                        break;
+                    }
+                    if ctrl_rx.changed().await.is_err() {
+                        std::future::pending::<()>().await;
+                    }
+                }
+            };
+            let send_outcome = match select(pin!(req.send()), pin!(wait_ctrl)).await {
+                Either::Left((res, _)) => Some(res),
+                Either::Right(_) => None,
+            };
+            let resp = match send_outcome {
+                None => {
+                    if control.is_cancelled() {
+                        emit(
+                            InstallStage::Cancelled,
+                            Some(plan.file_name.clone()),
+                            idx + 1,
+                            completed_bytes,
+                            0,
+                            None,
+                            existing_len > 0,
+                            "Installation cancelled. Partial download kept in staging for resume."
+                                .to_string(),
+                            None,
+                        );
+                        return Err(AppError::Validation(
+                            "Installation cancelled by user.".to_string(),
+                        ));
+                    }
+                    attempt = attempt.saturating_sub(1);
                     continue;
                 }
-                Err(e) => {
-                    let msg = format!("Network error downloading {}: {e}", plan.file_name);
+                Some(Ok(r)) => r,
+                Some(Err(e)) if attempt < max_attempts => {
+                    eprintln!(
+                        "[ai_core::downloader] transient connect error for {}: {e}",
+                        plan.file_name
+                    );
+                    let wait_cancel = async {
+                        loop {
+                            if control.is_cancelled() {
+                                break;
+                            }
+                            if ctrl_rx.changed().await.is_err() {
+                                std::future::pending::<()>().await;
+                            }
+                        }
+                    };
+                    let _ = select(
+                        pin!(tokio::time::sleep(Duration::from_secs(2 * attempt as u64))),
+                        pin!(wait_cancel),
+                    )
+                    .await;
+                    continue;
+                }
+                Some(Err(e)) => {
+                    eprintln!(
+                        "[ai_core::downloader] network error downloading {}: {e}",
+                        plan.file_name
+                    );
+                    let msg = format!(
+                        "Network error downloading {}. Please check your connection and try again.",
+                        plan.file_name
+                    );
                     emit(
                         InstallStage::Error,
                         Some(plan.file_name.clone()),
@@ -315,8 +406,13 @@ pub async fn run_managed_install(
                 let mut stream = resp.bytes_stream();
                 let mut stream_err: Option<String> = None;
                 let mut paused_mid_stream = false;
+                let max_allowed_bytes: u64 = if plan.size_bytes > 0 {
+                    plan.size_bytes.saturating_add(16 * 1024 * 1024)
+                } else {
+                    16 * 1024 * 1024 * 1024
+                };
 
-                while let Some(chunk_res) = stream.next().await {
+                loop {
                     if control.is_cancelled() {
                         let _ = file.flush().await;
                         emit(
@@ -340,10 +436,61 @@ pub async fn run_managed_install(
                         break;
                     }
 
+                    let wait_ctrl = async {
+                        loop {
+                            if control.is_cancelled() || control.is_paused() {
+                                break;
+                            }
+                            if ctrl_rx.changed().await.is_err() {
+                                std::future::pending::<()>().await;
+                            }
+                        }
+                    };
+                    let next_item = match select(pin!(stream.next()), pin!(wait_ctrl)).await {
+                        Either::Left((item, _)) => Some(item),
+                        Either::Right(_) => None,
+                    };
+
+                    let Some(maybe_chunk) = next_item else {
+                        if control.is_cancelled() {
+                            let _ = file.flush().await;
+                            emit(
+                                InstallStage::Cancelled,
+                                Some(plan.file_name.clone()),
+                                idx + 1,
+                                completed_bytes + file_downloaded,
+                                0,
+                                None,
+                                resumed_ok || file_downloaded > 0,
+                                "Installation cancelled. Partial file preserved in staging."
+                                    .to_string(),
+                                None,
+                            );
+                            return Err(AppError::Validation(
+                                "Installation cancelled by user.".to_string(),
+                            ));
+                        }
+                        paused_mid_stream = true;
+                        break;
+                    };
+
+                    let Some(chunk_res) = maybe_chunk else {
+                        break;
+                    };
+
                     match chunk_res {
                         Ok(chunk) => {
+                            let next_downloaded =
+                                file_downloaded.saturating_add(chunk.len() as u64);
+                            if next_downloaded > max_allowed_bytes {
+                                stream_err = Some(
+                                    "Downloaded stream exceeded expected asset size ceiling."
+                                        .to_string(),
+                                );
+                                break;
+                            }
                             file.write_all(&chunk).await?;
-                            file_downloaded = file_downloaded.saturating_add(chunk.len() as u64);
+                            file_downloaded = next_downloaded;
                             if last_emit.elapsed() >= Duration::from_millis(200) {
                                 let elapsed_s = started.elapsed().as_secs_f64().max(0.1);
                                 let delta = file_downloaded.saturating_sub(if resumed_ok {
@@ -374,7 +521,12 @@ pub async fn run_managed_install(
                             }
                         }
                         Err(e) => {
-                            stream_err = Some(e.to_string());
+                            eprintln!(
+                                "[ai_core::downloader] stream error for {}: {e}",
+                                plan.file_name
+                            );
+                            stream_err =
+                                Some("Connection interrupted while downloading.".to_string());
                             break;
                         }
                     }
@@ -397,7 +549,6 @@ pub async fn run_managed_install(
                         None,
                     );
                     while control.is_paused() {
-                        tokio::time::sleep(Duration::from_millis(250)).await;
                         if control.is_cancelled() {
                             emit(
                                 InstallStage::Cancelled,
@@ -415,6 +566,8 @@ pub async fn run_managed_install(
                                 "Installation cancelled by user.".to_string(),
                             ));
                         }
+                        let _ = tokio::time::timeout(Duration::from_millis(500), ctrl_rx.changed())
+                            .await;
                     }
                     // Reconnect cleanly from saved byte offset without consuming a retry attempt
                     attempt = attempt.saturating_sub(1);
@@ -467,11 +620,11 @@ pub async fn run_managed_install(
                     plan.file_name
                 )));
             }
-            // Fail-closed: executable runtime archives MUST carry a verified pinned SHA-256 digest.
-            if plan.is_archive && plan.sha256.is_none() {
+            // Fail-closed: every managed asset (runtime archives & model weights) MUST pin SHA-256.
+            if plan.sha256.is_none() {
                 let _ = tokio::fs::remove_file(&part_path).await;
                 let msg = format!(
-                    "Missing pinned SHA-256 digest for runtime archive {}",
+                    "Missing pinned SHA-256 digest for managed asset {}",
                     plan.file_name
                 );
                 emit(
@@ -552,13 +705,52 @@ pub async fn run_managed_install(
                 let target_for_extract = target_dir.clone();
                 let lower_name = plan.file_name.to_ascii_lowercase();
                 tokio::task::spawn_blocking(move || -> AppResult<()> {
-                    if target_for_extract.exists() {
-                        let _ = fs::remove_dir_all(&target_for_extract);
-                    }
-                    if lower_name.ends_with(".zip") {
-                        extract_zip_safely(&blob_for_extract, &target_for_extract)?;
+                    // Extract into a sibling staging directory first so a mid-extract failure
+                    // NEVER deletes the previously working runtime installation.
+                    let parent = target_for_extract.parent().ok_or_else(|| {
+                        AppError::Internal("Invalid runtime target dir".to_string())
+                    })?;
+                    fs::create_dir_all(parent)?;
+                    let base_name = target_for_extract
+                        .file_name()
+                        .and_then(|n| n.to_str())
+                        .unwrap_or("runtime");
+                    let nonce = uuid::Uuid::new_v4().simple();
+                    let staging_dir = parent.join(format!("{base_name}.staging-{nonce}"));
+                    let backup_dir = parent.join(format!("{base_name}.old-{nonce}"));
+
+                    let extract_res: AppResult<()> = if lower_name.ends_with(".zip") {
+                        extract_zip_safely(&blob_for_extract, &staging_dir).map(|_| ())
                     } else if lower_name.ends_with(".tar.bz2") {
-                        extract_tar_bz2_safely(&blob_for_extract, &target_for_extract)?;
+                        extract_tar_bz2_safely(&blob_for_extract, &staging_dir)
+                    } else {
+                        Ok(())
+                    };
+                    if let Err(err) = extract_res {
+                        let _ = fs::remove_dir_all(&staging_dir);
+                        return Err(err);
+                    }
+
+                    let had_prev = target_for_extract.exists();
+                    if had_prev {
+                        fs::rename(&target_for_extract, &backup_dir).map_err(|e| {
+                            let _ = fs::remove_dir_all(&staging_dir);
+                            AppError::Io(format!(
+                                "Failed to rotate previous runtime directory: {e}"
+                            ))
+                        })?;
+                    }
+                    if let Err(e) = fs::rename(&staging_dir, &target_for_extract) {
+                        let _ = fs::remove_dir_all(&staging_dir);
+                        if had_prev {
+                            let _ = fs::rename(&backup_dir, &target_for_extract);
+                        }
+                        return Err(AppError::Io(format!(
+                            "Failed to activate extracted runtime directory: {e}"
+                        )));
+                    }
+                    if had_prev {
+                        let _ = fs::remove_dir_all(&backup_dir);
                     }
                     Ok(())
                 })

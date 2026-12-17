@@ -133,7 +133,14 @@ impl CloudSyncService {
             && let Some(remote) = existing_remote
             && (remote.todo_count > 0 || remote.category_count > 0)
         {
-            let restored = self.db.import_backup(&remote.payload)?;
+            let _ = self.db.import_backup(&remote.payload)?;
+            // Preserve this device's own local sync folder & auto-sync setting instead of
+            // letting another device's `onedriveCustomPath` from the backup overwrite it.
+            self.db.update_settings(&json!({
+                "onedriveCustomPath": folder.to_string_lossy().to_string(),
+                "onedriveAutoSync": auto,
+            }))?;
+            let restored = self.db.get_bootstrap()?;
             let mut status = self.resolve_status()?;
             status.restored_bootstrap = Some(restored);
             return Ok(status);
@@ -148,6 +155,10 @@ impl CloudSyncService {
     }
 
     pub fn disconnect(&self) -> AppResult<OneDriveStatus> {
+        let _guard = self
+            .write_lock
+            .lock()
+            .map_err(|_| AppError::Internal("Cloud sync mutex poisoned".to_string()))?;
         self.db.update_settings(&json!({
             "onedriveCustomPath": "",
             "onedriveAutoSync": false,
@@ -156,6 +167,10 @@ impl CloudSyncService {
     }
 
     pub fn sync_push(&self) -> AppResult<OneDriveStatus> {
+        let _guard = self
+            .write_lock
+            .lock()
+            .map_err(|_| AppError::Internal("Cloud sync mutex poisoned".to_string()))?;
         let current = self.resolve_status()?;
         if !current.connected
             && let Some(ref folder) = current.folder_path
@@ -165,7 +180,7 @@ impl CloudSyncService {
                 "onedriveAutoSync": true,
             }))?;
         }
-        self.write_snapshot(None, true)
+        self.write_snapshot_locked(None, true)
     }
 
     pub fn sync_pull(&self) -> AppResult<(OneDriveStatus, BootstrapPayload)> {
@@ -176,16 +191,21 @@ impl CloudSyncService {
         let settings = self.db.get_settings()?;
         let (folder, connected) =
             self.resolve_validated_folder(settings.onedrive_custom_path.as_deref())?;
+        let local_auto_sync = if connected {
+            settings.onedrive_auto_sync.unwrap_or(true)
+        } else {
+            true
+        };
         let valid = read_valid_backup(&folder).ok_or_else(|| {
             AppError::Validation("OneDrive yedek dosyası bulunamadı.".to_string())
         })?;
-        if !connected {
-            self.db.update_settings(&json!({
-                "onedriveCustomPath": folder.to_string_lossy().to_string(),
-                "onedriveAutoSync": true,
-            }))?;
-        }
-        let bootstrap = self.db.import_backup(&valid.payload)?;
+        let _ = self.db.import_backup(&valid.payload)?;
+        // Restore this device's sync binding so another device's backup path cannot hijack it.
+        self.db.update_settings(&json!({
+            "onedriveCustomPath": folder.to_string_lossy().to_string(),
+            "onedriveAutoSync": local_auto_sync,
+        }))?;
+        let bootstrap = self.db.get_bootstrap()?;
         Ok((self.resolve_status()?, bootstrap))
     }
 
@@ -242,11 +262,17 @@ impl CloudSyncService {
         let settings = self.db.get_settings()?;
         let (folder, _) =
             self.resolve_validated_folder(settings.onedrive_custom_path.as_deref())?;
+        let local_auto_sync = settings.onedrive_auto_sync.unwrap_or(true);
         let target = folder.join(clean);
         let parsed = parse_backup_file(&target).ok_or_else(|| {
             AppError::Validation("Seçilen yedek dosyası bulunamadı veya geçersiz.".to_string())
         })?;
-        let bootstrap = self.db.import_backup(&parsed.payload)?;
+        let _ = self.db.import_backup(&parsed.payload)?;
+        self.db.update_settings(&json!({
+            "onedriveCustomPath": folder.to_string_lossy().to_string(),
+            "onedriveAutoSync": local_auto_sync,
+        }))?;
+        let bootstrap = self.db.get_bootstrap()?;
         Ok((self.resolve_status()?, bootstrap))
     }
 
@@ -683,5 +709,74 @@ mod tests {
         let f = fs::File::create(&big).unwrap();
         f.set_len(MAX_CLOUD_BACKUP_BYTES + 1).unwrap();
         assert!(parse_backup_file(&big).is_none());
+    }
+
+    #[test]
+    fn multi_device_restore_preserves_local_sync_folder_binding() {
+        let dir = tempdir().unwrap();
+        let device_b_folder = dir.path().join("DeviceB_OneDrive");
+        fs::create_dir_all(&device_b_folder).unwrap();
+
+        // Simulate a backup exported from Device A with Device A's own path and autoSync=false
+        let backup_from_device_a = json!({
+            "version": 2,
+            "categories": [],
+            "todos": [{
+                "id": "todo-device-a-1",
+                "title": "From Device A",
+                "notes": "",
+                "completed": false,
+                "important": false,
+                "pinned": false,
+                "priority": "normal",
+                "tags": [],
+                "sortOrder": 0,
+                "createdAt": "2026-12-17T08:00:00.000Z",
+                "updatedAt": "2026-12-17T08:00:00.000Z",
+                "subtasks": []
+            }],
+            "settings": {
+                "onedriveCustomPath": "C:\\Users\\DeviceA\\OneDrive\\Agendamea",
+                "onedriveAutoSync": false
+            }
+        });
+        fs::write(
+            device_b_folder.join(PRIMARY_SYNC_FILE),
+            serde_json::to_string(&backup_from_device_a).unwrap(),
+        )
+        .unwrap();
+
+        let db_b = Arc::new(AppDatabase::open_in_memory().unwrap());
+        let sync_b = CloudSyncService::new(Arc::clone(&db_b), dir.path().to_path_buf());
+        let expected_path = device_b_folder.to_string_lossy().to_string();
+
+        // 1. connect() auto-restore on empty Device B must preserve Device B's folder & autoSync=true
+        let st = sync_b.connect(Some(&expected_path), Some(true)).unwrap();
+        assert!(st.connected);
+        assert!(st.auto_sync);
+        assert_eq!(st.folder_path.as_deref(), Some(expected_path.as_str()));
+        assert_eq!(
+            db_b.get_settings().unwrap().onedrive_custom_path.as_deref(),
+            Some(expected_path.as_str())
+        );
+        assert_eq!(db_b.get_bootstrap().unwrap().todos.len(), 1);
+
+        // 2. sync_pull() must also preserve Device B's folder & autoSync=true
+        let (st2, boot2) = sync_b.sync_pull().unwrap();
+        assert_eq!(st2.folder_path.as_deref(), Some(expected_path.as_str()));
+        assert!(st2.auto_sync);
+        assert_eq!(
+            boot2.settings.onedrive_custom_path.as_deref(),
+            Some(expected_path.as_str())
+        );
+
+        // 3. restore_file() must also preserve Device B's folder & autoSync=true
+        let (st3, boot3) = sync_b.restore_file(PRIMARY_SYNC_FILE).unwrap();
+        assert_eq!(st3.folder_path.as_deref(), Some(expected_path.as_str()));
+        assert!(st3.auto_sync);
+        assert_eq!(
+            boot3.settings.onedrive_custom_path.as_deref(),
+            Some(expected_path.as_str())
+        );
     }
 }

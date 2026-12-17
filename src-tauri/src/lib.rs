@@ -826,7 +826,7 @@ pub fn run() {
                         break;
                     }
                     let db_clone = Arc::clone(&db_for_purge);
-                    let should_poll_6h = tokio::task::spawn_blocking(move || {
+                    let (should_poll_6h, purged_count) = tokio::task::spawn_blocking(move || {
                         let days = db_clone
                             .read_raw_setting("trashAutoPurgeDays")
                             .ok()
@@ -834,13 +834,24 @@ pub fn run() {
                             .and_then(|v| v.parse::<i32>().ok())
                             .unwrap_or(0);
                         if days <= 0 || !db_clone.has_trashed_items() {
-                            return false;
+                            return (false, 0usize);
                         }
-                        let _ = db_clone.purge_expired_trash(days);
-                        db_clone.has_trashed_items()
+                        let (purged_todos, purged_cats) =
+                            db_clone.purge_expired_trash(days).unwrap_or((0, 0));
+                        (db_clone.has_trashed_items(), purged_todos + purged_cats)
                     })
                     .await
-                    .unwrap_or(false);
+                    .unwrap_or((false, 0));
+
+                    if purged_count > 0 {
+                        let _ = purge_handle.emit(
+                            "agendamea://data-changed",
+                            serde_json::json!({
+                                "type": "trash-purged",
+                                "count": purged_count,
+                            }),
+                        );
+                    }
 
                     if purge_handle
                         .try_state::<AppState>()

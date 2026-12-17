@@ -93,6 +93,9 @@ impl UpdaterState {
     }
 
     pub fn take_downloaded_installer(&self) -> Option<(PathBuf, String)> {
+        if let Ok(mut ver) = self.downloaded_version.lock() {
+            *ver = None;
+        }
         self.downloaded_installer
             .lock()
             .ok()
@@ -654,5 +657,20 @@ mod tests {
             "raw.githubusercontent.com"
         ));
         assert!(!is_allowed_update_redirect_host("evil.example.com"));
+    }
+
+    #[test]
+    fn take_downloaded_installer_clears_downloaded_version() {
+        let state = UpdaterState::default();
+        *state.downloaded_installer.lock().unwrap() = Some((
+            PathBuf::from("C:\\Temp\\Agendamea-Setup-update.exe"),
+            "dummysha".to_string(),
+        ));
+        *state.downloaded_version.lock().unwrap() = Some("2.1.0".to_string());
+
+        let taken = state.take_downloaded_installer();
+        assert!(taken.is_some());
+        assert!(state.downloaded_installer.lock().unwrap().is_none());
+        assert!(state.downloaded_version.lock().unwrap().is_none());
     }
 }

@@ -44,6 +44,7 @@ pub struct AiCoreService {
     install_progress: Mutex<InstallProgressEvent>,
     install_running: std::sync::atomic::AtomicBool,
     ollama_probing: std::sync::atomic::AtomicBool,
+    lifecycle_lock: tokio::sync::RwLock<()>,
     inference_gate: Semaphore,
     app_version: String,
 }
@@ -74,6 +75,7 @@ impl AiCoreService {
             }),
             install_running: std::sync::atomic::AtomicBool::new(false),
             ollama_probing: std::sync::atomic::AtomicBool::new(false),
+            lifecycle_lock: tokio::sync::RwLock::new(()),
             inference_gate: Semaphore::new(1),
             app_version: app_version.to_string(),
         }
@@ -314,6 +316,8 @@ impl AiCoreService {
             _ => {}
         }
 
+        // Wait for any active inference/ASR subprocess to finish before swapping binaries/blobs
+        let _lifecycle_write = self.lifecycle_lock.write().await;
         // Unload active inference server cleanly and clear crash circuit breaker before swapping blobs
         self.router.unload_all().await;
         self.router.reset_circuit_breaker();
@@ -361,6 +365,7 @@ impl AiCoreService {
             ));
         }
         let _guard = ResetFlagOnDrop(&self.install_running);
+        let _lifecycle_write = self.lifecycle_lock.write().await;
         self.router.unload_all().await;
         self.router.reset_circuit_breaker();
         self.storage.clear_active_installation()?;
@@ -376,7 +381,7 @@ impl AiCoreService {
         Ok(cleaned)
     }
 
-    pub fn cleanup_storage(&self) -> AppResult<(usize, u64)> {
+    pub async fn cleanup_storage(&self) -> AppResult<(usize, u64)> {
         if self
             .install_running
             .compare_exchange(
@@ -392,7 +397,11 @@ impl AiCoreService {
             ));
         }
         let _guard = ResetFlagOnDrop(&self.install_running);
-        self.storage.cleanup_unused_blobs()
+        let _lifecycle_write = self.lifecycle_lock.write().await;
+        let storage = self.storage.clone();
+        tokio::task::spawn_blocking(move || storage.cleanup_unused_blobs())
+            .await
+            .map_err(|e| AppError::Internal(e.to_string()))?
     }
 
     pub fn update_preferences(
@@ -503,6 +512,11 @@ impl AiCoreService {
         locale: &str,
         today_iso: &str,
     ) -> AppResult<AiParsedTaskDraft> {
+        let _lifecycle_read = self.lifecycle_lock.try_read().map_err(|_| {
+            AppError::Validation(
+                "AI_RATE_LIMITED: Local AI package maintenance is in progress.".to_string(),
+            )
+        })?;
         let _permit = self.inference_gate.try_acquire().map_err(|_| {
             AppError::Validation(
                 "AI_RATE_LIMITED: Local AI is already processing a request.".to_string(),
@@ -530,6 +544,11 @@ impl AiCoreService {
         notes: &str,
         locale: &str,
     ) -> AppResult<AiSubtaskSuggestionResult> {
+        let _lifecycle_read = self.lifecycle_lock.try_read().map_err(|_| {
+            AppError::Validation(
+                "AI_RATE_LIMITED: Local AI package maintenance is in progress.".to_string(),
+            )
+        })?;
         let _permit = self.inference_gate.try_acquire().map_err(|_| {
             AppError::Validation(
                 "AI_RATE_LIMITED: Local AI is already processing a request.".to_string(),
@@ -557,6 +576,11 @@ impl AiCoreService {
         locale: &str,
         today_iso: &str,
     ) -> AppResult<AiDailyBriefResult> {
+        let _lifecycle_read = self.lifecycle_lock.try_read().map_err(|_| {
+            AppError::Validation(
+                "AI_RATE_LIMITED: Local AI package maintenance is in progress.".to_string(),
+            )
+        })?;
         let _permit = self.inference_gate.try_acquire().map_err(|_| {
             AppError::Validation(
                 "AI_RATE_LIMITED: Local AI is already processing a request.".to_string(),
@@ -583,6 +607,11 @@ impl AiCoreService {
         wav_bytes: &[u8],
         language: &str,
     ) -> AppResult<AiTranscriptionResult> {
+        let _lifecycle_read = self.lifecycle_lock.try_read().map_err(|_| {
+            AppError::Validation(
+                "AI_RATE_LIMITED: Local AI package maintenance is in progress.".to_string(),
+            )
+        })?;
         let _permit = self.inference_gate.try_acquire().map_err(|_| {
             AppError::Validation(
                 "AI_RATE_LIMITED: Local AI is already processing a request.".to_string(),
@@ -601,6 +630,11 @@ impl AiCoreService {
         todos: &[Todo],
         top_k: usize,
     ) -> AppResult<AiSemanticSearchResult> {
+        let _lifecycle_read = self.lifecycle_lock.try_read().map_err(|_| {
+            AppError::Validation(
+                "AI_RATE_LIMITED: Local AI package maintenance is in progress.".to_string(),
+            )
+        })?;
         let _permit = self.inference_gate.try_acquire().map_err(|_| {
             AppError::Validation(
                 "AI_RATE_LIMITED: Local AI is already processing a request.".to_string(),

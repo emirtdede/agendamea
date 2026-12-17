@@ -66,25 +66,9 @@ pub fn load_or_detect_hardware(
 }
 
 pub fn save_hardware_profile_atomic(path: &Path, profile: &HardwareProfile) -> std::io::Result<()> {
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)?;
-    }
-    let mut tmp_os = path.as_os_str().to_os_string();
-    tmp_os.push(format!(
-        ".tmp-{}-{}",
-        std::process::id(),
-        uuid::Uuid::new_v4().simple()
-    ));
-    let tmp = PathBuf::from(tmp_os);
     let json = serde_json::to_string_pretty(profile)
         .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
-    fs::write(&tmp, json)?;
-    if fs::rename(&tmp, path).is_err() {
-        let copy_res = fs::copy(&tmp, path);
-        let _ = fs::remove_file(&tmp);
-        copy_res?;
-    }
-    Ok(())
+    crate::fs_util::atomic_write_str(path, &json).map_err(|e| std::io::Error::other(e.to_string()))
 }
 
 /// Lightweight live resource check (RAM + free disk) without triggering a full hardware scan.

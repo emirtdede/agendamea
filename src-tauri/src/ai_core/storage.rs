@@ -311,25 +311,9 @@ impl AiStorage {
     }
 
     pub fn write_json_atomic<T: Serialize>(&self, path: &Path, value: &T) -> AppResult<()> {
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent)?;
-        }
-        let mut tmp_os = path.as_os_str().to_os_string();
-        tmp_os.push(format!(
-            ".tmp-{}-{}",
-            std::process::id(),
-            uuid::Uuid::new_v4().simple()
-        ));
-        let tmp = PathBuf::from(tmp_os);
         let payload = serde_json::to_string_pretty(value)
             .map_err(|e| AppError::Internal(format!("JSON serialization error: {e}")))?;
-        fs::write(&tmp, payload)?;
-        if fs::rename(&tmp, path).is_err() {
-            let copy_res = fs::copy(&tmp, path);
-            let _ = fs::remove_file(&tmp);
-            copy_res?;
-        }
-        Ok(())
+        crate::fs_util::atomic_write_str(path, &payload)
     }
 }
 
