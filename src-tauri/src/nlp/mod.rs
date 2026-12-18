@@ -47,13 +47,11 @@ pub fn parse_and_classify_task(
     history_todos: &[Todo],
 ) -> ParsedTaskResult {
     let started = Instant::now();
-    let today = today_iso
-        .and_then(parse_iso_date)
-        .unwrap_or_else(|| {
-            OffsetDateTime::now_local()
-                .unwrap_or_else(|_| OffsetDateTime::now_utc())
-                .date()
-        });
+    let today = today_iso.and_then(parse_iso_date).unwrap_or_else(|| {
+        OffsetDateTime::now_local()
+            .unwrap_or_else(|_| OffsetDateTime::now_utc())
+            .date()
+    });
 
     let draft = parse_task_text(input, today);
     let suggestion = suggest_category(&draft.clean_title, &draft.tags, categories, history_todos);
@@ -157,22 +155,14 @@ mod tests {
     #[test]
     fn nlp_disambiguates_night_morning_half_past_and_avoids_decimal_false_positives() {
         // Night 1.30 stays 01:30
-        let night = parse_and_classify_task(
-            "Gece 1.30'da uçuşum var",
-            Some("2026-12-18"),
-            &[],
-            &[],
-        );
+        let night =
+            parse_and_classify_task("Gece 1.30'da uçuşum var", Some("2026-12-18"), &[], &[]);
         assert_eq!(night.due_time.as_deref(), Some("01:30"));
         assert_eq!(night.due_date.as_deref(), Some("2026-12-18"));
 
         // Morning 7.30 stays 07:30
-        let morning = parse_and_classify_task(
-            "Yarın sabah 7.30'da koşu",
-            Some("2026-12-18"),
-            &[],
-            &[],
-        );
+        let morning =
+            parse_and_classify_task("Yarın sabah 7.30'da koşu", Some("2026-12-18"), &[], &[]);
         assert_eq!(morning.due_date.as_deref(), Some("2026-12-19"));
         assert_eq!(morning.due_time.as_deref(), Some("07:30"));
         assert_eq!(morning.clean_title, "Koşu");
@@ -194,10 +184,12 @@ mod tests {
         assert_eq!(milk.due_time, None);
         assert_eq!(milk.clean_title, "1.5 litre süt al");
 
-        let price = parse_and_classify_task("2.50 TL bozuk para ayır", Some("2026-12-18"), &[], &[]);
+        let price =
+            parse_and_classify_task("2.50 TL bozuk para ayır", Some("2026-12-18"), &[], &[]);
         assert_eq!(price.due_time, None);
 
-        let version = parse_and_classify_task("v3.10 sürümünü yayınla", Some("2026-12-18"), &[], &[]);
+        let version =
+            parse_and_classify_task("v3.10 sürümünü yayınla", Some("2026-12-18"), &[], &[]);
         assert_eq!(version.due_time, None);
     }
 
@@ -255,7 +247,8 @@ mod tests {
         assert_eq!(ar.priority.as_deref(), Some("high"));
 
         // Low priority
-        let low = parse_and_classify_task("Acelesi yok garajı düzenle", Some("2026-12-18"), &[], &[]);
+        let low =
+            parse_and_classify_task("Acelesi yok garajı düzenle", Some("2026-12-18"), &[], &[]);
         assert_eq!(low.priority.as_deref(), Some("low"));
         assert_eq!(low.clean_title, "Garajı düzenle");
     }
@@ -269,28 +262,55 @@ mod tests {
             cat("c-school", "Okul"),
         ];
         let history = vec![
-            todo("1", "tecton mimari sunumunu hazırla", Some("c-tecton"), &["mimari"]),
-            todo("2", "tecton müşteri demosu için slaytlar", Some("c-tecton"), &["demo"]),
+            todo(
+                "1",
+                "tecton mimari sunumunu hazırla",
+                Some("c-tecton"),
+                &["mimari"],
+            ),
+            todo(
+                "2",
+                "tecton müşteri demosu için slaytlar",
+                Some("c-tecton"),
+                &["demo"],
+            ),
             todo("3", "migros süt ekmek peynir", Some("c-shop"), &["market"]),
-            todo("4", "matematik final sınavına çalış", Some("c-school"), &["sınav"]),
+            todo(
+                "4",
+                "matematik final sınavına çalış",
+                Some("c-school"),
+                &["sınav"],
+            ),
         ];
 
         // Exact custom category name match
-        let r_exact = parse_and_classify_task("Yarın tecton toplantısı", Some("2026-12-18"), &cats, &history);
+        let r_exact = parse_and_classify_task(
+            "Yarın tecton toplantısı",
+            Some("2026-12-18"),
+            &cats,
+            &history,
+        );
         assert_eq!(r_exact.suggested_category_id.as_deref(), Some("c-tecton"));
         assert_eq!(r_exact.suggested_category_source.as_deref(), Some("exact"));
 
         // Learned from user history without mentioning category name
-        let r_hist = parse_and_classify_task("Yeni mimari demosu hazırla", Some("2026-12-18"), &cats, &history);
+        let r_hist = parse_and_classify_task(
+            "Yeni mimari demosu hazırla",
+            Some("2026-12-18"),
+            &cats,
+            &history,
+        );
         assert_eq!(r_hist.suggested_category_id.as_deref(), Some("c-tecton"));
         assert!(r_hist.suggested_category_score >= 0.55);
 
         // Domain lexicon match (even with zero history!)
-        let r_lex = parse_and_classify_task("Domates ve yumurta al", Some("2026-12-18"), &cats, &[]);
+        let r_lex =
+            parse_and_classify_task("Domates ve yumurta al", Some("2026-12-18"), &cats, &[]);
         assert_eq!(r_lex.suggested_category_id.as_deref(), Some("c-shop"));
 
         // Uncertain nonsense must return None (strict anti-noise gate)
-        let r_none = parse_and_classify_task("qwerty zxcvbn asdfgh", Some("2026-12-18"), &cats, &history);
+        let r_none =
+            parse_and_classify_task("qwerty zxcvbn asdfgh", Some("2026-12-18"), &cats, &history);
         assert_eq!(r_none.suggested_category_id, None);
     }
 
@@ -308,7 +328,10 @@ mod tests {
             suggestions: vec!["gideceğim".to_string()],
         }];
         let proposed = spellcheck::build_proposed_text(orig, &issues);
-        assert_eq!(proposed, "Yarın okula gideceğim \u{1D400} #okul https://vellium.dev");
+        assert_eq!(
+            proposed,
+            "Yarın okula gideceğim \u{1D400} #okul https://vellium.dev"
+        );
 
         // Live Windows COM test (gracefully passes whether tr-TR or en-US language pack is installed)
         let res = spellcheck::check_text(
@@ -318,12 +341,16 @@ mod tests {
         );
         if res.available {
             assert!(
-                res.issues.iter().all(|i| i.word != "API" && i.word != "tecton" && !i.word.contains("vellium")),
+                res.issues
+                    .iter()
+                    .all(|i| i.word != "API" && i.word != "tecton" && !i.word.contains("vellium")),
                 "Protected tokens must never be flagged: {:?}",
                 res.issues
             );
             assert!(
-                res.issues.iter().any(|i| i.word == "Teh" || i.word == "quik" || i.word == "brwn"),
+                res.issues
+                    .iter()
+                    .any(|i| i.word == "Teh" || i.word == "quik" || i.word == "brwn"),
                 "Expected real English typos to be caught by Windows ISpellChecker: {:?}",
                 res.issues
             );

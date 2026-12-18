@@ -138,7 +138,11 @@ struct ParsedClock {
 
 /// Parses a single token as an explicit clock time:
 /// `13:30`, `1.30`, `1.30'da`, `5:30pm`, `9am`, `14h30`, `14시30분`, `14時30分`.
-fn parse_clock_token(tok: &Token, next_tok: Option<&Token>, prev_is_clock_trigger: bool) -> Option<ParsedClock> {
+fn parse_clock_token(
+    tok: &Token,
+    next_tok: Option<&Token>,
+    prev_is_clock_trigger: bool,
+) -> Option<ParsedClock> {
     let raw_trimmed = tok.raw.trim();
     if raw_trimmed.is_empty() {
         return None;
@@ -192,11 +196,16 @@ fn parse_clock_token(tok: &Token, next_tok: Option<&Token>, prev_is_clock_trigge
                 && m_str.bytes().all(|b| b.is_ascii_digit())
             {
                 let hour: u8 = h_str.parse().ok()?;
-                let minute: u8 = if m_str.is_empty() { 0 } else { m_str.parse().ok()? };
+                let minute: u8 = if m_str.is_empty() {
+                    0
+                } else {
+                    m_str.parse().ok()?
+                };
                 if hour <= 23 && minute <= 59 {
                     // Extra guard for bare `H.MM` without trigger, am/pm, or suffix:
                     // must still be plausible (already guaranteed 2-digit minute & non-unit next token)
-                    let explicit_24h = hour >= 13 || hour == 0 || (h_str.len() == 2 && h_str.starts_with('0'));
+                    let explicit_24h =
+                        hour >= 13 || hour == 0 || (h_str.len() == 2 && h_str.starts_with('0'));
                     return Some(ParsedClock {
                         hour,
                         minute,
@@ -221,7 +230,10 @@ fn parse_clock_token(tok: &Token, next_tok: Option<&Token>, prev_is_clock_trigge
                 30
             } else {
                 let m_digits = rest.trim_end_matches(['分', '분']);
-                if !m_digits.is_empty() && m_digits.len() <= 2 && m_digits.bytes().all(|b| b.is_ascii_digit()) {
+                if !m_digits.is_empty()
+                    && m_digits.len() <= 2
+                    && m_digits.bytes().all(|b| b.is_ascii_digit())
+                {
                     m_digits.parse().ok()?
                 } else {
                     return None;
@@ -246,7 +258,8 @@ fn parse_clock_token(tok: &Token, next_tok: Option<&Token>, prev_is_clock_trigge
         let has_trigger = explicit_ampm.is_some()
             || prev_is_clock_trigger
             || (had_tr_suffix && hour <= 23)
-            || next_tok.is_some_and(|n| is_half_past_word(&n.folded) || is_quarter_past_word(&n.folded));
+            || next_tok
+                .is_some_and(|n| is_half_past_word(&n.folded) || is_quarter_past_word(&n.folded));
         if has_trigger && hour <= 23 {
             let explicit_24h = hour >= 13 || hour == 0;
             return Some(ParsedClock {
@@ -275,7 +288,9 @@ fn parse_numeric_date(tok: &Token, today: Date) -> Option<Date> {
     for sep in ['.', '/'] {
         let parts: Vec<&str> = s.split(sep).collect();
         if parts.len() == 3
-            && parts.iter().all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()))
+            && parts
+                .iter()
+                .all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()))
         {
             let a: i32 = parts[0].parse().ok()?;
             let b: i32 = parts[1].parse().ok()?;
@@ -291,7 +306,9 @@ fn parse_numeric_date(tok: &Token, today: Date) -> Option<Date> {
                 {
                     return Some(d);
                 }
-            } else if sep == '/' && (1..=12).contains(&a) && (1..=31).contains(&b)
+            } else if sep == '/'
+                && (1..=12).contains(&a)
+                && (1..=31).contains(&b)
                 && let Ok(m) = Month::try_from(a as u8)
                 && let Ok(d) = Date::from_calendar_date(year, m, b as u8)
             {
@@ -299,7 +316,9 @@ fn parse_numeric_date(tok: &Token, today: Date) -> Option<Date> {
             }
         } else if parts.len() == 2
             && sep == '/'
-            && parts.iter().all(|p| !p.is_empty() && p.len() <= 2 && p.bytes().all(|b| b.is_ascii_digit()))
+            && parts
+                .iter()
+                .all(|p| !p.is_empty() && p.len() <= 2 && p.bytes().all(|b| b.is_ascii_digit()))
         {
             // DD/MM or MM/DD without year (note: `.` with 2 parts is reserved for clock times like `1.30`!)
             let a: u8 = parts[0].parse().ok()?;
@@ -392,7 +411,8 @@ pub fn parse_task_text(input: &str, today: Date) -> ParsedTaskDraft {
         }
         if i + 1 < n
             && !consumed[i + 1]
-            && let Some((sig, strip)) = match_priority_pair(&tokens[i].folded, &tokens[i + 1].folded)
+            && let Some((sig, strip)) =
+                match_priority_pair(&tokens[i].folded, &tokens[i + 1].folded)
         {
             match sig {
                 PrioritySignal::HighImportant => {
@@ -683,11 +703,12 @@ pub fn parse_task_text(input: &str, today: Date) -> ParsedTaskDraft {
             continue;
         }
 
-        let prev_trigger_idx = if i > 0 && !consumed[i - 1] && is_clock_trigger(&tokens[i - 1].folded) {
-            Some(i - 1)
-        } else {
-            None
-        };
+        let prev_trigger_idx =
+            if i > 0 && !consumed[i - 1] && is_clock_trigger(&tokens[i - 1].folded) {
+                Some(i - 1)
+            } else {
+                None
+            };
         let next_tok = if i + 1 < n && !consumed[i + 1] {
             Some(&tokens[i + 1])
         } else {
@@ -732,20 +753,19 @@ pub fn parse_task_text(input: &str, today: Date) -> ParsedTaskDraft {
             }
 
             // Check if a time period word directly precedes or follows (e.g. `gece 1.30`, `sabah 7.30`, `akşam 8`)
-            if period_to_use.is_none() {
-                if let Some((period, p_idx)) = detected_period {
-                    period_to_use = Some(period);
-                    // Consume the period word if it's adjacent to the clock expression
-                    if p_idx + 1 == span_start_idx {
-                        span_start_idx = p_idx;
-                    } else if p_idx + 2 == span_start_idx
+            if period_to_use.is_none()
+                && let Some((period, p_idx)) = detected_period
+            {
+                period_to_use = Some(period);
+                // Consume the period word if it's adjacent to the clock expression
+                if p_idx + 1 == span_start_idx
+                    || (p_idx + 2 == span_start_idx
                         && tokens[p_idx].folded == "ogleden"
-                        && tokens[p_idx + 1].folded == "sonra"
-                    {
-                        span_start_idx = p_idx;
-                    } else if p_idx == span_end_idx + 1 {
-                        span_end_idx = p_idx;
-                    }
+                        && tokens[p_idx + 1].folded == "sonra")
+                {
+                    span_start_idx = p_idx;
+                } else if p_idx == span_end_idx + 1 {
+                    span_end_idx = p_idx;
                 }
             }
 
@@ -756,7 +776,10 @@ pub fn parse_task_text(input: &str, today: Date) -> ParsedTaskDraft {
             };
 
             due_time = Some((resolved_hour, clk.minute));
-            time_span_range = Some((tokens[span_start_idx].start_byte, tokens[span_end_idx].end_byte));
+            time_span_range = Some((
+                tokens[span_start_idx].start_byte,
+                tokens[span_end_idx].end_byte,
+            ));
             for c in &mut consumed[span_start_idx..=span_end_idx] {
                 *c = true;
             }
@@ -877,6 +900,10 @@ fn reconstruct_clean_title(input: &str, tokens: &[Token], consumed: &[bool]) -> 
 }
 
 fn has_turkish_signal(s: &str) -> bool {
-    s.chars()
-        .any(|c| matches!(c, 'ç' | 'Ç' | 'ğ' | 'Ğ' | 'ı' | 'İ' | 'ö' | 'Ö' | 'ş' | 'Ş' | 'ü' | 'Ü'))
+    s.chars().any(|c| {
+        matches!(
+            c,
+            'ç' | 'Ç' | 'ğ' | 'Ğ' | 'ı' | 'İ' | 'ö' | 'Ö' | 'ş' | 'Ş' | 'ü' | 'Ü'
+        )
+    })
 }

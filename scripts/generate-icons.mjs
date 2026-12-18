@@ -31,7 +31,7 @@ const EMBLEM_PATHS_512 = [
 ];
 
 /**
- * Master Agendamea vector emblem paths inside a 512x512 coordinate space (optically centered).
+ * Master Vellium Tasks vector emblem paths inside a 512x512 coordinate space (optically centered).
  */
 function monogramPaths(fillColor = '#ffffff') {
   return `
@@ -123,14 +123,14 @@ function horizontalLogoSvg(mode) {
     ${monogramPaths(glyphStroke, glyphStroke)}
   </g>
   <text
-    x="168"
-    y="102"
+    x="164"
+    y="101"
     fill="${textFill}"
     font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif"
-    font-size="68"
+    font-size="60"
     font-weight="700"
-    letter-spacing="-2"
-  >Agendamea</text>
+    letter-spacing="-1.6"
+  >Vellium Tasks</text>
 </svg>
 `;
 }
@@ -158,11 +158,11 @@ function wideTileSvg(width, height, withWordmark = true) {
 `;
   }
 
-  const fontSize = Math.round(height * 0.185);
-  const gap = Math.round(height * 0.085);
-  const approxTextWidth = Math.round(fontSize * 5.65);
+  const fontSize = Math.round(height * 0.16);
+  const gap = Math.round(height * 0.075);
+  const approxTextWidth = Math.round(fontSize * 6.55);
   const totalContentWidth = iconSize + gap + approxTextWidth;
-  const startX = Math.max(Math.round(width * 0.07), Math.round((width - totalContentWidth) / 2));
+  const startX = Math.max(Math.round(width * 0.06), Math.round((width - totalContentWidth) / 2));
   const iconY = Math.round((height - iconSize) / 2);
   const textX = startX + iconSize + gap;
   const textY = Math.round(height / 2 + fontSize * 0.34);
@@ -188,7 +188,7 @@ function wideTileSvg(width, height, withWordmark = true) {
     font-size="${fontSize}"
     font-weight="700"
     letter-spacing="${(-fontSize * 0.025).toFixed(1)}"
-  >Agendamea</text>
+  >Vellium Tasks</text>
 </svg>
 `;
 }
@@ -242,30 +242,30 @@ async function renderPng(svgString, width, height = width, nativeWidth = 512) {
 async function main() {
   // 1. Write vector SVG brand assets
   fs.writeFileSync(path.join(PUBLIC_DIR, 'icon.svg'), masterIconSvg, 'utf8');
-  fs.writeFileSync(path.join(ROOT, 'assets', 'agendamea-logo.svg'), readmeLogoSvg, 'utf8');
-  fs.writeFileSync(path.join(LOGOS_DIR, 'agendamea-mark-light.svg'), markLightSvg, 'utf8');
-  fs.writeFileSync(path.join(LOGOS_DIR, 'agendamea-mark-dark.svg'), markDarkSvg, 'utf8');
+  fs.writeFileSync(path.join(ROOT, 'assets', 'vellium-tasks-logo.svg'), readmeLogoSvg, 'utf8');
+  fs.writeFileSync(path.join(LOGOS_DIR, 'vellium-tasks-mark-light.svg'), markLightSvg, 'utf8');
+  fs.writeFileSync(path.join(LOGOS_DIR, 'vellium-tasks-mark-dark.svg'), markDarkSvg, 'utf8');
   fs.writeFileSync(
-    path.join(LOGOS_DIR, 'agendamea-logo-light.svg'),
+    path.join(LOGOS_DIR, 'vellium-tasks-logo-light.svg'),
     horizontalLogoSvg('light'),
     'utf8',
   );
   fs.writeFileSync(
-    path.join(LOGOS_DIR, 'agendamea-logo-dark.svg'),
+    path.join(LOGOS_DIR, 'vellium-tasks-logo-dark.svg'),
     horizontalLogoSvg('dark'),
     'utf8',
   );
 
   // High-res PNG logos
   fs.writeFileSync(
-    path.join(LOGOS_DIR, 'agendamea-logo-light.png'),
+    path.join(LOGOS_DIR, 'vellium-tasks-logo-light.png'),
     await sharp(Buffer.from(horizontalLogoSvg('light')), { density: 288 })
       .resize(1280, 320)
       .png({ compressionLevel: 9 })
       .toBuffer(),
   );
   fs.writeFileSync(
-    path.join(LOGOS_DIR, 'agendamea-logo-dark.png'),
+    path.join(LOGOS_DIR, 'vellium-tasks-logo-dark.png'),
     await sharp(Buffer.from(horizontalLogoSvg('dark')), { density: 288 })
       .resize(1280, 320)
       .png({ compressionLevel: 9 })
@@ -281,7 +281,7 @@ async function main() {
   }
   const icoBuffer = encodeIco(icoFrames);
   fs.writeFileSync(path.join(PUBLIC_DIR, 'favicon.ico'), icoBuffer);
-  fs.writeFileSync(path.join(ICONS_DIR, 'agendamea.ico'), icoBuffer);
+  fs.writeFileSync(path.join(ICONS_DIR, 'vellium-tasks.ico'), icoBuffer);
 
   // 3. Standard Favicon & Web Icon PNGs
   for (const size of [16, 32, 48, 64, 96, 128, 256, 512, 1024]) {
@@ -416,7 +416,7 @@ async function main() {
   }
 
   console.log(
-    'Generated complete Agendamea icon, logo, favicon.ico, and Windows/Microsoft Store asset suite.',
+    'Generated complete Vellium Tasks icon, logo, favicon.ico, and Windows/Microsoft Store asset suite.',
   );
 }
 

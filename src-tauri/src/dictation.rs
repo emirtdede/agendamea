@@ -217,13 +217,17 @@ mod tests {
 
     #[test]
     fn windows_dictation_locale_matrix_matches_microsoft_support_and_hides_unsupported() {
-        for supported in ["tr", "en", "de", "fr", "es", "ja", "ko", "zh-CN", "pt-BR", "hi", "vi"] {
+        for supported in [
+            "tr", "en", "de", "fr", "es", "ja", "ko", "zh-CN", "pt-BR", "hi", "vi",
+        ] {
             assert!(
                 is_locale_supported_for_windows_dictation(supported),
                 "Expected Windows 11 dictation support for {supported}"
             );
         }
-        for unsupported in ["ar", "fa", "he", "uk", "sw", "am", "af", "uz", "kk", "az", "ka", "bn"] {
+        for unsupported in [
+            "ar", "fa", "he", "uk", "sw", "am", "af", "uz", "kk", "az", "ka", "bn",
+        ] {
             assert!(
                 !is_locale_supported_for_windows_dictation(unsupported),
                 "Expected Windows 11 dictation hidden for unsupported locale {unsupported}"

@@ -97,11 +97,7 @@ pub fn match_relative_day_single(folded: &str) -> Option<RelativeDayKind> {
 
     check(folded).or_else(|| {
         let stem = strip_turkish_temporal_suffix(folded);
-        if stem != folded {
-            check(stem)
-        } else {
-            None
-        }
+        if stem != folded { check(stem) } else { None }
     })
 }
 
@@ -116,12 +112,21 @@ pub fn match_relative_day_pair(w1: &str, w2: &str) -> Option<RelativeDayKind> {
         | ("depois", "amanha")
         | ("بعد", "غدا")
         | ("بعد", "غد") => return Some(RelativeDayKind::DayAfterTomorrow),
-        ("bu", "aksam") | ("bu", "aksama") | ("bu", "gece") | ("this", "evening")
-        | ("ce", "soir") | ("esta", "noche") | ("heute", "abend") => {
+        ("bu", "aksam")
+        | ("bu", "aksama")
+        | ("bu", "gece")
+        | ("this", "evening")
+        | ("ce", "soir")
+        | ("esta", "noche")
+        | ("heute", "abend") => {
             return Some(RelativeDayKind::Tonight);
         }
-        ("hafta", "sonu") | ("bu", "haftasonu") | ("this", "weekend") | ("fin", "semana")
-        | ("week", "end") | ("akhir", "pekan") => return Some(RelativeDayKind::Weekend),
+        ("hafta", "sonu")
+        | ("bu", "haftasonu")
+        | ("this", "weekend")
+        | ("fin", "semana")
+        | ("week", "end")
+        | ("akhir", "pekan") => return Some(RelativeDayKind::Weekend),
         _ => {}
     }
 
@@ -213,8 +218,24 @@ pub fn is_next_modifier(folded: &str) -> bool {
 pub fn is_this_modifier(folded: &str) -> bool {
     matches!(
         folded,
-        "bu" | "this" | "diesen" | "diese" | "dieser" | "ce" | "cette" | "este" | "esta" | "questo"
-            | "deze" | "ten" | "в этот" | "этот" | "эту" | "denna" | "tama" | "今週" | "本周"
+        "bu" | "this"
+            | "diesen"
+            | "diese"
+            | "dieser"
+            | "ce"
+            | "cette"
+            | "este"
+            | "esta"
+            | "questo"
+            | "deze"
+            | "ten"
+            | "в этот"
+            | "этот"
+            | "эту"
+            | "denna"
+            | "tama"
+            | "今週"
+            | "本周"
             | "이번"
     )
 }
@@ -224,23 +245,102 @@ pub fn match_weekday(folded: &str) -> Option<Weekday> {
     let check = |s: &str| -> Option<Weekday> {
         match s {
             // Monday
-            "pazartesi" | "pzt" | "monday" | "mon" | "montag" | "lundi" | "lunes" | "lunedi"
-            | "segunda" | "maandag" | "poniedzialek" | "понедельник" | "понеділок" | "pondeli"
-            | "pondelok" | "hetfo" | "luni" | "понеделник" | "δευτερα" | "mandag" | "maanantai"
-            | "esmaspaev" | "pirmdiena" | "pirmadienis" | "ponedjeljak" | "ponedeljek"
-            | "понеделникъ" | "hene" | "bazarertesi" | "дуисенбі" | "dushanba" | "senin"
-            | "isnin" | "จันทร์" | "lunes_tl" | "الاثنين" | "دوشنبه" | "सोमवार" | "周一"
-            | "星期一" | "週一" | "月曜日" | "月曜" | "월요일" | "jumatatu" | "dilluns"
-            | "astelehena" | "llun" => Some(Weekday::Monday),
+            "pazartesi"
+            | "pzt"
+            | "monday"
+            | "mon"
+            | "montag"
+            | "lundi"
+            | "lunes"
+            | "lunedi"
+            | "segunda"
+            | "maandag"
+            | "poniedzialek"
+            | "понедельник"
+            | "понеділок"
+            | "pondeli"
+            | "pondelok"
+            | "hetfo"
+            | "luni"
+            | "понеделник"
+            | "δευτερα"
+            | "mandag"
+            | "maanantai"
+            | "esmaspaev"
+            | "pirmdiena"
+            | "pirmadienis"
+            | "ponedjeljak"
+            | "ponedeljek"
+            | "понеделникъ"
+            | "hene"
+            | "bazarertesi"
+            | "дуисенбі"
+            | "dushanba"
+            | "senin"
+            | "isnin"
+            | "จันทร์"
+            | "lunes_tl"
+            | "الاثنين"
+            | "دوشنبه"
+            | "सोमवार"
+            | "周一"
+            | "星期一"
+            | "週一"
+            | "月曜日"
+            | "月曜"
+            | "월요일"
+            | "jumatatu"
+            | "dilluns"
+            | "astelehena"
+            | "llun" => Some(Weekday::Monday),
 
             // Tuesday
-            "sali" | "sal" | "tuesday" | "tue" | "tues" | "dienstag" | "mardi" | "martes"
-            | "martedi" | "terca" | "dinsdag" | "wtorek" | "вторник" | "вівторок" | "utery"
-            | "utorok" | "kedd" | "marti" | "τριτη" | "tisdag" | "tirsdag" | "tiistai"
-            | "teisipaev" | "otrdiena" | "antradienis" | "utorak" | "torek" | "marte"
-            | "cersenbeaxsami" | "сеисенбі" | "seshanba" | "selasa" | "อังคาร" | "الثلاثاء"
-            | "سه‌شنبه" | "मंगलवार" | "周二" | "星期二" | "週二" | "火曜日" | "火曜" | "화요일"
-            | "jumanne" | "dimarts" | "asteartea" | "mawrth" => Some(Weekday::Tuesday),
+            "sali"
+            | "sal"
+            | "tuesday"
+            | "tue"
+            | "tues"
+            | "dienstag"
+            | "mardi"
+            | "martes"
+            | "martedi"
+            | "terca"
+            | "dinsdag"
+            | "wtorek"
+            | "вторник"
+            | "вівторок"
+            | "utery"
+            | "utorok"
+            | "kedd"
+            | "marti"
+            | "τριτη"
+            | "tisdag"
+            | "tirsdag"
+            | "tiistai"
+            | "teisipaev"
+            | "otrdiena"
+            | "antradienis"
+            | "utorak"
+            | "torek"
+            | "marte"
+            | "cersenbeaxsami"
+            | "сеисенбі"
+            | "seshanba"
+            | "selasa"
+            | "อังคาร"
+            | "الثلاثاء"
+            | "سه‌شنبه"
+            | "मंगलवार"
+            | "周二"
+            | "星期二"
+            | "週二"
+            | "火曜日"
+            | "火曜"
+            | "화요일"
+            | "jumanne"
+            | "dimarts"
+            | "asteartea"
+            | "mawrth" => Some(Weekday::Tuesday),
 
             // Wednesday
             "carsamba" | "car" | "wednesday" | "wed" | "mittwoch" | "mercredi" | "miercoles"
@@ -252,24 +352,103 @@ pub fn match_weekday(folded: &str) -> Option<Weekday> {
             | "dimecres" | "asteazkena" | "mercher" => Some(Weekday::Wednesday),
 
             // Thursday
-            "persembe" | "per" | "thursday" | "thu" | "thur" | "thurs" | "donnerstag" | "jeudi"
-            | "jueves" | "giovedi" | "quinta" | "donderdag" | "czwartek" | "четверг" | "четвер"
-            | "ctvrtek" | "stvrtok" | "csutortok" | "joi" | "четвъртък" | "πεμπτη" | "torsdag"
-            | "torstai" | "neljapaev" | "ceturtdiena" | "ketvirtadienis" | "cetvrtak"
-            | "cetrtek" | "enjte" | "cumeaxsami" | "беисенбі" | "payshanba" | "kamis" | "khamis"
-            | "พฤหัสบดี" | "الخميس" | "پنج‌شنبه" | "गुरुवार" | "周四" | "星期四" | "週四"
-            | "木曜日" | "木曜" | "목요일" | "alhamisi" | "dijous" | "osteguna" | "iau" => {
-                Some(Weekday::Thursday)
-            }
+            "persembe"
+            | "per"
+            | "thursday"
+            | "thu"
+            | "thur"
+            | "thurs"
+            | "donnerstag"
+            | "jeudi"
+            | "jueves"
+            | "giovedi"
+            | "quinta"
+            | "donderdag"
+            | "czwartek"
+            | "четверг"
+            | "четвер"
+            | "ctvrtek"
+            | "stvrtok"
+            | "csutortok"
+            | "joi"
+            | "четвъртък"
+            | "πεμπτη"
+            | "torsdag"
+            | "torstai"
+            | "neljapaev"
+            | "ceturtdiena"
+            | "ketvirtadienis"
+            | "cetvrtak"
+            | "cetrtek"
+            | "enjte"
+            | "cumeaxsami"
+            | "беисенбі"
+            | "payshanba"
+            | "kamis"
+            | "khamis"
+            | "พฤหัสบดี"
+            | "الخميس"
+            | "پنج‌شنبه"
+            | "गुरुवार"
+            | "周四"
+            | "星期四"
+            | "週四"
+            | "木曜日"
+            | "木曜"
+            | "목요일"
+            | "alhamisi"
+            | "dijous"
+            | "osteguna"
+            | "iau" => Some(Weekday::Thursday),
 
             // Friday
-            "cuma" | "cum" | "friday" | "fri" | "freitag" | "vendredi" | "viernes" | "venerdi"
-            | "sexta" | "vrijdag" | "piatek" | "пятница" | "пятницу" | "п'ятниця" | "patek"
-            | "piatok" | "pentek" | "vineri" | "петък" | "παρασκευη" | "fredag" | "perjantai"
-            | "reede" | "piektdiena" | "penktadienis" | "petak" | "petek" | "premte" | "cume"
-            | "жума" | "juma" | "jumat" | "jumaat" | "ศุกร์" | "الجمعه" | "جمعه" | "शुक्रवार"
-            | "周五" | "星期五" | "週五" | "金曜日" | "金曜" | "금요일" | "ijumaa" | "divendres"
-            | "ostirala" | "gwener" => Some(Weekday::Friday),
+            "cuma"
+            | "cum"
+            | "friday"
+            | "fri"
+            | "freitag"
+            | "vendredi"
+            | "viernes"
+            | "venerdi"
+            | "sexta"
+            | "vrijdag"
+            | "piatek"
+            | "пятница"
+            | "пятницу"
+            | "п'ятниця"
+            | "patek"
+            | "piatok"
+            | "pentek"
+            | "vineri"
+            | "петък"
+            | "παρασκευη"
+            | "fredag"
+            | "perjantai"
+            | "reede"
+            | "piektdiena"
+            | "penktadienis"
+            | "petak"
+            | "petek"
+            | "premte"
+            | "cume"
+            | "жума"
+            | "juma"
+            | "jumat"
+            | "jumaat"
+            | "ศุกร์"
+            | "الجمعه"
+            | "جمعه"
+            | "शुक्रवार"
+            | "周五"
+            | "星期五"
+            | "週五"
+            | "金曜日"
+            | "金曜"
+            | "금요일"
+            | "ijumaa"
+            | "divendres"
+            | "ostirala"
+            | "gwener" => Some(Weekday::Friday),
 
             // Saturday
             "cumartesi" | "cmt" | "saturday" | "sat" | "samstag" | "sonnabend" | "samedi"
@@ -282,13 +461,51 @@ pub fn match_weekday(folded: &str) -> Option<Weekday> {
             }
 
             // Sunday
-            "pazar" | "paz" | "sunday" | "sun" | "sonntag" | "dimanche" | "domingo" | "domenica"
-            | "zondag" | "niedziela" | "воскресенье" | "неділя" | "nedele" | "nedela"
-            | "vasarnap" | "duminica" | "неделя" | "κυριακη" | "sondag" | "sunnuntai"
-            | "puhapaev" | "svetdiena" | "sekmadienis" | "nedjelja" | "nedelja" | "diel"
-            | "жексенбі" | "yakshanba" | "minggu" | "ahad" | "อาทิตย์" | "الاحد" | "یکشنبه"
-            | "रविवार" | "周日" | "星期日" | "星期天" | "週日" | "日曜日" | "日曜" | "일요일"
-            | "jumapili" | "diumenge" | "igandea" | "sul" => Some(Weekday::Sunday),
+            "pazar"
+            | "paz"
+            | "sunday"
+            | "sun"
+            | "sonntag"
+            | "dimanche"
+            | "domingo"
+            | "domenica"
+            | "zondag"
+            | "niedziela"
+            | "воскресенье"
+            | "неділя"
+            | "nedele"
+            | "nedela"
+            | "vasarnap"
+            | "duminica"
+            | "неделя"
+            | "κυριακη"
+            | "sondag"
+            | "sunnuntai"
+            | "puhapaev"
+            | "svetdiena"
+            | "sekmadienis"
+            | "nedjelja"
+            | "nedelja"
+            | "diel"
+            | "жексенбі"
+            | "yakshanba"
+            | "minggu"
+            | "ahad"
+            | "อาทิตย์"
+            | "الاحد"
+            | "یکشنبه"
+            | "रविवार"
+            | "周日"
+            | "星期日"
+            | "星期天"
+            | "週日"
+            | "日曜日"
+            | "日曜"
+            | "일요일"
+            | "jumapili"
+            | "diumenge"
+            | "igandea"
+            | "sul" => Some(Weekday::Sunday),
 
             _ => None,
         }
@@ -296,65 +513,60 @@ pub fn match_weekday(folded: &str) -> Option<Weekday> {
 
     check(folded).or_else(|| {
         let stem = strip_turkish_temporal_suffix(folded);
-        if stem != folded {
-            check(stem)
-        } else {
-            None
-        }
+        if stem != folded { check(stem) } else { None }
     })
 }
 
 /// Maps folded month names across major languages to 1..=12.
 pub fn match_month(folded: &str) -> Option<u8> {
-    let check = |s: &str| -> Option<u8> {
-        match s {
-            "ocak" | "oca" | "january" | "jan" | "januar" | "janvier" | "enero" | "gennaio"
-            | "janeiro" | "januari" | "styczen" | "январь" | "января" | "січень" | "leden"
-            | "januaris" | "يناير" | "1月" | "1월" => Some(1),
-            "subat" | "sub" | "february" | "feb" | "februar" | "fevrier" | "febrero"
-            | "febbraio" | "fevereiro" | "februari" | "luty" | "февраль" | "февраля" | "лютий"
-            | "unor" | "فبراير" | "2月" | "2월" => Some(2),
-            "mart" | "mar" | "march" | "marz" | "mars" | "marzo" | "marco" | "maart" | "marzec"
-            | "март" | "марта" | "березень" | "brezen" | "مارس" | "3月" | "3월" => Some(3),
-            "nisan" | "nis" | "april" | "apr" | "avril" | "abril" | "aprile" | "kwiecien"
-            | "апрель" | "апреля" | "квітень" | "duben" | "أبريل" | "ابريل" | "4月" | "4월" => {
-                Some(4)
+    let check =
+        |s: &str| -> Option<u8> {
+            match s {
+                "ocak" | "oca" | "january" | "jan" | "januar" | "janvier" | "enero" | "gennaio"
+                | "janeiro" | "januari" | "styczen" | "январь" | "января" | "січень" | "leden"
+                | "januaris" | "يناير" | "1月" | "1월" => Some(1),
+                "subat" | "sub" | "february" | "feb" | "februar" | "fevrier" | "febrero"
+                | "febbraio" | "fevereiro" | "februari" | "luty" | "февраль" | "февраля"
+                | "лютий" | "unor" | "فبراير" | "2月" | "2월" => Some(2),
+                "mart" | "mar" | "march" | "marz" | "mars" | "marzo" | "marco" | "maart"
+                | "marzec" | "март" | "марта" | "березень" | "brezen" | "مارس" | "3月" | "3월" => {
+                    Some(3)
+                }
+                "nisan" | "nis" | "april" | "apr" | "avril" | "abril" | "aprile" | "kwiecien"
+                | "апрель" | "апреля" | "квітень" | "duben" | "أبريل" | "ابريل" | "4月" | "4월" => {
+                    Some(4)
+                }
+                "mayis" | "may" | "mai" | "mayo" | "maggio" | "maio" | "mei" | "maj" | "май"
+                | "мая" | "травень" | "kveten" | "مايو" | "5月" | "5월" => Some(5),
+                "haziran" | "haz" | "june" | "jun" | "juni" | "juin" | "junio" | "giugno"
+                | "junho" | "czerwiec" | "июнь" | "июня" | "червень" | "cerven" | "يونيو"
+                | "6月" | "6월" => Some(6),
+                "temmuz" | "tem" | "july" | "jul" | "juli" | "juillet" | "julio" | "luglio"
+                | "julho" | "lipiec" | "июль" | "июля" | "липень" | "cervenec" | "يوليو"
+                | "7月" | "7월" => Some(7),
+                "agustos" | "agu" | "august" | "aug" | "aout" | "agosto" | "augustus"
+                | "sierpien" | "август" | "августа" | "серпень" | "srpen" | "اغسطس" | "8月"
+                | "8월" => Some(8),
+                "eylul" | "eyl" | "september" | "sep" | "sept" | "septembre" | "septiembre"
+                | "settembre" | "setembro" | "wrzesien" | "сентябрь" | "сентября" | "вересень"
+                | "zari" | "سبتمبر" | "9月" | "9월" => Some(9),
+                "ekim" | "eki" | "october" | "oct" | "oktober" | "octobre" | "octubre"
+                | "ottobre" | "outubro" | "pazdziernik" | "октябрь" | "октября" | "жовтень"
+                | "rijen" | "اكتوبر" | "10月" | "10월" => Some(10),
+                "kasim" | "kas" | "november" | "nov" | "novembre" | "noviembre" | "novembro"
+                | "listopad" | "ноябрь" | "ноября" | "листопад" | "نوفمبر" | "11月" | "11월" => {
+                    Some(11)
+                }
+                "aralik" | "ara" | "december" | "dec" | "dezember" | "decembre" | "diciembre"
+                | "dicembre" | "dezembro" | "grudzien" | "декабрь" | "декабря" | "грудень"
+                | "prosinec" | "ديسمبر" | "12月" | "12월" => Some(12),
+                _ => None,
             }
-            "mayis" | "may" | "mai" | "mayo" | "maggio" | "maio" | "mei" | "maj" | "май"
-            | "мая" | "травень" | "kveten" | "مايو" | "5月" | "5월" => Some(5),
-            "haziran" | "haz" | "june" | "jun" | "juni" | "juin" | "junio" | "giugno" | "junho"
-            | "czerwiec" | "июнь" | "июня" | "червень" | "cerven" | "يونيو" | "6月" | "6월" => {
-                Some(6)
-            }
-            "temmuz" | "tem" | "july" | "jul" | "juli" | "juillet" | "julio" | "luglio"
-            | "julho" | "lipiec" | "июль" | "июля" | "липень" | "cervenec" | "يوليو" | "7月"
-            | "7월" => Some(7),
-            "agustos" | "agu" | "august" | "aug" | "aout" | "agosto" | "augustus" | "sierpien"
-            | "август" | "августа" | "серпень" | "srpen" | "اغسطس" | "8月" | "8월" => Some(8),
-            "eylul" | "eyl" | "september" | "sep" | "sept" | "septembre" | "septiembre"
-            | "settembre" | "setembro" | "wrzesien" | "сентябрь" | "сентября" | "вересень"
-            | "zari" | "سبتمبر" | "9月" | "9월" => Some(9),
-            "ekim" | "eki" | "october" | "oct" | "oktober" | "octobre" | "octubre" | "ottobre"
-            | "outubro" | "pazdziernik" | "октябрь" | "октября" | "жовтень" | "rijen" | "اكتوبر"
-            | "10月" | "10월" => Some(10),
-            "kasim" | "kas" | "november" | "nov" | "novembre" | "noviembre" | "novembro"
-            | "listopad" | "ноябрь" | "ноября" | "листопад" | "نوفمبر" | "11月" | "11월" => {
-                Some(11)
-            }
-            "aralik" | "ara" | "december" | "dec" | "dezember" | "decembre" | "diciembre"
-            | "dicembre" | "dezembro" | "grudzien" | "декабрь" | "декабря" | "грудень"
-            | "prosinec" | "ديسمبر" | "12月" | "12월" => Some(12),
-            _ => None,
-        }
-    };
+        };
 
     check(folded).or_else(|| {
         let stem = strip_turkish_temporal_suffix(folded);
-        if stem != folded {
-            check(stem)
-        } else {
-            None
-        }
+        if stem != folded { check(stem) } else { None }
     })
 }
 
@@ -375,20 +587,79 @@ pub fn match_offset_unit(folded: &str) -> Option<OffsetUnit> {
 pub fn is_day_unit(s: &str) -> bool {
     matches!(
         s,
-        "gun" | "gunu" | "day" | "days" | "tag" | "tage" | "tagen" | "jour" | "jours" | "dia"
-            | "dias" | "giorno" | "giorni" | "dag" | "dagen" | "dagar" | "dzien" | "dni" | "день"
-            | "дня" | "дней" | "днів" | "den" | "dny" | "nap" | "zi" | "zile" | "hari" | "ngay"
-            | "يوم" | "ايام" | "दिन" | "天" | "日" | "일"
+        "gun"
+            | "gunu"
+            | "day"
+            | "days"
+            | "tag"
+            | "tage"
+            | "tagen"
+            | "jour"
+            | "jours"
+            | "dia"
+            | "dias"
+            | "giorno"
+            | "giorni"
+            | "dag"
+            | "dagen"
+            | "dagar"
+            | "dzien"
+            | "dni"
+            | "день"
+            | "дня"
+            | "дней"
+            | "днів"
+            | "den"
+            | "dny"
+            | "nap"
+            | "zi"
+            | "zile"
+            | "hari"
+            | "ngay"
+            | "يوم"
+            | "ايام"
+            | "दिन"
+            | "天"
+            | "日"
+            | "일"
     )
 }
 
 pub fn is_week_unit(s: &str) -> bool {
     matches!(
         s,
-        "hafta" | "week" | "weeks" | "woche" | "wochen" | "semaine" | "semaines" | "semana"
-            | "semanas" | "settimana" | "settimane" | "weken" | "tydzien" | "tygodnie" | "неделя"
-            | "недели" | "недель" | "неделю" | "тиждень" | "tyden" | "het" | "vecka" | "uge"
-            | "viikko" | "minggu" | "tuan" | "اسبوع" | "اسابيع" | "सप्ताह" | "周" | "週" | "週間"
+        "hafta"
+            | "week"
+            | "weeks"
+            | "woche"
+            | "wochen"
+            | "semaine"
+            | "semaines"
+            | "semana"
+            | "semanas"
+            | "settimana"
+            | "settimane"
+            | "weken"
+            | "tydzien"
+            | "tygodnie"
+            | "неделя"
+            | "недели"
+            | "недель"
+            | "неделю"
+            | "тиждень"
+            | "tyden"
+            | "het"
+            | "vecka"
+            | "uge"
+            | "viikko"
+            | "minggu"
+            | "tuan"
+            | "اسبوع"
+            | "اسابيع"
+            | "सप्ताह"
+            | "周"
+            | "週"
+            | "週間"
             | "주"
     )
 }
@@ -396,43 +667,129 @@ pub fn is_week_unit(s: &str) -> bool {
 pub fn is_month_unit(s: &str) -> bool {
     matches!(
         s,
-        "ay" | "month" | "months" | "monat" | "monate" | "monaten" | "mois" | "mes" | "meses"
-            | "mese" | "mesi" | "maand" | "maanden" | "miesiac" | "miesiace" | "месяц" | "месяца"
-            | "месяцев" | "місяць" | "mesic" | "honap" | "bulan" | "thang" | "شهر" | "اشهر"
-            | "महीना" | "个月" | "か月" | "개월"
+        "ay" | "month"
+            | "months"
+            | "monat"
+            | "monate"
+            | "monaten"
+            | "mois"
+            | "mes"
+            | "meses"
+            | "mese"
+            | "mesi"
+            | "maand"
+            | "maanden"
+            | "miesiac"
+            | "miesiace"
+            | "месяц"
+            | "месяца"
+            | "месяцев"
+            | "місяць"
+            | "mesic"
+            | "honap"
+            | "bulan"
+            | "thang"
+            | "شهر"
+            | "اشهر"
+            | "महीना"
+            | "个月"
+            | "か月"
+            | "개월"
     )
 }
 
 pub fn is_hour_unit(s: &str) -> bool {
     matches!(
         s,
-        "saat" | "hour" | "hours" | "hr" | "hrs" | "stunde" | "stunden" | "heure" | "heures"
-            | "hora" | "horas" | "ora" | "ore" | "uur" | "godzina" | "godziny" | "час" | "часа"
-            | "часов" | "ساعه" | "ساعات" | "घंटे" | "小时" | "時間" | "시간"
+        "saat"
+            | "hour"
+            | "hours"
+            | "hr"
+            | "hrs"
+            | "stunde"
+            | "stunden"
+            | "heure"
+            | "heures"
+            | "hora"
+            | "horas"
+            | "ora"
+            | "ore"
+            | "uur"
+            | "godzina"
+            | "godziny"
+            | "час"
+            | "часа"
+            | "часов"
+            | "ساعه"
+            | "ساعات"
+            | "घंटे"
+            | "小时"
+            | "時間"
+            | "시간"
     )
 }
 
 pub fn is_offset_after_word(s: &str) -> bool {
     matches!(
         s,
-        "sonra" | "icinde" | "later" | "from" | "after" | "spater" | "tard" | "despues" | "dopo"
-            | "depois" | "pozniej" | "спустя" | "lagi" | "nua" | "बाद" | "后" | "後" | "후"
+        "sonra"
+            | "icinde"
+            | "later"
+            | "from"
+            | "after"
+            | "spater"
+            | "tard"
+            | "despues"
+            | "dopo"
+            | "depois"
+            | "pozniej"
+            | "спустя"
+            | "lagi"
+            | "nua"
+            | "बाद"
+            | "后"
+            | "後"
+            | "후"
     )
 }
 
 pub fn is_offset_in_word(s: &str) -> bool {
     matches!(
         s,
-        "in" | "dans" | "en" | "tra" | "fra" | "em" | "over" | "za" | "через" | "om" | "dalam"
-            | "sau" | "خلال" | "بعد"
+        "in" | "dans"
+            | "en"
+            | "tra"
+            | "fra"
+            | "em"
+            | "over"
+            | "za"
+            | "через"
+            | "om"
+            | "dalam"
+            | "sau"
+            | "خلال"
+            | "بعد"
     )
 }
 
 pub fn is_clock_trigger(folded: &str) -> bool {
     matches!(
         folded,
-        "saat" | "at" | "um" | "a" | "alle" | "as" | "в" | "о" | "kl" | "klockan" | "klo"
-            | "pukul" | "jam" | "luc" | "الساعه"
+        "saat"
+            | "at"
+            | "um"
+            | "a"
+            | "alle"
+            | "as"
+            | "в"
+            | "о"
+            | "kl"
+            | "klockan"
+            | "klo"
+            | "pukul"
+            | "jam"
+            | "luc"
+            | "الساعه"
     )
 }
 
@@ -456,9 +813,11 @@ pub fn match_time_period(folded: &str) -> Option<TimePeriodKind> {
             | "утром" | "утра" | "rano" | "pagi" | "sang" | "صباحا" | "朝" | "午前" | "上午"
             | "早上" | "아침" | "오전" => Some(TimePeriodKind::Morning),
             "ogle" | "oglen" | "ogleyin" | "noon" | "midday" | "mittag" | "midi" | "mediodia"
-            | "mezzogiorno" | "днем" | "正午" | "中午" | "정오" => Some(TimePeriodKind::Noon),
-            "ikindi" | "afternoon" | "pm" | "nachmittag" | "nachmittags" | "tarde" | "pomeriggio"
-            | "sore" | "siang" | "chieu" | "午後" | "下午" | "오후" => {
+            | "mezzogiorno" | "днем" | "正午" | "中午" | "정오" => {
+                Some(TimePeriodKind::Noon)
+            }
+            "ikindi" | "afternoon" | "pm" | "nachmittag" | "nachmittags" | "tarde"
+            | "pomeriggio" | "sore" | "siang" | "chieu" | "午後" | "下午" | "오후" => {
                 Some(TimePeriodKind::Afternoon)
             }
             "aksam" | "aksamin" | "aksamustu" | "evening" | "abend" | "abends" | "soir"
@@ -472,11 +831,7 @@ pub fn match_time_period(folded: &str) -> Option<TimePeriodKind> {
     };
     check(folded).or_else(|| {
         let stem = strip_turkish_temporal_suffix(folded);
-        if stem != folded {
-            check(stem)
-        } else {
-            None
-        }
+        if stem != folded { check(stem) } else { None }
     })
 }
 

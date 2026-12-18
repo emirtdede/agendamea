@@ -288,8 +288,8 @@ impl AppState {
 }
 
 fn resolve_data_dir() -> PathBuf {
-    if let Ok(custom) = std::env::var("VELLIUM_TASKS_DATA_DIR")
-        .or_else(|_| std::env::var("AGENDAMEA_DATA_DIR"))
+    if let Ok(custom) =
+        std::env::var("VELLIUM_TASKS_DATA_DIR").or_else(|_| std::env::var("AGENDAMEA_DATA_DIR"))
     {
         let trimmed = custom.trim();
         if !trimmed.is_empty() {
@@ -368,7 +368,8 @@ pub fn migrate_legacy_data_dir_if_needed(legacy_dir: &Path, target_dir: &Path) {
         let Ok(conn) = rusqlite::Connection::open(&tmp_db) else {
             return false;
         };
-        let _ = conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE); PRAGMA journal_mode = DELETE;");
+        let _ =
+            conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE); PRAGMA journal_mode = DELETE;");
         conn.query_row("PRAGMA quick_check;", [], |r| r.get::<_, String>(0))
             .is_ok_and(|res| res.eq_ignore_ascii_case("ok"))
     })();
@@ -1221,7 +1222,8 @@ mod tests {
         // Legacy directory MUST remain intact for safe rollback
         assert!(legacy_db_path.is_file());
 
-        let migrated_db = AppDatabase::open(target.join("vellium-tasks.db"), Some("en"), None).unwrap();
+        let migrated_db =
+            AppDatabase::open(target.join("vellium-tasks.db"), Some("en"), None).unwrap();
         let boot = migrated_db.get_bootstrap().unwrap();
         assert_eq!(boot.todos.len(), 1);
         assert_eq!(boot.todos[0].title, "Legacy preserved task");

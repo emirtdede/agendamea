@@ -1260,7 +1260,9 @@ pub fn cmd_nlp_parse_task(
     state.app_lock.ensure_unlocked()?;
     let trimmed = input.trim();
     if trimmed.chars().count() > 600 {
-        return Err(AppError::Validation("Input exceeds 600 characters.".to_string()));
+        return Err(AppError::Validation(
+            "Input exceeds 600 characters.".to_string(),
+        ));
     }
     let (categories, todos) = state.db.get_nlp_corpus()?;
     Ok(crate::nlp::parse_and_classify_task(
@@ -1279,7 +1281,9 @@ pub async fn cmd_nlp_spellcheck_text(
 ) -> AppResult<crate::nlp::spellcheck::SpellcheckTextResult> {
     state.app_lock.ensure_unlocked()?;
     if text.chars().count() > 12_000 {
-        return Err(AppError::Validation("Text exceeds 12,000 characters.".to_string()));
+        return Err(AppError::Validation(
+            "Text exceeds 12,000 characters.".to_string(),
+        ));
     }
     let (categories, _) = state.db.get_nlp_corpus()?;
     let protected: Vec<String> = categories.into_iter().map(|c| c.name).collect();

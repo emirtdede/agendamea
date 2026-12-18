@@ -177,16 +177,14 @@ unsafe extern "system" fn frameless_window_subclass_proc(
         // over our DWM Acrylic/Mica/Opaque custom title bar on maximize, focus, or theme change.
         WM_NCACTIVATE => LRESULT(1),
         WM_NCPAINT => LRESULT(0),
-        WM_NCDESTROY => {
-            unsafe {
-                let _ = RemoveWindowSubclass(
-                    hwnd,
-                    Some(frameless_window_subclass_proc),
-                    FRAMELESS_SUBCLASS_ID,
-                );
-                DefSubclassProc(hwnd, msg, wparam, lparam)
-            }
-        }
+        WM_NCDESTROY => unsafe {
+            let _ = RemoveWindowSubclass(
+                hwnd,
+                Some(frameless_window_subclass_proc),
+                FRAMELESS_SUBCLASS_ID,
+            );
+            DefSubclassProc(hwnd, msg, wparam, lparam)
+        },
         _ => unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) },
     }
 }
@@ -1372,7 +1370,8 @@ pub fn detect_os_version() -> String {
     #[cfg(windows)]
     {
         use windows::Win32::System::Registry::{
-            HKEY, HKEY_LOCAL_MACHINE, KEY_READ, REG_SZ, RegCloseKey, RegOpenKeyExW, RegQueryValueExW,
+            HKEY, HKEY_LOCAL_MACHINE, KEY_READ, REG_SZ, RegCloseKey, RegOpenKeyExW,
+            RegQueryValueExW,
         };
         use windows::core::w;
 
@@ -1404,7 +1403,11 @@ pub fn detect_os_version() -> String {
                 if ok.is_ok() && byte_len >= 2 {
                     let count = (byte_len as usize / 2).min(buf.len());
                     let slice = &buf[..count];
-                    let trimmed = slice.iter().take_while(|&&c| c != 0).copied().collect::<Vec<u16>>();
+                    let trimmed = slice
+                        .iter()
+                        .take_while(|&&c| c != 0)
+                        .copied()
+                        .collect::<Vec<u16>>();
                     let text = String::from_utf16_lossy(&trimmed).trim().to_string();
                     if !text.is_empty() {
                         return Some(text);
@@ -1445,9 +1448,13 @@ mod tests {
     #[test]
     fn trusted_webview_origin_allows_exact_app_origin_and_blocks_spoofing() {
         assert!(is_trusted_webview_origin("http://tauri.localhost/"));
-        assert!(is_trusted_webview_origin("https://tauri.localhost/index.html"));
+        assert!(is_trusted_webview_origin(
+            "https://tauri.localhost/index.html"
+        ));
         assert!(is_trusted_webview_origin("tauri://localhost/"));
-        assert!(!is_trusted_webview_origin("http://tauri.localhost.evil.com/"));
+        assert!(!is_trusted_webview_origin(
+            "http://tauri.localhost.evil.com/"
+        ));
         assert!(!is_trusted_webview_origin("http://tauri.localhost:8080/"));
         assert!(!is_trusted_webview_origin("https://example.com/"));
         assert!(!is_trusted_webview_origin("file:///C:/Windows/win.ini"));

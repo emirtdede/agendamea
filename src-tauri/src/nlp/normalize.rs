@@ -234,7 +234,7 @@ pub fn extract_classifier_features(input: &str) -> Vec<String> {
         features.push(format!("w:{part}"));
 
         // Add character 3-grams for words >= 4 chars (capped to avoid feature explosion on long strings)
-        if len >= 4 && len <= 28 {
+        if (4..=28).contains(&len) {
             let chars: Vec<char> = part.chars().collect();
             for win in chars.windows(3) {
                 let mut g = String::with_capacity(6);

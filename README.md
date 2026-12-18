@@ -66,6 +66,21 @@
 
 There are **no accounts to create**, **no subscriptions**, **no ads**, and **no background tracking**. Everything works right out of the box even without an internet connection.
 
+<div align="center">
+  <br />
+  <img src="assets/screenshots/workspace-glass-dark.png" alt="Vellium Tasks workspace in Dark Glass Ocean theme with live Smart Capture chips and task details" width="100%" />
+  <p><em>Instant offline date, time, priority, tag, and category extraction with native Windows 11 Glass.</em></p>
+</div>
+
+|                                             Kanban Board                                             |                                                   Monthly Calendar                                                   |
+| :--------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------: |
+| <img src="assets/screenshots/kanban-board.png" alt="Vellium Tasks Kanban Board view" width="100%" /> | <img src="assets/screenshots/calendar-planner.png" alt="Vellium Tasks Monthly Calendar Planner view" width="100%" /> |
+
+<div align="center">
+  <img src="assets/screenshots/settings-appearance.png" alt="Vellium Tasks Theme and Surface personalization settings" width="92%" />
+  <p><em>Customize Windows Glass (Acrylic), Mica, Opaque surfaces, 20 colors, 24 gradients, button text contrast, and matching live app icons.</em></p>
+</div>
+
 ---
 
 ## <img src="assets/icons/features.svg" width="20" height="20" align="absmiddle" alt="" /> What You Can Do
@@ -148,6 +163,21 @@ Vellium Tasks is open-source under the MIT License and engineered with **Tauri v
 **Vellium Tasks** _(eski adıyla Agendamea)_, Windows 10 ve Windows 11 için tasarlanmış sade, hızlı ve hafif bir günlük görev yöneticisidir. Anında açılır, ister tam ekranda ister ekranın yarısına yaslı olarak sorunsuz çalışır ve tüm görevlerinizi, notlarınızı ve planlarınızı yalnızca kendi bilgisayarınızda saklar.
 
 **Zorunlu hesap yok**, **abonelik yok**, **reklam yok** ve **izleme/telemetri yok**. İnternet bağlantınız olmadan da tüm temel özellikleriyle eksiksiz çalışır.
+
+<div align="center">
+  <br />
+  <img src="assets/screenshots/workspace-glass-dark.png" alt="Vellium Tasks koyu cam okyanus temasında canlı akıllı görev yakalama ve detay paneli" width="100%" />
+  <p><em>Doğal Windows 11 Cam yüzeyinde anlık çevrimdışı tarih, saat, öncelik, etiket ve kategori yakalama.</em></p>
+</div>
+
+|                                               Kanban Panosu                                               |                                                 Aylık Takvim                                                 |
+| :-------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------: |
+| <img src="assets/screenshots/kanban-board.png" alt="Vellium Tasks Kanban Panosu görünümü" width="100%" /> | <img src="assets/screenshots/calendar-planner.png" alt="Vellium Tasks Aylık Takvim görünümü" width="100%" /> |
+
+<div align="center">
+  <img src="assets/screenshots/settings-appearance.png" alt="Vellium Tasks Tema ve Renkler kişiselleştirme ekranı" width="92%" />
+  <p><em>Windows Cam (Acrylic), Mica, Opak yüzeyler, 20 düz renk, 24 gradyan, buton yazı rengi ve temayla uyumlu uygulama ikonları.</em></p>
+</div>
 
 ---
 

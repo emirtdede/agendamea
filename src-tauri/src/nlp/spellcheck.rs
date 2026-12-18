@@ -164,9 +164,8 @@ pub fn bcp47_candidates_for_locale(app_lang: &str) -> Vec<String> {
 /// URLs, emails, `#tags`, `@mentions`, backtick code spans, and file paths.
 fn compute_protected_utf16_ranges(text: &str) -> Vec<(usize, usize)> {
     let mut ranges = Vec::new();
-    let utf16_offset_for_byte = |byte_idx: usize| -> usize {
-        text[..byte_idx].encode_utf16().count()
-    };
+    let utf16_offset_for_byte =
+        |byte_idx: usize| -> usize { text[..byte_idx].encode_utf16().count() };
 
     // Protect inline code spans (`...`)
     let mut in_code = false;
@@ -248,7 +247,9 @@ fn should_skip_word(
     }
     // ALL-CAPS technical acronym (`API`, `SQL`, `MSIX`, `PDF`, `UI`, `UX`, `HTTP`, `JSON`)
     let alpha_chars: Vec<char> = trimmed.chars().filter(|c| c.is_alphabetic()).collect();
-    if alpha_chars.len() >= 2 && alpha_chars.len() <= 6 && alpha_chars.iter().all(|c| c.is_uppercase())
+    if alpha_chars.len() >= 2
+        && alpha_chars.len() <= 6
+        && alpha_chars.iter().all(|c| c.is_uppercase())
     {
         return true;
     }
@@ -282,7 +283,7 @@ fn should_skip_word(
 pub fn build_proposed_text(original: &str, issues: &[SpellIssue]) -> String {
     let mut units: Vec<u16> = original.encode_utf16().collect();
     let mut sorted: Vec<&SpellIssue> = issues.iter().collect();
-    sorted.sort_by(|a, b| b.start_utf16.cmp(&a.start_utf16));
+    sorted.sort_by_key(|a| std::cmp::Reverse(a.start_utf16));
 
     let mut last_start = units.len();
     for issue in sorted {
@@ -303,11 +304,7 @@ pub fn build_proposed_text(original: &str, issues: &[SpellIssue]) -> String {
 }
 
 /// Checks a single text string offline using Windows built-in `ISpellChecker`.
-pub fn check_text(
-    text: &str,
-    app_lang: &str,
-    protected_words: &[String],
-) -> SpellcheckTextResult {
+pub fn check_text(text: &str, app_lang: &str, protected_words: &[String]) -> SpellcheckTextResult {
     let started = Instant::now();
     let requested_locale = app_lang.trim().to_string();
     if text.trim().is_empty() {
@@ -435,7 +432,11 @@ fn run_windows_spellcheck_single(
                 CoCreateInstance(&SpellCheckerFactory, None, CLSCTX_INPROC_SERVER).ok()?;
             for tag in candidates {
                 let tag_h = HSTRING::from(tag.as_str());
-                if factory.IsSupported(&tag_h).ok().is_some_and(|b| b.as_bool()) {
+                if factory
+                    .IsSupported(&tag_h)
+                    .ok()
+                    .is_some_and(|b| b.as_bool())
+                {
                     let checker = factory.CreateSpellChecker(&tag_h).ok()?;
                     let issues = check_with_instance(&checker, text, protected_words);
                     return Some((tag.clone(), issues));
@@ -478,11 +479,14 @@ fn run_windows_spellcheck_batch(
             let mut chosen: Option<(String, windows::Win32::Globalization::ISpellChecker)> = None;
             for tag in candidates {
                 let tag_h = HSTRING::from(tag.as_str());
-                if factory.IsSupported(&tag_h).ok().is_some_and(|b| b.as_bool()) {
-                    if let Ok(checker) = factory.CreateSpellChecker(&tag_h) {
-                        chosen = Some((tag.clone(), checker));
-                        break;
-                    }
+                if factory
+                    .IsSupported(&tag_h)
+                    .ok()
+                    .is_some_and(|b| b.as_bool())
+                    && let Ok(checker) = factory.CreateSpellChecker(&tag_h)
+                {
+                    chosen = Some((tag.clone(), checker));
+                    break;
                 }
             }
             let (locale_used, checker) = chosen?;
@@ -599,15 +603,15 @@ unsafe fn check_with_instance(
         let action = if action_enum == CORRECTIVE_ACTION_DELETE {
             "delete".to_string()
         } else if action_enum == CORRECTIVE_ACTION_REPLACE {
-            if let Ok(rep_ptr) = unsafe { err.Replacement() } {
-                if !rep_ptr.is_null() {
-                    if let Ok(s) = unsafe { rep_ptr.to_string() }
-                        && !s.is_empty()
-                    {
-                        suggestions.push(s);
-                    }
-                    unsafe { CoTaskMemFree(Some(rep_ptr.0 as *const std::ffi::c_void)) };
+            if let Ok(rep_ptr) = unsafe { err.Replacement() }
+                && !rep_ptr.is_null()
+            {
+                if let Ok(s) = unsafe { rep_ptr.to_string() }
+                    && !s.is_empty()
+                {
+                    suggestions.push(s);
                 }
+                unsafe { CoTaskMemFree(Some(rep_ptr.0 as *const std::ffi::c_void)) };
             }
             "replace".to_string()
         } else if action_enum == CORRECTIVE_ACTION_GET_SUGGESTIONS {
