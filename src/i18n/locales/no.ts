@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Veiledning for stemmeskriving",
   "dictationGuideTitle": "Windows Stemmeskriving",
   "dictationGuideDesc": "Snakk direkte inn i oppgavefeltet med Windows 11 Stemmeskriving (Win + H). Krever internettforbindelse og Windows nettbasert talegjenkjenning.",
+  "dictationOfflineTooltip": "Stemmeskriving krever internettforbindelse",
+  "dictationGuideOffline": "Ingen internettforbindelse funnet. Windows 11 stemmeskriving (Win + H) krever en aktiv internettforbindelse for å gjøre tale om til tekst.",
   "dictationGuidePrivacyOff": "Nettbasert talegjenkjenning er for øyeblikket slått av i Windows-innstillinger. Aktiver den én gang for å bruke stemmeskriving.",
   "dictationGuidePrivacyOn": "Nettbasert talegjenkjenning er aktivert på denne PC-en. Klikk på mikrofonen eller trykk Win + H når som helst.",
   "dictationOpenSpeechSettings": "Åpne taleinnstillinger i Windows",

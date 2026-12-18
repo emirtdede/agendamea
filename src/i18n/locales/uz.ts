@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Ovozli kiritish boʻyicha qoʻllanma",
   "dictationGuideTitle": "Windows ovozli kiritish",
   "dictationGuideDesc": "Windows 11 ovozli kiritish (Win + H) yordamida toʻgʻridan-toʻgʻri vazifa maydoniga gapiring. Internet aloqasi va Windows onlayn nutqni tanish funksiyasi talab etiladi.",
+  "dictationOfflineTooltip": "Ovozli yozish uchun internet aloqasi kerak",
+  "dictationGuideOffline": "Internet aloqasi aniqlanmadi. Windows 11 ovozli yozish (Win + H) nutqni matnga aylantirish uchun faol internet aloqasini talab qiladi.",
   "dictationGuidePrivacyOff": "Windows sozlamalarida onlayn nutqni tanish hozirda oʻchirilgan. Ovozli kiritishdan foydalanish uchun uni bir marta yoqing.",
   "dictationGuidePrivacyOn": "Ushbu kompyuterda onlayn nutqni tanish yoqilgan. Istalgan vaqtda mikrofonni bosing yoki Win + H tugmalarini bosing.",
   "dictationOpenSpeechSettings": "Windows nutq sozlamalarini ochish",

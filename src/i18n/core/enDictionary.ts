@@ -1020,6 +1020,9 @@ export const EN_DICTIONARY: UiDictionary = {
   dictationGuideTitle: 'Windows Voice Typing',
   dictationGuideDesc:
     'Speak directly into the task box using Windows 11 Voice Typing (Win + H). Requires an internet connection and Windows Online Speech Recognition.',
+  dictationOfflineTooltip: 'Voice typing requires an internet connection',
+  dictationGuideOffline:
+    'No internet connection detected. Windows 11 Voice Typing (Win + H) requires an active internet connection to convert speech to text.',
   dictationGuidePrivacyOff:
     'Online Speech Recognition is currently turned off in Windows Settings. Enable it once to use Voice Typing.',
   dictationGuidePrivacyOn:

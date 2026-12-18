@@ -872,6 +872,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Przewodnik po pisaniu głosowym",
   "dictationGuideTitle": "Pisanie głosowe Windows",
   "dictationGuideDesc": "Mów bezpośrednio do pola zadania za pomocą funkcji Pisanie głosowe systemu Windows 11 (Win + H). Wymaga połączenia z internetem oraz rozpoznawania mowy online w systemie Windows.",
+  "dictationOfflineTooltip": "Pisanie głosowe wymaga połączenia z internetem",
+  "dictationGuideOffline": "Nie wykryto połączenia z internetem. Pisanie głosowe Windows 11 (Win + H) wymaga aktywnego połączenia z internetem, aby zamieniać mowę na tekst.",
   "dictationGuidePrivacyOff": "Rozpoznawanie mowy online jest obecnie wyłączone w ustawieniach systemu Windows. Włącz je raz, aby korzystać z pisania głosowego.",
   "dictationGuidePrivacyOn": "Rozpoznawanie mowy online jest włączone na tym komputerze. Kliknij mikrofon lub naciśnij Win + H w dowolnym momencie.",
   "dictationOpenSpeechSettings": "Otwórz ustawienia mowy Windows",

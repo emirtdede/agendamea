@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Udhëzuesi i shkrimit me zë",
   "dictationGuideTitle": "Shkrimi me zë i Windows",
   "dictationGuideDesc": "Flisni drejtpërdrejt në kutinë e detyrës duke përdorur Shkrimin me zë të Windows 11 (Win + H). Kërkon lidhje interneti dhe Njohjen e të folurit në internet të Windows.",
+  "dictationOfflineTooltip": "Shkrimi me zë kërkon lidhje interneti",
+  "dictationGuideOffline": "Nuk u zbulua asnjë lidhje interneti. Shkrimi me zë i Windows 11 (Win + H) kërkon lidhje aktive interneti për ta kthyer të folurën në tekst.",
   "dictationGuidePrivacyOff": "Njohja e të folurit në internet është aktualisht e çaktivizuar te Cilësimet e Windows. Aktivizojeni një herë për të përdorur Shkrimin me zë.",
   "dictationGuidePrivacyOn": "Njohja e të folurit në internet është e aktivizuar në këtë kompjuter. Klikoni mikrofonin ose shtypni Win + H në çdo kohë.",
   "dictationOpenSpeechSettings": "Hap Cilësimet e të folurit të Windows",

@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Vejledning til indtaling",
   "dictationGuideTitle": "Windows-indtaling",
   "dictationGuideDesc": "Tal direkte ind i opgavefeltet ved hjælp af Windows 11-indtaling (Win + H). Kræver internetforbindelse og Windows-online talegenkendelse.",
+  "dictationOfflineTooltip": "Stemmeindtastning kræver internetforbindelse",
+  "dictationGuideOffline": "Ingen internetforbindelse fundet. Windows 11 stemmeindtastning (Win + H) kræver en aktiv internetforbindelse for at omsætte tale til tekst.",
   "dictationGuidePrivacyOff": "Online talegenkendelse er i øjeblikket slået fra i Windows-indstillinger. Aktivér det én gang for at bruge indtaling.",
   "dictationGuidePrivacyOn": "Online talegenkendelse er aktiveret på denne computer. Klik på mikrofonen, eller tryk på Win + H når som helst.",
   "dictationOpenSpeechSettings": "Åbn Windows-taleindstillinger",

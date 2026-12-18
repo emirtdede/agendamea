@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "ຄູ່ມືການພິມດ້ວຍສຽງ",
   "dictationGuideTitle": "ການພິມດ້ວຍສຽງຂອງ Windows",
   "dictationGuideDesc": "ເວົ້າໂດຍກົງໃສ່ກ່ອງໜ້າວຽກໂດຍໃຊ້ການພິມດ້ວຍສຽງຂອງ Windows 11 (Win + H). ຕ້ອງການການເຊື່ອມຕໍ່ອິນເຕີເນັດ ແລະ ການຮູ້ຈຳສຽງເວົ້າອອນລາຍຂອງ Windows.",
+  "dictationOfflineTooltip": "ການພິມດ້ວຍສຽງຕ້ອງການການເຊື່ອມຕໍ່ອິນເຕີເນັດ",
+  "dictationGuideOffline": "ບໍ່ພົບການເຊື່ອມຕໍ່ອິນເຕີເນັດ. ການພິມດ້ວຍສຽງ Windows 11 (Win + H) ຕ້ອງການການເຊື່ອມຕໍ່ອິນເຕີເນັດເພື່ອແປງສຽງເປັນຂໍ້ຄວາມ.",
   "dictationGuidePrivacyOff": "ປະຈຸບັນການຮູ້ຈຳສຽງເວົ້າອອນລາຍຖືກປິດຢູ່ໃນການຕັ້ງຄ່າ Windows. ເປີດໃຊ້ງານມັນຄັ້ງດຽວເພື່ອໃຊ້ການພິມດ້ວຍສຽງ.",
   "dictationGuidePrivacyOn": "ການຮູ້ຈຳສຽງເວົ້າອອນລາຍຖືກເປີດໃຊ້ຢູ່ໃນຄອມພິວເຕີນີ້. ຄລິກໄມໂຄຣໂຟນ ຫຼື ກົດ Win + H ໄດ້ທຸກເວລາ.",
   "dictationOpenSpeechSettings": "ເປີດການຕັ້ງຄ່າສຽງເວົ້າ Windows",

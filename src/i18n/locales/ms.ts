@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Panduan penaipan suara",
   "dictationGuideTitle": "Penaipan Suara Windows",
   "dictationGuideDesc": "Bercakap terus ke dalam kotak tugasan menggunakan Penaipan Suara Windows 11 (Win + H). Memerlukan sambungan internet dan Pengecaman Pertuturan Dalam Talian Windows.",
+  "dictationOfflineTooltip": "Penaipan suara memerlukan sambungan internet",
+  "dictationGuideOffline": "Tiada sambungan internet dikesan. Penaipan Suara Windows 11 (Win + H) memerlukan sambungan internet aktif untuk menukar pertuturan kepada teks.",
   "dictationGuidePrivacyOff": "Pengecaman Pertuturan Dalam Talian kini dimatikan dalam Tetapan Windows. Dayakannya sekali untuk menggunakan Penaipan Suara.",
   "dictationGuidePrivacyOn": "Pengecaman Pertuturan Dalam Talian didayakan pada komputer ini. Klik mikrofon atau tekan Win + H pada bila-bila masa.",
   "dictationOpenSpeechSettings": "Buka Tetapan Pertuturan Windows",

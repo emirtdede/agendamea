@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Įvesties balsu vadovas",
   "dictationGuideTitle": "Windows įvestis balsu",
   "dictationGuideDesc": "Kalbėkite tiesiai į užduoties laukelį naudodami Windows 11 įvestį balsu (Win + H). Reikalingas interneto ryšys ir Windows internetinis kalbos atpažinimas.",
+  "dictationOfflineTooltip": "Rašymui balsu reikalingas interneto ryšys",
+  "dictationGuideOffline": "Interneto ryšys neaptiktas. „Windows 11“ rašymui balsu (Win + H) reikalingas aktyvus interneto ryšys kalbai paversti tekstu.",
   "dictationGuidePrivacyOff": "Internetinis kalbos atpažinimas šiuo metu išjungtas Windows nustatymuose. Įjunkite jį vieną kartą, kad galėtumėte naudoti įvestį balsu.",
   "dictationGuidePrivacyOn": "Internetinis kalbos atpažinimas šiame kompiuteryje įjungtas. Bet kada spustelėkite mikrofoną arba paspauskite Win + H.",
   "dictationOpenSpeechSettings": "Atidaryti Windows kalbos nustatymus",

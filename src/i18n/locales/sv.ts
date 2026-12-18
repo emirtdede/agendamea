@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Guide för röstinmatning",
   "dictationGuideTitle": "Windows röstinmatning",
   "dictationGuideDesc": "Tala direkt i uppgiftsrutan med Windows 11 röstinmatning (Win + H). Kräver internetanslutning och Windows taligenkänning online.",
+  "dictationOfflineTooltip": "Röstinmatning kräver internetanslutning",
+  "dictationGuideOffline": "Ingen internetanslutning upptäcktes. Windows 11 röstinmatning (Win + H) kräver en aktiv internetanslutning för att omvandla tal till text.",
   "dictationGuidePrivacyOff": "Taligenkänning online är för närvarande avstängd i Windows-inställningarna. Aktivera den en gång för att använda röstinmatning.",
   "dictationGuidePrivacyOn": "Taligenkänning online är aktiverad på den här datorn. Klicka på mikrofonen eller tryck på Win + H när som helst.",
   "dictationOpenSpeechSettings": "Öppna Windows talinställningar",

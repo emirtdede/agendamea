@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Ghid pentru tastare vocală",
   "dictationGuideTitle": "Tastare vocală Windows",
   "dictationGuideDesc": "Vorbește direct în caseta de sarcini folosind Tastarea vocală din Windows 11 (Win + H). Necesită o conexiune la internet și Recunoașterea vocală online din Windows.",
+  "dictationOfflineTooltip": "Tastarea vocală necesită conexiune la internet",
+  "dictationGuideOffline": "Nu a fost detectată nicio conexiune la internet. Tastarea vocală Windows 11 (Win + H) necesită o conexiune activă la internet pentru a transforma vorbirea în text.",
   "dictationGuidePrivacyOff": "Recunoașterea vocală online este momentan dezactivată în Setările Windows. Activeaz-o o singură dată pentru a folosi Tastarea vocală.",
   "dictationGuidePrivacyOn": "Recunoașterea vocală online este activată pe acest PC. Apasă pe microfon sau apasă Win + H oricând.",
   "dictationOpenSpeechSettings": "Deschide Setările de vorbire Windows",

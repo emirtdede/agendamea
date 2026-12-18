@@ -872,6 +872,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "음성 입력 안내",
   "dictationGuideTitle": "Windows 음성 입력",
   "dictationGuideDesc": "Windows 11 음성 입력(Win + H)을 사용하여 작업 입력란에 직접 말로 입력하세요. 인터넷 연결과 Windows 온라인 음성 인식이 필요합니다.",
+  "dictationOfflineTooltip": "음성 입력을 사용하려면 인터넷 연결이 필요합니다",
+  "dictationGuideOffline": "인터넷 연결이 감지되지 않았습니다. Windows 11 음성 입력(Win + H)은 음성을 텍스트로 변환하기 위해 활성 인터넷 연결이 필요합니다.",
   "dictationGuidePrivacyOff": "현재 Windows 설정에서 온라인 음성 인식이 꺼져 있습니다. 음성 입력을 사용하려면 한 번 켜 주세요.",
   "dictationGuidePrivacyOn": "이 컴퓨터에서는 온라인 음성 인식이 켜져 있습니다. 언제든 마이크를 클릭하거나 Win + H를 누르세요.",
   "dictationOpenSpeechSettings": "Windows 음성 설정 열기",

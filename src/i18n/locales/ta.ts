@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "குரல் தட்டச்சு வழிகாட்டி",
   "dictationGuideTitle": "Windows குரல் தட்டச்சு",
   "dictationGuideDesc": "Windows 11 குரல் தட்டச்சு (Win + H) மூலம் பணிப் பெட்டியில் நேரடியாகப் பேசி உள்ளிடவும். இதற்கு இணைய இணைப்பும் Windows இணையப் பேச்சு அங்கீகாரமும் தேவை.",
+  "dictationOfflineTooltip": "குரல் தட்டச்சிற்கு இணைய இணைப்பு தேவை",
+  "dictationGuideOffline": "இணைய இணைப்பு கண்டறியப்படவில்லை. பேச்சை உரையாக மாற்ற Windows 11 குரல் தட்டச்சிற்கு (Win + H) செயலில் உள்ள இணைய இணைப்பு தேவை.",
   "dictationGuidePrivacyOff": "Windows அமைப்புகளில் இணையப் பேச்சு அங்கீகாரம் தற்போது முடக்கப்பட்டுள்ளது. குரல் தட்டச்சைப் பயன்படுத்த அதை ஒருமுறை இயக்கவும்.",
   "dictationGuidePrivacyOn": "இந்தக் கணினியில் இணையப் பேச்சு அங்கீகாரம் இயக்கப்பட்டுள்ளது. எப்போது வேண்டுமானாலும் ஒலிவாங்கியைக் கிளிக் செய்யவும் அல்லது Win + H அழுத்தவும்.",
   "dictationOpenSpeechSettings": "Windows பேச்சு அமைப்புகளைத் திற",

@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "ಧ್ವನಿ ಟೈಪಿಂಗ್ ಮಾರ್ಗದರ್ಶಿ",
   "dictationGuideTitle": "Windows ಧ್ವನಿ ಟೈಪಿಂಗ್",
   "dictationGuideDesc": "Windows 11 ಧ್ವನಿ ಟೈಪಿಂಗ್ (Win + H) ಬಳಸಿ ಕಾರ್ಯ ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ನೇರವಾಗಿ ಮಾತನಾಡಿ. ಇದಕ್ಕೆ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಮತ್ತು Windows ಆನ್‌ಲೈನ್ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಅಗತ್ಯವಿದೆ.",
+  "dictationOfflineTooltip": "ಧ್ವನಿ ಟೈಪಿಂಗ್‌ಗೆ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಅಗತ್ಯವಿದೆ",
+  "dictationGuideOffline": "ಯಾವುದೇ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪತ್ತೆಯಾಗಿಲ್ಲ. Windows 11 ಧ್ವನಿ ಟೈಪಿಂಗ್ (Win + H) ಮಾತನ್ನು ಪಠ್ಯಕ್ಕೆ ಪರಿವರ್ತಿಸಲು ಸಕ್ರಿಯ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಅಗತ್ಯವಿದೆ.",
   "dictationGuidePrivacyOff": "Windows ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಆನ್‌ಲೈನ್ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಪ್ರಸ್ತುತ ಆಫ್ ಆಗಿದೆ. ಧ್ವನಿ ಟೈಪಿಂಗ್ ಬಳಸಲು ಅದನ್ನು ಒಮ್ಮೆ ಆನ್ ಮಾಡಿ.",
   "dictationGuidePrivacyOn": "ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಆನ್‌ಲೈನ್ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಸಕ್ರಿಯವಾಗಿದೆ. ಯಾವುದೇ ಸಮಯದಲ್ಲಿ ಮೈಕ್ರೊಫೋನ್ ಕ್ಲಿಕ್ ಮಾಡಿ ಅಥವಾ Win + H ಒತ್ತಿರಿ.",
   "dictationOpenSpeechSettings": "Windows ಧ್ವನಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ",

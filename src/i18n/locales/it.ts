@@ -872,6 +872,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Guida alla digitazione vocale",
   "dictationGuideTitle": "Digitazione vocale Windows",
   "dictationGuideDesc": "Parla direttamente nella casella delle attività usando la digitazione vocale di Windows 11 (Win + H). Richiede una connessione Internet e il riconoscimento vocale in linea di Windows.",
+  "dictationOfflineTooltip": "La digitazione vocale richiede una connessione Internet",
+  "dictationGuideOffline": "Nessuna connessione Internet rilevata. La digitazione vocale di Windows 11 (Win + H) richiede una connessione Internet attiva per convertire la voce in testo.",
   "dictationGuidePrivacyOff": "Il riconoscimento vocale in linea è attualmente disattivato nelle Impostazioni di Windows. Attivalo una volta per usare la digitazione vocale.",
   "dictationGuidePrivacyOn": "Il riconoscimento vocale in linea è attivo su questo computer. Fai clic sul microfono o premi Win + H in qualsiasi momento.",
   "dictationOpenSpeechSettings": "Apri impostazioni voce di Windows",

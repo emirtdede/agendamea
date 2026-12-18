@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "మాటతో టైపింగ్ మార్గదర్శి",
   "dictationGuideTitle": "Windows మాటతో టైపింగ్",
   "dictationGuideDesc": "Windows 11 మాటతో టైపింగ్ (Win + H) ఉపయోగించి నేరుగా టాస్క్ పెట్టెలో మాట్లాడండి. దీనికి ఇంటర్నెట్ కనెక్షన్ మరియు Windows ఆన్‌లైన్ ప్రసంగ గుర్తింపు అవసరం.",
+  "dictationOfflineTooltip": "వాయిస్ టైపింగ్‌కు ఇంటర్నెట్ కనెక్షన్ అవసరం",
+  "dictationGuideOffline": "ఇంటర్నెట్ కనెక్షన్ కనుగొనబడలేదు. మాటను టెక్స్ట్‌గా మార్చడానికి Windows 11 వాయిస్ టైపింగ్ (Win + H) కు యాక్టివ్ ఇంటర్నెట్ కనెక్షన్ అవసరం.",
   "dictationGuidePrivacyOff": "Windows సెట్టింగ్‌లలో ఆన్‌లైన్ ప్రసంగ గుర్తింపు ప్రస్తుతం ఆఫ్ చేయబడింది. మాటతో టైపింగ్ ఉపయోగించడానికి దాన్ని ఒకసారి ఆన్ చేయండి.",
   "dictationGuidePrivacyOn": "ఈ కంప్యూటర్‌లో ఆన్‌లైన్ ప్రసంగ గుర్తింపు ఆన్ చేయబడింది. ఎప్పుడైనా మైక్రోఫోన్‌పై క్లిక్ చేయండి లేదా Win + H నొక్కండి.",
   "dictationOpenSpeechSettings": "Windows ప్రసంగ సెట్టింగ్‌లను తెరువు",

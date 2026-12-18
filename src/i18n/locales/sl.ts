@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Vodnik za glasovno tipkanje",
   "dictationGuideTitle": "Glasovno tipkanje Windows",
   "dictationGuideDesc": "Govorite neposredno v polje za opravilo z glasovnim tipkanjem v Windows 11 (Win + H). Zahteva internetno povezavo in spletno prepoznavanje govora Windows.",
+  "dictationOfflineTooltip": "Glasovno tipkanje zahteva internetno povezavo",
+  "dictationGuideOffline": "Internetna povezava ni zaznana. Glasovno tipkanje Windows 11 (Win + H) zahteva aktivno internetno povezavo za pretvorbo govora v besedilo.",
   "dictationGuidePrivacyOff": "Spletno prepoznavanje govora je trenutno izklopljeno v nastavitvah Windows. Enkrat ga omogočite, če želite uporabljati glasovno tipkanje.",
   "dictationGuidePrivacyOn": "Spletno prepoznavanje govora je v tem računalniku omogočeno. Kliknite mikrofon ali kadar koli pritisnite Win + H.",
   "dictationOpenSpeechSettings": "Odpri nastavitve govora Windows",

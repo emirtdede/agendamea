@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Hangalapú gépelési útmutató",
   "dictationGuideTitle": "Windows hangalapú gépelés",
   "dictationGuideDesc": "Beszéljen közvetlenül a feladat mezőjébe a Windows 11 hangalapú gépelésével (Win + H). Internetkapcsolatot és a Windows internetes beszédfelismerését igényli.",
+  "dictationOfflineTooltip": "A hangalapú gépeléshez internetkapcsolat szükséges",
+  "dictationGuideOffline": "Nem észlelhető internetkapcsolat. A Windows 11 hangalapú gépeléshez (Win + H) aktív internetkapcsolat szükséges a beszéd szöveggé alakításához.",
   "dictationGuidePrivacyOff": "Az internetes beszédfelismerés jelenleg ki van kapcsolva a Windows beállításaiban. Engedélyezze egyszer a hangalapú gépelés használatához.",
   "dictationGuidePrivacyOn": "Az internetes beszédfelismerés engedélyezve van ezen a számítógépen. Kattintson a mikrofonra, vagy nyomja meg a Win + H billentyűt bármikor.",
   "dictationOpenSpeechSettings": "Windows beszédbeállítások megnyitása",

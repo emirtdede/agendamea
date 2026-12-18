@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Үн менен терүү колдонмосу",
   "dictationGuideTitle": "Windows үн менен терүү",
   "dictationGuideDesc": "Windows 11 үн менен терүүнү (Win + H) колдонуп, тапшырма талаасына түздөн-түз сүйлөңүз. Интернет байланышы жана Windows онлайн кеп таануусу талап кылынат.",
+  "dictationOfflineTooltip": "Үн менен терүү үчүн интернет байланышы талап кылынат",
+  "dictationGuideOffline": "Интернет байланышы табылган жок. Windows 11 үн менен терүү (Win + H) сөздү текстке айландыруу үчүн активдүү интернет байланышын талап кылат.",
   "dictationGuidePrivacyOff": "Учурда Windows жөндөөлөрүндө онлайн кеп таануу өчүрүлгөн. Үн менен терүүнү колдонуу үчүн аны бир жолу күйгүзүңүз.",
   "dictationGuidePrivacyOn": "Бул компьютерде онлайн кеп таануу күйгүзүлгөн. Каалаган убакта микрофонду басыңыз же Win + H баскычтарын колдонуңуз.",
   "dictationOpenSpeechSettings": "Windows кеп жөндөөлөрүн ачуу",

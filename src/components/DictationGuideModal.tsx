@@ -1,6 +1,7 @@
-import { CheckCircle2, ExternalLink, HelpCircle, Mic, ShieldAlert, X } from 'lucide-react';
+import { CheckCircle2, ExternalLink, HelpCircle, Mic, ShieldAlert, WifiOff, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useI18n } from '../i18n/I18nContext';
 import type { DictationStatus } from '../types';
 
@@ -16,6 +17,7 @@ export function DictationGuideModal({
   onStartDictation,
 }: DictationGuideModalProps) {
   const { t, lang } = useI18n();
+  const isOnline = useOnlineStatus();
   const [status, setStatus] = useState<DictationStatus | null>(null);
 
   useEffect(() => {
@@ -109,6 +111,16 @@ export function DictationGuideModal({
 
         <div className="space-y-4 px-5 py-4 text-xs leading-relaxed text-[var(--app-text-muted)]">
           <p className="text-[13px] text-[var(--app-text)]">{t.dictationGuideDesc}</p>
+
+          {!isOnline && (
+            <div
+              data-testid="dictation-offline-banner"
+              className="flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-amber-800 dark:text-amber-300"
+            >
+              <WifiOff className="mt-0.5 h-4 w-4 shrink-0" />
+              <p className="leading-snug">{t.dictationGuideOffline}</p>
+            </div>
+          )}
 
           {privacyOff && (
             <div

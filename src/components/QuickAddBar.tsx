@@ -18,6 +18,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { createPortal } from 'react-dom';
 import { api } from '../api/client';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useI18n } from '../i18n/I18nContext';
 import { usePreferencesSelector } from '../store/preferencesStore';
 import { workspaceUiStore } from '../store/workspaceUiStore';
@@ -84,6 +85,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
   const nlpSeqRef = useRef(0);
   const dictationGuideAutoShownRef = useRef(false);
   const dictationSupported = useMemo(() => isWindowsDictationSupported(lang), [lang]);
+  const isOnline = useOnlineStatus();
 
   useEffect(() => {
     setPriority(defaultPriority);
@@ -158,6 +160,10 @@ export const QuickAddBar = React.memo(function QuickAddBar({
   const handleTriggerWindowsDictation = useCallback(async () => {
     if (!dictationSupported) return;
     inputRef.current?.focus();
+    if (!isOnline) {
+      workspaceUiStore.setIsDictationGuideOpen(true);
+      return;
+    }
     try {
       const status = await api.getDictationStatus(lang);
       if (!isMountedRef.current) return;
@@ -170,7 +176,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     } catch {
       /* ignore */
     }
-  }, [dictationSupported, inputRef, lang]);
+  }, [dictationSupported, inputRef, isOnline, lang]);
 
   const effectiveCategoryId = categoryOverride !== undefined ? categoryOverride : defaultCategoryId;
   const effectiveDueDate = dueDateOverride !== undefined ? dueDateOverride : defaultDueDate;
@@ -571,12 +577,21 @@ export const QuickAddBar = React.memo(function QuickAddBar({
             <button
               type="button"
               data-testid="quickadd-dictation-btn"
+              data-offline={!isOnline ? 'true' : 'false'}
               onClick={() => void handleTriggerWindowsDictation()}
-              aria-label={t.dictationButtonTitle}
-              title={t.dictationButtonTitle}
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--app-text-muted)] transition-colors ag-hover-crisp"
+              aria-label={isOnline ? t.dictationButtonTitle : t.dictationOfflineTooltip}
+              title={isOnline ? t.dictationButtonTitle : t.dictationOfflineTooltip}
+              className={`relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--app-text-muted)] transition-colors ag-hover-crisp ${
+                !isOnline ? 'opacity-55' : ''
+              }`}
             >
               <Mic className="h-4 w-4" />
+              {!isOnline && (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-1.5 bottom-1.5 h-1.5 w-1.5 rounded-full bg-amber-500 ring-1 ring-[var(--app-bg)]"
+                />
+              )}
             </button>
             <button
               type="button"

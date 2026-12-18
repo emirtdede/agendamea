@@ -872,6 +872,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Panduan pengetikan suara",
   "dictationGuideTitle": "Pengetikan Suara Windows",
   "dictationGuideDesc": "Bicara langsung ke kotak tugas menggunakan Pengetikan Suara Windows 11 (Win + H). Memerlukan koneksi internet dan Pengenalan Ucapan Daring Windows.",
+  "dictationOfflineTooltip": "Pengetikan suara memerlukan koneksi internet",
+  "dictationGuideOffline": "Tidak ada koneksi internet yang terdeteksi. Pengetikan Suara Windows 11 (Win + H) memerlukan koneksi internet aktif untuk mengubah ucapan menjadi teks.",
   "dictationGuidePrivacyOff": "Pengenalan Ucapan Daring saat ini dimatikan di Pengaturan Windows. Aktifkan sekali untuk menggunakan Pengetikan Suara.",
   "dictationGuidePrivacyOn": "Pengenalan Ucapan Daring diaktifkan di komputer ini. Klik mikrofon atau tekan Win + H kapan saja.",
   "dictationOpenSpeechSettings": "Buka Pengaturan Ucapan Windows",

@@ -872,6 +872,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Guia de escrita por voz",
   "dictationGuideTitle": "Escrita por voz do Windows",
   "dictationGuideDesc": "Fale diretamente para a caixa de tarefas utilizando a Escrita por voz do Windows 11 (Win + H). Requer uma ligação à Internet e o Reconhecimento de voz online do Windows.",
+  "dictationOfflineTooltip": "A escrita por voz requer ligação à Internet",
+  "dictationGuideOffline": "Nenhuma ligação à Internet detetada. A escrita por voz do Windows 11 (Win + H) requer uma ligação ativa à Internet para converter voz em texto.",
   "dictationGuidePrivacyOff": "O Reconhecimento de voz online está atualmente desativado nas Definições do Windows. Ative-o uma vez para utilizar a Escrita por voz.",
   "dictationGuidePrivacyOn": "O Reconhecimento de voz online está ativado neste PC. Clique no microfone ou prima Win + H a qualquer momento.",
   "dictationOpenSpeechSettings": "Abrir Definições de voz do Windows",

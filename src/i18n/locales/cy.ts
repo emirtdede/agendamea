@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Canllaw teipio llais",
   "dictationGuideTitle": "Teipio Llais Windows",
   "dictationGuideDesc": "Siaradwch yn uniongyrchol i'r blwch tasg gan ddefnyddio Teipio Llais Windows 11 (Win + H). Mae angen cysylltiad rhyngrwyd ac Adnabod Lleferydd Ar-lein Windows.",
+  "dictationOfflineTooltip": "Mae teipio llais angen cysylltiad rhyngrwyd",
+  "dictationGuideOffline": "Ni chanfuwyd cysylltiad rhyngrwyd. Mae Teipio Llais Windows 11 (Win + H) angen cysylltiad rhyngrwyd gweithredol i drosi lleferydd yn destun.",
   "dictationGuidePrivacyOff": "Mae Adnabod Lleferydd Ar-lein wedi'i ddiffodd ar hyn o bryd yng Ngosodiadau Windows. Galluogwch ef unwaith i ddefnyddio Teipio Llais.",
   "dictationGuidePrivacyOn": "Mae Adnabod Lleferydd Ar-lein wedi'i alluogi ar y cyfrifiadur hwn. Cliciwch y meicroffon neu pwyswch Win + H unrhyw bryd.",
   "dictationOpenSpeechSettings": "Agor Gosodiadau Lleferydd Windows",

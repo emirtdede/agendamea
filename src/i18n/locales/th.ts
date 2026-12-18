@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "คู่มือการพิมพ์ด้วยเสียง",
   "dictationGuideTitle": "การพิมพ์ด้วยเสียงของ Windows",
   "dictationGuideDesc": "พูดลงในช่องงานโดยตรงด้วยการพิมพ์ด้วยเสียงของ Windows 11 (Win + H) ต้องใช้การเชื่อมต่ออินเทอร์เน็ตและการรู้จำเสียงพูดออนไลน์ของ Windows",
+  "dictationOfflineTooltip": "การพิมพ์ด้วยเสียงต้องใช้การเชื่อมต่ออินเทอร์เน็ต",
+  "dictationGuideOffline": "ไม่พบการเชื่อมต่ออินเทอร์เน็ต การพิมพ์ด้วยเสียงของ Windows 11 (Win + H) ต้องใช้การเชื่อมต่ออินเทอร์เน็ตเพื่อแปลงเสียงพูดเป็นข้อความ",
   "dictationGuidePrivacyOff": "การรู้จำเสียงพูดออนไลน์ปิดอยู่ในขณะนี้ในการตั้งค่า Windows โปรดเปิดใช้งานหนึ่งครั้งเพื่อใช้การพิมพ์ด้วยเสียง",
   "dictationGuidePrivacyOn": "การรู้จำเสียงพูดออนไลน์เปิดใช้งานบนเครื่องนี้แล้ว คลิกไมโครโฟนหรือกด Win + H ได้ทุกเมื่อ",
   "dictationOpenSpeechSettings": "เปิดการตั้งค่าเสียงพูดของ Windows",

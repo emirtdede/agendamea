@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Äänikirjoituksen opas",
   "dictationGuideTitle": "Windows Äänikirjoitus",
   "dictationGuideDesc": "Puhu suoraan tehtäväkenttään Windows 11 -äänikirjoituksella (Win + H). Vaatii internetyhteyden ja Windowsin verkkopuheentunnistuksen.",
+  "dictationOfflineTooltip": "Puhekirjoitus vaatii internetyhteyden",
+  "dictationGuideOffline": "Internetyhteyttä ei havaittu. Windows 11 puhekirjoitus (Win + H) vaatii aktiivisen internetyhteyden puheen muuntamiseksi tekstiksi.",
   "dictationGuidePrivacyOff": "Verkkopuheentunnistus on tällä hetkellä pois käytöstä Windowsin asetuksissa. Ota se käyttöön kerran käyttääksesi äänikirjoitusta.",
   "dictationGuidePrivacyOn": "Verkkopuheentunnistus on käytössä tässä tietokoneessa. Napsauta mikrofonia tai paina Win + H milloin tahansa.",
   "dictationOpenSpeechSettings": "Avaa Windowsin puheasetukset",

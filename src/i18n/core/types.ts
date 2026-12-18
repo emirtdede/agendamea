@@ -919,6 +919,8 @@ export interface UiDictionary {
   dictationHelpButtonTitle: string;
   dictationGuideTitle: string;
   dictationGuideDesc: string;
+  dictationOfflineTooltip: string;
+  dictationGuideOffline: string;
   dictationGuidePrivacyOff: string;
   dictationGuidePrivacyOn: string;
   dictationOpenSpeechSettings: string;

@@ -872,6 +872,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Guide de la saisie vocale",
   "dictationGuideTitle": "Saisie vocale Windows",
   "dictationGuideDesc": "Dictez directement dans le champ de tâche avec la saisie vocale de Windows 11 (Win + H). Nécessite une connexion Internet et la reconnaissance vocale en ligne Windows.",
+  "dictationOfflineTooltip": "La saisie vocale nécessite une connexion Internet",
+  "dictationGuideOffline": "Aucune connexion Internet détectée. La saisie vocale Windows 11 (Win + H) nécessite une connexion Internet active pour transcrire la voix en texte.",
   "dictationGuidePrivacyOff": "La reconnaissance vocale en ligne est actuellement désactivée dans les paramètres Windows. Activez-la une fois pour utiliser la saisie vocale.",
   "dictationGuidePrivacyOn": "La reconnaissance vocale en ligne est activée sur cet ordinateur. Cliquez sur le microphone ou appuyez sur Win + H à tout moment.",
   "dictationOpenSpeechSettings": "Ouvrir les paramètres vocaux Windows",

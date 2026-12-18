@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Rakstīšanas ar balsi ceļvedis",
   "dictationGuideTitle": "Windows rakstīšana ar balsi",
   "dictationGuideDesc": "Runājiet tieši uzdevuma laukā, izmantojot Windows 11 rakstīšanu ar balsi (Win + H). Nepieciešams interneta savienojums un Windows tiešsaistes runas atpazīšana.",
+  "dictationOfflineTooltip": "Rakstīšanai ar balsi nepieciešams interneta savienojums",
+  "dictationGuideOffline": "Interneta savienojums nav konstatēts. Windows 11 rakstīšanai ar balsi (Win + H) nepieciešams aktīvs interneta savienojums runas pārvēršanai tekstā.",
   "dictationGuidePrivacyOff": "Tiešsaistes runas atpazīšana pašlaik ir izslēgta Windows iestatījumos. Iespējojiet to vienu reizi, lai izmantotu rakstīšanu ar balsi.",
   "dictationGuidePrivacyOn": "Tiešsaistes runas atpazīšana šajā datorā ir iespējota. Jebkurā laikā noklikšķiniet uz mikrofona vai nospiediet Win + H.",
   "dictationOpenSpeechSettings": "Atvērt Windows runas iestatījumus",

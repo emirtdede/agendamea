@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "راهنمای تایپ صوتی",
   "dictationGuideTitle": "تایپ صوتی Windows",
   "dictationGuideDesc": "با استفاده از تایپ صوتی Windows 11 (Win + H) مستقیماً در کادر کار صحبت کنید. به اتصال اینترنت و تشخیص گفتار آنلاین Windows نیاز دارد.",
+  "dictationOfflineTooltip": "تایپ صوتی به اتصال اینترنت نیاز دارد",
+  "dictationGuideOffline": "اتصال اینترنت شناسایی نشد. تایپ صوتی ویندوز ۱۱ (Win + H) برای تبدیل گفتار به متن به اتصال فعال اینترنت نیاز دارد.",
   "dictationGuidePrivacyOff": "تشخیص گفتار آنلاین در حال حاضر در تنظیمات Windows خاموش است. برای استفاده از تایپ صوتی، آن را یک بار فعال کنید.",
   "dictationGuidePrivacyOn": "تشخیص گفتار آنلاین در این رایانه فعال است. هر زمان روی میکروفون کلیک کنید یا Win + H را فشار دهید.",
   "dictationOpenSpeechSettings": "باز کردن تنظیمات گفتار Windows",

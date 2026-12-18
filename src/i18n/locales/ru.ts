@@ -872,6 +872,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Руководство по голосовому вводу",
   "dictationGuideTitle": "Голосовой ввод Windows",
   "dictationGuideDesc": "Диктуйте прямо в поле задачи с помощью Голосового ввода Windows 11 (Win + H). Требуется подключение к интернету и сетевое распознавание речи Windows.",
+  "dictationOfflineTooltip": "Для голосового ввода требуется подключение к интернету",
+  "dictationGuideOffline": "Подключение к интернету не обнаружено. Голосовой ввод Windows 11 (Win + H) требует активного подключения к интернету для преобразования речи в текст.",
   "dictationGuidePrivacyOff": "Сетевое распознавание речи сейчас отключено в Параметрах Windows. Включите его один раз, чтобы пользоваться голосовым вводом.",
   "dictationGuidePrivacyOn": "Сетевое распознавание речи включено на этом ПК. Нажмите на значок микрофона или клавиши Win + H в любое время.",
   "dictationOpenSpeechSettings": "Открыть параметры речи Windows",

@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Ses bilen ýazmak boýunça gollanma",
   "dictationGuideTitle": "Windows ses bilen ýazmak",
   "dictationGuideDesc": "Windows 11 ses bilen ýazmak (Win + H) funksiýasy arkaly göni ýumuş meýdanyna gepläň. Internet birikmesi we Windows onlaýn ses tanamasy talap edilýär.",
+  "dictationOfflineTooltip": "Ses bilen ýazmak üçin internet birikmesi gerek",
+  "dictationGuideOffline": "Internet birikmesi tapylmady. Windows 11 ses bilen ýazmak (Win + H) gepleşigi tekste öwürmek üçin işjeň internet birikmesini talap edýär.",
   "dictationGuidePrivacyOff": "Onlaýn ses tanamasy häzir Windows sazlamalarynda öçürilen. Ses bilen ýazmagy ulanmak üçin ony bir gezek açyň.",
   "dictationGuidePrivacyOn": "Bu kompýuterde onlaýn ses tanamasy açyk. Islendik wagt mikrofona basyň ýa-da Win + H düwmelerine basyň.",
   "dictationOpenSpeechSettings": "Windows ses sazlamalaryny aç",

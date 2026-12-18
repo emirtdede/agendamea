@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "વૉઇસ ટાઇપિંગ માર્ગદર્શિકા",
   "dictationGuideTitle": "Windows વૉઇસ ટાઇપિંગ",
   "dictationGuideDesc": "Windows 11 વૉઇસ ટાઇપિંગ (Win + H) નો ઉપયોગ કરીને સીધા કાર્ય બોક્સમાં બોલો. આ માટે ઇન્ટરનેટ કનેક્શન અને Windows ઑનલાઇન વાણી ઓળખ જરૂરી છે.",
+  "dictationOfflineTooltip": "વોઇસ ટાઇપિંગ માટે ઇન્ટરનેટ કનેક્શન જરૂરી છે",
+  "dictationGuideOffline": "કોઈ ઇન્ટરનેટ કનેક્શન મળ્યું નથી. Windows 11 વોઇસ ટાઇપિંગ (Win + H) બોલીને ટેક્સ્ટમાં ફેરવવા માટે સક્રિય ઇન્ટરનેટ કનેક્શન જરૂરી છે.",
   "dictationGuidePrivacyOff": "Windows સેટિંગ્સમાં હાલમાં ઑનલાઇન વાણી ઓળખ બંધ છે. વૉઇસ ટાઇપિંગ વાપરવા માટે તેને એક વાર સક્ષમ કરો.",
   "dictationGuidePrivacyOn": "આ કમ્પ્યુટર પર ઑનલાઇન વાણી ઓળખ સક્ષમ છે. ગમે ત્યારે માઇક્રોફોન પર ક્લિક કરો અથવા Win + H દબાવો.",
   "dictationOpenSpeechSettings": "Windows વાણી સેટિંગ્સ ખોલો",

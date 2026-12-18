@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Leiðbeiningar um raddslátt",
   "dictationGuideTitle": "Windows raddsláttur",
   "dictationGuideDesc": "Talaðu beint í verkefnareitinn með Windows 11 raddslætti (Win + H). Krefst nettengingar og raddgreiningar á netinu í Windows.",
+  "dictationOfflineTooltip": "Raddinnsláttur krefst nettengingar",
+  "dictationGuideOffline": "Engin nettenging fannst. Raddinnsláttur Windows 11 (Win + H) krefst virkrar nettengingar til að breyta tali í texta.",
   "dictationGuidePrivacyOff": "Raddgreining á netinu er sem stendur slökkt í stillingum Windows. Virkjaðu hana einu sinni til að nota raddslátt.",
   "dictationGuidePrivacyOn": "Raddgreining á netinu er virk á þessari tölvu. Smelltu á hljóðnemann eða ýttu á Win + H hvenær sem er.",
   "dictationOpenSpeechSettings": "Opna talstillingar Windows",

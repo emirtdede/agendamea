@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "ხმოვანი აკრეფის გზამკვლევი",
   "dictationGuideTitle": "Windows ხმოვანი აკრეფა",
   "dictationGuideDesc": "ისაუბრეთ პირდაპირ დავალების ველში Windows 11-ის ხმოვანი აკრეფის (Win + H) გამოყენებით. საჭიროებს ინტერნეტთან კავშირს და Windows-ის ონლაინ მეტყველების ამოცნობას.",
+  "dictationOfflineTooltip": "ხმოვანი აკრეფისთვის საჭიროა ინტერნეტთან კავშირი",
+  "dictationGuideOffline": "ინტერნეტთან კავშირი არ არის აღმოჩენილი. Windows 11 ხმოვანი აკრეფა (Win + H) საუბრის ტექსტად გადასაყვანად აქტიურ ინტერნეტს საჭიროებს.",
   "dictationGuidePrivacyOff": "ონლაინ მეტყველების ამოცნობა ამჟამად გამორთულია Windows-ის პარამეტრებში. ხმოვანი აკრეფის გამოსაყენებლად ჩართეთ იგი ერთხელ.",
   "dictationGuidePrivacyOn": "ონლაინ მეტყველების ამოცნობა ჩართულია ამ კომპიუტერზე. ნებისმიერ დროს დააჭირეთ მიკროფონს ან Win + H-ს.",
   "dictationOpenSpeechSettings": "Windows-ის მეტყველების პარამეტრების გახსნა",

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -327,5 +327,76 @@ describe('QuickAddBar (React 19 UI Contract)', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onStartDictation).toHaveBeenCalledTimes(1);
     delete window.agendameaWindow;
+  });
+
+  it('keeps mic visible with offline indicator & guide banner when offline and recovers live when back online', async () => {
+    const user = userEvent.setup();
+    const inputRef = React.createRef<HTMLInputElement>();
+    workspaceUiStore.setIsDictationGuideOpen(false);
+    const launchSpy = vi.spyOn(api, 'launchDictation').mockResolvedValue({
+      launched: true,
+      method: 'win_h',
+      onlineSpeechEnabled: true,
+    });
+    vi.spyOn(api, 'getDictationStatus').mockResolvedValue({
+      supportedForLocale: true,
+      isWindows: true,
+      onlineSpeechEnabled: true,
+      privacySettingsUri: 'ms-settings:privacy-speech',
+      languageSettingsUri: 'ms-settings:regionlanguage',
+      shortcutHint: 'Win + H',
+    });
+
+    const onlineGetter = vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(false);
+
+    try {
+      const { unmount } = render(
+        <I18nProvider lang="tr" onChangeLanguage={vi.fn()}>
+          <QuickAddBar
+            inputRef={inputRef}
+            categories={SAMPLE_CATEGORIES}
+            todayStr="2026-12-18"
+            defaultCategoryId={null}
+            defaultImportant={false}
+            defaultDueDate={null}
+            onAdd={vi.fn()}
+          />
+        </I18nProvider>,
+      );
+
+      const micBtn = screen.getByTestId('quickadd-dictation-btn');
+      expect(micBtn).toHaveAttribute('data-offline', 'true');
+      expect(micBtn).toHaveAttribute('title', 'Sesle yazma için internet bağlantısı gerekir');
+
+      // Clicking mic while offline opens the guide modal instead of throwing Windows Win+H error
+      await user.click(micBtn);
+      expect(workspaceUiStore.getState().isDictationGuideOpen).toBe(true);
+      expect(launchSpy).not.toHaveBeenCalled();
+
+      // Reconnect online live -> mic immediately becomes online and triggers launchDictation
+      onlineGetter.mockReturnValue(true);
+      act(() => {
+        window.dispatchEvent(new Event('online'));
+      });
+      expect(micBtn).toHaveAttribute('data-offline', 'false');
+      workspaceUiStore.setIsDictationGuideOpen(false);
+      await user.click(micBtn);
+      await waitFor(() => expect(launchSpy).toHaveBeenCalledWith('tr'));
+      unmount();
+
+      // DictationGuideModal shows the offline banner when offline while still keeping Start clickable
+      onlineGetter.mockReturnValue(false);
+      const onStart = vi.fn();
+      render(
+        <I18nProvider lang="tr" onChangeLanguage={vi.fn()}>
+          <DictationGuideModal onClose={vi.fn()} onStartDictation={onStart} />
+        </I18nProvider>,
+      );
+      expect(screen.getByTestId('dictation-offline-banner')).toBeInTheDocument();
+      await user.click(screen.getByTestId('dictation-guide-start-btn'));
+      expect(onStart).toHaveBeenCalledTimes(1);
+    } finally {
+      onlineGetter.mockRestore();
+    }
   });
 });

@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Guia d'escriptura per veu",
   "dictationGuideTitle": "Escriptura per veu de Windows",
   "dictationGuideDesc": "Parleu directament al quadre de tasques amb l'escriptura per veu de Windows 11 (Win + H). Requereix connexió a Internet i el reconeixement de veu en línia de Windows.",
+  "dictationOfflineTooltip": "L'escriptura per veu requereix connexió a Internet",
+  "dictationGuideOffline": "No s'ha detectat cap connexió a Internet. L'escriptura per veu de Windows 11 (Win + H) requereix una connexió activa a Internet per convertir la veu en text.",
   "dictationGuidePrivacyOff": "El reconeixement de veu en línia està desactivat actualment a la Configuració de Windows. Activeu-lo una vegada per utilitzar l'escriptura per veu.",
   "dictationGuidePrivacyOn": "El reconeixement de veu en línia està activat en aquest ordinador. Feu clic al micròfon o premeu Win + H en qualsevol moment.",
   "dictationOpenSpeechSettings": "Obre la configuració de veu de Windows",

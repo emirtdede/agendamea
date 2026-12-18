@@ -872,6 +872,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "語音輸入指南",
   "dictationGuideTitle": "Windows 語音輸入",
   "dictationGuideDesc": "使用 Windows 11 語音輸入 (Win + H) 直接對著任務框說話即可輸入。需要網際網路連線與 Windows 線上語音辨識功能。",
+  "dictationOfflineTooltip": "語音輸入需要網路連線",
+  "dictationGuideOffline": "未偵測到網路連線。Windows 11 語音輸入 (Win + H) 需要有效的網路連線才能將語音轉換為文字。",
   "dictationGuidePrivacyOff": "Windows 設定中的線上語音辨識目前處於關閉狀態。開啟一次即可使用語音輸入。",
   "dictationGuidePrivacyOn": "此電腦已啟用線上語音辨識。可隨時點擊麥克風或按 Win + H。",
   "dictationOpenSpeechSettings": "開啟 Windows 語音設定",

@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Průvodce hlasovým psaním",
   "dictationGuideTitle": "Hlasové psaní Windows",
   "dictationGuideDesc": "Mluvte přímo do pole úkolu pomocí hlasového psaní ve Windows 11 (Win + H). Vyžaduje připojení k internetu a online rozpoznávání řeči Windows.",
+  "dictationOfflineTooltip": "Hlasové psaní vyžaduje připojení k internetu",
+  "dictationGuideOffline": "Nebylo zjištěno žádné připojení k internetu. Hlasové psaní Windows 11 (Win + H) vyžaduje aktivní připojení k internetu pro převod řeči na text.",
   "dictationGuidePrivacyOff": "Online rozpoznávání řeči je momentálně v Nastavení Windows vypnuto. Chcete-li používat hlasové psaní, jednou jej zapněte.",
   "dictationGuidePrivacyOn": "Online rozpoznávání řeči je na tomto počítači zapnuto. Kdykoli klikněte na mikrofon nebo stiskněte Win + H.",
   "dictationOpenSpeechSettings": "Otevřít nastavení řeči Windows",

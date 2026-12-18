@@ -872,6 +872,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Mwongozo wa kuandika kwa sauti",
   "dictationGuideTitle": "Kuandika kwa Sauti kwa Windows",
   "dictationGuideDesc": "Zungumza moja kwa moja kwenye kisanduku cha kazi kwa kutumia Kuandika kwa Sauti kwa Windows 11 (Win + H). Inahitaji muunganisho wa intaneti na Utambuzi wa Sauti Mtandaoni wa Windows.",
+  "dictationOfflineTooltip": "Kuandika kwa sauti kunahitaji muunganisho wa intaneti",
+  "dictationGuideOffline": "Hakuna muunganisho wa intaneti uliogunduliwa. Kuandika kwa sauti kwenye Windows 11 (Win + H) kunahitaji intaneti inayofanya kazi kubadilisha sauti kuwa maandishi.",
   "dictationGuidePrivacyOff": "Utambuzi wa Sauti Mtandaoni umezimwa kwa sasa katika Mipangilio ya Windows. Uwashe mara moja ili utumie Kuandika kwa Sauti.",
   "dictationGuidePrivacyOn": "Utambuzi wa Sauti Mtandaoni umewashwa kwenye kompyuta hii. Bofya maikrofoni au bonyeza Win + H wakati wowote.",
   "dictationOpenSpeechSettings": "Fungua Mipangilio ya Sauti ya Windows",

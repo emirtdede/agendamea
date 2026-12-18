@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Gabay sa pagta-type gamit ang boses",
   "dictationGuideTitle": "Pagta-type Gamit ang Boses ng Windows",
   "dictationGuideDesc": "Direktang magsalita sa kahon ng gawain gamit ang Pagta-type Gamit ang Boses ng Windows 11 (Win + H). Nangangailangan ng koneksyon sa internet at Pagkilala ng Boses sa Internet ng Windows.",
+  "dictationOfflineTooltip": "Kailangan ng koneksyon sa internet ang voice typing",
+  "dictationGuideOffline": "Walang nakitang koneksyon sa internet. Kailangan ng Windows 11 Voice Typing (Win + H) ng aktibong koneksyon sa internet upang gawing teksto ang pananalita.",
   "dictationGuidePrivacyOff": "Kasalukuyang nakapatay ang Pagkilala ng Boses sa Internet sa Mga Setting ng Windows. Buksan ito nang isang beses upang magamit ang Pagta-type Gamit ang Boses.",
   "dictationGuidePrivacyOn": "Nakabukas ang Pagkilala ng Boses sa Internet sa kompyuter na ito. Pindutin ang mikropono o pindutin ang Win + H anumang oras.",
   "dictationOpenSpeechSettings": "Buksan ang Mga Setting ng Pagsasalita ng Windows",

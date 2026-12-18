@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "מדריך להקלדה קולית",
   "dictationGuideTitle": "הקלדה קולית של Windows",
   "dictationGuideDesc": "דבר ישירות אל תיבת המשימה באמצעות ההקלדה הקולית של Windows 11 (Win + H). נדרשים חיבור לאינטרנט וזיהוי דיבור מקוון של Windows.",
+  "dictationOfflineTooltip": "הקלדה קולית דורשת חיבור לאינטרנט",
+  "dictationGuideOffline": "לא זוהה חיבור לאינטרנט. הקלדה קולית של Windows 11 (Win + H) דורשת חיבור אינטרנט פעיל כדי להמיר דיבור לטקסט.",
   "dictationGuidePrivacyOff": "זיהוי דיבור מקוון כבוי כעת בהגדרות Windows. הפעל אותו פעם אחת כדי להשתמש בהקלדה קולית.",
   "dictationGuidePrivacyOn": "זיהוי דיבור מקוון מופעל במחשב זה. לחץ על המיקרופון או הקש Win + H בכל עת.",
   "dictationOpenSpeechSettings": "פתח את הגדרות הדיבור של Windows",

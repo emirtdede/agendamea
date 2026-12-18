@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Hướng dẫn nhập liệu bằng giọng nói",
   "dictationGuideTitle": "Nhập liệu bằng giọng nói của Windows",
   "dictationGuideDesc": "Nói trực tiếp vào ô công việc bằng tính năng Nhập liệu bằng giọng nói của Windows 11 (Win + H). Cần có kết nối internet và Nhận dạng giọng nói trực tuyến của Windows.",
+  "dictationOfflineTooltip": "Nhập bằng giọng nói cần có kết nối internet",
+  "dictationGuideOffline": "Không phát hiện kết nối internet. Nhập bằng giọng nói trên Windows 11 (Win + H) cần kết nối internet đang hoạt động để chuyển giọng nói thành văn bản.",
   "dictationGuidePrivacyOff": "Tính năng Nhận dạng giọng nói trực tuyến hiện đang tắt trong Cài đặt Windows. Hãy bật một lần để sử dụng Nhập liệu bằng giọng nói.",
   "dictationGuidePrivacyOn": "Tính năng Nhận dạng giọng nói trực tuyến đã được bật trên máy tính này. Nhấp vào micrô hoặc nhấn Win + H bất cứ lúc nào.",
   "dictationOpenSpeechSettings": "Mở Cài đặt giọng nói Windows",

@@ -872,6 +872,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Anleitung zur Spracheingabe",
   "dictationGuideTitle": "Windows-Spracheingabe",
   "dictationGuideDesc": "Sprechen Sie direkt über die Windows 11-Spracheingabe (Win + H) in das Aufgabenfeld. Erfordert eine Internetverbindung und die Online-Spracherkennung von Windows.",
+  "dictationOfflineTooltip": "Die Spracheingabe erfordert eine Internetverbindung",
+  "dictationGuideOffline": "Keine Internetverbindung erkannt. Die Windows 11 Spracheingabe (Win + H) benötigt eine aktive Internetverbindung, um Sprache in Text umzuwandeln.",
   "dictationGuidePrivacyOff": "Die Online-Spracherkennung ist derzeit in den Windows-Einstellungen deaktiviert. Aktivieren Sie sie einmalig, um die Spracheingabe zu nutzen.",
   "dictationGuidePrivacyOn": "Die Online-Spracherkennung ist auf diesem Computer aktiviert. Klicken Sie jederzeit auf das Mikrofon oder drücken Sie Win + H.",
   "dictationOpenSpeechSettings": "Windows-Spracheinstellungen öffnen",

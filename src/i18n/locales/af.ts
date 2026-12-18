@@ -872,6 +872,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Stemtikgids",
   "dictationGuideTitle": "Windows-stemtik",
   "dictationGuideDesc": "Praat direk in die taakkassie met Windows 11-stemtik (Win + H). Vereis 'n internetverbinding en Windows aanlyn spraakherkenning.",
+  "dictationOfflineTooltip": "Stemtik vereis 'n internetverbinding",
+  "dictationGuideOffline": "Geen internetverbinding opgespoor nie. Windows 11 Stemtik (Win + H) vereis 'n aktiewe internetverbinding om spraak na teks om te skakel.",
   "dictationGuidePrivacyOff": "Aanlyn spraakherkenning is tans in Windows-instellings afgeskakel. Aktiveer dit een keer om stemtik te gebruik.",
   "dictationGuidePrivacyOn": "Aanlyn spraakherkenning is op hierdie rekenaar geaktiveer. Klik die mikrofoon of druk enige tyd Win + H.",
   "dictationOpenSpeechSettings": "Maak Windows-spraakinstellings oop",

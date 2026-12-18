@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Ahots bidezko idazketaren gida",
   "dictationGuideTitle": "Windows ahots bidezko idazketa",
   "dictationGuideDesc": "Hitz egin zuzenean zereginaren koadroan Windows 11 ahots bidezko idazketa (Win + H) erabiliz. Interneteko konexioa eta Windows lineako ahots-ezagutza behar ditu.",
+  "dictationOfflineTooltip": "Ahots bidezko idazketak Interneteko konexioa behar du",
+  "dictationGuideOffline": "Ez da Interneteko konexiorik antzeman. Windows 11 ahots bidezko idazketak (Win + H) Interneteko konexio aktiboa behar du ahotsa testu bihurtzeko.",
   "dictationGuidePrivacyOff": "Lineako ahots-ezagutza desaktibatuta dago une honetan Windows ezarpenetan. Gaitu behin ahots bidezko idazketa erabiltzeko.",
   "dictationGuidePrivacyOn": "Lineako ahots-ezagutza gaituta dago ordenagailu honetan. Egin klik mikrofonoan edo sakatu Win + H edonoiz.",
   "dictationOpenSpeechSettings": "Ireki Windows ahots-ezarpenak",

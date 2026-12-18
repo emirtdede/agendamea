@@ -1031,6 +1031,9 @@ export const TR_DICTIONARY: UiDictionary = {
   dictationGuideTitle: 'Windows Sesle Yazma',
   dictationGuideDesc:
     'Windows 11 Sesle Yazma (Win + H) ile doğrudan görev kutusuna konuşarak yazabilirsiniz. İnternet bağlantısı ve Windows Çevrimiçi Konuşma Tanıma ayarının açık olması gerekir.',
+  dictationOfflineTooltip: 'Sesle yazma için internet bağlantısı gerekir',
+  dictationGuideOffline:
+    'İnternet bağlantısı algılanmadı. Windows 11 Sesle Yazma (Win + H) konuşmayı metne çevirmek için aktif internet bağlantısı gerektirir.',
   dictationGuidePrivacyOff:
     'Windows Ayarları içinde Çevrimiçi Konuşma Tanıma şu an kapalı. Sesle yazmayı kullanmak için bir kez etkinleştirin.',
   dictationGuidePrivacyOn:

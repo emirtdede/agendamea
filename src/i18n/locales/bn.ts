@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "ভয়েস টাইপিং নির্দেশিকা",
   "dictationGuideTitle": "Windows ভয়েস টাইপিং",
   "dictationGuideDesc": "Windows 11 ভয়েস টাইপিং (Win + H) ব্যবহার করে সরাসরি কাজের বাক্সে বলুন। এর জন্য ইন্টারনেট সংযোগ এবং Windows অনলাইন স্পিচ রিকগনিশন প্রয়োজন।",
+  "dictationOfflineTooltip": "ভয়েস টাইপিংয়ের জন্য ইন্টারনেট সংযোগ প্রয়োজন",
+  "dictationGuideOffline": "কোনো ইন্টারনেট সংযোগ পাওয়া যায়নি। Windows 11 ভয়েস টাইপিং (Win + H) কথাকে লেখায় রূপান্তর করতে সক্রিয় ইন্টারনেট সংযোগ প্রয়োজন।",
   "dictationGuidePrivacyOff": "Windows সেটিংসে অনলাইন স্পিচ রিকগনিশন বর্তমানে বন্ধ রয়েছে। ভয়েস টাইপিং ব্যবহার করতে এটি একবার চালু করুন।",
   "dictationGuidePrivacyOn": "এই কম্পিউটারে অনলাইন স্পিচ রিকগনিশন চালু রয়েছে। যেকোনো সময় মাইক্রোফোনে ক্লিক করুন বা Win + H চাপুন।",
   "dictationOpenSpeechSettings": "Windows স্পিচ সেটিংস খুলুন",

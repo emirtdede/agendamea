@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Səslə yazma bələdçisi",
   "dictationGuideTitle": "Windows Səslə Yazma",
   "dictationGuideDesc": "Windows 11 Səslə Yazma (Win + H) funksiyasından istifadə edərək birbaşa tapşırıq qutusuna danışın. İnternet bağlantısı və Windows Onlayn Nitq Tanıma tələb olunur.",
+  "dictationOfflineTooltip": "Səslə yazmaq üçün internet bağlantısı tələb olunur",
+  "dictationGuideOffline": "İnternet bağlantısı aşkar edilmədi. Windows 11 Səslə Yazma (Win + H) nitqi mətnə çevirmək üçün aktiv internet bağlantısı tələb edir.",
   "dictationGuidePrivacyOff": "Onlayn Nitq Tanıma hazırda Windows Tənzimləmələrində söndürülüb. Səslə Yazmadan istifadə etmək üçün onu bir dəfə aktivləşdirin.",
   "dictationGuidePrivacyOn": "Onlayn Nitq Tanıma bu kompüterdə aktivdir. İstənilən vaxt mikrofona klikləyin və ya Win + H düymələrini basın.",
   "dictationOpenSpeechSettings": "Windows Nitq Tənzimləmələrini aç",

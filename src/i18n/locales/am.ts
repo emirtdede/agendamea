@@ -872,6 +872,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "በድምፅ መጻፍ መመሪያ",
   "dictationGuideTitle": "Windows በድምፅ መጻፍ",
   "dictationGuideDesc": "Windows 11 በድምፅ መጻፍን (Win + H) በመጠቀም በቀጥታ ወደ ተግባር ሳጥኑ ይናገሩ። የበይነመረብ ግንኙነት እና የWindows የመስመር ላይ የንግግር ማወቂያን ይፈልጋል።",
+  "dictationOfflineTooltip": "በድምጽ መጻፍ የበይነመረብ ግንኙነት ይፈልጋል",
+  "dictationGuideOffline": "ምንም የበይነመረብ ግንኙነት አልተገኘም። Windows 11 በድምጽ መጻፍ (Win + H) ንግግርን ወደ ጽሑፍ ለመቀየር ንቁ የበይነመረብ ግንኙነት ይፈልጋል።",
   "dictationGuidePrivacyOff": "የመስመር ላይ የንግግር ማወቂያ በአሁኑ ጊዜ በWindows ቅንብሮች ውስጥ ጠፍቷል። በድምፅ መጻፍን ለመጠቀም አንድ ጊዜ ያብሩት።",
   "dictationGuidePrivacyOn": "የመስመር ላይ የንግግር ማወቂያ በዚህ ኮምፒውተር ላይ ነቅቷል። ማይክሮፎኑን ጠቅ ያድርጉ ወይም በማንኛውም ጊዜ Win + H ይጫኑ።",
   "dictationOpenSpeechSettings": "የWindows ንግግር ቅንብሮችን ክፈት",

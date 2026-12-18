@@ -872,6 +872,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Handleiding voor spraaktypen",
   "dictationGuideTitle": "Windows Spraaktypen",
   "dictationGuideDesc": "Spreek rechtstreeks in het taakvak met Windows 11 Spraaktypen (Win + H). Vereist een internetverbinding en Windows Online spraakherkenning.",
+  "dictationOfflineTooltip": "Spraakgestuurd typen vereist een internetverbinding",
+  "dictationGuideOffline": "Geen internetverbinding gedetecteerd. Windows 11 spraakgestuurd typen (Win + H) vereist een actieve internetverbinding om spraak om te zetten in tekst.",
   "dictationGuidePrivacyOff": "Online spraakherkenning is momenteel uitgeschakeld in Windows-instellingen. Schakel dit eenmalig in om Spraaktypen te gebruiken.",
   "dictationGuidePrivacyOn": "Online spraakherkenning is ingeschakeld op deze pc. Klik op de microfoon of druk op elk moment op Win + H.",
   "dictationOpenSpeechSettings": "Windows-spraakinstellingen openen",

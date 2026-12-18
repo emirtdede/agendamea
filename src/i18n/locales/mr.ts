@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "व्हॉइस टायपिंग मार्गदर्शक",
   "dictationGuideTitle": "Windows व्हॉइस टायपिंग",
   "dictationGuideDesc": "Windows 11 व्हॉइस टायपिंग (Win + H) वापरून कार्य बॉक्समध्ये थेट बोला. यासाठी इंटरनेट कनेक्शन आणि Windows ऑनलाइन वाचा ओळख आवश्यक आहे.",
+  "dictationOfflineTooltip": "व्हॉइस टायपिंगसाठी इंटरनेट कनेक्शन आवश्यक आहे",
+  "dictationGuideOffline": "इंटरनेट कनेक्शन आढळले नाही. बोलणे मजकुरात रूपांतरित करण्यासाठी Windows 11 व्हॉइस टायपिंगला (Win + H) सक्रिय इंटरनेट कनेक्शन आवश्यक आहे.",
   "dictationGuidePrivacyOff": "Windows सेटिंग्जमध्ये ऑनलाइन वाचा ओळख सध्या बंद आहे. व्हॉइस टायपिंग वापरण्यासाठी ती एकदा सुरू करा.",
   "dictationGuidePrivacyOn": "या संगणकावर ऑनलाइन वाचा ओळख सुरू आहे. कधीही मायक्रोफोनवर क्लिक करा किंवा Win + H दाबा.",
   "dictationOpenSpeechSettings": "Windows वाचा सेटिंग्ज उघडा",

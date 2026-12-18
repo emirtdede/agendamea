@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Ձայնային մուտքագրման ուղեցույց",
   "dictationGuideTitle": "Windows ձայնային մուտքագրում",
   "dictationGuideDesc": "Խոսեք ուղղակիորեն առաջադրանքի դաշտում Windows 11 ձայնային մուտքագրման միջոցով (Win + H)։ Անհրաժեշտ է ինտերնետ կապ և Windows առցանց խոսքի ճանաչում։",
+  "dictationOfflineTooltip": "Ձայնային մուտքագրման համար անհրաժեշտ է ինտերնետ կապ",
+  "dictationGuideOffline": "Ինտերնետ կապ չի հայտնաբերվել։ Windows 11 ձայնային մուտքագրումը (Win + H) խոսքը տեքստի վերածելու համար պահանջում է ակտիվ ինտերնետ կապ։",
   "dictationGuidePrivacyOff": "Առցանց խոսքի ճանաչումը ներկայումս անջատված է Windows կարգավորումներում։ Միացրեք այն մեկ անգամ՝ ձայնային մուտքագրումից օգտվելու համար։",
   "dictationGuidePrivacyOn": "Առցանց խոսքի ճանաչումը միացված է այս համակարգչում։ Սեղմեք խոսափողի վրա կամ սեղմեք Win + H ցանկացած պահի։",
   "dictationOpenSpeechSettings": "Բացել Windows խոսքի կարգավորումները",

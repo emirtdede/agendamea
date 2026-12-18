@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "ਆਵਾਜ਼ ਰਾਹੀਂ ਟਾਈਪਿੰਗ ਗਾਈਡ",
   "dictationGuideTitle": "Windows ਆਵਾਜ਼ ਰਾਹੀਂ ਟਾਈਪਿੰਗ",
   "dictationGuideDesc": "Windows 11 ਆਵਾਜ਼ ਰਾਹੀਂ ਟਾਈਪਿੰਗ (Win + H) ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਸਿੱਧੇ ਕੰਮ ਵਾਲੇ ਬਾਕਸ ਵਿੱਚ ਬੋਲੋ। ਇਸ ਲਈ ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਅਤੇ Windows ਔਨਲਾਈਨ ਬੋਲੀ ਪਛਾਣ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ।",
+  "dictationOfflineTooltip": "ਵੌਇਸ ਟਾਈਪਿੰਗ ਲਈ ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਲੋੜੀਂਦਾ ਹੈ",
+  "dictationGuideOffline": "ਕੋਈ ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਨਹੀਂ ਮਿਲਿਆ। Windows 11 ਵੌਇਸ ਟਾਈਪਿੰਗ (Win + H) ਨੂੰ ਬੋਲੀ ਨੂੰ ਟੈਕਸਟ ਵਿੱਚ ਬਦਲਣ ਲਈ ਸਰਗਰਮ ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਦੀ ਲੋੜ ਹੈ।",
   "dictationGuidePrivacyOff": "Windows ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਔਨਲਾਈਨ ਬੋਲੀ ਪਛਾਣ ਫ਼ਿਲਹਾਲ ਬੰਦ ਹੈ। ਆਵਾਜ਼ ਰਾਹੀਂ ਟਾਈਪਿੰਗ ਵਰਤਣ ਲਈ ਇਸਨੂੰ ਇੱਕ ਵਾਰ ਚਾਲੂ ਕਰੋ।",
   "dictationGuidePrivacyOn": "ਇਸ ਪੀਸੀ ਉੱਤੇ ਔਨਲਾਈਨ ਬੋਲੀ ਪਛਾਣ ਚਾਲੂ ਹੈ। ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਉੱਤੇ ਕਲਿੱਕ ਕਰੋ ਜਾਂ ਕਿਸੇ ਵੀ ਸਮੇਂ Win + H ਦਬਾਓ।",
   "dictationOpenSpeechSettings": "Windows ਬੋਲੀ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ",

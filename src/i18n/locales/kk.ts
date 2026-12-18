@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Дауыспен теру нұсқаулығы",
   "dictationGuideTitle": "Windows дауыспен теру",
   "dictationGuideDesc": "Windows 11 дауыспен теру (Win + H) арқылы тапсырма өрісіне тікелей сөйлеңіз. Интернет байланысы және Windows онлайн сөйлеуді тану қызметі қажет.",
+  "dictationOfflineTooltip": "Дауыспен теру үшін интернет байланысы қажет",
+  "dictationGuideOffline": "Интернет байланысы анықталмады. Windows 11 дауыспен теру (Win + H) сөйлеуді мәтінге айналдыру үшін белсенді интернет байланысын қажет етеді.",
   "dictationGuidePrivacyOff": "Қазір Windows параметрлерінде онлайн сөйлеуді тану өшірулі тұр. Дауыспен теруді пайдалану үшін оны бір рет қосыңыз.",
   "dictationGuidePrivacyOn": "Бұл компьютерде онлайн сөйлеуді тану қосулы. Кез келген уақытта микрофонды басыңыз немесе Win + H пернелерін қолданыңыз.",
   "dictationOpenSpeechSettings": "Windows сөйлеу параметрлерін ашу",

@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Häälsisestuse juhend",
   "dictationGuideTitle": "Windowsi häälsisestus",
   "dictationGuideDesc": "Rääkige otse ülesande kasti, kasutades Windows 11 häälsisestust (Win + H). Nõuab internetiühendust ja Windowsi võrgukõnetuvastust.",
+  "dictationOfflineTooltip": "Häälsisestus vajab internetiühendust",
+  "dictationGuideOffline": "Internetiühendust ei tuvastatud. Windows 11 häälsisestus (Win + H) vajab kõne tekstiks teisendamiseks aktiivset internetiühendust.",
   "dictationGuidePrivacyOff": "Võrgukõnetuvastus on Windowsi seadetes praegu välja lülitatud. Häälsisestuse kasutamiseks lubage see üks kord.",
   "dictationGuidePrivacyOn": "Võrgukõnetuvastus on selles arvutis lubatud. Klõpsake igal ajal mikrofoni või vajutage Win + H.",
   "dictationOpenSpeechSettings": "Ava Windowsi kõneseaded",

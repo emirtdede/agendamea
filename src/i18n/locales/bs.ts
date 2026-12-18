@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Vodič za glasovno kucanje",
   "dictationGuideTitle": "Windows glasovno kucanje",
   "dictationGuideDesc": "Govorite direktno u polje za zadatak koristeći Windows 11 glasovno kucanje (Win + H). Zahtijeva internetsku vezu i Windows prepoznavanje govora na mreži.",
+  "dictationOfflineTooltip": "Glasovno kucanje zahtijeva internetsku vezu",
+  "dictationGuideOffline": "Nije otkrivena internetska veza. Windows 11 glasovno kucanje (Win + H) zahtijeva aktivnu internetsku vezu za pretvaranje govora u tekst.",
   "dictationGuidePrivacyOff": "Prepoznavanje govora na mreži je trenutno isključeno u Windows postavkama. Uključite ga jednom da biste koristili glasovno kucanje.",
   "dictationGuidePrivacyOn": "Prepoznavanje govora na mreži je uključeno na ovom računaru. Kliknite na mikrofon ili pritisnite Win + H u bilo kojem trenutku.",
   "dictationOpenSpeechSettings": "Otvori Windows postavke govora",

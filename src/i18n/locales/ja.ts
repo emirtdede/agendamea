@@ -872,6 +872,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "音声入力ガイド",
   "dictationGuideTitle": "Windows 音声入力",
   "dictationGuideDesc": "Windows 11 の音声入力 (Win + H) を使ってタスク欄に直接話しかけられます。インターネット接続と Windows オンライン音声認識が必要です。",
+  "dictationOfflineTooltip": "音声入力にはインターネット接続が必要です",
+  "dictationGuideOffline": "インターネット接続が検出されませんでした。Windows 11 音声入力 (Win + H) で音声をテキストに変換するにはインターネット接続が必要です。",
   "dictationGuidePrivacyOff": "現在、Windows の設定でオンライン音声認識がオフになっています。音声入力を使用するには、一度有効にしてください。",
   "dictationGuidePrivacyOn": "このコンピューターではオンライン音声認識が有効になっています。いつでもマイクをクリックするか Win + H を押して使えます。",
   "dictationOpenSpeechSettings": "Windows 音声認識の設定を開く",

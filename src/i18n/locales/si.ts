@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "හඬින් ටයිප් කිරීමේ මාර්ගෝපදේශය",
   "dictationGuideTitle": "Windows හඬින් ටයිප් කිරීම",
   "dictationGuideDesc": "Windows 11 හඬින් ටයිප් කිරීම (Win + H) භාවිතයෙන් කාර්ය කොටුවට කෙලින්ම කතා කරන්න. අන්තර්ජාල සම්බන්ධතාවක් සහ Windows සබැඳි කථන හඳුනාගැනීම අවශ්‍ය වේ.",
+  "dictationOfflineTooltip": "හඬ ටයිප් කිරීම සඳහා අන්තර්ජාල සම්බන්ධතාව අවශ්‍යයි",
+  "dictationGuideOffline": "අන්තර්ජාල සම්බන්ධතාවක් හමු නොවීය. Windows 11 හඬ ටයිප් කිරීම (Win + H) කථනය පෙළ බවට පත් කිරීමට සක්‍රීය අන්තර්ජාල සම්බන්ධතාවක් අවශ්‍ය වේ.",
   "dictationGuidePrivacyOff": "Windows සැකසුම් තුළ සබැඳි කථන හඳුනාගැනීම දැනට අක්‍රිය කර ඇත. හඬින් ටයිප් කිරීම භාවිතා කිරීමට එය වරක් සක්‍රිය කරන්න.",
   "dictationGuidePrivacyOn": "මෙම පරිගණකයේ සබැඳි කථන හඳුනාගැනීම සක්‍රිය කර ඇත. ඕනෑම වේලාවක මයික්‍රෆෝනය ක්ලික් කරන්න හෝ Win + H ඔබන්න.",
   "dictationOpenSpeechSettings": "Windows කථන සැකසුම් විවෘත කරන්න",

@@ -883,6 +883,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "Водич за гласовно куцање",
   "dictationGuideTitle": "Windows гласовно куцање",
   "dictationGuideDesc": "Говорите директно у поље за задатак користећи Windows 11 гласовно куцање (Win + H). Потребна је интернет веза и укључено Windows препознавање говора на мрежи.",
+  "dictationOfflineTooltip": "Гласовно куцање захтева интернет везу",
+  "dictationGuideOffline": "Интернет веза није откривена. Гласовно куцање у оперативном систему Windows 11 (Win + H) захтева активну интернет везу за претварање говора у текст.",
   "dictationGuidePrivacyOff": "Препознавање говора на мрежи је тренутно искључено у Windows подешавањима. Укључите га једном да бисте користили гласовно куцање.",
   "dictationGuidePrivacyOn": "Препознавање говора на мрежи је укључено на овом рачунару. Кликните на микрофон или притисните Win + H у било ком тренутку.",
   "dictationOpenSpeechSettings": "Отвори Windows подешавања говора",

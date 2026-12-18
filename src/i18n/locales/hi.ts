@@ -872,6 +872,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "वॉइस टाइपिंग मार्गदर्शिका",
   "dictationGuideTitle": "Windows वॉइस टाइपिंग",
   "dictationGuideDesc": "Windows 11 वॉइस टाइपिंग (Win + H) का उपयोग करके सीधे कार्य बॉक्स में बोलें। इसके लिए इंटरनेट कनेक्शन और Windows ऑनलाइन वाक् पहचान आवश्यक है।",
+  "dictationOfflineTooltip": "वॉइस टाइपिंग के लिए इंटरनेट कनेक्शन आवश्यक है",
+  "dictationGuideOffline": "कोई इंटरनेट कनेक्शन नहीं मिला। Windows 11 वॉइस टाइपिंग (Win + H) को बोलकर लिखने के लिए सक्रिय इंटरनेट कनेक्शन की आवश्यकता होती है।",
   "dictationGuidePrivacyOff": "Windows सेटिंग्स में वर्तमान में ऑनलाइन वाक् पहचान बंद है। वॉइस टाइपिंग का उपयोग करने के लिए इसे एक बार सक्षम करें।",
   "dictationGuidePrivacyOn": "इस कंप्यूटर पर ऑनलाइन वाक् पहचान सक्षम है। कभी भी माइक्रोफ़ोन पर क्लिक करें या Win + H दबाएं।",
   "dictationOpenSpeechSettings": "Windows वाक् सेटिंग्स खोलें",

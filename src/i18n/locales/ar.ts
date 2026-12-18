@@ -872,6 +872,8 @@ export const dict: UiDictionary = {
   "dictationHelpButtonTitle": "دليل الكتابة بالصوت",
   "dictationGuideTitle": "الكتابة بالصوت في Windows",
   "dictationGuideDesc": "تحدّث مباشرة في مربع المهمة باستخدام ميزة الكتابة بالصوت في Windows 11 (Win + H). تتطلب اتصالاً بالإنترنت والتعرف على الكلام عبر الإنترنت في Windows.",
+  "dictationOfflineTooltip": "تتطلب الكتابة بالصوت اتصالا بالإنترنت",
+  "dictationGuideOffline": "لم يتم اكتشاف اتصال بالإنترنت. تتطلب الكتابة بالصوت في Windows 11 (Win + H) اتصالا نشطا بالإنترنت لتحويل الكلام إلى نص.",
   "dictationGuidePrivacyOff": "التعرف على الكلام عبر الإنترنت متوقف حالياً في إعدادات Windows. فعّله مرة واحدة لاستخدام الكتابة بالصوت.",
   "dictationGuidePrivacyOn": "التعرف على الكلام عبر الإنترنت مفعّل على هذا الكمبيوتر. انقر على الميكروفون أو اضغط على Win + H في أي وقت.",
   "dictationOpenSpeechSettings": "فتح إعدادات الكلام في Windows",
