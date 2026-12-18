@@ -42,6 +42,66 @@ fn replace_ascii_case_insensitive(haystack: &str, needle: &str, replacement: &st
     out
 }
 
+fn redact_user_segment_after(haystack: &str, marker: &str, case_insensitive: bool) -> String {
+    if marker.is_empty() || haystack.len() < marker.len() {
+        return haystack.to_string();
+    }
+    let search_buf = if case_insensitive {
+        haystack.to_ascii_lowercase()
+    } else {
+        haystack.to_string()
+    };
+    let needle = if case_insensitive {
+        marker.to_ascii_lowercase()
+    } else {
+        marker.to_string()
+    };
+    if search_buf.len() != haystack.len() {
+        return haystack.to_string();
+    }
+
+    let mut out = String::with_capacity(haystack.len());
+    let mut cursor = 0;
+    while let Some(rel) = search_buf[cursor..].find(&needle) {
+        let abs = cursor + rel;
+        let seg_start = abs + marker.len();
+        out.push_str(&haystack[cursor..seg_start]);
+        let rest = &haystack[seg_start..];
+        let seg_len = rest
+            .find(|c: char| {
+                matches!(
+                    c,
+                    '\\' | '/'
+                        | ' '
+                        | '\t'
+                        | '\r'
+                        | '\n'
+                        | '"'
+                        | '\''
+                        | ':'
+                        | ';'
+                        | ','
+                        | ')'
+                        | ']'
+                )
+            })
+            .unwrap_or(rest.len());
+        let segment = &rest[..seg_len];
+        if !segment.is_empty()
+            && !segment.eq_ignore_ascii_case("Public")
+            && !segment.eq_ignore_ascii_case("Default")
+            && segment != "<redacted>"
+        {
+            out.push_str("<redacted>");
+        } else {
+            out.push_str(segment);
+        }
+        cursor = seg_start + seg_len;
+    }
+    out.push_str(&haystack[cursor..]);
+    out
+}
+
 pub fn redact_sensitive(raw: &str) -> String {
     let mut out = raw.to_string();
     if let Ok(profile) = std::env::var("USERPROFILE")
@@ -63,6 +123,10 @@ pub fn redact_sensitive(raw: &str) -> String {
             replace_ascii_case_insensitive(&out, &format!("/Users/{user}/"), "/Users/<redacted>/");
         out = replace_ascii_case_insensitive(&out, &format!("/home/{user}/"), "/home/<redacted>/");
     }
+    // Also redact arbitrary user profile path segments regardless of current OS account
+    out = redact_user_segment_after(&out, "\\Users\\", true);
+    out = redact_user_segment_after(&out, "/Users/", true);
+    out = redact_user_segment_after(&out, "/home/", false);
     out
 }
 

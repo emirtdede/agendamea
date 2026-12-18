@@ -110,23 +110,29 @@ mod tests {
     #[test]
     fn serialized_errors_sanitize_db_io_and_redact_paths() {
         let db_err = AppError::Database(
-            "SQLITE_CORRUPT in C:\\Users\\emir\\AppData\\Roaming\\agendamea\\agendamea.db"
+            "SQLITE_CORRUPT in C:\\Users\\alice\\AppData\\Roaming\\vellium-tasks\\vellium-tasks.db"
                 .to_string(),
         );
         let db_json = serde_json::to_value(&db_err).unwrap();
         assert_eq!(db_json["code"], "DATABASE_ERROR");
         assert_eq!(db_json["message"], "Database operation failed.");
 
-        let io_err = AppError::Io("Access denied: C:\\Users\\emir\\secret.txt".to_string());
+        let io_err = AppError::Io("Access denied: C:\\Users\\alice\\secret.txt".to_string());
         let io_json = serde_json::to_value(&io_err).unwrap();
         assert_eq!(io_json["code"], "IO_ERROR");
         assert_eq!(io_json["message"], "File system operation failed.");
 
         let internal_err = AppError::Internal(
-            "Failed reading C:\\Users\\emir\\AppData\\Roaming\\agendamea\\model.gguf".to_string(),
+            "Failed reading C:\\Users\\alice\\AppData\\Roaming\\vellium-tasks\\backup.json"
+                .to_string(),
         );
         let int_json = serde_json::to_value(&internal_err).unwrap();
         assert_eq!(int_json["code"], "INTERNAL_ERROR");
-        assert!(!int_json["message"].as_str().unwrap().contains("emir"));
+        let msg = int_json["message"].as_str().unwrap();
+        assert!(!msg.contains("alice"), "path username leaked: {msg}");
+        assert!(
+            msg.contains("<redacted>"),
+            "expected redaction marker: {msg}"
+        );
     }
 }
