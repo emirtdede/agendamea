@@ -619,7 +619,7 @@ pub fn apply_window_taskbar_icon_and_identity(win: &tauri::WebviewWindow, ico_pa
                 let pv_id = PROPVARIANT::from(APP_USER_MODEL_ID);
                 let _ = props.SetValue(&PKEY_AppUserModel_ID, &pv_id);
 
-                let pv_name = PROPVARIANT::from("Agendamea");
+                let pv_name = PROPVARIANT::from("Vellium Tasks");
                 let _ = props.SetValue(&PKEY_AppUserModel_RelaunchDisplayNameResource, &pv_name);
 
                 if let Some(ref exe) = exe_path {

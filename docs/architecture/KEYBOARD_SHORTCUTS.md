@@ -1,12 +1,12 @@
 # Keyboard Shortcuts & Accessibility (`v2.0.0`)
 
-Agendamea supports full keyboard-driven planning and accessible navigation across all views and modals. All global and in-app shortcuts can be customized interactively in **Settings -> Keyboard Shortcuts** (with live key testing and JSON export). All workspace hotkeys are automatically suppressed while **App PIN / Password Lock** is active.
+Vellium Tasks supports full keyboard-driven planning and accessible navigation across all views and modals. All global and in-app shortcuts can be customized interactively in **Settings -> Keyboard Shortcuts** (with live key testing and JSON export). All workspace hotkeys are automatically suppressed while **App PIN / Password Lock** is active.
 
 ## Default Shortcuts
 
 | Shortcut                | Action                                                                                                                                           |
 | :---------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Ctrl + Alt + N`        | Global OS Quick Add (opens Agendamea and focuses new task bar; auto-fallback on OS conflict)                                                     |
+| `Ctrl + Alt + N`        | Global OS Quick Add (opens Vellium Tasks and focuses new task bar; auto-fallback on OS conflict)                                                 |
 | `Ctrl + K` / `Cmd + K`  | Open Spotlight Command Palette (search tasks, switch views/tabs, quick-create task, lock app)                                                    |
 | `/`                     | Focus sidebar search input (automatically opens sidebar on narrow viewports)                                                                     |
 | `N`                     | Focus the Quick Add task input bar                                                                                                               |
@@ -29,4 +29,4 @@ Agendamea supports full keyboard-driven planning and accessible navigation acros
 
 - Soft-deleting a task or category triggers a **12-second Undo toast** with `role="status"`.
 - Hovering over or focusing the Undo toast pauses the auto-dismiss timer until the pointer or focus leaves.
-- All interactive controls include localized `aria-label` / `title` attributes, visible focus rings, High Contrast & Reduced Motion support, and RTL layout mirroring for right-to-left Arabic (`ar`).
+- All interactive controls include localized `aria-label` / `title` attributes, visible focus rings, High Contrast & Reduced Motion support, and RTL layout mirroring for right-to-left locales (`ar`, `fa`, `he`, `ur`).

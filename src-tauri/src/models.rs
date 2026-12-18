@@ -352,7 +352,7 @@ pub struct TrayLabels {
 impl Default for TrayLabels {
     fn default() -> Self {
         Self {
-            open_label: "Open Agendamea".to_string(),
+            open_label: "Open Vellium Tasks".to_string(),
             new_task_label: "New Task".to_string(),
             today_label: Some("Today".to_string()),
             important_label: Some("Important".to_string()),

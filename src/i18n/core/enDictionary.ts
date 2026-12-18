@@ -387,45 +387,6 @@ export const EN_DICTIONARY: UiDictionary = {
     'Also reset app preferences to defaults (theme, icon, notifications, backup)',
   resetDataConfirmButton: 'Yes, Reset Everything',
   resetDataDoneToast: 'All data cleared. Clean start ready.',
-  settingsTabAi: 'Local AI & Dictation',
-  aiSectionSubtitle:
-    'On-device local models (Apache 2.0 / MIT), chunked hybrid RAG search, and taskbar voice dictation.',
-  aiHardwareCardTitle: 'Hardware Profile',
-  aiHardwareRescanButton: 'Rescan',
-  aiTierRecommendedBadge: 'Recommended for your PC',
-  aiTierLightTitle: 'Light (CPU / Low RAM)',
-  aiTierLightDesc: 'For 4-8 GB RAM or iGPU: fast Whisper Base + Qwen3 0.6B + E5 Small.',
-  aiTierMediumTitle: 'Medium (Balanced)',
-  aiTierMediumDesc: 'For 12-16 GB RAM or 4-6 GB VRAM: Whisper Small + Qwen3 4B + E5 Small.',
-  aiTierStrongTitle: 'Strong (GPU / RTX / RX)',
-  aiTierStrongDesc:
-    'For 16+ GB RAM and 8+ GB VRAM: Whisper Large v3 Turbo + Qwen3 8B + Qwen3 Embed.',
-  aiExternalOllamaTitle: 'External Local Engine (Ollama / LM Studio)',
-  aiExternalOllamaDesc:
-    'Reuse existing Ollama or LM Studio models already installed on this PC with 0 MB extra download.',
-  aiExternalDetectedBadge: '0 MB · Detected',
-  aiModelsSectionTitle: 'Local Models (Optional Downloads)',
-  aiModelDownloadButton: 'Download',
-  aiModelCancelButton: 'Cancel',
-  aiModelDeleteButton: 'Delete',
-  aiDeleteAllModelsButton: 'Delete All Models',
-  aiModelInstalledBadge: 'Verified',
-  aiModelNotInstalledBadge: 'Not Downloaded',
-  aiModelDownloadingLabel: 'Downloading',
-  aiVoiceControlsTitle: 'Voice & Dictation Settings',
-  aiVoiceShortcutLabel: 'Global Dictation Shortcut',
-  aiVoiceAutoStopLabel: 'Auto-stop after silence',
-  aiVoiceTtsToggleLabel: 'Read answers aloud',
-  aiVoiceTtsVoiceLabel: 'System Voice',
-  aiVoiceTestOverlayButton: 'Test Dictation Overlay',
-  aiVoiceTrayGuideTitle: 'Background Dictation Ready',
-  aiVoiceTrayGuideDesc:
-    'Enable Minimize to Tray + Launch at Startup in one click so dictation works even when the main window is closed.',
-  aiVoiceEnableTrayButton: 'Enable Tray + Startup',
-  aiPrivacyBadgeText:
-    'Voice and AI run privately on your computer; your data never leaves your device.',
-  aiRagReindexButton: 'Rebuild RAG Index',
-  aiRagChunksLabel: 'Indexed Chunks',
   overlayPreparingLabel: 'Preparing microphone...',
   overlayListeningLabel: 'Listening...',
   overlayProcessingLabel: 'Processing...',
@@ -438,24 +399,6 @@ export const EN_DICTIONARY: UiDictionary = {
   overlaySpeechPackHint: 'Open Windows Speech settings (ms-settings:speech)',
   overlayTryAgainLabel: 'Listen Again',
   overlayTrayMenuDictate: 'Voice Dictation (Ctrl+Alt+D)',
-  aiVoiceMicLabel: 'Microphone',
-  aiVoiceMicDefaultOption: 'System Default',
-  aiVoiceMicRefreshButton: 'Refresh',
-  aiVoiceMicTestButton: 'Test Mic',
-  aiVoiceMicStopTestButton: 'Stop Test',
-  aiVoiceNoiseSuppressionLabel: 'Noise Suppression & Voice Filter',
-  aiVoiceNoiseSuppressionDesc:
-    'Filters fan, keyboard, and ambient room noise so dictation stops reliably when you finish speaking.',
-  aiVoiceSensitivityLabel: 'Voice Sensitivity',
-  aiVoiceSensitivityAuto: 'Auto (Adaptive)',
-  aiVoiceSensitivityLow: 'Low (Noisy Room)',
-  aiVoiceSensitivityMedium: 'Medium (Balanced)',
-  aiVoiceSensitivityHigh: 'High (Quiet Room)',
-  aiExternalModelLabel: 'Active Server Model',
-  aiExternalModelAutoOption: 'Auto (First detected model)',
-  aiExternalModelCustomPlaceholder: 'Custom model name (e.g. qwen3:8b)...',
-  aiExternalOfflineHint:
-    'Ollama (11434) or LM Studio (1234) appears offline. Vellium Tasks will auto-detect the model once you start the server.',
   overlayNoSpeechHint:
     'No speech detected. Check your microphone selection or noise filter and try again.',
   shortcutRecordPrompt: 'Press keys...',
@@ -525,37 +468,6 @@ export const EN_DICTIONARY: UiDictionary = {
   ctxRename: 'Rename',
   ctxDeleteSubtask: 'Delete Subtask',
   ctxCopiedToast: 'Copied to clipboard.',
-  aiVoiceNeuralEngineBadge: 'RNNoise + Silero VAD v5',
-  aiVoiceChimeLabel: 'Dictation Ready Sound',
-  aiVoiceChimeSoft: 'Soft Chime',
-  aiVoiceChimeCrystal: 'Crystal Bell',
-  aiVoiceChimeStudio: 'Studio Tone',
-  aiVoiceChimeMinimal: 'Minimal Pop',
-  aiVoiceChimeNone: 'Silent (Off)',
-  aiVoiceTtsStyleLabel: 'Voice Tone & Speed',
-  aiVoiceTtsStyleNatural: 'Natural (Balanced)',
-  aiVoiceTtsStyleCrisp: 'Fast Assistant',
-  aiVoiceTtsStyleCalm: 'Calm & Deep',
-  aiVoiceTtsStyleBright: 'Bright & Warm',
-  aiVoiceTtsStyleStudio: 'Clear & Slow',
-  aiVoiceTtsPreviewButton: 'Preview Voice',
-  aiVoiceTtsStopPreviewButton: 'Stop',
-  aiVoiceTtsPreviewSample:
-    'Hello, I am your Vellium Tasks voice assistant. Your tasks for today are ready.',
-  aiVoicePiperSectionTitle: 'Local Neural Voices (Female / Male - Piper ONNX)',
-  aiVoicePiperSectionDesc:
-    'Download optional offline natural female and male voice packs with one click (~60 MB, MIT / CC0).',
-  aiVoiceGenderFemale: 'Female',
-  aiVoiceGenderMale: 'Male',
-  aiVoicePiperActiveBadge: 'Active Voice',
-  aiVoicePiperSelectButton: 'Use',
-  aiVoicePiperGroupLabel: 'Local Neural Voices (Female / Male)',
-  aiVoiceSystemGroupLabel: 'Windows System Voices (OneCore)',
-
-  aiHardwareGpuVramLabel: 'GPU / VRAM',
-  aiHardwareIgpuCpuLabel: 'iGPU / CPU',
-  aiHardwareDiskLabel: 'Disk',
-  aiHardwareMemoryWarningBadge: 'Low RAM/VRAM!',
 
   // v1.1.0 100/100 Settings, Docs & About Expansion
   aboutBadgeLanguagesCount: '73 Languages',
@@ -591,10 +503,6 @@ export const EN_DICTIONARY: UiDictionary = {
   accessibilityStrongFocusTitle: 'Strong Keyboard Focus Ring',
   accessibilityZoomDecrease: 'Decrease zoom level',
   accessibilityZoomIncrease: 'Increase zoom level',
-  aiExternalBaseUrlLabel: 'Custom Server URL',
-  aiOpenModelsFolderButton: 'Open Models Folder',
-  aiVoiceDictationLangAuto: 'Auto-detect (English, Turkish & 70+ languages)',
-  aiVoiceDictationLangLabel: 'Dictation Recognition Language',
   appearanceDensityComfortable: 'Comfortable',
   appearanceDensityCompact: 'Compact',
   appearanceDensityLabel: 'Task List Density',
@@ -627,7 +535,6 @@ export const EN_DICTIONARY: UiDictionary = {
   docsApiExportDesc: 'Download workspace export in JSON, CSV, Markdown, or iCalendar format',
   docsApiImportDesc: 'Restore or import a validated JSON backup payload atomically',
   docsApiMcpDesc: 'MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0 endpoint',
-  docsApiRagDesc: 'Run hybrid SQLite FTS5 + vector RRF semantic task search',
   docsApiSectionDesc:
     'Vellium Tasks exposes a local-only loopback REST API and Server-Sent Events stream for scripts and integrations.',
   docsApiSectionTitle: 'Local REST API & Live Events (SSE)',
@@ -742,28 +649,6 @@ export const EN_DICTIONARY: UiDictionary = {
   updateStoreManagedDesc:
     'Automatic updates and package integrity for this edition are managed directly by Microsoft Store.',
   updateStoreManagedTitle: 'Managed by Microsoft Store',
-  changelogV110Item1:
-    'On-Device Local AI, Hybrid RAG (FTS5 + Vector RRF) and Offline Neural Voice Dictation (RNNoise WASM + Silero VAD v5 + Piper VITS ONNX TTS).',
-  changelogV110Item2:
-    'Hardware auto-profiling with 3 Apache 2.0/MIT local tiers plus zero-download External Engine support (Ollama / LM Studio).',
-  changelogV110Item3:
-    'Notification Center with preset profiles, Quiet Hours, Daily Digest, lead times, and per-event channel controls.',
-  changelogV110Item4:
-    'Full keyboard shortcut customization with live conflict detection, OS registration status, and deep Settings search.',
-  changelogV110Item5:
-    'Universal right-click context menus, multi-format export/import (JSON, CSV, Markdown, iCalendar, AES-256-GCM encrypted backups), and backup snapshot history.',
-  changelogV110Item6:
-    'Frameless 640x420 monochrome Windows Setup and Uninstaller supporting all 73 languages with RTL mirroring.',
-  changelogV100Item1:
-    '3-way workspace views: List, Kanban Board, and Calendar Planner with drag-and-drop.',
-  changelogV100Item2:
-    'Headless terminal CLI (ag / agenda / agendamea) and 23-tool MCP 2025-11-25 server for Claude, Cursor, Windsurf, and VS Code.',
-  changelogV100Item3:
-    'Headless webhook daemon (ag serve), bi-directional HMAC-SHA256 webhooks, and live SSE refresh.',
-  changelogV100Item4:
-    'Zero-cost multi-cloud folder sync (OneDrive, Google Drive, iCloud Drive, Dropbox) with 15-day rolling snapshots.',
-  changelogV100Item5:
-    'Self-healing SQLite WAL storage, Trash with undo toast, 20 solid colors, 24 gradients, custom HEX creator, dynamic app icons, and 73 languages.',
   colorHueLabel: 'Hue',
   colorBlack: 'Black',
   colorGray: 'Gray',
@@ -779,17 +664,9 @@ export const EN_DICTIONARY: UiDictionary = {
   cloudCustomFolderLabel: 'Custom Folder',
   calendarPrevMonth: 'Previous month',
   calendarNextMonth: 'Next month',
-  sttErrorInvalidAudio: 'Invalid audio data.',
-  sttErrorTooShort: 'Recording is too short (minimum 0.5s).',
-  sttErrorModelMissing: 'Speech recognition model is not downloaded yet.',
-  sttErrorUnavailable: 'Speech recognition engine is currently unavailable.',
-  sttErrorFailed: 'Speech transcription failed. Please try again.',
-  settingsTabAutomation: 'Automation & Developer',
   accessibilitySectionSubtitle:
     'Scale the interface, boost contrast, reduce motion, and improve keyboard focus.',
   shortcutsGlobalSectionTitle: 'System-Wide Global Shortcuts',
-  aiSubTabVoice: 'Voice & Dictation',
-  aiSubTabEngine: 'AI Engine & Models',
   dataDangerZoneTitle: 'Danger Zone',
   generalLanguageChangeButton: 'Change',
   welcomeOptionalBadge: 'Optional',
@@ -805,18 +682,6 @@ export const EN_DICTIONARY: UiDictionary = {
   welcomeFocusComfortTitle: 'Comfortable Reading & System Tray',
   welcomeFocusComfortDesc:
     'Adjust zoom, fonts, and list density, and keep Vellium Tasks ready quietly in your tray.',
-  welcomeAiTitle: 'Voice Dictation & On-Device AI',
-  welcomeAiDesc:
-    'Speak naturally to create or find tasks and listen to notes. Runs privately on your PC only if you turn it on.',
-  welcomeAiVoiceTitle: 'Hands-Free Voice Dictation',
-  welcomeAiVoiceDesc:
-    'Press the shortcut from any screen to add tasks or ask about today; audio stays on your PC.',
-  welcomeAiReadAloudTitle: 'Read Notes Aloud & Smart Search',
-  welcomeAiReadAloudDesc:
-    'Listen to long notes with system or natural voices, and search your tasks by meaning.',
-  welcomeAiZeroDownloadTitle: 'Zero Forced Downloads',
-  welcomeAiZeroDownloadDesc:
-    'Optional local models stay uninstalled until you choose them, or connect your existing Ollama / LM Studio.',
   welcomePowerTitle: 'Optional Automation & Power Tools',
   welcomePowerDesc:
     'Keep Vellium Tasks simple, or unlock extra ways to connect your favorite tools whenever you need them.',
@@ -844,51 +709,6 @@ export const EN_DICTIONARY: UiDictionary = {
   cmdPaletteActionToggleTheme: 'Toggle light / dark mode',
   cmdPaletteActiveBadge: 'Active',
   cmdPaletteTriggerLabel: 'Quick search',
-  aiQuickSetupNeededToast:
-    'Complete the one-click setup first to use voice dictation. Opening settings.',
-  aiOneClickHeroTitle: 'One-Click AI & Voice Dictation Setup',
-  aiOneClickHeroDesc:
-    'Press one button to automatically download and configure everything needed for voice dictation and the smart assistant. Zero technical setup required.',
-  aiOneClickReadyTitle: 'AI & Voice Dictation Ready to Use',
-  aiOneClickReadyDesc:
-    'All voice and AI components are installed and active on your computer. Use them anytime offline.',
-  aiOneClickReadyBadge: 'Ready',
-  aiOneClickNotReadyBadge: 'Setup Needed',
-  aiOneClickPendingBadge: 'Not Installed',
-  aiOneClickAdvancedButton: 'Advanced Models',
-  aiOneClickFeatureDictation: 'Voice Dictation (Speak-to-Text)',
-  aiOneClickFeatureAssistant: 'AI Assistant',
-  aiOneClickFeatureSearch: 'Smart Note Search',
-  aiOneClickTierFastTitle: 'Fast Pack',
-  aiOneClickTierFastDesc: 'Small download, runs smoothly on any computer.',
-  aiOneClickTierBalancedTitle: 'Balanced Pack',
-  aiOneClickTierBalancedDesc: 'Ideal balance for everyday English and Turkish use.',
-  aiOneClickTierBestTitle: 'High Quality',
-  aiOneClickTierBestDesc: 'Highest speech and reasoning accuracy for stronger PCs.',
-  aiOneClickRecommendedShort: 'Recommended',
-  aiOneClickStatusDownloading: 'Downloading required files...',
-  aiOneClickStatusConfiguring: 'Configuring automatically...',
-  aiOneClickStatusWarming: 'Preparing voice and AI engine...',
-  aiOneClickPreparingHint: 'Everything activates automatically once setup finishes.',
-  aiOneClickSetupButton: 'Install & Ready in One Click',
-  aiOneClickReverifyButton: 'Verify & Refresh Setup',
-  aiOneClickWarmupButton: 'Warm Up Engine Now',
-  aiOneClickWarmupDone: 'Speech engine is loaded in memory and ready for instant dictation.',
-  aiOneClickOfflineNote: 'Runs 100% offline and privately on your PC once installed.',
-  aiModelActivateButton: 'Use',
-  aiLiveTestSectionTitle: 'Live Test Area',
-  aiLiveTestDictationTitle: 'Speak & Test Dictation',
-  aiLiveTestDictationDesc:
-    'Click the button and speak in English or Turkish to see clean text right away.',
-  aiLiveTestSetupFirstHint: 'Complete the one-click setup above first to test this feature.',
-  aiLiveTestStartDictation: 'Speak & Try',
-  aiLiveTestStopDictation: 'Stop Recording',
-  aiLiveTestAddAsTask: 'Add as Task',
-  aiLiveTestTaskAdded: 'Task added',
-  aiLiveTestAskTitle: 'Try the AI Assistant Now',
-  aiLiveTestAskDesc: 'Ask a question about your tasks or try a sample command.',
-  aiLiveTestAskPlaceholder: 'e.g. What tasks do I have today?',
-  aiLiveTestAskButton: 'Ask',
   settingsTabUserGuide: 'User Guide',
   guideHeroTitle: 'How to Use Vellium Tasks',
   guideHeroDesc:
@@ -1028,52 +848,6 @@ export const EN_DICTIONARY: UiDictionary = {
   dataExportMoreLabel: 'Additional Export Formats & Encrypted Backup',
   trashAutoPurgeTooltip:
     'Automatically removes old Trash items permanently once the chosen retention period passes.',
-  aiOneClickInfoTooltip:
-    'One-click setup automatically downloads and verifies all 3 local models needed for dictation, AI assistant, and smart search.',
-  aiProfileGroupGpu: 'With GPU',
-  aiProfileGroupCpu: 'No GPU (CPU)',
-  aiProfileGroupCustom: 'Custom Profile',
-  aiProfileGroupTooltip:
-    'PCs with a dedicated GPU run larger models quickly; CPU profiles deliver smooth performance without a discrete GPU.',
-  aiProfileCpuLightTitle: 'Light (CPU)',
-  aiProfileCpuLightDesc: '4 GB+ RAM · Smallest download for fast dictation and core task help.',
-  aiProfileCpuBalancedTitle: 'Balanced (CPU)',
-  aiProfileCpuBalancedDesc:
-    '8 GB+ RAM · Higher English and Turkish accuracy on CPU-only computers.',
-  aiProfileGpuVeryWeakTitle: 'Very Light GPU',
-  aiProfileGpuVeryWeakDesc: '2 GB VRAM · Fast, lightweight bundle for entry-level graphics cards.',
-  aiProfileGpuWeakTitle: 'Light GPU',
-  aiProfileGpuWeakDesc: '4 GB VRAM · Balanced daily dictation and responsive local assistant.',
-  aiProfileGpuBalancedTitle: 'Balanced GPU',
-  aiProfileGpuBalancedDesc:
-    '6 GB VRAM · Stronger natural-language understanding and clean dictation.',
-  aiProfileGpuStrongTitle: 'Strong GPU',
-  aiProfileGpuStrongDesc: '8 GB VRAM · High-accuracy speech recognition and deep note search.',
-  aiProfileGpuUltraTitle: 'Ultra GPU',
-  aiProfileGpuUltraDesc:
-    '12 GB+ VRAM · Highest language intelligence and studio-grade dictation quality.',
-  aiCustomProfileTitle: 'Build Your Custom Profile',
-  aiCustomProfileGuide:
-    'To ensure everything works properly, select 1 model from each of the 3 required categories below.',
-  aiCustomRoleSttTitle: '1. Speech Recognition (STT)',
-  aiCustomRoleLlmTitle: '2. Language Model (LLM)',
-  aiCustomRoleEmbedTitle: '3. Smart Search (Embedding)',
-  aiRoleSttTooltip: 'Converts spoken audio from your microphone into text completely offline.',
-  aiRoleLlmTooltip:
-    'Understands natural-language task commands, extracts dates/priorities, and answers questions.',
-  aiRoleEmbedTooltip: 'Enables fast meaning-based search across all your tasks and notes.',
-  aiCustomSelectPlaceholder: 'Select a model...',
-  aiCustomSelectedCount: 'selected',
-  aiCustomMissingHint: 'Select 1 model in all 3 categories before starting setup.',
-  aiVoiceDictationLangTooltip:
-    'Auto-detect recognizes English, Turkish, and 70+ languages; locking one language speeds up recognition.',
-  aiVoiceNoiseTooltip:
-    'Filters fan, keyboard, and ambient noise so silence detection stops dictation reliably.',
-  aiVoiceAutoStopTooltip:
-    'How long to wait in silence after you finish speaking before stopping dictation automatically.',
-  aiVoiceSensitivityTooltip: 'Choose High in quiet rooms and Low or Auto in noisier environments.',
-  aiLiveTestTooltip:
-    'Tests here are safe and read-only; your task list is never changed unless you add a task.',
   ctxDuplicateTask: 'Duplicate Task',
   ctxDuplicatedToast: 'Task duplicated.',
   ctxPriorityPrefix: 'Priority',

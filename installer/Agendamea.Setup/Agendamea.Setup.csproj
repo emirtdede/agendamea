@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Agendamea.Setup</AssemblyName>
+    <AssemblyTitle>Vellium Tasks Setup</AssemblyTitle>
     <RootNamespace>Agendamea.Setup</RootNamespace>
     <Version>2.0.0</Version>
     <FileVersion>2.0.0.0</FileVersion>

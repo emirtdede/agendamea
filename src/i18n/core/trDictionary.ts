@@ -392,45 +392,6 @@ export const TR_DICTIONARY: UiDictionary = {
     'Uygulama ayarlarını da varsayılana döndür (tema, ikon, bildirimler, yedekleme)',
   resetDataConfirmButton: 'Evet, Tümünü Sıfırla',
   resetDataDoneToast: 'Tüm veriler sıfırlandı. Temiz başlangıç hazır.',
-  settingsTabAi: 'Yapay Zeka ve Dikte',
-  aiSectionSubtitle:
-    'Cihaz içi yerel modeller (Apache 2.0 / MIT), hibrit RAG arama ve görev çubuğu üstü sesli dikte.',
-  aiHardwareCardTitle: 'Sistem Donanım Profili',
-  aiHardwareRescanButton: 'Yeniden Tara',
-  aiTierRecommendedBadge: 'Sisteminiz için önerilen',
-  aiTierLightTitle: 'Hafif (Zayıf / CPU)',
-  aiTierLightDesc: '4-8 GB RAM veya iGPU için hızlı Whisper Base + Qwen3 0.6B + E5 Small.',
-  aiTierMediumTitle: 'Orta (Dengeli)',
-  aiTierMediumDesc: '12-16 GB RAM veya 4-6 GB VRAM için Whisper Small + Qwen3 4B + E5 Small.',
-  aiTierStrongTitle: 'Güçlü (GPU / RTX / RX)',
-  aiTierStrongDesc:
-    '16+ GB RAM ve 8+ GB VRAM için Whisper Large v3 Turbo + Qwen3 8B + Qwen3 Embed.',
-  aiExternalOllamaTitle: 'Harici Yerel Sunucu (Ollama / LM Studio)',
-  aiExternalOllamaDesc:
-    'Bilgisayarınızdaki mevcut Ollama veya LM Studio modellerini 0 MB ek indirmeyle kullanın.',
-  aiExternalDetectedBadge: '0 MB · Algılandı',
-  aiModelsSectionTitle: 'Yerel Modeller (İsteğe Bağlı İndirme)',
-  aiModelDownloadButton: 'İndir',
-  aiModelCancelButton: 'İptal',
-  aiModelDeleteButton: 'Sil',
-  aiDeleteAllModelsButton: 'Tüm Modelleri Sil',
-  aiModelInstalledBadge: 'Doğrulandı',
-  aiModelNotInstalledBadge: 'İndirilmedi',
-  aiModelDownloadingLabel: 'İndiriliyor',
-  aiVoiceControlsTitle: 'Ses ve Dikte Ayarları',
-  aiVoiceShortcutLabel: 'Global Dikte Kısayolu',
-  aiVoiceAutoStopLabel: 'Konuşma bitince otomatik durdur',
-  aiVoiceTtsToggleLabel: 'Yanıtları sesli oku',
-  aiVoiceTtsVoiceLabel: 'Ses Paketi',
-  aiVoiceTestOverlayButton: 'Dikte Balonunu Test Et',
-  aiVoiceTrayGuideTitle: 'Arka Planda Kesintisiz Dikte',
-  aiVoiceTrayGuideDesc:
-    'Pencereyi kapattığınızda kısayolun çalışması için Sistem Tepsisinde Bekle + Başlangıçta Aç modunu tek tıkla etkinleştirin.',
-  aiVoiceEnableTrayButton: 'Tepsi + Başlangıç Modunu Aç',
-  aiPrivacyBadgeText:
-    'Ses ve yapay zeka tamamen bilgisayarınızda çalışır; verileriniz cihazınızdan çıkmaz.',
-  aiRagReindexButton: 'RAG İndeksini Yenile',
-  aiRagChunksLabel: 'İndeksli Parça',
   overlayPreparingLabel: 'Mikrofon hazırlanıyor...',
   overlayListeningLabel: 'Dinliyorum...',
   overlayProcessingLabel: 'İşleniyor...',
@@ -443,24 +404,6 @@ export const TR_DICTIONARY: UiDictionary = {
   overlaySpeechPackHint: 'Windows ses paketi ayarlarını aç (ms-settings:speech)',
   overlayTryAgainLabel: 'Tekrar Dinle',
   overlayTrayMenuDictate: 'Sesli Dikte (Ctrl+Alt+D)',
-  aiVoiceMicLabel: 'Mikrofon',
-  aiVoiceMicDefaultOption: 'Sistem Varsayılanı',
-  aiVoiceMicRefreshButton: 'Yenile',
-  aiVoiceMicTestButton: 'Mikrofonu Test Et',
-  aiVoiceMicStopTestButton: 'Testi Durdur',
-  aiVoiceNoiseSuppressionLabel: 'Gürültü Engelleme ve Ses Filtresi',
-  aiVoiceNoiseSuppressionDesc:
-    'Arka plan fan, klavye ve ortam gürültüsünü filtreleyerek diktenin sessizlikte güvenilir şekilde durmasını sağlar.',
-  aiVoiceSensitivityLabel: 'Ses Algılama Hassasiyeti',
-  aiVoiceSensitivityAuto: 'Otomatik (Uyarlanabilir)',
-  aiVoiceSensitivityLow: 'Düşük (Gürültülü Ortam)',
-  aiVoiceSensitivityMedium: 'Orta (Dengeli)',
-  aiVoiceSensitivityHigh: 'Yüksek (Sessiz Ortam)',
-  aiExternalModelLabel: 'Aktif Sunucu Modeli',
-  aiExternalModelAutoOption: 'Otomatik (İlk algılanan model)',
-  aiExternalModelCustomPlaceholder: 'Özel model adı (ör. qwen3:8b)...',
-  aiExternalOfflineHint:
-    'Ollama (11434) veya LM Studio (1234) şu an kapalı görünüyor. Sunucuyu başlattığınızda Vellium Tasks modeli otomatik algılar.',
   overlayNoSpeechHint:
     'Ses algılanmadı. Mikrofon seçiminizi veya gürültü filtresini kontrol edip tekrar deneyin.',
   shortcutRecordPrompt: 'Tuşlara basın...',
@@ -529,37 +472,6 @@ export const TR_DICTIONARY: UiDictionary = {
   ctxRename: 'Yeniden Adlandır',
   ctxDeleteSubtask: 'Alt Görevi Sil',
   ctxCopiedToast: 'Panoya kopyalandı.',
-  aiVoiceNeuralEngineBadge: 'RNNoise + Silero VAD v5',
-  aiVoiceChimeLabel: 'Dikte Başlangıç Sesi',
-  aiVoiceChimeSoft: 'Yumuşak Çan',
-  aiVoiceChimeCrystal: 'Kristal Melodi',
-  aiVoiceChimeStudio: 'Stüdyo Tonu',
-  aiVoiceChimeMinimal: 'Minimal Tık',
-  aiVoiceChimeNone: 'Sessiz (Kapalı)',
-  aiVoiceTtsStyleLabel: 'Ses Tonu ve Hız',
-  aiVoiceTtsStyleNatural: 'Doğal (Dengeli)',
-  aiVoiceTtsStyleCrisp: 'Hızlı Asistan',
-  aiVoiceTtsStyleCalm: 'Sakin ve Derin',
-  aiVoiceTtsStyleBright: 'Canlı ve Sıcak',
-  aiVoiceTtsStyleStudio: 'Net ve Yavaş',
-  aiVoiceTtsPreviewButton: 'Sesi Dinle',
-  aiVoiceTtsStopPreviewButton: 'Durdur',
-  aiVoiceTtsPreviewSample:
-    'Merhaba, ben Vellium Tasks sesli asistanınız. Bugünkü görevleriniz hazır.',
-  aiVoicePiperSectionTitle: 'Yerel Neural Sesler (Kadın / Erkek - Piper ONNX)',
-  aiVoicePiperSectionDesc:
-    'İnternetsiz çalışan doğal kadın ve erkek ses paketlerini tek tıkla indirip kullanın (~60 MB, MIT / CC0).',
-  aiVoiceGenderFemale: 'Kadın',
-  aiVoiceGenderMale: 'Erkek',
-  aiVoicePiperActiveBadge: 'Aktif Ses',
-  aiVoicePiperSelectButton: 'Seç',
-  aiVoicePiperGroupLabel: 'Yerel Neural Sesler (Kadın / Erkek)',
-  aiVoiceSystemGroupLabel: 'Windows Sistem Sesleri (OneCore)',
-
-  aiHardwareGpuVramLabel: 'GPU / VRAM',
-  aiHardwareIgpuCpuLabel: 'Dahili GPU / CPU',
-  aiHardwareDiskLabel: 'Disk',
-  aiHardwareMemoryWarningBadge: 'Yetersiz RAM/VRAM!',
 
   // v1.1.0 100/100 Settings, Docs & About Expansion
   aboutBadgeLanguagesCount: '73 Dil',
@@ -595,10 +507,6 @@ export const TR_DICTIONARY: UiDictionary = {
   accessibilityStrongFocusTitle: 'Güçlü Klavye Odak Halkası',
   accessibilityZoomDecrease: 'Yakınlaştırmayı azalt',
   accessibilityZoomIncrease: 'Yakınlaştırmayı artır',
-  aiExternalBaseUrlLabel: 'Özel Sunucu Adresi',
-  aiOpenModelsFolderButton: 'Model Klasörünü Aç',
-  aiVoiceDictationLangAuto: 'Otomatik algıla (Türkçe, İngilizce ve 70+ dil)',
-  aiVoiceDictationLangLabel: 'Dikte Algılama Dili',
   appearanceDensityComfortable: 'Rahat',
   appearanceDensityCompact: 'Kompakt',
   appearanceDensityLabel: 'Görev Listesi Yoğunluğu',
@@ -630,7 +538,6 @@ export const TR_DICTIONARY: UiDictionary = {
   docsApiExportDesc: 'Çalışma alanını JSON, CSV, Markdown veya iCalendar biçiminde indirir',
   docsApiImportDesc: 'Doğrulanmış JSON yedek dosyasını atomik olarak geri yükler',
   docsApiMcpDesc: 'MCP 2025-11-25 Streamable HTTP JSON-RPC 2.0 uç noktası',
-  docsApiRagDesc: 'SQLite FTS5 + vektör RRF hibrit anlamsal görev araması çalıştırır',
   docsApiSectionDesc:
     'Vellium Tasks, yerel betikler ve otomasyonlar için yalnızca 127.0.0.1 üzerinde çalışan REST API ve SSE akışı sunar.',
   docsApiSectionTitle: 'Yerel REST API ve Canlı Olaylar (SSE)',
@@ -747,28 +654,6 @@ export const TR_DICTIONARY: UiDictionary = {
   updateStoreManagedDesc:
     'Bu sürümün otomatik güncellemeleri ve paket bütünlüğü doğrudan Microsoft Store tarafından yönetilir.',
   updateStoreManagedTitle: 'Microsoft Store Tarafından Yönetilir',
-  changelogV110Item1:
-    'Cihaz içi Yerel Yapay Zeka, Hibrit RAG (FTS5 + Vektör RRF) ve Çevrimdışı Nöral Sesli Dikte (RNNoise WASM + Silero VAD v5 + Piper VITS ONNX TTS).',
-  changelogV110Item2:
-    'Otomatik donanım profilleme ile 3 Apache 2.0/MIT yerel kademesi ve sıfır indirmeli Harici Motor desteği (Ollama / LM Studio).',
-  changelogV110Item3:
-    'Hazır profiller, Sessiz Saatler, Günlük Özet, önceden hatırlatma süresi ve olay bazlı kanal kontrollü Bildirim Merkezi.',
-  changelogV110Item4:
-    'Anlık çakışma algılamalı klavye kısayol özelleştirme, işletim sistemi kayıt durumu ve Ayarlar içi derin arama.',
-  changelogV110Item5:
-    'Evrensel sağ tık menüleri, çoklu format dışa/içe aktarma (JSON, CSV, Markdown, iCalendar, AES-256-GCM şifreli yedek) ve yedek geçmişi.',
-  changelogV110Item6:
-    '73 dil ve RTL destekli çerçevesiz 640x420 monokrom Windows Kurulum ve Kaldırıcı.',
-  changelogV100Item1:
-    'Sürükle-bırak destekli 3 çalışma görünümü: Liste, Kanban Panosu ve Takvim Planlayıcı.',
-  changelogV100Item2:
-    'Başlıksız terminal CLI (ag / agenda / agendamea) ve Claude, Cursor, Windsurf, VS Code için 23 araçlı MCP 2025-11-25 sunucusu.',
-  changelogV100Item3:
-    'Başlıksız webhook servisi (ag serve), çift yönlü HMAC-SHA256 webhooklar ve canlı SSE senkronizasyonu.',
-  changelogV100Item4:
-    '15 günlük yedek geçmişli sıfır maliyetli çoklu bulut klasör eşitleme (OneDrive, Google Drive, iCloud Drive, Dropbox).',
-  changelogV100Item5:
-    'Kendi kendini onaran SQLite WAL depolama, geri alınabilir Çöp Kutusu, 20 düz renk, 24 gradyan, özel HEX oluşturucu, dinamik uygulama ikonları ve 73 dil.',
   colorHueLabel: 'Renk tonu',
   colorBlack: 'Siyah',
   colorGray: 'Gri',
@@ -784,17 +669,9 @@ export const TR_DICTIONARY: UiDictionary = {
   cloudCustomFolderLabel: 'Özel Klasör',
   calendarPrevMonth: 'Önceki ay',
   calendarNextMonth: 'Sonraki ay',
-  sttErrorInvalidAudio: 'Geçersiz ses verisi.',
-  sttErrorTooShort: 'Kayıt çok kısa (en az 0,5 sn).',
-  sttErrorModelMissing: 'Ses tanıma modeli henüz indirilmedi.',
-  sttErrorUnavailable: 'Ses tanıma motoru şu anda kullanılamıyor.',
-  sttErrorFailed: 'Ses deşifre edilemedi. Lütfen tekrar deneyin.',
-  settingsTabAutomation: 'Otomasyon ve Geliştirici',
   accessibilitySectionSubtitle:
     'Arayüzü ölçeklendirin, kontrastı artırın, hareketi azaltın ve klavye odağını güçlendirin.',
   shortcutsGlobalSectionTitle: 'Sistem Geneli Kısayollar',
-  aiSubTabVoice: 'Ses ve Dikte',
-  aiSubTabEngine: 'AI Motoru ve Modeller',
   dataDangerZoneTitle: 'Tehlikeli Bölge',
   generalLanguageChangeButton: 'Değiştir',
   welcomeOptionalBadge: 'İsteğe Bağlı',
@@ -809,18 +686,6 @@ export const TR_DICTIONARY: UiDictionary = {
   welcomeFocusComfortTitle: 'Rahat Okuma ve Sistem Tepsisi',
   welcomeFocusComfortDesc:
     'Ölçeği, yazı tipini ve liste yoğunluğunu ayarlayın; uygulamayı sistem tepsisinde hazır tutun.',
-  welcomeAiTitle: 'Sesli Dikte ve Cihaz İçi Yapay Zeka',
-  welcomeAiDesc:
-    'Konuşarak görev ekleyin, notlarınızı dinleyin veya akıllı arama yapın. Yalnızca siz açarsanız bilgisayarınızda çalışır.',
-  welcomeAiVoiceTitle: 'Eller Serbest Sesli Dikte',
-  welcomeAiVoiceDesc:
-    'Herhangi bir ekrandan kısayola basıp konuşarak görev ekleyin; sesiniz cihazınızdan çıkmaz.',
-  welcomeAiReadAloudTitle: 'Notları Sesli Dinleme ve Akıllı Arama',
-  welcomeAiReadAloudDesc:
-    'Uzun notları sistem veya doğal seslerle dinleyin, görevlerinizi anlamıyla kolayca bulun.',
-  welcomeAiZeroDownloadTitle: 'İndirme Zorunluluğu Yok',
-  welcomeAiZeroDownloadDesc:
-    'Yerel modeller siz seçmedikçe yer kaplamaz; isterseniz mevcut Ollama veya LM Studio kurulumunuzu bağlayın.',
   welcomePowerTitle: 'İsteğe Bağlı Otomasyon ve Güçlü Araçlar',
   welcomePowerDesc:
     'Vellium Tasks uygulamasını sade kullanın ya da dilediğinizde sevdiğiniz araçlarla bağlantıları açın.',
@@ -848,50 +713,6 @@ export const TR_DICTIONARY: UiDictionary = {
   cmdPaletteActionToggleTheme: 'Açık / koyu temayı değiştir',
   cmdPaletteActiveBadge: 'Aktif',
   cmdPaletteTriggerLabel: 'Hızlı arama',
-  aiQuickSetupNeededToast: 'Sesli dikte için önce tek tıkla kurulumu tamamlayın. Ayarlar açılıyor.',
-  aiOneClickHeroTitle: 'Tek Tıkla Yapay Zeka ve Sesli Dikte Kurulumu',
-  aiOneClickHeroDesc:
-    'Tek bir butona basarak sesli dikte ve akıllı asistan için gereken her şeyi bilgisayarınıza otomatik kurun. Teknik ayar gerekmez.',
-  aiOneClickReadyTitle: 'Yapay Zeka ve Sesli Dikte Kullanıma Hazır',
-  aiOneClickReadyDesc:
-    'Tüm ses ve yapay zeka bileşenleri bilgisayarınızda kurulu ve aktif. İnternet olmadan anında kullanabilirsiniz.',
-  aiOneClickReadyBadge: 'Hazır',
-  aiOneClickNotReadyBadge: 'Kurulum Gerekli',
-  aiOneClickPendingBadge: 'Kurulmadı',
-  aiOneClickAdvancedButton: 'Gelişmiş Modeller',
-  aiOneClickFeatureDictation: 'Sesli Dikte (Konuş-Yaz)',
-  aiOneClickFeatureAssistant: 'Yapay Zeka Asistanı',
-  aiOneClickFeatureSearch: 'Akıllı Not Arama',
-  aiOneClickTierFastTitle: 'Hızlı Paket',
-  aiOneClickTierFastDesc: 'Küçük indirme, her bilgisayarda hızlı çalışır.',
-  aiOneClickTierBalancedTitle: 'Dengeli Paket',
-  aiOneClickTierBalancedDesc: 'Günlük Türkçe ve İngilizce kullanım için ideal denge.',
-  aiOneClickTierBestTitle: 'Yüksek Kalite',
-  aiOneClickTierBestDesc: 'En yüksek konuşma ve anlama doğruluğu (güçlü bilgisayarlar).',
-  aiOneClickRecommendedShort: 'Önerilen',
-  aiOneClickStatusDownloading: 'Gerekli dosyalar indiriliyor...',
-  aiOneClickStatusConfiguring: 'Otomatik yapılandırılıyor...',
-  aiOneClickStatusWarming: 'Ses ve yapay zeka motoru hazırlanıyor...',
-  aiOneClickPreparingHint: 'Kurulum tamamlandığında her şey otomatik etkinleşir.',
-  aiOneClickSetupButton: 'Tek Tıkla Kur ve Hazırla',
-  aiOneClickReverifyButton: 'Kurulumu Doğrula ve Yenile',
-  aiOneClickWarmupButton: 'Motoru Şimdi Hazırla',
-  aiOneClickWarmupDone: 'Ses tanıma motoru belleğe yüklendi ve anında kullanıma hazır.',
-  aiOneClickOfflineNote: 'Kurulumdan sonra tamamen internetsiz ve gizli çalışır.',
-  aiModelActivateButton: 'Kullan',
-  aiLiveTestSectionTitle: 'Canlı Test Alanı',
-  aiLiveTestDictationTitle: 'Hemen Konuş ve Test Et',
-  aiLiveTestDictationDesc:
-    'Butona basıp Türkçe veya İngilizce konuşun; sesiniz anında temiz metne dönüşsün.',
-  aiLiveTestSetupFirstHint: 'Test etmek için önce yukarıdaki tek tıkla kurulumu tamamlayın.',
-  aiLiveTestStartDictation: 'Konuş ve Dene',
-  aiLiveTestStopDictation: 'Kaydı Bitir',
-  aiLiveTestAddAsTask: 'Görev Olarak Ekle',
-  aiLiveTestTaskAdded: 'Görev eklendi',
-  aiLiveTestAskTitle: 'Yapay Zekayı Hemen Dene',
-  aiLiveTestAskDesc: 'Görevleriniz hakkında soru sorun veya örnek bir komut deneyin.',
-  aiLiveTestAskPlaceholder: 'Örn: Bugün hangi görevlerim var?',
-  aiLiveTestAskButton: 'Sor',
   settingsTabUserGuide: 'Kullanım Kılavuzu',
   guideHeroTitle: 'Vellium Tasks Nasıl Kullanılır?',
   guideHeroDesc:
@@ -1035,52 +856,6 @@ export const TR_DICTIONARY: UiDictionary = {
   dataExportMoreLabel: 'Diğer Dışa Aktarma Biçimleri ve Şifreli Yedek',
   trashAutoPurgeTooltip:
     'Çöp Kutusundaki eski kayıtlar seçilen süre dolduğunda otomatik olarak kalıcı silinir.',
-  aiOneClickInfoTooltip:
-    'Tek tıkla kurulum, sesli dikte, yapay zeka asistanı ve akıllı arama için gereken 3 yerel modeli otomatik indirip doğrular.',
-  aiProfileGroupGpu: "GPU'lu Bilgisayar",
-  aiProfileGroupCpu: "GPU'suz (CPU)",
-  aiProfileGroupCustom: 'Özel Profil',
-  aiProfileGroupTooltip:
-    'Ekran kartı (GPU) bulunan bilgisayarlar büyük modelleri hızlı çalıştırır; GPU yoksa CPU profilleri kararlı performans sunar.',
-  aiProfileCpuLightTitle: 'Hafif (CPU)',
-  aiProfileCpuLightDesc: '4 GB+ RAM · En küçük indirme, hızlı dikte ve temel görev yardımı.',
-  aiProfileCpuBalancedTitle: 'Dengeli (CPU)',
-  aiProfileCpuBalancedDesc:
-    '8 GB+ RAM · Ekran kartsız bilgisayarlarda yüksek Türkçe ve İngilizce doğruluğu.',
-  aiProfileGpuVeryWeakTitle: 'Çok Zayıf GPU',
-  aiProfileGpuVeryWeakDesc:
-    '2 GB VRAM · Giriş seviyesi ekran kartları için hafif ve hızlı kurulum.',
-  aiProfileGpuWeakTitle: 'Zayıf GPU',
-  aiProfileGpuWeakDesc: '4 GB VRAM · Günlük dikte ve akıcı yerel asistan dengesi.',
-  aiProfileGpuBalancedTitle: 'Dengeli GPU',
-  aiProfileGpuBalancedDesc: '6 GB VRAM · Gelişmiş doğal dil anlama ve temiz dikte kalitesi.',
-  aiProfileGpuStrongTitle: 'Güçlü GPU',
-  aiProfileGpuStrongDesc: '8 GB VRAM · Yüksek doğruluklu ses tanıma ve derin not araması.',
-  aiProfileGpuUltraTitle: 'Çok Güçlü GPU',
-  aiProfileGpuUltraDesc: '12 GB+ VRAM · En yüksek dil zekası ve stüdyo düzeyinde dikte kalitesi.',
-  aiCustomProfileTitle: 'Kendi Özel Profilinizi Oluşturun',
-  aiCustomProfileGuide:
-    'Sistemin eksiksiz çalışması için aşağıdaki 3 model türünün her birinden 1 adet seçmeniz gerekir.',
-  aiCustomRoleSttTitle: '1. Ses Tanıma (STT)',
-  aiCustomRoleLlmTitle: '2. Dil Modeli (LLM)',
-  aiCustomRoleEmbedTitle: '3. Akıllı Arama (Embedding)',
-  aiRoleSttTooltip: 'Mikrofonunuzdan gelen konuşmayı tamamen internetsiz olarak metne çevirir.',
-  aiRoleLlmTooltip:
-    'Doğal dildeki görev komutlarını anlar, tarih/öncelik ayırır ve sorularınızı yanıtlar.',
-  aiRoleEmbedTooltip: 'Görevleriniz ve notlarınız arasında anlam tabanlı hızlı arama sağlar.',
-  aiCustomSelectPlaceholder: 'Bir model seçin...',
-  aiCustomSelectedCount: 'seçildi',
-  aiCustomMissingHint: 'Kurulumu başlatmak için 3 model türünün tamamından 1 adet seçin.',
-  aiVoiceDictationLangTooltip:
-    'Otomatik algıla Türkçe, İngilizce ve 70+ dili tanır; tek dil kullanıyorsanız sabitlemek hızı artırır.',
-  aiVoiceNoiseTooltip:
-    'Fan, klavye ve ortam seslerini filtreleyerek sessizlikte kaydın güvenle durmasını sağlar.',
-  aiVoiceAutoStopTooltip:
-    'Konuşmanız bittikten sonra kaydın otomatik durması için beklenecek sessizlik süresi.',
-  aiVoiceSensitivityTooltip:
-    'Sessiz ortamlarda Yüksek, gürültülü ortamlarda Düşük veya Otomatik seçin.',
-  aiLiveTestTooltip:
-    'Buradaki denemeler güvenlidir; siz açıkça eklemedikçe görev listenizi değiştirmez.',
   ctxDuplicateTask: 'Görevi Çoğalt',
   ctxDuplicatedToast: 'Görev çoğaltıldı.',
   ctxPriorityPrefix: 'Öncelik',

@@ -2,7 +2,7 @@
 
 ## 1. Branch & Version Parity Checklist
 
-Agendamea maintains two canonical branches: **`main`** (release-ready production) and **`development`** (active integration).
+Vellium Tasks maintains two canonical branches: **`main`** (release-ready production) and **`development`** (active integration).
 
 Before cutting a release tag (`vX.Y.Z`), confirm version parity across:
 
@@ -42,8 +42,8 @@ Two Windows x64 distribution packages are produced under `release/`:
 
 | Target | Command | Output Artifact (`release/`) |
 | :--- | :--- | :--- |
-| Modern 640x420 WPF Setup (`AGM_SFX2`) | `npm run dist:win:setup` | `Agendamea-Setup-2.0.0-win-x64.exe` + `latest.yml` |
-| Microsoft Store MSIX | `npm run dist:win:msix` | `Agendamea-Store-2.0.0-win-x64.msix` |
+| Modern 640x420 WPF Setup (`AGM_SFX2`) | `npm run dist:win:setup` | `VelliumTasks-Setup-2.0.0-win-x64.exe` + `latest.yml` |
+| Microsoft Store MSIX | `npm run dist:win:msix` | `VelliumTasks-Store-2.0.0-win-x64.msix` |
 
 Run `node scripts/update-winget-hashes.mjs 2.0.0` after packaging Setup so `winget/manifests/v/Vellium/Agendamea/2.0.0/Vellium.Agendamea.installer.yaml` matches the exact published `InstallerSha256`.
 
@@ -61,4 +61,4 @@ git push origin v2.0.0
 ## 5. Distribution Channel Update Behavior
 
 - **Microsoft Store (`is_windows_store_runtime() == true`)**: In-app self-updater downloads are strictly disabled in compliance with Microsoft Store Policy 10.2.2 / 10.2.7; Microsoft Store manages automatic updates and package signatures natively.
-- **Direct GitHub Setup Builds**: Settings -> Updates queries `https://api.github.com/repos/emirtdede/agendamea/releases/latest` (respecting the `autoUpdateCheck` preference), verifies SHA-512 checksums via `latest.yml`, and installs cleanly.
+- **Direct GitHub Setup Builds**: Settings -> Updates queries `https://api.github.com/repos/emirtdede/vellium-tasks/releases/latest` (respecting the `autoUpdateCheck` preference), verifies SHA-512 checksums via `latest.yml`, and installs cleanly.

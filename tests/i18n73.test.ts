@@ -39,7 +39,8 @@ function extractPlaceholders(str: string): string {
 test('73-language Desktop UI: all keys non-empty, exact placeholders, zero em/en-dash, zero emoji, zero TR/EN leakage', () => {
   assert.equal(SUPPORTED_LANGUAGES.length, 73);
   const keys = Object.keys(EN_DICTIONARY) as Array<keyof typeof EN_DICTIONARY>;
-  assert.ok(keys.length >= 1000, `Expected >= 1000 dictionary keys, got ${keys.length}`);
+  assert.ok(keys.length >= 850, `Expected >= 850 dictionary keys, got ${keys.length}`);
+  const FORBIDDEN_LEGACY_RE = /\b(agendamea|whisper|ollama|llama\.cpp|qwen3?|silero|piper|onnx)\b/i;
 
   for (const meta of SUPPORTED_LANGUAGES) {
     const dict = getDictionary(meta.code);
@@ -49,6 +50,10 @@ test('73-language Desktop UI: all keys non-empty, exact placeholders, zero em/en
       assert.ok(val.trim().length > 0, `${meta.code}.${key} must be non-empty`);
       assert.ok(!FORBIDDEN_DASH_RE.test(val), `${meta.code}.${key} contains forbidden em/en-dash`);
       assert.ok(!FORBIDDEN_EMOJI_RE.test(val), `${meta.code}.${key} contains forbidden emoji`);
+      assert.ok(
+        !FORBIDDEN_LEGACY_RE.test(val),
+        `${meta.code}.${key} contains removed Agendamea/AI reference: ${val}`,
+      );
       assert.equal(
         extractPlaceholders(val),
         extractPlaceholders(EN_DICTIONARY[key]),
